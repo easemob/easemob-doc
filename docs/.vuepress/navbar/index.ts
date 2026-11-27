@@ -261,6 +261,10 @@ export const zhNavbar = navbar([
         { text: '语音转文字', link: '/value-added/stt/speech_to_text_billing.html'}
       ]
   },
+  {
+    text: '社区文档',
+    link: 'https://easemob-community-docs.easemob.com/'
+  },
   // {
   //   text: "私有部署",
   //   children: [
