@@ -142,9 +142,11 @@ const onChange = (platform) => {
     router.push(nextPathPath);
   } else {
     if (kitType.value == "chatuikit") {
-      router.push(
-        `/uikit/${kitType.value}/${platform}/chatuikit_overview.html`
-      );
+      const fallbackPath =
+        platform === "uniapp"
+          ? "/uikit/chatuikit/uniapp/beginner_guide.html"
+          : `/uikit/${kitType.value}/${platform}/chatuikit_overview.html`;
+      router.push(fallbackPath);
     }
     if (kitType.value == "chatroomuikit") {
       router.push(

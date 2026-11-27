@@ -1080,3 +1080,52 @@ button {
     color: #000;
   }
 }
+
+/* Uniapp X Demo 二维码卡片：同一行卡片等高，操作链接贴底对齐。 */
+.theme-container.uniappx-demo-page .theme-hope-content
+  .el-row.demo-qrcode-row {
+  align-items: stretch;
+
+  .el-col {
+    display: flex;
+  }
+
+  .custom-component-card {
+    width: 100%;
+  }
+
+  .card-action {
+    margin-top: auto;
+  }
+
+  /* 平台图标视觉对齐：四个 SVG 画布内的留白和长宽比不一致，
+     统一按光学尺寸单独设定，图标区固定高度保证标题仍在同一基线。 */
+  .card-icon {
+    height: 56px;
+    justify-content: center;
+
+    img {
+      object-fit: contain;
+    }
+  }
+
+  .demo-icon--h5 .card-icon img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .demo-icon--android .card-icon img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .demo-icon--ios .card-icon img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .demo-icon--harmonyos .card-icon img {
+    width: 40px;
+    height: 40px;
+  }
+}
