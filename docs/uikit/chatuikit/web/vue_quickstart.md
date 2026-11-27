@@ -1,5 +1,7 @@
 # 开始接入
 
+> Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见[产品概述 · 维护方与支持](vue_overview.html#维护方与支持)。
+
 本文说明 Vue UIKit 的接入准备、推荐阅读顺序与验证要点。Vue UIKit 适用于 Vue 3 项目；产品功能见 [产品概述](vue_overview.html) ，全部资料见 [开发文档导航](vue_guide.html) 。
 
 ## 接入准备

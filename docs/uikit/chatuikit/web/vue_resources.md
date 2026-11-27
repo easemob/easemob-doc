@@ -1,5 +1,7 @@
 # 版本与资源
 
+> Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见[产品概述 · 维护方与支持](vue_overview.html#维护方与支持)。
+
 本文汇总 Vue UIKit 的更新记录、Demo 与源码，并说明升级前建议核对的版本信息。初次使用可从 [开始接入](vue_quickstart.html) 了解完整路径。
 
 ## 常用资源
@@ -10,7 +12,7 @@
 | [体验 Vue Demo](demo_vue.html) | 查看在线体验、本地运行和单群聊消息收发说明。 |
 | [在线 Demo](https://webim-vue3.easemob.com/) | 直接体验 Vue UIKit 界面与功能。 |
 | [UIKit 源码](https://github.com/Easemob-Community/easemob-uikit-vue) | 查阅组件库实现。 |
-| [Demo 源码](https://github.com/Easemob-Community/easemob-demo-vue3) | 参考完整应用的页面组合和业务接入。 |
+| [Demo 源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo) | 参考完整应用的页面组合和业务接入。 |
 
 ## 版本兼容性与升级准备
 

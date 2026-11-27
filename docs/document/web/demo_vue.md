@@ -1,5 +1,7 @@
 # 环信即时通讯 IM Vue 3 Demo
 
+> 本 Demo 与 Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见 [Vue UIKit 产品概述 · 维护方与支持](/uikit/chatuikit/web/vue_overview.html#维护方与支持)。
+
 环信即时通讯 IM 提供基于 Vue 3 开发的 Web Demo，覆盖单聊、群聊、消息管理、群组管理和联系人管理等常用功能，并集中展示环信 Vue 3 UIKit 的组件能力与配置效果。你可以通过该 Demo 快速体验环信 IM，也可以将其作为 Web 端集成与二次开发的参考。
 
 本文介绍如何在本地运行 Demo、接入自己的环信应用，并完成单聊和群聊消息收发。
@@ -47,7 +49,7 @@ App Key 的格式为 `orgName#appName`，例如 `1111222233334444#demo`。
 
 ### 下载并启动 Demo
 
-在终端中依次执行以下命令，下载 [Demo 源码](https://github.com/Easemob-Community/easemob-demo-vue3)、安装依赖并启动开发服务器：
+在终端中依次执行以下命令，下载 [Demo 源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo)、安装依赖并启动开发服务器：
 
 ```bash
 git clone https://github.com/Easemob-Community/easemob-demo-vue3.git
@@ -55,6 +57,8 @@ cd easemob-demo-vue3
 pnpm install
 pnpm dev
 ```
+
+> 如果 GitHub 访问受限，可在[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo)查看仓库地址与备用入口。
 
 启动成功后，使用浏览器打开终端输出的地址，默认为 `http://localhost:5173`。如果端口被占用，Vite 会尝试使用下一个可用端口（例如，端口 5174），以终端实际输出为准。
 
@@ -133,7 +137,7 @@ VITE_APP_KEY="你的orgName#你的appName"
 
 该登录方式依赖环信官方 Demo 的 App Server 和短信服务，仅适用于官方 Demo 的应用配置。接入自己的应用后，请使用用户 ID 和用户 Token 登录。
 
-如果业务需要手机号验证码登录，应由自己的 App Server 完成验证码校验、业务账号与环信用户的映射，以及用户 Token 获取和分发。接口清单及前端对接说明见 Demo 仓库的 [App Server 接口文档](https://github.com/Easemob-Community/easemob-demo-vue3/blob/main/docs/prod-server-apis.md)。
+如果业务需要手机号验证码登录，应由自己的 App Server 完成验证码校验、业务账号与环信用户的映射，以及用户 Token 获取和分发。接口清单及前端对接说明见 Demo 仓库的 `docs/prod-server-apis.md`。
 
 #### 为什么用户 Token 无法用于登录？
 
@@ -172,6 +176,6 @@ pnpm dev --force
 
 ## 参考文档
 
-- [Demo 源码](https://github.com/Easemob-Community/easemob-demo-vue3)
+- [Demo 源码获取](https://easemob-community-docs.easemob.com/source.html#vue3-demo)
 - [App Token 文档](/document/server-side/easemob_app_token.html)
 - [用户 Token 文档](/document/server-side/easemob_user_token.html)

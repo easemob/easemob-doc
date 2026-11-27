@@ -1,8 +1,14 @@
 # 产品概述
 
+:::tip
+**关于本 UIKit 的维护方式**：Vue UIKit 最初由社区开发者出于兴趣发起，用 Vue 3 把环信 IM 的能力封装成开箱即用的界面组件。它在社区中逐渐被广泛使用，也获得了环信官方的认可，已被收录进本手册，推荐给 Vue 3 项目使用；同时也已被[社区文档站](https://easemob-community-docs.easemob.com/)收录。
+
+日常迭代由社区维护者主导，环信官方提供 IM SDK 与云端服务，并在文档与集成方式上与社区保持同步。源码、问题反馈与版本发布见 [GitHub 仓库](https://github.com/Easemob-Community/easemob-uikit-vue)，欢迎提交 Issue 或 PR 一起完善。
+:::
+
 ## Vue UIKit 介绍
 
-环信 Vue UIKit 是面向 Vue 3 项目的即时通讯 UI 组件库，基于环信即时通讯 IM SDK 构建。它封装了消息收发、会话管理、联系人管理和群组管理等常用能力，提供可直接使用的业务界面与组件，帮助开发者快速为应用加入单聊和群聊功能。
+环信 Vue UIKit 是面向 Vue 3 项目的即时通讯 UI 组件库，由社区开发者主导开发与维护，基于环信即时通讯 IM SDK 构建。它封装了消息收发、会话管理、联系人管理和群组管理等常用能力，提供可直接使用的业务界面与组件，帮助开发者快速为应用加入单聊和群聊功能。
 
 开发者可以组合会话列表、聊天、通讯录等业务容器搭建界面，也可以使用基础组件、配置项和插槽定制局部交互，满足不同业务需求。
 
@@ -114,3 +120,17 @@
 | 移动端适配 | 配置安全区、键盘避让和移动布局等能力。 | [H5 适配指南](https://webim-vue-uikit-docs.easemob.com/guide/h5-adaptation.html) |
 
 具体功能是否可用，以所选 UIKit、SDK 版本、服务开通情况和组件配置为准。
+
+## 维护方与支持
+
+| 项目 | 说明 |
+| :--- | :--- |
+| 维护方 | 由社区开发者发起并持续迭代（GitHub 组织 [Easemob-Community](https://github.com/Easemob-Community)），环信官方收录并在本手册中推荐 |
+| 许可 | 开源许可，具体条款以仓库 LICENSE 为准，欢迎提交 Issue 与 PR 参与共建 |
+| 代码与发布 | 源码托管在 [GitHub](https://github.com/Easemob-Community/easemob-uikit-vue)，Demo 源码见[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo) |
+| 问题反馈 | 优先在 GitHub Issues 反馈，社区维护者会及时跟进 |
+| 安全报告 | 涉及安全的问题请通过 GitHub Security Advisory 私下报告，避免在公开 Issue 中暴露细节 |
+| 官方能力范围 | `easemob-websdk`、环信 IM 云端服务、账号与应用配置由环信官方提供，相关问题可走环信官方支持渠道 |
+| 文档维护 | 本文与 webim-vue-uikit-docs 文档随代码更新，环信官方同步收录 |
+
+如果你的项目对支持响应时效有明确要求，建议在选型阶段与环信确认 IM SDK 与云端服务的支持方案；UIKit 自身的问题，社区维护者会在 GitHub 上与你一起跟进。
