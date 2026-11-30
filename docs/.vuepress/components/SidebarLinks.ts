@@ -5,9 +5,55 @@ import SidebarGroup from 'vuepress-theme-hope/sidebar/components/SidebarGroup.js
 import { isMatchedSidebarItem } from 'vuepress-theme-hope/sidebar/utils/index.js'
 import 'vuepress-theme-hope/sidebar/styles/sidebar-links.scss'
 
-// Theme Hope treats a group's inherited directory prefix as an active match.
-// On a breadcrumb landing page every group shares that prefix, so the first
-// unrelated group (e.g. Token 鉴权) opens automatically.
+// Parallel trees (Vue / React, vapor / classic, search / translation) are
+// siblings under one directory. Theme Hope treats that inherited directory
+// prefix as an active match, so every group in the tree looks "matched"; the
+// group that actually owns the page has to be detected from its links instead.
+const PARALLEL_TREE_PREFIXES = [
+  '/uikit/chatuikit/web/',
+  '/uikit/chatuikit/uniapp/',
+  '/value-added/search/',
+  '/value-added/translation/',
+]
+
+const isLandingPath = (path: string): boolean =>
+  path.endsWith('/') &&
+  /^\/(?:document|v4|uikit|callkit|product|value-added)\//.test(path)
+
+const isServicePath = (path: string): boolean =>
+  path.startsWith('/value-added/search/') ||
+  path.startsWith('/value-added/translation/')
+
+/**
+ * Groups that start expanded on a route change. The group owning the current
+ * page wins; when no group owns it (landing and top-level pages), configured
+ * defaults are used. Service pages additionally keep their configured sibling
+ * groups open.
+ */
+export const resolveOpenGroups = (
+  config: any[],
+  matchedGroupIndex: number,
+  servicePage: boolean,
+  containsCurrentPage: (item: any) => boolean
+): Set<number> => {
+  const openGroups = new Set<number>()
+
+  if (matchedGroupIndex >= 0) openGroups.add(matchedGroupIndex)
+
+  if (matchedGroupIndex < 0 || servicePage) {
+    config.forEach((item, index) => {
+      if (
+        item.defaultOpen === true ||
+        (servicePage && item.defaultOpen === false && containsCurrentPage(item))
+      ) {
+        openGroups.add(index)
+      }
+    })
+  }
+
+  return openGroups
+}
+
 export default defineComponent({
   name: 'SidebarLinks',
   props: {
@@ -15,8 +61,8 @@ export default defineComponent({
   },
   setup(props) {
     const route = useRoute()
-    const openGroupIndex = ref(-1)
-    const defaultOpenGroups = ref(new Set<number>())
+    // Sibling groups form a single accordion, so they share one open set.
+    const openGroups = ref(new Set<number>())
     const containsCurrentPage = (item: any): boolean =>
       item.link?.split('#')[0] === route.path ||
       (item.type === 'group' && item.children.some(containsCurrentPage))
@@ -24,54 +70,47 @@ export default defineComponent({
     watch(
       [() => route.path, () => props.config],
       () => {
+        const servicePage = isServicePath(route.path)
+        const parallelTree = PARALLEL_TREE_PREFIXES.some((prefix) =>
+          route.path.startsWith(prefix)
+        )
         // Breadcrumb landing pages don't all declare the same frontmatter.
         // Their directory route is the reliable signal for keeping groups closed.
-        const isLandingPage = route.path.endsWith('/') &&
-          /^\/(?:document|v4|uikit|callkit|product|value-added)\//.test(route.path)
-        const isServicePage = route.path.startsWith('/value-added/search/') ||
-          route.path.startsWith('/value-added/translation/')
-        // Keep service groups open while viewing their child pages.
-        // Other menus retain their configured defaults and accordion behavior.
-        defaultOpenGroups.value = new Set(props.config.flatMap((item: any, index) =>
-          item.defaultOpen ||
-            (isServicePage && item.defaultOpen === false && containsCurrentPage(item))
-            ? [index] : []
-        ))
-        openGroupIndex.value = isLandingPage
+        const matchedGroupIndex = isLandingPath(route.path)
           ? -1
           : props.config.findIndex((item: any) =>
-              (route.path.startsWith('/uikit/chatuikit/web/') ||
-                route.path.startsWith('/value-added/search/') ||
-                route.path.startsWith('/value-added/translation/'))
+              item.type === 'group' &&
+              (parallelTree
                 ? containsCurrentPage(item)
-                : isMatchedSidebarItem(route, item)
+                : isMatchedSidebarItem(route, item))
             )
+
+        openGroups.value = resolveOpenGroups(
+          props.config,
+          matchedGroupIndex,
+          servicePage,
+          containsCurrentPage
+        )
       },
       { immediate: true, flush: 'post' }
     )
 
-    return () => h('ul', { class: 'sidebar-links' }, props.config.map((config: any, index) =>
+    return () => h('ul', { class: 'sidebar-links' }, props.config.map((config: any, index: number) =>
       h('li', config.type === 'group'
         ? h(SidebarGroup, {
             config,
-            open: typeof config.defaultOpen === 'boolean'
-              ? defaultOpenGroups.value.has(index)
-              : index === openGroupIndex.value,
+            open: openGroups.value.has(index),
             onToggle: () => {
-              if (typeof config.defaultOpen === 'boolean') {
-                const next = new Set(defaultOpenGroups.value)
-                if (next.has(index)) next.delete(index)
-                else next.add(index)
-                defaultOpenGroups.value = next
-              } else {
-                openGroupIndex.value = index === openGroupIndex.value ? -1 : index
-              }
+              // Opening one group collapses the other groups at this level, so
+              // parallel trees never stay expanded side by side.
+              const next = new Set<number>()
+              if (!openGroups.value.has(index)) next.add(index)
+              openGroups.value = next
             },
           })
         : h(SidebarChild, {
             // Service navigation lists documents; headings stay in the article TOC.
-            config: (route.path.startsWith('/value-added/search/') ||
-              route.path.startsWith('/value-added/translation/'))
+            config: isServicePath(route.path)
               ? { ...config, children: [] }
               : config,
           }))
