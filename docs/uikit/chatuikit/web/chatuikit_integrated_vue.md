@@ -286,6 +286,6 @@ const switchTheme = () => {
 ## 相关参考
 
 - 示例项目源码：可访问 [GitHub](https://github.com/easemob/webim-vue-demo/tree/chat-uikit-vue-demo) 或 [Gitee](https://gitee.com/easemob-code/webim-vue-demo/tree/chat-uikit-vue-demo) 地址。
-- 组件库源码：可访问 [GitHub](https://github.com/easemob/easemob-uikit-react) 或 [Gitee](https://gitee.com/easemob-code/easemob-uikit-react) 地址。
+- 组件库源码：可访问[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue-im)页面查看。
 - 其他示例 demo：可访问 [GitHub](https://github.com/easemob/easemob-uikit-react/tree/main/demo) 或 [Gitee](https://gitee.com/easemob-code/easemob-uikit-react/tree/main/demo) 地址。
 - [`UIKitProvider` 文档](https://doc.easemob.com/uikit/chatuikit/web/chatuikit_provider.html)

@@ -3,7 +3,7 @@
 :::tip
 **关于本 UIKit 的维护方式**：Vue UIKit 最初由社区开发者出于兴趣发起，用 Vue 3 把环信 IM 的能力封装成开箱即用的界面组件。它在社区中逐渐被广泛使用，也获得了环信官方的认可，已被收录进本手册，推荐给 Vue 3 项目使用；同时也已被[社区文档站](https://easemob-community-docs.easemob.com/)收录。
 
-日常迭代由社区维护者主导，环信官方提供 IM SDK 与云端服务，并在文档与集成方式上与社区保持同步。源码、问题反馈与版本发布见 [GitHub 仓库](https://github.com/Easemob-Community/easemob-uikit-vue)，欢迎提交 Issue 或 PR 一起完善。
+日常迭代由社区维护者主导，环信官方提供 IM SDK 与云端服务，并在文档与集成方式上与社区保持同步。源码获取见[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue-im)，问题反馈与版本发布见 [GitHub 仓库](https://github.com/Easemob-Community/easemob-uikit-vue)，欢迎提交 Issue 或 PR 一起完善。
 :::
 
 ## Vue UIKit 介绍
@@ -127,7 +127,7 @@
 | :--- | :--- |
 | 维护方 | 由社区开发者发起并持续迭代（GitHub 组织 [Easemob-Community](https://github.com/Easemob-Community)），环信官方收录并在本手册中推荐 |
 | 许可 | 开源许可，具体条款以仓库 LICENSE 为准，欢迎提交 Issue 与 PR 参与共建 |
-| 代码与发布 | 源码托管在 [GitHub](https://github.com/Easemob-Community/easemob-uikit-vue)，Demo 源码见[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo) |
+| 代码与发布 | 源码获取见[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue-im)，Demo 源码与运行步骤见 [Demo 文档](demo_vue.html) |
 | 问题反馈 | 优先在 GitHub Issues 反馈，社区维护者会及时跟进 |
 | 安全报告 | 涉及安全的问题请通过 GitHub Security Advisory 私下报告，避免在公开 Issue 中暴露细节 |
 | 官方能力范围 | `easemob-websdk`、环信 IM 云端服务、账号与应用配置由环信官方提供，相关问题可走环信官方支持渠道 |

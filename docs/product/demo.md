@@ -9,7 +9,7 @@
 | Android | Kotlin Demo，v4.6.0 及以上： <br/> - 查看 [GitHub Demo 源码地址](https://github.com/easemob/easemob-demo-android)<br/> - 查看 [Gitee Demo 源码地址](https://gitee.com/easemob-code/easemob-demo-android ) | 
 | iOS   | Swift Demo，v4.6.0 及以上：<br/> - 查看 [GitHub Demo 源码地址](https://github.com/easemob/easemob-demo-ios)<br/> - 查看 [Gitee Demo 源码地址](https://gitee.com/easemob-code/easemob-demo-ios)  |
 | Web React | <br/> - 查看 [GitHub Demo 源码地址](https://github.com/easemob/easemob-demo-react/tree/dev_4.0)<br/> - 查看 [Gitee Demo 源码地址](https://gitee.com/easemob-code/easemob-demo-react/tree/dev_4.0) | |
-| Web Vue | Vue 3 Demo：<br/> - 可查看 [Demo 源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo)<br/> - 可查看 [Gitee 旧版 Demo 源码地址](https://gitee.com/easemob-code/webim-vue-demo/tree/vue3-miniCore) |
+| Web Vue | Vue 3 Demo：<br/> - 可查看 [Demo 文档](/document/web/demo_vue.html) |
 
 ## Uni-app Demo
 

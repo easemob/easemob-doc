@@ -24,7 +24,7 @@
 | --- | --- |
 | Node.js | 20.19.0 或以上版本，且满足所安装依赖的版本要求。 |
 | pnpm | 10.x，建议使用 Demo `package.json` 中 `packageManager` 指定的版本。 |
-| Git | 用于下载 Demo 源码。。 |
+| Git | 用于下载 Demo 源码。 |
 
 执行以下命令，确认 Node.js 和 pnpm 已安装：
 
@@ -49,7 +49,7 @@ App Key 的格式为 `orgName#appName`，例如 `1111222233334444#demo`。
 
 ### 下载并启动 Demo
 
-在终端中依次执行以下命令，下载 [Demo 源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo)、安装依赖并启动开发服务器：
+在终端中依次执行以下命令，下载 [Demo 源码](https://github.com/Easemob-Community/easemob-demo-vue3)、安装依赖并启动开发服务器：
 
 ```bash
 git clone https://github.com/Easemob-Community/easemob-demo-vue3.git
@@ -57,8 +57,6 @@ cd easemob-demo-vue3
 pnpm install
 pnpm dev
 ```
-
-> 如果 GitHub 访问受限，可在[社区文档站 · 获取源码](https://easemob-community-docs.easemob.com/source.html#vue3-demo)查看仓库地址与备用入口。
 
 启动成功后，使用浏览器打开终端输出的地址，默认为 `http://localhost:5173`。如果端口被占用，Vite 会尝试使用下一个可用端口（例如，端口 5174），以终端实际输出为准。
 
@@ -137,7 +135,7 @@ VITE_APP_KEY="你的orgName#你的appName"
 
 该登录方式依赖环信官方 Demo 的 App Server 和短信服务，仅适用于官方 Demo 的应用配置。接入自己的应用后，请使用用户 ID 和用户 Token 登录。
 
-如果业务需要手机号验证码登录，应由自己的 App Server 完成验证码校验、业务账号与环信用户的映射，以及用户 Token 获取和分发。接口清单及前端对接说明见 Demo 仓库的 `docs/prod-server-apis.md`。
+如果业务需要手机号验证码登录，应由自己的 App Server 完成验证码校验、业务账号与环信用户的映射，以及用户 Token 获取和分发。接口清单及前端对接说明见 Demo 仓库的 [App Server 接口文档](https://github.com/Easemob-Community/easemob-demo-vue3/blob/main/docs/prod-server-apis.md)。
 
 #### 为什么用户 Token 无法用于登录？
 
@@ -176,6 +174,6 @@ pnpm dev --force
 
 ## 参考文档
 
-- [Demo 源码获取](https://easemob-community-docs.easemob.com/source.html#vue3-demo)
+- [Demo 源码](https://github.com/Easemob-Community/easemob-demo-vue3)
 - [App Token 文档](/document/server-side/easemob_app_token.html)
 - [用户 Token 文档](/document/server-side/easemob_user_token.html)

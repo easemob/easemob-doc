@@ -5,7 +5,7 @@
 | 产品 | 适用项目 | 主要入口 |
 | --- | --- | --- |
 | [React UIKit](chatuikit_integrated_react.html) | React 项目 |- [快速开始](chatuikit_quickstart.html)<br> - [集成文档](chatuikit_integrated_react.html)<br> - [Demo](demo_react.html)<br> - [源码](https://github.com/easemob/easemob-uikit-react) |
-| [Vue UIKit](vue_guide.html) | Vue 3 项目（社区维护） | - [快速开始](https://webim-vue-uikit-docs.easemob.com/guide/quickstart.html)<br> - [集成文档](vue_guide.html)<br> - [Demo](demo_vue.html)<br> - [源码](https://github.com/Easemob-Community/easemob-uikit-vue) |
+| [Vue UIKit](vue_guide.html) | Vue 3 项目（社区维护） | - [快速开始](https://webim-vue-uikit-docs.easemob.com/guide/quickstart.html)<br> - [集成文档](vue_guide.html)<br> - [Demo](demo_vue.html)<br> - [源码](https://easemob-community-docs.easemob.com/source.html#vue-im) |
 
 需要先了解产品能力时，可以查看 [React 产品概述](chatuikit_overview.html) 或 [Vue 产品概述](vue_overview.html)。Demo 文档介绍在线体验和本地运行方式；集成文档用于将 UIKit 接入自己的项目。
 
