@@ -6,6 +6,18 @@ containerClass: product-dynamics-page
 
 ## 2026-11
 
+#### Uniapp X UIKit（蒸汽模式）
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| 新增 Uniapp X UIKit（蒸汽模式） | 面向 uni-app x 蒸汽模式，提供会话列表、聊天、通讯录、好友与群组等页面和可组合的 UI 组件，支持 Android、iOS、HarmonyOS、H5 和微信小程序。由社区开发者维护，环信官方收录并推荐使用。 | 2026-11 | - [产品概述](/uikit/chatuikit/uniapp/uniappx_overview.html)<br/> - [快速开始](/uikit/chatuikit/uniapp/uniappx_quickstart.html) |
+
+#### 1v1 视频社交解决方案
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| 新增 1v1 视频社交解决方案 | 介绍如何结合环信 IM 与 RTC 构建一对一视频社交应用，覆盖匹配、私聊、呼叫、音视频通话及通话记录。提供 CallKit 和自建信令两种接入方式，以及示例代码和常见问题排查说明。 | 2026-11 | [1v1 视频社交解决方案](/solution/1v1_video_solution/1v1_video_solution.html) |
+
 #### 推送角标设置
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |

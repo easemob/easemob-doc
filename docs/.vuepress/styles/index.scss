@@ -924,6 +924,15 @@ button {
       font-weight: 500;
     }
 
+    // 长目录保留滚动与锚点自动定位，隐藏右侧滚动条。
+    .toc-wrapper {
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
     .toc-item {
       display: flex;
       align-items: center;
@@ -995,6 +1004,7 @@ button {
   .page {
     .breadcrumb,
     .page-title,
+    .toc-place-holder,
     .theme-hope-content {
       padding-inline-start: 1.5rem;
       padding-inline-end: 1.5rem;    
@@ -1002,10 +1012,11 @@ button {
       margin-inline-end: auto;           
     }
   }
+}
 
-  .theme-hope-content {
-    display: none;
-  }
+// 普通桌面端目录定位区域与正文对齐，右侧间距与有左侧导航的文档一致。
+.no-sidebar:not(.breadcrumb-landing) .page #toc {
+  left: 100%;
 }
 
 /* 面包屑目录页没有侧边栏：正文可见，并与标题保持相同宽度。 */
@@ -1031,6 +1042,18 @@ button {
   .theme-hope-content:not(.custom) {
     width: 57rem;
     max-width: unset;
+  }
+
+  // 无左侧导航时统一标题、正文和目录定位区域，保持与常规文档相同的目录间距。
+  .no-sidebar:not(.breadcrumb-landing) .page {
+    .breadcrumb,
+    .page-title,
+    .theme-hope-content,
+    .toc-place-holder {
+      max-width: 57rem;
+      padding-inline-start: 0;
+      padding-inline-end: 0;
+    }
   }
 
   .has-toc #toc {
