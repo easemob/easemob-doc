@@ -298,6 +298,7 @@ const uniappChatUikitSidebar = [
       { text: "产品概述", link: "uniappx_overview.html" },
       { text: "快速开始", link: "uniappx_quickstart.html" },
       { text: "集成 UIKit", link: "uniappx_integration.html" },
+      { text: "使用 Skills 接入", link: "uniappx_skills.html" },
       { text: "初始化", link: "uniappx_initialization.html" },
       {
         text: "页面",

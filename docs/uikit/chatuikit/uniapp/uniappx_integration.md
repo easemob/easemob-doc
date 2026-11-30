@@ -27,6 +27,8 @@ npm install "easemob-websdk@<插件要求的版本>"
 
 插件版本与 SDK 版本的对应关系见社区文档站的[更新日志](https://easemob-community-docs.easemob.com/uniapp/guide/changelog.html)。
 
+也可以把本节工作交给 AI 编程工具：UIKit 仓库附带接入技能包，安装后由 Agent 按 `SKILL.md` 完成插件放置、easycom、页面声明与小程序分包。安装方式见[使用 Skills 接入](uniappx_skills.html)。
+
 ## 目录与 easycom
 
 原子组件位于 `components/`，插件已内置 easycom 规则，模板里直接写标签即可。页面组件位于 `components/pages/`，需要在宿主 `pages.json` 中补一条 custom 规则：

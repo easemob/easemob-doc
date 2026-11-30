@@ -140,7 +140,8 @@ Uniapp X UIKit 及其文档由社区开发者发起并维护，环信官方收�
 | [AI 流式消息](uniappx_ai_stream.html) | 流式消息协议与渲染 |
 | [小程序分包与按需接入](uniappx_packaging.html) | 页面与组件的体积影响、可裁剪边界、微信小程序双分包 |
 | [鸿蒙真机运行与签名](https://easemob-community-docs.easemob.com/uniapp/guide/harmony-realdevice-run.html) | 鸿蒙运行环境与签名配置 |
-| [接入技能包](https://easemob-community-docs.easemob.com/uniapp/guide/agent-skills.html) | 供 AI 编程工具使用的接入技能 |
+| [使用 Skills 接入](uniappx_skills.html) | 技能包安装、技能分工与提示词，供 AI 编程工具使用 |
+| [接入技能包（Agent Skills）](https://easemob-community-docs.easemob.com/uniapp/guide/agent-skills.html) | 技能包总览与各技能全文 |
 
 ## 示例与版本
 

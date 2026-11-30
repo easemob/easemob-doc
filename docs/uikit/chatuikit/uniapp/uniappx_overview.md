@@ -128,6 +128,7 @@ uni_modules/easemob-uikit-uni/
 | 目标 | 文档 |
 | :--- | :--- |
 | 从空工程跑到收发消息 | [快速开始](uniappx_quickstart.html) |
+| 让 AI 编程工具按技能包完成接入 | [使用 Skills 接入](uniappx_skills.html) |
 | 了解页面注册、样式与分包 | [集成 UIKit](uniappx_integration.html) |
 | 初始化配置与登录 | [初始化](uniappx_initialization.html) |
 | 查看页面契约 | [会话列表页](uniappx_conversation_list.html)、[聊天页](uniappx_chat.html)、[通讯录与好友](uniappx_contacts.html) |
