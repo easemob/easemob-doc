@@ -20,7 +20,13 @@
       <img :src="qrcode" alt="二维码" :no-view="true" />
     </div>
     <div v-if="actionText" class="card-action">
-      <a v-if="actionLink" :href="actionLink">{{ actionText }}</a>
+      <a
+        v-if="actionLink"
+        :href="actionLink"
+        :target="actionTarget || undefined"
+        :rel="actionTarget === '_blank' ? 'noopener noreferrer' : undefined"
+        >{{ actionText }}</a
+      >
       <span v-else>{{ actionText }}</span>
     </div>
     <slot></slot>
@@ -49,6 +55,7 @@ interface Props {
   qrcodeSize?: number | string;
   actionText?: string;
   actionLink?: string;
+  actionTarget?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -69,7 +76,8 @@ const props = withDefaults(defineProps<Props>(), {
   qrcode: "",
   qrcodeSize: 120,
   actionText: "",
-  actionLink: ""
+  actionLink: "",
+  actionTarget: ""
 });
 
 const computedStyle = computed(() => {

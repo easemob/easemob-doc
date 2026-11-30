@@ -1,5 +1,7 @@
 # 环信即时通讯 IM Vue 3 Demo
 
+> 本 Demo 与 Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见 [Vue UIKit 产品概述 · 维护方与支持](/uikit/chatuikit/web/vue_overview.html#维护方与支持)。
+
 环信即时通讯 IM 提供基于 Vue 3 开发的 Web Demo，覆盖单聊、群聊、消息管理、群组管理和联系人管理等常用功能，并集中展示环信 Vue 3 UIKit 的组件能力与配置效果。你可以通过该 Demo 快速体验环信 IM，也可以将其作为 Web 端集成与二次开发的参考。
 
 本文介绍如何在本地运行 Demo、接入自己的环信应用，并完成单聊和群聊消息收发。
@@ -22,7 +24,7 @@
 | --- | --- |
 | Node.js | 20.19.0 或以上版本，且满足所安装依赖的版本要求。 |
 | pnpm | 10.x，建议使用 Demo `package.json` 中 `packageManager` 指定的版本。 |
-| Git | 用于下载 Demo 源码。。 |
+| Git | 用于下载 Demo 源码。 |
 
 执行以下命令，确认 Node.js 和 pnpm 已安装：
 

@@ -173,42 +173,6 @@ const chatUikitSidebar = [
   //   ],
   //   only: ["react-native", "flutter"],
   // },
-  { text: "产品概述", link: "chatuikit_overview.html", only: ["uniapp"]},
-  {
-    text: "特性",
-    collapsible: true,
-    children: [
-      { text: "通用", link: "chatfeature_common.html" },
-      { text: "会话", link: "chatfeature_conversation.html" },
-      { text: "消息", link: "chatfeature_message.html" },
-    ],
-    only: ["uniapp"],
-  },
-  { text: "快速开始", link: "chatuikit_quickstart.html", only: ["uniapp"]},
-  { type: "separator", only: ["uniapp"]} as any,
-  { text: "集成UIKit", link: "chatuikit_dependency.html", only: ["uniapp"]},
-  { text: "初始化", link: "chatuikit_initialization.html", only: ["uniapp"]},
-  // 会话列表
-  {
-    text: "会话列表",
-    collapsible: true,
-    children: [
-      { text: "页面介绍", link: "chatuikit_conversation_list_intro.html" },
-      { text: "自定义页面", link: "chatuikit_custom_conversation_list.html" },
-    ],
-    only: ["uniapp"],
-  },
-  {
-    text: "消息",
-    collapsible: true,
-    children: [
-      { text: "页面介绍", link: "chatuikit_chat_intro.html" },
-      { text: "自定义页面", link: "chatuikit_custom_chat.html" },
-    ],
-    only: ["uniapp"],
-  },
-  { text: "进阶用法", link: "chatuikit_advantage.html", only: ["uniapp"]},
-  { text: "常见问题", link: "faq.html", only: ["uniapp"]},
   { type: "separator"} as any, 
   { text: "更新日志", link: "releasenote.html"},
   { text: "常见问题", link: "faq.html", only: ["react-native"]},
@@ -320,6 +284,101 @@ const webChatUikitSidebar = [
   { text: "设计指南", link: "chatuikit_design_guide.html" },
 ];
 
+// Uniapp keeps the existing UIKit and the new Uniapp X UIKit in parallel trees.
+const uniappChatUikitSidebar = [
+  { text: "入门指引", link: "beginner_guide.html" },
+  { text: "体验 Uniapp Demo", link: "demo_uniapp.html" },
+  { text: "体验 Uniapp X Demo", link: "demo_uniappx.html" },
+  { type: "separator" } as any,
+  {
+    text: "Uniapp X UIKit（蒸汽模式）",
+    collapsible: true,
+    defaultOpen: true,
+    children: [
+      { text: "产品概述", link: "uniappx_overview.html" },
+      { text: "快速开始", link: "uniappx_quickstart.html" },
+      { text: "集成 UIKit", link: "uniappx_integration.html" },
+      { text: "使用 Skills 接入", link: "uniappx_skills.html" },
+      { text: "初始化", link: "uniappx_initialization.html" },
+      {
+        text: "页面",
+        collapsible: true,
+        children: [
+          { text: "会话列表页", link: "uniappx_conversation_list.html" },
+          { text: "聊天页", link: "uniappx_chat.html" },
+          { text: "聊天信息与群资料", link: "uniappx_chat_info.html" },
+          { text: "通讯录与好友", link: "uniappx_contacts.html" },
+          { text: "群组列表与建群", link: "uniappx_groups.html" },
+        ],
+      },
+      { text: "组件总览与选型", link: "uniappx_components.html" },
+      {
+        text: "能力与定制",
+        collapsible: true,
+        children: [
+          { text: "通用能力", link: "uniappx_common.html" },
+          { text: "主题与国际化", link: "uniappx_theme.html" },
+          { text: "设计变量与样式定制", link: "uniappx_styling.html" },
+          { text: "平台能力与差异", link: "uniappx_platform.html" },
+        ],
+      },
+      {
+        text: "进阶",
+        collapsible: true,
+        children: [
+          { text: "多场景接入", link: "uniappx_scenarios.html" },
+          { text: "AI 流式消息", link: "uniappx_ai_stream.html" },
+          { text: "小程序分包与按需接入", link: "uniappx_packaging.html" },
+        ],
+      },
+      { type: "separator" } as any,
+      { text: "组件与 API 索引", link: "uniappx_reference.html" },
+      { text: "常见问题", link: "uniappx_faq.html" },
+      { text: "更新日志", link: "uniappx_releasenote.html" },
+    ],
+  },
+  {
+    text: "Uniapp UIKit",
+    collapsible: true,
+    children: [
+      { text: "产品概述", link: "chatuikit_overview.html" },
+      {
+        text: "特性",
+        collapsible: true,
+        children: [
+          { text: "通用", link: "chatfeature_common.html" },
+          { text: "会话", link: "chatfeature_conversation.html" },
+          { text: "消息", link: "chatfeature_message.html" },
+        ],
+      },
+      { text: "快速开始", link: "chatuikit_quickstart.html" },
+      { text: "集成 UIKit", link: "chatuikit_dependency.html" },
+      { text: "初始化", link: "chatuikit_initialization.html" },
+      {
+        text: "会话列表",
+        collapsible: true,
+        children: [
+          { text: "页面介绍", link: "chatuikit_conversation_list_intro.html" },
+          { text: "自定义页面", link: "chatuikit_custom_conversation_list.html" },
+        ],
+      },
+      {
+        text: "消息",
+        collapsible: true,
+        children: [
+          { text: "页面介绍", link: "chatuikit_chat_intro.html" },
+          { text: "自定义页面", link: "chatuikit_custom_chat.html" },
+        ],
+      },
+      { text: "进阶用法", link: "chatuikit_advantage.html" },
+      { text: "常见问题", link: "faq.html" },
+      { text: "更新日志", link: "releasenote.html" },
+    ],
+  },
+  { type: "separator" } as any,
+  { text: "设计指南", link: "chatuikit_design_guide.html" },
+];
+
 const chatroomUikitSidebar = [
   { text: "使用 MCP 集成", link: "easemob_mcp_server.html"},
   { text: "产品概述", link: "roomuikit_overview.html" },
@@ -352,7 +411,13 @@ function buildChatUikitSidebar() {
   const result = {};
   chatPlatformList.forEach((platform) => {
     const key = `/uikit/chatuikit/${platform}/`;
-    result[key] = (platform === "web" ? webChatUikitSidebar : chatUikitSidebar)
+    const sidebarConfig =
+      platform === "web"
+        ? webChatUikitSidebar
+        : platform === "uniapp"
+          ? uniappChatUikitSidebar
+          : chatUikitSidebar;
+    result[key] = sidebarConfig
       .map((sidebar) =>
         handleSidebarItem(platform, sidebar, CHAT_DOC_PATH, "chatuikit")
       )

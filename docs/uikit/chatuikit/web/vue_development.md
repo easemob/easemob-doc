@@ -1,5 +1,7 @@
 # 开发指南
 
+> Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见[产品概述 · 维护方与支持](vue_overview.html#维护方与支持)。
+
 本文按开发任务整理 Vue UIKit 的指南入口。首次接入先阅读 [开始接入](vue_quickstart.html) ；定制过程中，再结合 [组件文档](vue_components.html) 和 [API 参考](vue_api.html) 核对用法。
 
 ## AI 辅助开发

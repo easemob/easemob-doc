@@ -1,5 +1,7 @@
 # API 参考
 
+> Vue UIKit 由社区开发者发起并维护，环信官方收录并在本手册中推荐；维护方式与反馈渠道见[产品概述 · 维护方与支持](vue_overview.html#维护方与支持)。
+
 本文提供 Vue UIKit 的 API 分类与常用查询入口，便于查找函数签名、返回值、状态字段和类型定义。接入步骤见 [开始接入](vue_quickstart.html) ，组件示例见 [组件文档](vue_components.html) 。
 
 ## API 分类

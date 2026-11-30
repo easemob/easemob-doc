@@ -8,9 +8,7 @@
 
 ## 体验 Demo
 
-- [H5](https://uniapp-h5.easemob.com/)；
-- [Android](https://www.pgyer.com/unggU6xu)；
-- [iOS](https://testflight.apple.com/join/sKxYtFDv)；
+Demo 支持 H5、Android 和 iOS，在线体验、界面预览和本地运行方式见 [体验 Uniapp Demo](demo_uniapp.html)。
 
 ## UIKit 基本项目结构
 
