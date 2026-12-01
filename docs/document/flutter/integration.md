@@ -2,6 +2,8 @@
 
 本文介绍如何将环信即时通讯 IM SDK 集成到你的 Flutter 项目中。
 
+SDK 通过 pub.dev 发布（如 `5.1.0`），支持 Android/iOS 平台。
+
 ## 开发环境要求
 
 ```yaml
@@ -10,41 +12,22 @@ environment:
   flutter: '>=3.3.0'
 ```
 
-### 使用命令创建项目
+使用命令创建项目：
 
-```dart
+```shell
 flutter create quick_start
 ```
 
-### 设置 Android
+## 平台要求
 
-1. 打开文件 `quick_start/android/app/build.gradle` 在文件最后添加：
+| 平台 | 最低要求 | 原生 SDK |
+|---|---|---|
+| Android | minSdk 21 | HyphenateChat（随插件自动引入） |
+| iOS | iOS 13.0 | HyphenateChat（CocoaPods 或 SPM 自动引入，无需额外操作） |
 
-```dart
-android {
-    defaultConfig {
-        minSdkVersion 21
-    }
-}
-```
+Android 所需权限与 iOS 原生依赖均由插件自动合并/引入，无需手动配置。
 
-2. 打开文件 `quick_start/android/app/src/main/AndroidManifest.xml`，在 `<manifest>` 节点下、`<application>` 节点外添加以下权限：
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-<uses-permission android:name="android.permission.WAKE_LOCK" />
-```
-
-### 设置 iOS
-
-iOS 需要 iOS 13.0 以上版本。
-
-使用 Xcode 打开 `quick_start/ios/Runner.xcodeproj`，依次选择 **TARGETS > General > Deployment Info**，将 iOS 部署版本设置为 **13.0**。
-
-iOS 支持 CocoaPods 和 Swift Package Manager 两种集成方式，可根据 Flutter 项目的配置选择，无需额外操作。
-
-### 添加依赖
+## 集成方式一：pub.dev 版本号
 
 ```shell
 cd quick_start
@@ -52,32 +35,19 @@ flutter pub add im_flutter_sdk
 flutter pub get
 ```
 
-#### 鸿蒙平台支持
+Android / iOS 的实现包由主包自动引入，无需手动添加。
 
-Flutter SDK 的鸿蒙（HarmonyOS）版本在 [im_flutter_sdk](https://github.com/easemob/im_flutter_sdk) 仓库的 `ohos` 分支中独立维护。由于鸿蒙版 Flutter 与官方 Flutter 存在兼容性差异，鸿蒙版本目前与 Android/iOS 的 `5.x` 主线分别维护和发布：
+## 集成方式二：Git tag
 
-- **Android/iOS**：使用 pub.dev 发布的版本，通过 `flutter pub add im_flutter_sdk` 添加依赖。
-- **鸿蒙**：通过 Git tag 引入 `ohos` 分支发布的版本。版本号跟随鸿蒙原生 SDK `@easemob/chatsdk`，采用 `X.Y.Z-ohos` 格式，例如 `1.16.0-ohos`。
+也可以通过 GitHub tag 依赖（以仓库实际发布的 tag 为准）。在项目 `pubspec.yaml` 中添加：
 
-在鸿蒙平台集成 SDK，请完成以下配置：
+```yaml
+dependencies:
+  im_flutter_sdk:
+    git:
+      url: "https://github.com/easemob/im_flutter_sdk.git"
+      ref: 5.1.0
+      path: im_flutter_sdk
+```
 
-1. 安装支持鸿蒙的 Flutter，详见 [鸿蒙 Flutter 文档](https://gitee.com/harmonycommando_flutter/flutter)。设备系统需为 HarmonyOS 5.0.0（API 12）或以上版本。
-
-2. 在项目的 `pubspec.yaml` 中通过 Git tag 添加依赖。以下以 `1.16.0-ohos` 为例，请以仓库实际发布的 tag 为准：
-
-   ```yaml
-   dependencies:
-     im_flutter_sdk:
-       git:
-         url: https://github.com/easemob/im_flutter_sdk.git
-         ref: 1.16.0-ohos
-         path: im_flutter_sdk
-   ```
-
-   主包会自动引入对应版本的鸿蒙实现包 `im_flutter_sdk_ohos` 和接口包 `im_flutter_sdk_interface`，无需手动添加。
-
-3. 使用鸿蒙版 Flutter 执行以下命令，获取依赖：
-
-   ```bash
-   flutter pub get
-   ```
+执行 `flutter pub get` 完成依赖安装。
