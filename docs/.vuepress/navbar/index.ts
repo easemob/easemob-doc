@@ -262,6 +262,15 @@ export const zhNavbar = navbar([
       ]
   },
   {
+    text: '解决方案',
+    children: [
+      {
+        text: '1v1 视频社交',
+        link: '/solution/1v1_video_solution/1v1_video_solution.html'
+      }
+    ]
+  },
+  {
     text: '社区文档',
     link: 'https://easemob-community-docs.easemob.com/'
   },

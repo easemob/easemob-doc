@@ -6,19 +6,35 @@ containerClass: product-dynamics-page
 
 ## 2026-11
 
-#### 推送角标设置
+#### UIKit
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| 新增 Uniapp X UIKit（蒸汽模式） | 面向 uni-app x 蒸汽模式，提供会话列表、聊天、通讯录、好友与群组等页面和可组合的 UI 组件，支持 Android、iOS、HarmonyOS、H5 和微信小程序。由社区开发者维护，环信官方收录并推荐使用。 | 2026-11 | - [产品概述](/uikit/chatuikit/uniapp/uniappx_overview.html)<br/> - [快速开始](/uikit/chatuikit/uniapp/uniappx_quickstart.html) |
+
+#### 解决方案
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| 新增 1v1 视频社交解决方案 | 介绍如何结合环信 IM 与 RTC 构建一对一视频社交应用，覆盖匹配、私聊、呼叫、音视频通话及通话记录。提供 CallKit 和自建信令两种接入方式，以及示例代码和常见问题排查说明。 | 2026-11 | [1v1 视频社交解决方案](/solution/1v1_video_solution/1v1_video_solution.html) |
+
+#### 推送
+
+1. 推送角标设置
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
 | FCM 和 vivo 支持推送角标设置 | 离线推送和即时推送均支持设置 FCM、vivo 角标：FCM 可指定角标数量，vivo 可配置每次收到通知时角标加 1。角标显示效果取决于设备系统和桌面支持情况。 | 2026-11 | - 离线推送：[FCM](/document/android/push/push_fcm.html#设置角标)、[vivo](/document/android/push/push_vivo.html#设置角标)<br/> - 即时推送：[FCM](/value-added/push/push_notification_config.html#设置-fcm-角标)、[vivo](/value-added/push/push_notification_config.html#vivo-推送说明) |
 
-#### uni-app 推送支持 HarmonyOS 推送
+2. uni-app 推送支持 HarmonyOS 推送
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
 | uni-app 支持 HarmonyOS 离线推送 | `easemob-push` 0.2.0 及以上版本新增 HarmonyOS NEXT 的 Push Kit 支持。鸿蒙平台采用与 Android、iOS 平台一致的推送机制：由插件自动获取推送 Token，再通过 IM SDK 上传并绑定至环信账号。完成鸿蒙推送证书配置后，即可接收 IM 离线通知；同时支持通知授权和通知点击处理。 | 2026-11 | - [V5 uni-app 鸿蒙推送](/document/web/push/uniapp_push_harmony.html)<br/> - [V4 uni-app 鸿蒙推送](/v4/applet/push/uniapp_push_harmony.html) |
 
-#### 服务端 API
+#### 服务端
+
+1. 新增如下 RESTful API：
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
@@ -28,9 +44,7 @@ containerClass: product-dynamics-page
 目前，获取单聊和群聊历史消息 REST API 仅面向国内 2 区的应用开放。
 :::
 
-#### 环信 Server SDK 2.0 发版
-
-环信 Server SDK 2.0 的 v1.0.21 于 2026 年 11 月 18 日发版。
+2. 环信 Server SDK 2.0 的 v1.0.21 于 2026 年 11 月 18 日发版。
 
 本次版本新增以下功能：
 
@@ -45,13 +59,15 @@ Agora Realm 初始化所需的配置及对应方法如下：
 | 选择 Agora Realm     | 调用 [Builder.setRealm](https://easemob.github.io/easemob-im-server-sdk/com/easemob/im/ApiClient.Builder.html#setRealm(com.easemob.im.ApiClient.Realm))，传入 [AGORA_REALM](https://easemob.github.io/easemob-im-server-sdk/com/easemob/im/ApiClient.Realm.html#AGORA_REALM)。 |
 | 配置 Agora 凭证      | 调用 [setAppId](https://easemob.github.io/easemob-im-server-sdk/com/easemob/im/ApiClient.Builder.html#setAppId(java.lang.String)) 和 [setAppCert](https://easemob.github.io/easemob-im-server-sdk/com/easemob/im/ApiClient.Builder.html#setAppCert(java.lang.String))，设置 App ID 和 App Certificate。 |
 
-#### 环信 Android SDK v5.2.1 / iOS SDK v5.2.0 发版
+#### 客户端 SDK 发版
+
+1. 环信 Android SDK v5.2.1 / iOS SDK v5.2.0 发版
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
 | Android SDK 5.2.1 / iOS SDK 5.2.0 开发版发布 | - 支持复合消息，可组合多种消息内容，满足图文混排、多图等展示需求。<br/> - 支持查询已断开、连接中和已连接三种连接状态。<br/> - 支持配置断线通知宽限期，减少短暂网络波动引起的断线提示。<br/> - Android 支持 [配置后台消息接收策略](/document/android/push/push_overview.html#配置后台消息接收策略) 和 [查询推送通道有效性](/document/android/push/push_overview.html#确认推送通道有效)。<br/> - 优化流式消息扩展字段更新，随最新分片或完整消息覆盖本地旧值。 | 2026-11-5 | - [Android SDK 5.2.1 更新日志](/document/android/releasenote.html#v5-2-1-dev-2026-11-5)<br/> - [iOS SDK 5.2.0 更新日志](/document/ios/releasenote.html#v5-2-0-dev-2026-11-5) |
 
-#### 环信 Web SDK v5.2.0 发版
+2. 环信 Web SDK v5.2.0 发版
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |

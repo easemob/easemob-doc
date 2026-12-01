@@ -112,6 +112,14 @@ const withCurrentPage = (
 const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   const current = makeCurrentItem()
 
+  if (path === '/solution/1v1_video_solution/1v1_video_solution') {
+    return [
+      home,
+      { title: '解决方案' },
+      { ...current, title: '1v1 视频社交解决方案' },
+    ]
+  }
+
   if (path === '/product/') {
     return [home, { title: '产品简介', path: '/product/' }]
   }
