@@ -28,7 +28,9 @@
 
 - **语音优先**：无需开启摄像头的语音通话；弱网、夜间或摄像头不可用时降级为纯语音。
 
-> 本文以**「陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规」**为主线设计，其他变体可按第 4、5 章模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
+:::tip
+本文以 **「陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规」** 为主线设计，其他变体可按第 4、5 章模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
+:::
 
 ### 场景拆解：异步私聊与实时通话
 
@@ -60,7 +62,9 @@
 | 关系与安全 | 拉黑、举报、冷却、封禁要闭环 | 黑名单、举报入口、审核回调处置 | 第 4/5 章所选端第 3 步 / 6.2 |
 | 离线召回 | App 没开也能收到消息与来电 | 离线推送、即时推送、通知点击路由 | 第 4/5 章所选端第 3 步 / 6.5 |
 
-> **接入顺序：**先实现私聊与视频通话两条主路径（对应所选端第 3、4 步），再接入语音通话与翻译，最后完善安全与召回能力。矩阵中的功能可以按行分别验收。
+:::tip
+**接入顺序：** 先实现私聊与视频通话两条主路径（对应所选端第 3、4 步），再接入语音通话与翻译，最后完善安全与召回能力。矩阵中的功能可以按行分别验收。
+:::
 
 ## 概览
 
@@ -108,7 +112,9 @@
 
 - **自建信令路线（技术栈超出三端 / 深度定制）**：A 调业务接口 → 服务端生成 `callId`、频道名与 RTC Token 并落库 → 信令经 IM 自定义消息送达 B → 双方用服务端下发的参数加入同一频道 → 挂断按 `call_end` 对齐并结束处理。
 
-> **选型建议：**Android、iOS、Web 全端使用 CallKit 时，邀请、来电页、状态机和频道管理由组件处理，服务端负责 IM User Token 签发、通话记录与风控；RTC 凭证由 CallKit 内部获取，无需额外的 RTC Token 接口。技术栈包含 HarmonyOS 等其他端，或需要完全自定义呼叫流程时，使用第 5 章的自建信令方案。
+:::tip
+**选型建议：** Android、iOS、Web 全端使用 CallKit 时，邀请、来电页、状态机和频道管理由组件处理，服务端负责 IM User Token 签发、通话记录与风控；RTC 凭证由 CallKit 内部获取，无需额外的 RTC Token 接口。技术栈包含 HarmonyOS 等其他端，或需要完全自定义呼叫流程时，使用第 5 章的自建信令方案。
+:::
 
 ### 能力清单
 
@@ -141,7 +147,9 @@
 | 定制空间 | 铃声、超时、头像昵称、encoderConfig 分辨率、资源图 | 由业务侧实现 |
 | 适用条件 | 仅接入 Android / iOS / Web，且使用组件提供的呼叫流程 | 接入 HarmonyOS 等其他平台，或需要自行定义呼叫流程 |
 
-> **建议的策略：**只做 Android / iOS / Web 三端，全端用 CallKit，减少信令与通话状态机的开发工作量；技术栈只要超出这三端（鸿蒙、小程序、自研容器、需复用既有通话框架等），**全端改用第 5 章自建信令**，各端应使用同一条信令路线。通话标识按接入路线分别管理：CallKit 路线的 `callId` 由组件在结束回调里给出，自建信令路线的 `callId` 与频道名由业务服务端生成；中途切换路线时，历史记录里的旧标识单独保留，**应分别保存，不合并为同一标识**。
+:::tip
+**建议的策略：** 只做 Android / iOS / Web 三端，全端用 CallKit，减少信令与通话状态机的开发工作量；技术栈只要超出这三端（鸿蒙、小程序、自研容器、需复用既有通话框架等），**全端改用第 5 章自建信令**，各端应使用同一条信令路线。通话标识按接入路线分别管理：CallKit 路线的 `callId` 由组件在结束回调里给出，自建信令路线的 `callId` 与频道名由业务服务端生成；中途切换路线时，历史记录里的旧标识单独保留，**应分别保存，不合并为同一标识**。
+:::
 
 ## 快速开始
 
@@ -159,7 +167,9 @@
 
 - 若需要离线来电：配置 APNs 证书 / 各厂商推送密钥，并上传 VoIP 证书（iOS）。
 
-> **凭证边界：**`Client Secret` 与 `App Token` 只能保存在服务端，绝不能下发到客户端；客户端只拿 **用户 ID + User Token**。
+:::tip
+**凭证边界：** `Client Secret` 与 `App Token` 只能保存在服务端，绝不能下发到客户端；客户端只拿 **用户 ID + User Token**。
+:::
 
 ### 获取凭证与最小服务端
 
@@ -373,7 +383,9 @@ const cred = await fetch("/api/im/token", {
 
 示例已通过 JDK 11 编译，并用本地 mock 服务验证了 App Token 缓存、User Token 解析与 401 重建逻辑；真实环境需替换 host 与凭证后做一次联调。
 
-> 获取 App Token 与 User Token 共用同一接口，调用频率上限为 **300 次/秒/App Key**。生产环境务必缓存，不要每次登录都重新申请。
+:::tip
+获取 App Token 与 User Token 共用同一接口，调用频率上限为 **300 次/秒/App Key**。生产环境务必缓存，不要每次登录都重新申请。
+:::
 
 ### 跑通第一条视频通话（Android）
 
@@ -431,7 +443,9 @@ CallKitClient.startSingleCall(CallType.SINGLE_VIDEO_CALL, "peer_user_id", ext)
 
 用另一台设备（或模拟器）以 `peer_user_id` 登录，即可看到来电页。iOS 只需把依赖换成 `EaseCallUIKit`、初始化换成 `CallKitManager.shared.setup(_:)`、呼叫换成 `CallKitManager.shared.call(with:type:)`（需要透传扩展信息时用 `call(with:type:extensionInfo:)`）。
 
-> **类名说明：**上例的 `ChatClient` / `ChatOptions` / `ChatCallback` 是 CallKit 提供的类型别名（`import com.hyphenate.callkit.utils.*`），分别等价于 IM SDK 的 `EMClient` / `EMOptions` / `EMCallBack`。只集成 IM、未引入 CallKit 的模块请直接使用后者；引进 CallKit 后两种写法都可以，但同一文件内不要混用。
+:::tip
+**类名说明：** 上例的 `ChatClient` / `ChatOptions` / `ChatCallback` 是 CallKit 提供的类型别名（`import com.hyphenate.callkit.utils.*`），分别等价于 IM SDK 的 `EMClient` / `EMOptions` / `EMCallBack`。只集成 IM、未引入 CallKit 的模块请直接使用后者；引进 CallKit 后两种写法都可以，但同一文件内不要混用。
+:::
 
 官方入口：[Android 快速开始](https://doc.easemob.com/callkit/android/quickstart.html)｜[Android 跑通示例项目](https://doc.easemob.com/callkit/android/sample_runthrough.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/ios/quickstart.html)｜[iOS 运行示例项目](https://doc.easemob.com/callkit/ios/sample_runthrough.html)。
 
@@ -458,7 +472,9 @@ const msg = WebIM.message.create({
 await conn.send(msg);
 ```
 
-> **验收三条：**对端能收到并落库；未读红点随会话已读清除；命中敏感词的消息被拦截或替换。三条都过，再进入通话联调。
+:::tip
+**验收三条：** 对端能收到并落库；未读红点随会话已读清除；命中敏感词的消息被拦截或替换。三条都过，再进入通话联调。
+:::
 
 官方入口：[Web 快速开始](https://doc.easemob.com/v4/web/quickstart.html)｜[Web 发送消息](https://doc.easemob.com/v4/web/message_send.html)｜[Web 会话已读回执](https://doc.easemob.com/v4/web/conversation_receipt.html)。
 
@@ -492,7 +508,9 @@ await conn.send(msg);
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -515,7 +533,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -530,7 +550,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -794,7 +816,9 @@ CallKitClient.callInfoProvider = MyCallInfoProvider()
 
 - 异常结束（强制杀进程、断网）以心跳缺失判定，超时 15–30s 结束处理，避免挂断状态未同步。
 
-> CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::tip
+CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::
 
 状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
 
@@ -838,7 +862,9 @@ override fun onRtcEngineCreated(engine: RtcEngine) {
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -861,7 +887,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -876,7 +904,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -1048,7 +1078,9 @@ extension MainViewController: CallServiceListener {
 CallKitManager.shared.addListener(self)
 ```
 
-> iOS 的 `remoteUserDidJoined / remoteUserDidLeft` 在官方「API 参考」中为 3 参数、在「集成」示例中带 `uid: UInt`，此处按集成示例书写；升级 SDK 时以 `CallServiceListener` 头文件签名为准。`CallInfo` 的字段清单同理。
+:::tip
+iOS 的 `remoteUserDidJoined / remoteUserDidLeft` 在官方「API 参考」中为 3 参数、在「集成」示例中带 `uid: UInt`，此处按集成示例书写；升级 SDK 时以 `CallServiceListener` 头文件签名为准。`CallInfo` 的字段清单同理。
+:::
 
 ```swift
 CallKitManager.shared.call(with: peerId, type: .singleVideo)
@@ -1093,7 +1125,9 @@ CallKitManager.shared.call(with: peerId, type: .singleVideo)
 
 - 异常结束（强制杀进程、断网）以心跳缺失判定，超时 15–30s 结束处理，避免挂断状态未同步。
 
-> CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::tip
+CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::
 
 状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
 
@@ -1129,7 +1163,9 @@ CallKitManager.shared.call(with: peerId, type: .singleVideo)
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -1152,7 +1188,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -1167,7 +1205,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -1395,7 +1435,9 @@ useEffect(() => () => callKitRef.current?.exitCall(), []);
 
 - 异常结束（强制杀进程、断网）以心跳缺失判定，超时 15–30s 结束处理，避免挂断状态未同步。
 
-> CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::tip
+CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
+:::
 
 状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
 
@@ -1439,7 +1481,9 @@ useEffect(() => () => callKitRef.current?.exitCall(), []);
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -1462,7 +1506,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -1477,7 +1523,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -1517,7 +1565,9 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | `POST /call/{callId}/heartbeat` | 客户端每 15s 上报存活 | `ttl` |
 | `POST /call/{callId}/end` | 释放忙碌锁、写通话记录 | — |
 
-> 频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::tip
+频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::
 
 `/call/*` 属于业务接口，不占 IM 配额；需在业务网关单独限流。
 
@@ -1836,7 +1886,9 @@ if (endOnce.add(callId)) {
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -1859,7 +1911,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -1874,7 +1928,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -1914,7 +1970,9 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | `POST /call/{callId}/heartbeat` | 客户端每 15s 上报存活 | `ttl` |
 | `POST /call/{callId}/end` | 释放忙碌锁、写通话记录 | — |
 
-> 频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::tip
+频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::
 
 `/call/*` 属于业务接口，不占 IM 配额；需在业务网关单独限流。
 
@@ -2220,7 +2278,9 @@ saveCallRecord(callId: callId, reason: reason, duration: connectedSeconds)
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -2243,7 +2303,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -2258,7 +2320,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -2298,7 +2362,9 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | `POST /call/{callId}/heartbeat` | 客户端每 15s 上报存活 | `ttl` |
 | `POST /call/{callId}/end` | 释放忙碌锁、写通话记录 | — |
 
-> 频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::tip
+频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::
 
 `/call/*` 属于业务接口，不占 IM 配额；需在业务网关单独限流。
 
@@ -2595,7 +2661,9 @@ if (!endedCallIds.has(callId)) {
 
 在[环信控制台创建应用](https://doc.easemob.com/product/console/app_create.html)后，获取 App Key、Client ID 与 Client Secret。
 
-> **官方文档：**[User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::tip
+**官方文档：** [User Token 鉴权（含动态 Token）](https://doc.easemob.com/document/server-side/easemob_user_token.html)｜[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[授权注册用户](https://doc.easemob.com/document/server-side/account_register_authorized_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)。
+:::
 
 ##### 用户体系设计
 
@@ -2618,7 +2686,9 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/users' \
   }]'
 ```
 
-> 用户注册、账户管理、离线推送相关接口**合计**调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::tip
+用户注册、账户管理、离线推送相关接口 **合计** 调用上限为 **100 次/秒/App Key**；批量注册建议在业务低峰异步执行。
+:::
 
 ##### 登录链路
 
@@ -2633,7 +2703,9 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
-> 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::tip
+拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
+:::
 
 所有接口以 `Authorization: Bearer {App Token}` 鉴权，路径前缀统一为 `https://{host}/{org_name}/{app_name}`。
 
@@ -2673,7 +2745,9 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | `POST /call/{callId}/heartbeat` | 客户端每 15s 上报存活 | `ttl` |
 | `POST /call/{callId}/end` | 释放忙碌锁、写通话记录 | — |
 
-> 频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::tip
+频道名、`uid`、RTC Token 一律由服务端生成并落库；客户端自造会导致对账、留证、封禁都无法追溯。
+:::
 
 `/call/*` 属于业务接口，不占 IM 配额；需在业务网关单独限流。
 
@@ -2954,7 +3028,9 @@ if (!endedCallIds.has(callId)) {
 | 语音转文字 | 控制台 → 增值服务 | 1 行 SDK 调用 | 点击语音消息「转文字」 | 可选（体验项） |
 | 即时推送 | 控制台 → 增值服务 | 1 次 REST 调用 | 召回、活动、系统公告 | 可选（运营需要） |
 
-> **排期建议：**审核在提审前 1 天开通并跑通回调即可；翻译与转文字放到体验优化阶段，先用试用额度验证效果，再决定是否长期开通。审核、翻译与转文字都不占客户端主流程的开发工时。即时推送是由服务端调用，联调 0.5 人日即可。
+:::tip
+**排期建议：** 审核在提审前 1 天开通并跑通回调即可；翻译与转文字放到体验优化阶段，先用试用额度验证效果，再决定是否长期开通。审核、翻译与转文字都不占客户端主流程的开发工时。即时推送是由服务端调用，联调 0.5 人日即可。
+:::
 
 ### 6.2 内容审核（合规必开）
 
@@ -2981,7 +3057,9 @@ if (!endedCallIds.has(callId)) {
 | 音频 | 涉政、违禁、暴恐、色情、辱骂、广告、娇喘 | 语音留言必审；通话内音频建议叠加实时审核能力 |
 | 视频 | 涉政、违禁、暴恐、色情、辱骂、广告、LOGO 水印 | 短视频/录制回放审核 |
 
-> **注意能力边界：**内容审核针对**消息**（文本/图片/音频/视频文件）。1V1 通话中的**实时画面**不在消息审核范围内，如需通话内容留证与审核，需另行接入 RTC 侧的音视频处理/录制能力并做送审，二者是两套链路。
+:::tip
+**注意能力边界：** 内容审核针对 **消息**（文本/图片/音频/视频文件）。1V1 通话中的 **实时画面** 不在消息审核范围内，如需通话内容留证与审核，需另行接入 RTC 侧的音视频处理/录制能力并做送审，二者是两套链路。
+:::
 
 #### 6.2.3 审核结果回调处理
 
@@ -3017,7 +3095,9 @@ if (!endedCallIds.has(callId)) {
 
 语音转文字功能可将语音消息转换为文本，便于在不方便播放音频的场景中查看消息内容。推荐使用标准 **MP3** 格式语音消息以获得更稳定的识别效果。官方文档：[语音转文字](https://doc.easemob.com/value-added/stt/)｜[Android 集成](https://doc.easemob.com/value-added/stt/voice_to_text_android.html)｜[iOS 集成](https://doc.easemob.com/value-added/stt/voice_to_text_ios.html)｜[Web 集成](https://doc.easemob.com/value-added/stt/voice_to_text_web.html)｜[HarmonyOS 集成](https://doc.easemob.com/value-added/stt/voice_to_text_harmonyos.html)｜[计费说明](https://doc.easemob.com/value-added/stt/speech_to_text_billing.html)。
 
-> **版本门槛：**Android / iOS / Web 需 IM SDK **4.21.0 及以上**（HarmonyOS chatsdk **1.13.0 及以上**）。Android 上 IM SDK 与 CallKit 版本需配套，例如用 4.21.0 的 `voiceMessageToText`，就把 `hyphenate-chat` 与 `chat-call-kit` 一起升到 4.21.0。
+:::tip
+**版本门槛：** Android / iOS / Web 需 IM SDK **4.21.0 及以上**（HarmonyOS chatsdk **1.13.0 及以上**）。Android 上 IM SDK 与 CallKit 版本需配套，例如用 4.21.0 的 `voiceMessageToText`，就把 `hyphenate-chat` 与 `chat-call-kit` 一起升到 4.21.0。
+:::
 
 ```kotlin
 EMClient.getInstance().chatManager().voiceMessageToText(message, object : EMValueCallBack<String> {
@@ -3062,7 +3142,9 @@ try {
 | 按标签推送 | 按兴趣标签/城市定向触达 | 标签任务接口 |
 | 全量推送 | 版本更新、规则变更公告 | 全量任务接口 |
 
-> 即时推送不承担来电唤醒：被叫离线时的来电提醒仍由第 4/5 章各端第 3 步的离线推送完成。两条通话路线都可以用它发送未接来电提醒、审核结果与召回，但不要把它当离线推送用。
+:::tip
+即时推送不承担来电唤醒：被叫离线时的来电提醒仍由第 4/5 章各端第 3 步的离线推送完成。两条通话路线都可以用它发送未接来电提醒、审核结果与召回，但不要把它当离线推送用。
+:::
 
 #### 6.5.1 推送通知配置要点
 
@@ -3077,7 +3159,9 @@ try {
 }
 ```
 
-> 全量推送与标签推送会创建推送任务：同一统计周期（5 分钟）内并发运行数上限 **3 个**，超出报错；需要更高并发联系商务。
+:::tip
+全量推送与标签推送会创建推送任务：同一统计周期（5 分钟）内并发运行数上限 **3 个**，超出报错；需要更高并发联系商务。
+:::
 
 `ext` 用来决定点击后的路由：做来电补提醒时带 `callId`，客户端点击后校验该通话是否仍然有效，避免「点开已过期来电」；活动、召回类用 `scene` / `campaignId` 等字段跳转对应页面。需要跳转指定页面时，用 `config.clickAction` 配置点击动作。
 
@@ -3108,7 +3192,9 @@ try {
 | POST /token | 服务端 | App Token 与 User Token |
 | GET /users/{username}/status | 服务端 | 查询在线状态，返回 data.<用户ID> |
 
-> 方法签名以项目锁定的 SDK 版本和对应官方文档为准。升级 SDK 前请核对 CallKit 依赖的 IM 版本范围（CallKit 基于 IM 4.16.0 及以上）。另：官方 CallKit API 参考只列出方法与回调签名，`CallInfo`、`CallError` 的字段清单未公开列出，字段名请对照 SDK 类型定义使用。
+:::tip
+方法签名以项目锁定的 SDK 版本和对应官方文档为准。升级 SDK 前请核对 CallKit 依赖的 IM 版本范围（CallKit 基于 IM 4.16.0 及以上）。另：官方 CallKit API 参考只列出方法与回调签名，`CallInfo`、`CallError` 的字段清单未公开列出，字段名请对照 SDK 类型定义使用。
+:::
 
 ### 通话结束原因（CallEndReason）
 
@@ -3125,7 +3211,9 @@ try {
 | CallEndReasonHandleOnOtherDevice | handleOnOtherDevice | 在其他设备接听 | 本端退出，通话继续；多端一致性处理 |
 | CallEndReasonRemoteDrop | remoteDrop（iOS）/ abnormalEnd（Web） | 通话中断 / 异常结束 | 按已通话时长记录，标记异常 |
 
-> iOS 使用 Swift 枚举 case 时去掉 `CallEndReason` 前缀（如 `.hangup`、`.remoteDrop`）；Web 使用 `HANGUP_REASON` 枚举字符串。`abnormalEnd` 仅 Web 存在，iOS 对应值为 `.remoteDrop`。
+:::tip
+iOS 使用 Swift 枚举 case 时去掉 `CallEndReason` 前缀（如 `.hangup`、`.remoteDrop`）；Web 使用 `HANGUP_REASON` 枚举字符串。`abnormalEnd` 仅 Web 存在，iOS 对应值为 `.remoteDrop`。
+:::
 
 ### 限制与配额
 
