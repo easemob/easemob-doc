@@ -2,7 +2,7 @@
 
 `room uikit sdk` 的组件中包含各种属性，你可以根据需求进行设置。
 
-除了[主题组件](#roomuikit_theme.html)，`room uikit sdk` 主要包括如下组件：
+除了[主题组件](roomuikit_theme.html)，`room uikit sdk` 主要包括如下组件：
 
 | 组件名称        | 组件介绍          | 
 | --------------- | ---------------------------- | 

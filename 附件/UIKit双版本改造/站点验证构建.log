@@ -1,0 +1,130 @@
+- Initializing and preparing data
+√ Initializing and preparing data - done in 24.82s
+- Compiling with vite
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+warnings when minifying css:
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:2768:0:
+      2768 │ &[data-v-432d8ea4]::after {
+           ╵ ^
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:2776:0:
+      2776 │ &[data-v-432d8ea4]:hover {
+           ╵ ^
+
+
+▲ [WARNING] Expected identifier but found "." [css-syntax-error]
+
+    <stdin>:2777:0:
+      2777 │ .account-trigger[data-v-432d8ea4] {
+           ╵ ^
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:2827:0:
+      2827 │ &[data-v-432d8ea4]:hover {
+           ╵ ^
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:2883:0:
+      2883 │ &[data-v-432d8ea4]:hover {
+           ╵ ^
+
+
+▲ [WARNING] Expected identifier but found "." [css-syntax-error]
+
+    <stdin>:3746:0:
+      3746 │ .sidebar-title {
+           ╵ ^
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:4385:0:
+      4385 │ &[data-v-7a02a7fb]:last-child {
+           ╵ ^
+
+
+▲ [WARNING] Expected ":" but found "[" [css-syntax-error]
+
+    <stdin>:4463:3:
+      4463 │ img[data-v-c01ed2fe] {
+           │    ^
+           ╵    :
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:4483:0:
+      4483 │ &[data-v-c01ed2fe]:hover {
+           ╵ ^
+
+
+▲ [WARNING] CSS nesting syntax is not supported in the configured target environment ("chrome87", "edge88", "es2020", "firefox78", "safari14") [invalid-@nest]
+
+    <stdin>:4517:0:
+      4517 │ &.fun[data-v-22db09a9] {
+           ╵ ^
+
+
+▲ [WARNING] Expected identifier but found "." [css-syntax-error]
+
+    <stdin>:8684:0:
+      8684 │ .step-text[data-v-582ea43f] {
+           ╵ ^
+
+
+
+(!) Some chunks are larger than 1024 kBs after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+√ Compiling with vite - done in 197.56s
+- Rendering 2033 pages
+/document/ is missing sidebar config.
+/solution/1v1_video_solution/1v1_video_solution.html is missing sidebar config.
+/agora_chat/1.4.0/app_key_replacement/app_key_replacement.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_android.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_flutter.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_ios.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_react_native.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_unity.html is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/agora_chat_1.4.0_web.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_android_1.4.0.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_flutter_1.4.0.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_ios_1.4.0.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_react_native_1.4.0.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_unity_windows_1.4.0.html is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/releasenote_web_1.4.0.html is missing sidebar config.
+/agora_chat/offline_push/flutter/Integrate_offline_push_flutter.html is missing sidebar config.
+/agora_chat/offline_push/flutter/Integrate_offline_push_flutter_fcm_for_apns.html is missing sidebar config.
+/404.html is missing sidebar config.
+/breadcrumb/ is missing sidebar config.
+/form/ is missing sidebar config.
+/solution/1v1_video_solution/ is missing sidebar config.
+/solution/ is missing sidebar config.
+/v4/ is missing sidebar config.
+/agora_chat/1.4.0/app_key_replacement/ is missing sidebar config.
+/agora_chat/1.4.0/ is missing sidebar config.
+/agora_chat/ is missing sidebar config.
+/agora_chat/1.4.0/integration_doc/ is missing sidebar config.
+/agora_chat/1.4.0/releasenotes/ is missing sidebar config.
+/agora_chat/offline_push/flutter/ is missing sidebar config.
+/agora_chat/offline_push/ is missing sidebar config.
+√ Rendering 2033 pages - done in 800.48s
+- Generating robots.txt
+vuepress-plugin-seo2:  √ Generating robots.txt
+- Generating sitemap to /sitemap.xml
+vuepress-plugin-sitemap2:  √ Generating sitemap to /sitemap.xml
+- Appended sitemap path to robots.txt
+vuepress-plugin-sitemap2:  √ Appended sitemap path to robots.txt
+success VuePress build completed in 1027.15s!

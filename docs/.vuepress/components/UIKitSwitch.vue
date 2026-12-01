@@ -3,6 +3,7 @@ import { ref, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getLandingSidebarRoot } from './breadcrumbSidebarContext'
 import { MENU_PAGE } from './sidebarBreadcrumb'
+import { availableChatUIKitVersion, chatUIKitRoot, hasChatUIKitV5, parseChatUIKitPath, type ChatUIKitVersion } from '../uikitVersions'
 
 const PLATFORM_ICON_MAP = {
   android: {
@@ -51,7 +52,7 @@ const PLATFORM_ICON_MAP = {
   },
 };
 
-const options = [
+const platformGroups = [
   {
     label: "平台",
     options: [
@@ -94,6 +95,12 @@ const options = [
 
 const platform = ref("android");
 const kitType = ref("chatuikit");
+const version = ref<ChatUIKitVersion>('v5');
+const versionLabel = computed(() => version.value === 'v5' ? '5.x' : '4.x');
+const canSwitchVersion = computed(() => kitType.value === 'chatuikit' && hasChatUIKitV5(platform.value));
+const options = computed(() => kitType.value === 'chatroomuikit'
+  ? platformGroups.map(group => ({ ...group, options: group.options.filter(item => !['harmonyos', 'uniapp'].includes(item.value)) }))
+  : platformGroups);
 const platformIcon = computed(
   () => PLATFORM_ICON_MAP[platform.value]?.icon
 );
@@ -107,58 +114,60 @@ const getCurrentPath = () =>
 watch(
   () => route.fullPath,
   () => {
-    const currentPath = getCurrentPath()
-    if (currentPath.indexOf("/uikit/") == 0) {
-      const splitRoute = currentPath.split("/");
-      kitType.value = splitRoute[2];
-      platform.value = splitRoute[3];
+    const currentPath = getCurrentPath();
+    const chat = parseChatUIKitPath(currentPath);
+    if (chat) {
+      kitType.value = 'chatuikit';
+      platform.value = chat.platform;
+      version.value = chat.version;
+      return;
+    }
+    const room = currentPath.match(/^\/uikit\/chatroomuikit\/([^/]+)\//);
+    if (room) {
+      kitType.value = 'chatroomuikit';
+      platform.value = room[1];
     }
   },
   { immediate: true }
 );
 
-// 切换平台，如果有相同路径的route就直接跳转
-const onChange = (platform) => {
-  // Web has two frameworks; returning from another platform starts with Vue.
-  if (kitType.value === 'chatuikit' && platform === 'web') {
-    router.push('/uikit/chatuikit/web/vue_overview.html');
+const getRoutePaths = (routes: typeof router.options.routes, parentPath = ''): string[] =>
+  routes.flatMap(item => {
+    const path = item.path.startsWith('/') ? item.path : `${parentPath}/${item.path}`;
+    return [path, ...(item.children ? getRoutePaths(item.children, path) : [])];
+  });
+const normalizePath = (path: string): string => path.replace(/\.html$/, '').replace(/\/$/, '');
+
+// Keep the current article when it exists on the selected platform.
+const onChange = (nextPlatform: string): void => {
+  const routes = new Set(getRoutePaths(router.options.routes).map(normalizePath));
+  if (kitType.value === 'chatroomuikit') {
+    const root = `/uikit/chatroomuikit/${nextPlatform}/`;
+    const current = getCurrentPath().replace(/^\/uikit\/chatroomuikit\/[^/]+\//, root);
+    router.push(routes.has(normalizePath(current)) ? current : `${root}roomuikit_overview.html`);
     return;
   }
+  const targetVersion = availableChatUIKitVersion(version.value, nextPlatform);
+  const root = chatUIKitRoot(targetVersion, nextPlatform);
+  const current = getCurrentPath().replace(/^\/uikit\/chatuikit\/v[45]\/[^/]+\//, root);
+  const candidates = nextPlatform === 'web'
+    ? [`${root}vue_overview.html`, `${root}beginner_guide.html`]
+    : [current, `${root}beginner_guide.html`, `${root}chatuikit_overview.html`, root];
+  const target = candidates.find(candidate => candidate.startsWith(root) && routes.has(normalizePath(candidate)));
+  router.push(target ?? `${root}beginner_guide.html`);
+};
 
-  const nextPlatformDocRouters = router.options.routes
-    .filter(
-      (item) =>
-        item.hasOwnProperty("name") &&
-        item?.path.indexOf(`/uikit/${kitType.value}/${platform}`) == 0
-    )
-    .map((item) => item.path);
-
-  const currentPath = getCurrentPath()
-  let newPath = currentPath.split("/");
-  newPath[3] = platform;
-  const nextPathPath = newPath.join("/");
-
-  if (nextPlatformDocRouters.indexOf(nextPathPath) > -1) {
-    router.push(nextPathPath);
-  } else {
-    if (kitType.value == "chatuikit") {
-      const fallbackPath =
-        platform === "uniapp"
-          ? "/uikit/chatuikit/uniapp/beginner_guide.html"
-          : `/uikit/${kitType.value}/${platform}/chatuikit_overview.html`;
-      router.push(fallbackPath);
-    }
-    if (kitType.value == "chatroomuikit") {
-      router.push(
-        `/uikit/${kitType.value}/${platform}/roomuikit_overview.html`
-      );
-    }
-  }
+// Match SDK version switching: enter the selected platform's start page.
+const onVersionChange = (nextVersion: ChatUIKitVersion): void => {
+  if (nextVersion !== 'v4' && nextVersion !== 'v5') return;
+  const targetVersion = availableChatUIKitVersion(nextVersion, platform.value);
+  router.push(`${chatUIKitRoot(targetVersion, platform.value)}beginner_guide.html`);
 };
 </script>
 
 <template>
-  <el-select v-model="platform" @change="onChange" placeholder="请选择" placement="bottom-end" popper-class="platform-select-dropdown">
+  <div class="platform-version-switch">
+  <el-select class="platform-select" v-model="platform" @change="onChange" placeholder="请选择" placement="bottom-end" popper-class="platform-select-dropdown">
     <template #prefix>
       <img width="20" height="20" :src="platformIcon" />
     </template>
@@ -192,6 +201,21 @@ const onChange = (platform) => {
       </el-option>
     </el-option-group>
   </el-select>
+  <el-dropdown v-if="canSwitchVersion" class="version-dropdown" trigger="click" popper-class="version-dropdown-menu" @command="onVersionChange">
+    <button type="button" class="version-trigger">
+      <span>{{ versionLabel }}</span>
+      <i class="version-trigger-arrow" aria-hidden="true" />
+    </button>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item v-for="item in ['v5', 'v4']" :key="item" :command="item" :class="{ 'is-active-version': item === version }">
+          {{ item === 'v5' ? '5.x' : '4.x' }}
+        </el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
+  <span v-else-if="kitType === 'chatuikit'" class="version-fixed">{{ versionLabel }}</span>
+  </div>
 </template>
 
 <style lang="scss" scope>

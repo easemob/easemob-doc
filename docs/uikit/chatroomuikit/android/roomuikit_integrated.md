@@ -67,5 +67,5 @@ dependencies {
 ```
 
 ## 跑通项目
-详见 [快速开始](roomuikit_quickstart.md#跑通项目)。
+详见 [快速开始](roomuikit_quickstart.html#跑通项目)。
 

@@ -109,7 +109,7 @@ Column() {
 
 暂不支持通过 `ChatView` 参数直接设置头像和昵称的显示和隐藏。你可以通过自定义消息布局实现，详见 [聊天页面高级设置](chatuikit_custom_chat_advanced.html#自定义消息布局)。
 
-关于使用自己的头像和昵称，可以通过 `UserProfileProvider` 提供用户信息，详见 [用户自定义信息文档中的介绍](chatuikit_userinfo.html#用户信息或者群组信息提供)。
+关于使用自己的头像和昵称，可以通过 `UserProfileProvider` 提供用户信息，详见 [用户自定义信息文档中的介绍](chatuikit_userinfo.html#用户信息或群组信息提供)。
 
 <ImageGallery>
   <ImageItem src="/images/uikit/chatuikit/ios/bubble_hiddenable.png" title="显示头像" />
@@ -290,7 +290,7 @@ ChatView({
 | 名片 (`KitConstants.EXTEND_ACTION_USER`)          | 跳转到好友选择页面（需传入 `pathStack`）。   |
 
 :::tip
-如需增删改扩展菜单项，详见 [自定义消息扩展菜单](chatuikit_custom_chat_inputmenu.html#自定义扩展菜单项)。
+如需增删改扩展菜单项，详见 [自定义消息扩展菜单](chatuikit_custom_chat_inputmenu.html#设置消息扩展菜单)。
 :::
 
 ## 设置消息发送回调
@@ -340,4 +340,4 @@ ChatView({
 ## 其他设置
 
 - **自定义 ViewModel**：实现复杂的消息加载、排序逻辑等，详见 [消息列表高级设置](chatuikit_custom_chat_advanced.html#自定义-viewmodel)。
-- **自定义对话框**：修改媒体选择、消息编辑等对话框样式，详见 [消息列表高级设置](chatuikit_custom_chat_advanced.html#对话框自定义)。
+- **自定义对话框**：修改媒体选择、消息编辑等对话框样式，详见 [消息列表高级设置](chatuikit_custom_chat_advanced.html#自定义对话框)。

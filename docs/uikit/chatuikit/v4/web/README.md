@@ -1,7 +1,6 @@
 ---
-title: Web
+{
+    pageUri: "/uikit/chatuikit/v5/web/",
+    title: "Web"
+}
 ---
-
-# Web
-
-<SidebarOverviewPage />

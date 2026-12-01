@@ -11,37 +11,37 @@ export const zhNavbar = navbar([
           {
             text: 'Android',
             icon: '/icon-Android.svg',
-            link: '/uikit/chatuikit/android/beginner_guide.html'
+            link: '/uikit/chatuikit/v5/android/beginner_guide.html'
           },
           {
             text: 'iOS',
             icon: '/icon-iOS.svg',
-            link: '/uikit/chatuikit/ios/beginner_guide.html'
+            link: '/uikit/chatuikit/v4/ios/beginner_guide.html'
           },
           {
             text: 'Web',
             icon: '/icon-web.svg',
-            link: '/uikit/chatuikit/web/beginner_guide.html'
+            link: '/uikit/chatuikit/v5/web/beginner_guide.html'
           },
           {
             text: 'HarmonyOS',
             icon: '/icon-harmonyos.svg',
-            link: '/uikit/chatuikit/harmonyos/beginner_guide.html'
+            link: '/uikit/chatuikit/v4/harmonyos/beginner_guide.html'
           },
           {
             text: 'Uniapp',
             icon: '/icon-uni-app.svg',
-            link: '/uikit/chatuikit/uniapp/beginner_guide.html'
+            link: '/uikit/chatuikit/v5/uniapp/beginner_guide.html'
           },
           {
             text: 'React Native',
             icon: '/icon-ReactNative.svg',
-            link: '/uikit/chatuikit/react-native/beginner_guide.html'
+            link: '/uikit/chatuikit/v4/react-native/beginner_guide.html'
           },
           {
             text: 'Flutter',
             icon: '/icon-flutter.svg',
-            link: '/uikit/chatuikit/flutter/beginner_guide.html'
+            link: '/uikit/chatuikit/v4/flutter/beginner_guide.html'
           }
         ]
       },

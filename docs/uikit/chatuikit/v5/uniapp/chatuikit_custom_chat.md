@@ -33,7 +33,7 @@
 
 如果你不需要 UIKit 的某些功能，可以在 UIKit 初始化后，调用 `ChatUIKit.hideFeature` 方法隐藏。
 
-你可以在 `ChatUIKit/configType.ts` 文件查看所有可隐藏的功能，或参考 [可隐藏的功能列表](/uikit/chatuikit/uniapp/chatuikit_advantage.html#可隐藏的功能列表)。
+你可以在 `ChatUIKit/configType.ts` 文件查看所有可隐藏的功能，或参考 [可隐藏的功能列表](chatuikit_advantage.html#可隐藏的功能列表)。
 
 ### 隐藏消息操作功能
 

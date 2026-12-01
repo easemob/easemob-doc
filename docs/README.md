@@ -29,7 +29,7 @@ starter:
         link: /document/android/beginner_guide.html
         text: SDK
       - icon: /guide/uikit.svg
-        link: /uikit/chatuikit/android/beginner_guide.html
+        link: /uikit/chatuikit/v5/android/beginner_guide.html
         text: UIKit 
       - icon: /guide/callkit.svg
         link: /callkit/android/beginner_guide.html
@@ -41,7 +41,7 @@ starter:
         link: /document/android/easemob_mcp_server.html
         text: SDK
       - icon: /guide/uikit.svg
-        link: /uikit/chatuikit/android/easemob_mcp_server.html
+        link: /uikit/chatuikit/v5/android/easemob_mcp_server.html
         text: UIKit 
       - icon: /guide/callkit.svg
         link: /callkit/android/easemob_mcp_server.html
@@ -89,28 +89,28 @@ starter:
     desc: "选择合适的 UIKit 构建即时通讯应用，点击各客户端按钮了解单群聊 UIKit 主要功能介绍。"
     platform:
       - icon: /sdk/android.svg
-        link: /uikit/chatuikit/android/chatuikit_overview.html
+        link: /uikit/chatuikit/v5/android/chatuikit_overview.html
         text: Android
       - icon: /sdk/iOS.svg
-        link: /uikit/chatuikit/ios/chatuikit_overview.html
+        link: /uikit/chatuikit/v4/ios/chatuikit_overview.html
         text: iOS 
       - icon: /sdk/web.svg
-        link: /uikit/chatuikit/web/vue_overview.html
+        link: /uikit/chatuikit/v5/web/vue_overview.html
         text: Web（Vue）
       - icon: /sdk/web.svg
-        link: /uikit/chatuikit/web/chatuikit_overview.html
+        link: /uikit/chatuikit/v5/web/chatuikit_overview.html
         text: Web（React）
       - icon: '/sdk/harmonyos.svg'
-        link: /uikit/chatuikit/harmonyos/chatuikit_overview.html
+        link: /uikit/chatuikit/v4/harmonyos/chatuikit_overview.html
         text: 'HarmonyOS'  
       - icon: /sdk/uniapp.svg
-        link: /uikit/chatuikit/uniapp/chatuikit_overview.html
+        link: /uikit/chatuikit/v5/uniapp/chatuikit_overview.html
         text: Uniapp
       - icon: /sdk/flutter.svg
-        link: /uikit/chatuikit/flutter/chatuikit_overview.html
+        link: /uikit/chatuikit/v4/flutter/chatuikit_overview.html
         text: Flutter  
       - icon: /sdk/react.svg
-        link: /uikit/chatuikit/react-native/chatuikit_overview.html
+        link: /uikit/chatuikit/v4/react-native/chatuikit_overview.html
         text: React Native
   - title: "聊天室 UIKit"
     desc: "选择合适你的 UIKit 构建即时通讯应用，点击各客户端按钮了解聊天室 UIKit 主要功能介绍。"
@@ -1258,112 +1258,112 @@ projects:
             sdks:
               - icon: /sdk/android.svg
                 text: Android
-                link: /uikit/chatuikit/android/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v5/android/chatuikit_conversation_list_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/ios/chatuikit_conversation_list_intro
+                link: /uikit/chatuikit/v4/ios/chatuikit_conversation_list_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
-                link: /uikit/chatuikit/web/vue_overview.html#会话列表
+                link: /uikit/chatuikit/v5/web/vue_overview.html#会话列表
               - icon: /sdk/web.svg
                 text: Web（React）
-                link: /uikit/chatuikit/web/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v5/web/chatuikit_conversation_list_intro.html
               - icon: /sdk/harmonyos.svg
                 text: HarmonyOS 
-                link: /uikit/chatuikit/harmonyos/chatuikit_conversation_list_intro.html 
+                link: /uikit/chatuikit/v4/harmonyos/chatuikit_conversation_list_intro.html
               - icon: /sdk/uniapp.svg
                 text: uni-app
-                link: /uikit/chatuikit/uniapp/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v5/uniapp/chatuikit_conversation_list_intro.html
               - icon: /sdk/flutter.svg
                 text: Flutter
-                link: /uikit/chatuikit/flutter/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v4/flutter/chatuikit_conversation_list_intro.html
               - icon: /sdk/react.svg
                 text: React Native
-                link: /uikit/chatuikit/react-native/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v4/react-native/chatuikit_conversation_list_intro.html
           - text: 消息
             desc: 聊天页面展示发送和接收的所有消息，支持消息操作，以及消息列表和消息输入区的自定义等。
             sdks:
               - icon: /sdk/android.svg
                 text: Android
-                link: /uikit/chatuikit/android/chatuikit_chat_intro
+                link: /uikit/chatuikit/v5/android/chatuikit_chat_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/ios/chatuikit_chat_intro
+                link: /uikit/chatuikit/v4/ios/chatuikit_chat_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
-                link: /uikit/chatuikit/web/vue_overview.html#聊天与消息
+                link: /uikit/chatuikit/v5/web/vue_overview.html#聊天与消息
               - icon: /sdk/web.svg
                 text: Web（React）
-                link: /uikit/chatuikit/web/chatuikit_chat_intro
+                link: /uikit/chatuikit/v5/web/chatuikit_chat_intro.html
               - icon: /sdk/harmonyos.svg
                 text: HarmonyOS
-                link: /uikit/chatuikit/harmonyos/chatuikit_chat_intro
+                link: /uikit/chatuikit/v4/harmonyos/chatuikit_chat_intro.html
               - icon: /sdk/uniapp.svg
                 text: uni-app
-                link: /uikit/chatuikit/uniapp/chatuikit_chat_intro.html
+                link: /uikit/chatuikit/v5/uniapp/chatuikit_chat_intro.html
               - icon: /sdk/flutter.svg
                 text: Flutter
-                link: /uikit/chatuikit/flutter/chatuikit_chat_intro
+                link: /uikit/chatuikit/v4/flutter/chatuikit_chat_intro.html
               - icon: /sdk/react.svg
                 text: React Native
-                link: /uikit/chatuikit/react-native/chatuikit_chat_intro
+                link: /uikit/chatuikit/v4/react-native/chatuikit_chat_intro.html
           - text: 通讯录
             desc: 通讯录页面展示通讯录列表，包括添加好友，好友申请列表入口，好友列表等。支持自定义好友列表和好友事件监听。
             sdks:
               - icon: /sdk/android.svg
                 text: Android
-                link: /uikit/chatuikit/android/chatuikit_contactlist_intro.html
+                link: /uikit/chatuikit/v5/android/chatuikit_contactlist_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/ios/chatuikit_custom_contact_list.html
+                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_list.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
-                link: /uikit/chatuikit/web/vue_overview.html#通讯录与好友
+                link: /uikit/chatuikit/v5/web/vue_overview.html#通讯录与好友
               - icon: /sdk/web.svg
                 text: Web（React）
-                link: /uikit/chatuikit/web/chatuikit_contactlist_intro.html
+                link: /uikit/chatuikit/v5/web/chatuikit_contactlist_intro.html
               - icon: /sdk/harmonyos.svg
                 text: HarmonyOS
-                link: /uikit/chatuikit/harmonyos/chatuikit_contactlist_intro.html
+                link: /uikit/chatuikit/v4/harmonyos/chatuikit_contactlist_intro.html
               - icon: /sdk/flutter.svg
                 text: Flutter
-                link: /uikit/chatuikit/flutter/chatuikit_contactlist_intro.html
+                link: /uikit/chatuikit/v4/flutter/chatuikit_contactlist_intro.html
               - icon: /sdk/react.svg
                 text: React Native
-                link: /uikit/chatuikit/react-native/chatuikit_contactlist_intro.html
+                link: /uikit/chatuikit/v4/react-native/chatuikit_contactlist_intro.html
           - text: 好友详情
             desc: 好友详情页面展示好友的详细信息，支持自定义导航栏、好友条目以及发消息、音频通话、视频通话等按钮。
             sdks:
               - icon: /sdk/android.svg
                 text: Android
-                link: /uikit/chatuikit/android/chatuikit_custom_contact_details.html
+                link: /uikit/chatuikit/v5/android/chatuikit_custom_contact_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/ios/chatuikit_custom_contact_details.html
+                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_details.html
               - icon: /sdk/flutter.svg
                 text: Flutter
-                link: /uikit/chatuikit/flutter/chatuikit_custom_contact_details.html
+                link: /uikit/chatuikit/v4/flutter/chatuikit_custom_contact_details.html
               - icon: /sdk/react.svg
                 text: React Native
-                link: /uikit/chatuikit/react-native/chatuikit_custom_contact_details.html  
+                link: /uikit/chatuikit/v4/react-native/chatuikit_custom_contact_details.html
           - text: 群组详情
             desc: 群组详情页面展示群组的详细信息，支持自定义标题栏、按钮和群详情条目。
             sdks:
               - icon: /sdk/android.svg
                 text: Android
-                link: /uikit/chatuikit/android/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v5/android/chatuikit_custom_group_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/ios/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v4/ios/chatuikit_custom_group_details.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
-                link: /uikit/chatuikit/web/vue_overview.html#群组与群管理
+                link: /uikit/chatuikit/v5/web/vue_overview.html#群组与群管理
               - icon: /sdk/flutter.svg
                 text: Flutter
-                link: /uikit/chatuikit/flutter/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v4/flutter/chatuikit_custom_group_details.html
               - icon: /sdk/react.svg
                 text: React Native
-                link: /uikit/chatuikit/react-native/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v4/react-native/chatuikit_custom_group_details.html
           
       - title: 聊天室
         icon: /feature/uikit-chatroom.svg

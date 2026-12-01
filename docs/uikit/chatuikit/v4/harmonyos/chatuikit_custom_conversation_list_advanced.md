@@ -90,7 +90,7 @@ export interface ConversationLatestMessageContentProvider {
 如果你在聊天页面实现了自定义消息气泡或消息条目布局，建议同时实现 `ConversationLatestMessageContentProvider`，保持会话列表与聊天页面的消息展示一致性。
 
 :::tip
-关于如何在聊天页面自定义消息布局，请参考 [消息列表的高级设置](chatuikit_custom_chat_advanced.md#自定义消息布局)。
+关于如何在聊天页面自定义消息布局，请参考 [消息列表的高级设置](chatuikit_custom_chat_advanced.html#自定义消息布局)。
 :::
 
 ## 自定义左滑菜单

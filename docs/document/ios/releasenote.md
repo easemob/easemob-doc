@@ -681,7 +681,7 @@ SDK 依赖的 AOSL Crash 检测库已更换为 `ShengwangInfra_iOS`。如使用�
 #### 重大变更
 
 从 V4.6.0 版本开始会启用 Swift 语言编写的新的 `EaseChatUIKit` 与 `EaseChatDemo`，老版本 Demo 和 UIKit 逐渐不再维护，请参考：
-- [UIKit 文档](/uikit/chatuikit/ios/chatuikit_overview.html)
+- [UIKit 文档](/uikit/chatuikit/v4/ios/chatuikit_overview.html)
 - [GitHub](https://github.com/easemob/chat-ios/tree/SwiftDemo) 或 [Gitee](https://gitee.com/easemob-code/easemob-demo-ios/tree/SwiftDemo) 上的 Demo 源码
 
 ## v4.5.0 Dev 2024-04-03
@@ -1323,7 +1323,7 @@ EaseIMKit：
 注意:
 
 - **为提供更好的服务，从 3.8.0 开始 SDK 中不再提供音视频功能，而是在 EaseCallKit 中基于声网的 SDK 给出了音视频功能的参考实现。该方案呼叫功能不能与之前版本之间互通，请根据情况选择使用新方案或者继续使用之前的版本**
-- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/ios/ui_historic.html);
+- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/v4/ios/ui_historic.html);
 - EaseCallKit 初版发布，详情请见[EaseCallKit 使用指南](/callkit/ios/easecallkit.html)
 
 ## v3.7.4 2021-02-04
@@ -1354,7 +1354,7 @@ EaseIMKit：
 
 注意:
 
-- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/ios/ui_historic.html);
+- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/v4/ios/ui_historic.html);
 
 ## v3.7.3 2020-12-31
 
@@ -1372,7 +1372,7 @@ EaseIMKit：
 
 注意:
 
-- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/ios/ui_historic.html);
+- EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/v4/ios/ui_historic.html);
 - 新版 App（EaseIM App）采用了新的 appkey，不可用之前的账号进行登录，需要重新进行注册。
 
 ## v3.7.2 2020-10-30

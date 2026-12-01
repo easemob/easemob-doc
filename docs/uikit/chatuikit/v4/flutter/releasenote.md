@@ -75,8 +75,8 @@
 #### 新增特性
 
 - 依赖的 `Flutter SDK` 升级至 4.8.2。
-- [消息长按菜单样式新增微信风格样式](chatuikit_custom_chat.html#自定义消息长按后显示的操作)；
-- [发送附件消息菜单新增微信风格样式](chatuikit_custom_chat.html#自定义消息上下文菜单样式)。
+- [消息长按菜单样式新增微信风格样式](chatuikit_custom_chat_advanced.html#自定义菜单样式)；
+- [发送附件消息菜单新增微信风格样式](chatuikit_custom_chat_inputmenu.html#设置菜单样式风格)。
 
 #### 优化
 

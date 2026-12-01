@@ -2,7 +2,7 @@
 
 消息列表是聊天界面的核心组件，基于 `MessageListView` 实现。本文介绍如何通过 `MessagesView` 的参数实现消息列表和消息条目的基本设置。
 
-如需通过 `MessagesViewController` 进行高级设置，详见 [消息列表的高级设置说明](chatuikit_custom_chat_advanced.md)。
+如需通过 `MessagesViewController` 进行高级设置，详见 [消息列表的高级设置说明](chatuikit_custom_chat_advanced.html)。
 
 <ImageGallery>
   <ImageItem src="/images/uikit/chatuikit/flutter/custom_chat.png" title="聊天页面 MessageView
@@ -52,7 +52,7 @@ MessagesView(
 | 参数 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `profile` | `ChatUIKitProfile` | 会话对象，包含会话 ID 和类型（必填）。 |
-| `enableAppBar` | `bool` | 是否显示默认的标题栏（`ChatUIKitAppBar`）。<br/> - (默认) `true`：是。<br/> - `false`: 否。<br/> 详见 [设置标题栏](chatuikit_custom_titlebar.md)。 |
+| `enableAppBar` | `bool` | 是否显示默认的标题栏（`ChatUIKitAppBar`）。<br/> - (默认) `true`：是。<br/> - `false`: 否。<br/> 详见 [设置标题栏](chatuikit_custom_titlebar.html)。 |
 | `appBarModel` | `ChatUIKitAppBarModel?` | 设置标题栏的模型，包含标题、副标题等。<br/> 详见 [设置页面标题栏](chatuikit_custom_titlebar.html)。 |
 | `controller` | `MessagesViewController?` | 消息列表控制器，用于管理消息数据。如果不设置会自动创建。 |
 | `showMessageItemAvatar` | `bool?` | 设置是否显示消息条目的头像。 |
@@ -119,7 +119,7 @@ MessagesView(
 
 你可以通过 `MessagesView` 的参数设置头像和昵称。
 
-关于使用自己的头像和昵称，详见 [用户自定义信息文档中的介绍](chatuikit_userinfo.md#设置会话头像和昵称)。
+关于使用自己的头像和昵称，详见 [用户自定义信息文档中的介绍](chatuikit_userinfo.html#设置用户信息)。
 
 ```dart
 MessagesView(
@@ -225,7 +225,7 @@ ChatUIKitSettings.messageLongPressMenuStyle =
     ChatUIKitMessageLongPressMenuStyle.bottomSheet;
 ```
 
-关于菜单项的添加、删除、显示/隐藏以及样式的设置，详见 [消息列表的高级设置说明](chatuikit_custom_chat_advanced.md#设置长按消息菜单)。
+关于菜单项的添加、删除、显示/隐藏以及样式的设置，详见 [消息列表的高级设置说明](chatuikit_custom_chat_advanced.html#设置长按消息菜单)。
 
 <ImageGallery>
   <ImageItem src="/images/uikit/chatuikit/ios/message_types_2.png" title="类似微信样式" />
