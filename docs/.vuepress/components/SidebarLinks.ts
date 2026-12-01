@@ -10,8 +10,10 @@ import 'vuepress-theme-hope/sidebar/styles/sidebar-links.scss'
 // prefix as an active match, so every group in the tree looks "matched"; the
 // group that actually owns the page has to be detected from its links instead.
 const PARALLEL_TREE_PREFIXES = [
-  '/uikit/chatuikit/web/',
-  '/uikit/chatuikit/uniapp/',
+  '/uikit/chatuikit/v4/web/',
+  '/uikit/chatuikit/v4/uniapp/',
+  '/uikit/chatuikit/v5/web/',
+  '/uikit/chatuikit/v5/uniapp/',
   '/value-added/search/',
   '/value-added/translation/',
 ]

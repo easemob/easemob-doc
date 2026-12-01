@@ -10,6 +10,7 @@ import {
 } from './breadcrumbSidebarContext'
 import { useSidebarBreadcrumb } from './useSidebarBreadcrumb'
 import { menuLink } from './sidebarBreadcrumb'
+import { parseChatUIKitPath } from '../uikitVersions'
 
 interface BreadcrumbItem {
   title: string
@@ -42,9 +43,6 @@ const documentV4Platforms = new Set([
 
 const ignoredDocumentPlatforms = new Set(['electron', 'linux'])
 
-const singleChatUIKitPlatforms = new Set([
-  'android', 'ios', 'web', 'harmonyos', 'react-native', 'flutter', 'uniapp',
-])
 const callKitPlatforms = new Set(['android', 'ios', 'web'])
 
 const valueAddedServices: Record<string, { title: string; home: string }> = {
@@ -221,24 +219,27 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
     return [home, uikitHome, { title: '聊天室 UIKit', path }]
   }
 
-  const singleChatVersionMatch = path.match(/^\/uikit\/chatuikit\/(v[124])$/)
+  const singleChatVersionMatch = path.match(/^\/uikit\/chatuikit\/(v[45])\/?$/)
   if (singleChatVersionMatch) {
+    const version = singleChatVersionMatch[1]
     return [
       home,
       uikitHome,
       { title: '单群聊 UIKit', path: '/uikit/chatuikit/' },
+      { title: version.toUpperCase(), path: `/uikit/chatuikit/${version}.html` },
     ]
   }
 
-  const singleChatMatch = path.match(/^\/uikit\/chatuikit\/([^/]+)(?:\/|$)/)
-  if (singleChatMatch && singleChatUIKitPlatforms.has(singleChatMatch[1])) {
-    const platform = singleChatMatch[1]
-    const platformPath = `/uikit/chatuikit/${platform}/`
+  const singleChat = parseChatUIKitPath(path)
+  if (singleChat) {
+    const { version, platform } = singleChat
+    const platformPath = `/uikit/chatuikit/${version}/${platform}/`
     return withCurrentPage(
       [
         home,
         uikitHome,
         { title: '单群聊 UIKit', path: '/uikit/chatuikit/' },
+        { title: version.toUpperCase(), path: `/uikit/chatuikit/${version}.html` },
         { title: platformLabels[platform], path: platformPath },
       ],
       path,

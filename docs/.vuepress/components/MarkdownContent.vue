@@ -50,10 +50,15 @@ const getCategoryFromPath = () => {
 const metaCategory = frontmatter.category || getCategoryFromPath()
 
 if (redirectUri) {
-  const redirectPage = pages.find((item) => item.path === redirectUri)
-  if (redirectPage) {
+  let nextUri = redirectUri
+  const visited = new Set([pageData.value.path])
+  while (typeof nextUri === 'string' && !visited.has(nextUri)) {
+    visited.add(nextUri)
+    const redirectPage = pages.find((item) => item.path === nextUri)
+    if (!redirectPage) break
     pageData.value.headers = redirectPage.headers
     redirectPageKey.value = redirectPage.key
+    nextUri = redirectPage.frontmatter.pageUri
   }
 }
 </script>
