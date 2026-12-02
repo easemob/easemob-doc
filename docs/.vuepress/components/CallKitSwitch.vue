@@ -3,6 +3,7 @@ import { ref, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getLandingSidebarRoot } from './breadcrumbSidebarContext'
 import { MENU_PAGE } from './sidebarBreadcrumb'
+import { availableCallKitVersion, callKitRoot, hasCallKitV5, parseCallKitPath, type CallKitVersion } from '../callkitVersions'
 
 const PLATFORM_ICON_MAP = {
   android: {
@@ -17,38 +18,6 @@ const PLATFORM_ICON_MAP = {
     icon: "/icon-web.svg",
     activeIcon: "/icon-web-hover.svg"
   },
-  harmonyos: {
-    icon: "/icon-harmonyos.svg",
-    activeIcon: "/icon-harmonyos-hover.svg"
-  },
-  windows: {
-    icon: "/icon-windows.svg",
-    activeIcon: "/icon-windows-hover.svg"
-  },
-  ["react-native"]: {
-    icon: "/icon-ReactNative.svg",
-    activeIcon: "/icon-ReactNative-hover.svg"
-  },
-  flutter: {
-    icon: "/icon-flutter.svg",
-    activeIcon: "/icon-flutter-hover.png"
-  },
-  unity: {
-    icon: "/icon-unity.svg",
-    activeIcon: "/icon-unity-hover.svg"
-  },
-  uniapp: {
-    icon: "/icon-uni-app.svg",
-    activeIcon: "/icon-uni-app-hover.svg"
-  },
-  applet: {
-    icon: "/icon-mini-program.svg",
-    activeIcon: "/icon-mini-program-hover.svg"
-  },
-  ["server-side"]: {
-    icon: "/icon-platform.svg",
-    activeIcon: "/icon-platform-hover.svg"
-  }
 };
 
 const options = [
@@ -72,6 +41,9 @@ const options = [
 ];
 
 const platform = ref("android");
+const version = ref<CallKitVersion>('v5');
+const versionLabel = computed(() => version.value === 'v5' ? '5.x' : '4.x');
+const canSwitchVersion = computed(() => hasCallKitV5(platform.value));
 const platformIcon = computed(
   () => PLATFORM_ICON_MAP[platform.value]?.icon
 );
@@ -86,39 +58,43 @@ watch(
   () => route.fullPath,
   () => {
     const currentPath = getCurrentPath()
-    if (currentPath.indexOf("/callkit/") == 0) {
-      const splitRoute = currentPath.split("/");
-      platform.value = splitRoute[2];
+    const callKit = parseCallKitPath(currentPath);
+    if (callKit) {
+      platform.value = callKit.platform;
+      version.value = callKit.version;
     }
   },
   { immediate: true }
 );
 
-// 切换平台，如果有相同路径的route就直接跳转
-const onChange = (platform) => {
-  const nextPlatformDocRouters = router.options.routes
-    .filter(
-      (item) =>
-        item.hasOwnProperty("name") &&
-        item?.path.indexOf(`/callkit/${platform}`) == 0
-    )
-    .map((item) => item.path);
+const getRoutePaths = (routes: typeof router.options.routes, parentPath = ''): string[] =>
+  routes.flatMap(item => {
+    const path = item.path.startsWith('/') ? item.path : `${parentPath.replace(/\/$/, '')}/${item.path}`;
+    return [path, ...(item.children ? getRoutePaths(item.children, path) : [])];
+  });
+const normalizePath = (path: string): string => path.replace(/\.html$/, '').replace(/\/$/, '');
 
-  const currentPath = getCurrentPath()
-  let newPath = currentPath.split("/");
-  newPath[2] = platform;
-  const nextPathPath = newPath.join("/");
+// 切换平台时保留同名文章；目标平台没有该文章时进入入门指引。
+const onChange = (nextPlatform: string): void => {
+  const targetVersion = availableCallKitVersion(version.value, nextPlatform);
+  const root = callKitRoot(targetVersion, nextPlatform);
+  const current = getCurrentPath().replace(/^\/callkit\/v[45]\/[^/]+\//, root);
+  const routes = new Set(getRoutePaths(router.options.routes).map(normalizePath));
+  router.push(current.startsWith(root) && routes.has(normalizePath(current))
+    ? current : `${root}beginner_guide.html`);
+};
 
-  if (nextPlatformDocRouters.indexOf(nextPathPath) > -1) {
-    router.push(nextPathPath);
-  } else {
-    router.push(`/callkit/${platform}/product_overview.html`);
-  }
+// 与 SDK 一致，切换版本时进入当前平台的入门页面。
+const onVersionChange = (nextVersion: CallKitVersion): void => {
+  if (nextVersion !== 'v4' && nextVersion !== 'v5') return;
+  const targetVersion = availableCallKitVersion(nextVersion, platform.value);
+  router.push(`${callKitRoot(targetVersion, platform.value)}beginner_guide.html`);
 };
 </script>
 
 <template>
-  <el-select v-model="platform" @change="onChange" placeholder="请选择" placement="bottom-end" popper-class="platform-select-dropdown">
+  <div class="platform-version-switch">
+  <el-select class="platform-select" v-model="platform" @change="onChange" placeholder="请选择" placement="bottom-end" popper-class="platform-select-dropdown">
     <template #prefix>
       <img width="20" height="20" :src="platformIcon" />
     </template>
@@ -152,6 +128,21 @@ const onChange = (platform) => {
       </el-option>
     </el-option-group>
   </el-select>
+  <el-dropdown v-if="canSwitchVersion" class="version-dropdown" trigger="click" popper-class="version-dropdown-menu" @command="onVersionChange">
+    <button type="button" class="version-trigger">
+      <span>{{ versionLabel }}</span>
+      <i class="version-trigger-arrow" aria-hidden="true" />
+    </button>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item v-for="item in ['v5', 'v4']" :key="item" :command="item" :class="{ 'is-active-version': item === version }">
+          {{ item === 'v5' ? '5.x' : '4.x' }}
+        </el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
+  <span v-else class="version-fixed">{{ versionLabel }}</span>
+  </div>
 </template>
 
 <style lang="scss" scope>

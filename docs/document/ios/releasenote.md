@@ -578,7 +578,7 @@ SDK 依赖的 AOSL Crash 检测库已更换为 `ShengwangInfra_iOS`。如使用�
 - [IM SDK] 修复发送图片消息时指定缩略图尺寸未生效的问题。
 - [IM SDK] 修复未拉取好友时收到好友事件，导致好友列表不能更新的问题。
 
-#### [EaseCallKIt](/callkit/ios/easecallkit.html)
+#### [EaseCallKIt](/callkit/v5/ios/easecallkit.html)
 
 - 升级依赖的 `AgoraRtcEngine` 版本，防止因为旧版本包含 Bitcode 无法上传 App Store。
 
@@ -1294,7 +1294,7 @@ EaseIMKit：
 
 EaseCallKit（2021-05-07）：
 
-- 修改加入声网频道的方式，改为使用数字 uid 加入，增加与小程序的互通，`与之前版本不互通`,参见[EaseCallKit 使用指南](/callkit/ios/easecallkit.html)
+- 修改加入声网频道的方式，改为使用数字 uid 加入，增加与小程序的互通，`与之前版本不互通`,参见[EaseCallKit 使用指南](/callkit/v5/ios/easecallkit.html)
 
 ## v3.8.0 2021-02-27
 
@@ -1324,7 +1324,7 @@ EaseIMKit：
 
 - **为提供更好的服务，从 3.8.0 开始 SDK 中不再提供音视频功能，而是在 EaseCallKit 中基于声网的 SDK 给出了音视频功能的参考实现。该方案呼叫功能不能与之前版本之间互通，请根据情况选择使用新方案或者继续使用之前的版本**
 - EaseIMKit 除了可以远程库外，也公布了源码，详情请见：[EaseIMKit 使用指南](/uikit/chatuikit/v4/ios/ui_historic.html);
-- EaseCallKit 初版发布，详情请见[EaseCallKit 使用指南](/callkit/ios/easecallkit.html)
+- EaseCallKit 初版发布，详情请见[EaseCallKit 使用指南](/callkit/v5/ios/easecallkit.html)
 
 ## v3.7.4 2021-02-04
 

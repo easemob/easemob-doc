@@ -447,7 +447,7 @@ CallKitClient.startSingleCall(CallType.SINGLE_VIDEO_CALL, "peer_user_id", ext)
 **类名说明：** 上例的 `ChatClient` / `ChatOptions` / `ChatCallback` 是 CallKit 提供的类型别名（`import com.hyphenate.callkit.utils.*`），分别等价于 IM SDK 的 `EMClient` / `EMOptions` / `EMCallBack`。只集成 IM、未引入 CallKit 的模块请直接使用后者；引进 CallKit 后两种写法都可以，但同一文件内不要混用。
 :::
 
-官方入口：[Android 快速开始](https://doc.easemob.com/callkit/android/quickstart.html)｜[Android 跑通示例项目](https://doc.easemob.com/callkit/android/sample_runthrough.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/ios/quickstart.html)｜[iOS 运行示例项目](https://doc.easemob.com/callkit/ios/sample_runthrough.html)。
+官方入口：[Android 快速开始](https://doc.easemob.com/callkit/v5/android/quickstart.html)｜[Android 跑通示例项目](https://doc.easemob.com/callkit/v5/android/sample_runthrough.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/v5/ios/quickstart.html)｜[iOS 运行示例项目](https://doc.easemob.com/callkit/v5/ios/sample_runthrough.html)。
 
 ### 跑通第一条私聊消息（Web）
 
@@ -777,7 +777,7 @@ CallKitClient.callInfoProvider = MyCallInfoProvider()
 
 语音通话调用 `CallKitClient.startSingleCall(CallType.SINGLE_VOICE_CALL, peerId, ext)`。语音模式不采集摄像头，只发布音频；结束后按回调上报原因与时长。视频呼叫连续失败 2 次或上行带宽持续不足时，提示用户改用语音，由用户确认后再发起。
 
-官方入口：[CallKit 产品概述](https://doc.easemob.com/callkit/android/product_overview.html)。
+官方入口：[CallKit 产品概述](https://doc.easemob.com/callkit/v5/android/product_overview.html)。
 
 #### 5. 处理接通、异常与通话记录
 
@@ -820,7 +820,7 @@ CallKitClient.callInfoProvider = MyCallInfoProvider()
 CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
 :::
 
-状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
+状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/v5/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/v5/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/v4/web/signaling.html)。
 
 #### 6. 优化体验并完成上线验证
 
@@ -854,7 +854,7 @@ override fun onRtcEngineCreated(engine: RtcEngine) {
 
 - **压测**：按峰值并发预留 RTC 套餐与 IM 配额，提前做 100 对并发通话验证。
 
-上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
+上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/v5/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/v5/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/v5/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/v5/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
 
 ### iOS
 
@@ -1129,7 +1129,7 @@ CallKitManager.shared.call(with: peerId, type: .singleVideo)
 CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
 :::
 
-状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
+状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/v5/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/v5/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/v4/web/signaling.html)。
 
 #### 6. 优化体验并完成上线验证
 
@@ -1155,7 +1155,7 @@ CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话�
 
 - **压测**：按峰值并发预留 RTC 套餐与 IM 配额，提前做 100 对并发通话验证。
 
-上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
+上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/v5/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/v5/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/v5/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/v5/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
 
 ### Web
 
@@ -1396,7 +1396,7 @@ useEffect(() => () => callKitRef.current?.exitCall(), []);
 
 语音通话调用 `callKitRef.current?.startSingleCall({ to: peerId, callType: "audio", msg })`。语音模式不采集摄像头，只发布音频；结束后按回调上报原因与时长。视频呼叫连续失败 2 次或上行带宽持续不足时，提示用户改用语音，由用户确认后再发起。
 
-官方入口：[Web CallKit API 参考](https://doc.easemob.com/callkit/web/api_overview.html)。
+官方入口：[Web CallKit API 参考](https://doc.easemob.com/callkit/v4/web/api_overview.html)。
 
 #### 5. 处理接通、异常与通话记录
 
@@ -1439,7 +1439,7 @@ useEffect(() => () => callKitRef.current?.exitCall(), []);
 CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话中断等）可直接作为记录依据，务必与客户端上报的时长一起落库，供风控与客诉核查。注意字段名因端而异：Android 取 `CallInfo.callTime`（秒），iOS 取 `CallInfo.duration`，Web 取 `callInfo.duration`。
 :::
 
-状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/web/signaling.html)。
+状态与回调的官方说明：[Android 信令逻辑](https://doc.easemob.com/callkit/v5/android/signaling.html)｜[iOS 信令交互逻辑](https://doc.easemob.com/callkit/v5/ios/signaling.html)｜[Web 信令逻辑](https://doc.easemob.com/callkit/v4/web/signaling.html)。
 
 #### 6. 优化体验并完成上线验证
 
@@ -1465,7 +1465,7 @@ CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话�
 
 - **压测**：按峰值并发预留 RTC 套餐与 IM 配额，提前做 100 对并发通话验证。
 
-上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
+上线相关官方入口：[CallKit 开通服务](https://doc.easemob.com/callkit/v5/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/v5/android/product_purchase.html)｜[权限与业务逻辑](https://doc.easemob.com/callkit/v5/android/permission.html)｜[常见问题](https://doc.easemob.com/callkit/v5/android/common_issue.html)｜[GDPR 安全合规](https://doc.easemob.com/product/GDPR.html)。
 
 ## 开发与集成（自建信令）
 
@@ -3254,29 +3254,29 @@ CallKit 已处理「其他设备接听」场景（`CallEndReasonHandleOnOtherDev
 
 **CallKit（A 路线）**
 
-- [CallKit · Android 入门指引](https://doc.easemob.com/callkit/android/beginner_guide.html)
+- [CallKit · Android 入门指引](https://doc.easemob.com/callkit/v5/android/beginner_guide.html)
 
-- [CallKit · Android 集成指南](https://doc.easemob.com/callkit/android/integration.html)
+- [CallKit · Android 集成指南](https://doc.easemob.com/callkit/v5/android/integration.html)
 
-- [CallKit · Android API 参考](https://doc.easemob.com/callkit/android/api_overview.html)
+- [CallKit · Android API 参考](https://doc.easemob.com/callkit/v5/android/api_overview.html)
 
-- [CallKit · iOS API 参考](https://doc.easemob.com/callkit/ios/api_overview.html)
+- [CallKit · iOS API 参考](https://doc.easemob.com/callkit/v5/ios/api_overview.html)
 
-- [CallKit · Web 入门指引](https://doc.easemob.com/callkit/web/beginner_guide.html)
+- [CallKit · Web 入门指引](https://doc.easemob.com/callkit/v4/web/beginner_guide.html)
 
-- [CallKit · Web 集成指南](https://doc.easemob.com/callkit/web/integration.html)
+- [CallKit · Web 集成指南](https://doc.easemob.com/callkit/v4/web/integration.html)
 
-- [CallKit · iOS 入门指引](https://doc.easemob.com/callkit/ios/beginner_guide.html)
+- [CallKit · iOS 入门指引](https://doc.easemob.com/callkit/v5/ios/beginner_guide.html)
 
-- [CallKit · iOS 集成指南](https://doc.easemob.com/callkit/ios/integration.html)
+- [CallKit · iOS 集成指南](https://doc.easemob.com/callkit/v5/ios/integration.html)
 
-- [Android 快速开始](https://doc.easemob.com/callkit/android/quickstart.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/ios/quickstart.html)｜[Web 快速开始](https://doc.easemob.com/callkit/web/quickstart.html)｜[Android 示例项目](https://doc.easemob.com/callkit/android/sample_runthrough.html)｜[iOS 示例项目](https://doc.easemob.com/callkit/ios/sample_runthrough.html)｜[Web 示例项目](https://doc.easemob.com/callkit/web/sample_runthrough.html)
+- [Android 快速开始](https://doc.easemob.com/callkit/v5/android/quickstart.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/v5/ios/quickstart.html)｜[Web 快速开始](https://doc.easemob.com/callkit/v4/web/quickstart.html)｜[Android 示例项目](https://doc.easemob.com/callkit/v5/android/sample_runthrough.html)｜[iOS 示例项目](https://doc.easemob.com/callkit/v5/ios/sample_runthrough.html)｜[Web 示例项目](https://doc.easemob.com/callkit/v4/web/sample_runthrough.html)
 
-- [音视频通话信令逻辑（Android）](https://doc.easemob.com/callkit/android/signaling.html)｜[iOS](https://doc.easemob.com/callkit/ios/signaling.html)｜[Web](https://doc.easemob.com/callkit/web/signaling.html)｜[权限与业务逻辑（Android）](https://doc.easemob.com/callkit/android/permission.html)
+- [音视频通话信令逻辑（Android）](https://doc.easemob.com/callkit/v5/android/signaling.html)｜[iOS](https://doc.easemob.com/callkit/v5/ios/signaling.html)｜[Web](https://doc.easemob.com/callkit/v4/web/signaling.html)｜[权限与业务逻辑（Android）](https://doc.easemob.com/callkit/v5/android/permission.html)
 
-- [Android 开通服务](https://doc.easemob.com/callkit/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/android/product_purchase.html)｜[自定义（Android）](https://doc.easemob.com/callkit/android/customization.html)｜[iOS](https://doc.easemob.com/callkit/ios/customization.html)｜[Web](https://doc.easemob.com/callkit/web/customization.html)
+- [Android 开通服务](https://doc.easemob.com/callkit/v5/android/product_activation.html)｜[购买指南](https://doc.easemob.com/callkit/v5/android/product_purchase.html)｜[自定义（Android）](https://doc.easemob.com/callkit/v5/android/customization.html)｜[iOS](https://doc.easemob.com/callkit/v5/ios/customization.html)｜[Web](https://doc.easemob.com/callkit/v4/web/customization.html)
 
-- [Android 常见问题](https://doc.easemob.com/callkit/android/common_issue.html)｜[iOS](https://doc.easemob.com/callkit/ios/common_issue.html)｜[Web](https://doc.easemob.com/callkit/web/common_issue.html)
+- [Android 常见问题](https://doc.easemob.com/callkit/v5/android/common_issue.html)｜[iOS](https://doc.easemob.com/callkit/v5/ios/common_issue.html)｜[Web](https://doc.easemob.com/callkit/v4/web/common_issue.html)
 
 **IM SDK 与服务端**
 

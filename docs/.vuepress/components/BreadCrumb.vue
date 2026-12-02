@@ -11,6 +11,7 @@ import {
 import { useSidebarBreadcrumb } from './useSidebarBreadcrumb'
 import { menuLink } from './sidebarBreadcrumb'
 import { parseChatUIKitPath } from '../uikitVersions'
+import { parseCallKitPath } from '../callkitVersions'
 
 interface BreadcrumbItem {
   title: string
@@ -42,8 +43,6 @@ const documentV4Platforms = new Set([
 ])
 
 const ignoredDocumentPlatforms = new Set(['electron', 'linux'])
-
-const callKitPlatforms = new Set(['android', 'ios', 'web'])
 
 const valueAddedServices: Record<string, { title: string; home: string }> = {
   push: { title: '即时推送', home: '/value-added/push/' },
@@ -264,21 +263,24 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   }
 
   if (path === '/callkit/') return [home, callKitHome]
-  if (path === '/callkit/v4' || path === '/callkit/v2') {
+  if (path === '/callkit/v2') {
     return [home, callKitHome]
   }
+  const callKitVersionMatch = path.match(/^\/callkit\/(v[45])\/?$/)
+  if (callKitVersionMatch) {
+    const version = callKitVersionMatch[1]
+    return [home, callKitHome, { title: version.toUpperCase(), path: `/callkit/${version}.html` }]
+  }
 
-  const callKitMatch = path.match(/^\/callkit\/([^/]+)(?:\/|$)/)
-  if (
-    callKitMatch &&
-    callKitPlatforms.has(callKitMatch[1])
-  ) {
-    const platform = callKitMatch[1]
-    const platformPath = `/callkit/${platform}/`
+  const callKit = parseCallKitPath(path)
+  if (callKit) {
+    const { version, platform } = callKit
+    const platformPath = `/callkit/${version}/${platform}/`
     return withCurrentPage(
       [
         home,
         callKitHome,
+        { title: version.toUpperCase(), path: `/callkit/${version}.html` },
         { title: platformLabels[platform], path: platformPath },
       ],
       path,
