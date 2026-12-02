@@ -40,7 +40,7 @@ Privacy - Camera Usage Description //相机权限
 
 #### （推荐）方式一：通过 Swift Package Manager 集成
 
-EaseCallUIKit 5.0.0 支持 SPM 集成方式。请选用支持 SPM 的发布版本。
+EaseCallUIKit 自 5.0.0 起支持 SPM 集成方式。请选用支持 SPM 的发布版本。
 
 1. 在 Xcode 中打开项目，选择 **File > Add Package Dependencies…**。
 2. 在搜索框中输入仓库地址：[https://github.com/easemob/easemob-callkit-iOS](https://github.com/easemob/easemob-callkit-iOS)。
