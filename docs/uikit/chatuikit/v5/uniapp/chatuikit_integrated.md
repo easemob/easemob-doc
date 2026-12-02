@@ -74,7 +74,7 @@ npm i easemob-websdk@4.11.0 pinyin-pro@3.26.0 mobx@6.13.4 --save
 
 在你的项目的 `App.vue` 文件中引入 `ChatUIKit` 组件，并进行初始化。
 
-要查看服务器域名配置，请点击[这里](https://doc.easemob.com/document/applet/wechat.html#配置服务器域名) 。
+要查看服务器域名配置，请点击[这里](/v4/applet/wechat.html#步骤-3-配置服务器域名) 。
 
 ```jsx
 <script lang="ts">
@@ -318,5 +318,5 @@ Vue3 在 H5 平台发行时，为了优化包体积大小，会默认启动 Tree
 ## 参考文档
 
 - UIKit 源码：可查看 [GitHub](https://github.com/easemob/easemob-uikit-uniapp) 或 [Gitee](https://gitee.com/easemob-code/easemob-uikit-uniapp) 地址
-- [小程序域名配置](https://doc.easemob.com/document/applet/wechat.html#配置服务器域名)
+- [小程序域名配置](/v4/applet/wechat.html#步骤-3-配置服务器域名)
 

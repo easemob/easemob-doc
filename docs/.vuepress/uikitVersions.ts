@@ -6,7 +6,7 @@ export type ChatUIKitPlatform = typeof CHAT_UIKIT_PLATFORMS[number]
 export type ChatUIKitVersion = 'v4' | 'v5'
 
 export const CHAT_UIKIT_V5_PLATFORMS: readonly ChatUIKitPlatform[] = [
-  'android', 'uniapp', 'web',
+  'android', 'ios', 'uniapp', 'web',
 ]
 
 export const hasChatUIKitV5 = (platform: string): boolean =>

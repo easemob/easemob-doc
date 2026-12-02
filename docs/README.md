@@ -92,7 +92,7 @@ starter:
         link: /uikit/chatuikit/v5/android/chatuikit_overview.html
         text: Android
       - icon: /sdk/iOS.svg
-        link: /uikit/chatuikit/v4/ios/chatuikit_overview.html
+        link: /uikit/chatuikit/v5/ios/chatuikit_overview.html
         text: iOS 
       - icon: /sdk/web.svg
         link: /uikit/chatuikit/v5/web/vue_overview.html
@@ -1261,7 +1261,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_conversation_list_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_conversation_list_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#会话列表
@@ -1288,7 +1288,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_chat_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_chat_intro.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_chat_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#聊天与消息
@@ -1315,7 +1315,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_contactlist_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_list.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_contact_list.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#通讯录与好友
@@ -1339,7 +1339,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_custom_contact_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_details.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_contact_details.html
               - icon: /sdk/flutter.svg
                 text: Flutter
                 link: /uikit/chatuikit/v4/flutter/chatuikit_custom_contact_details.html
@@ -1354,7 +1354,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_custom_group_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_group_details.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#群组与群管理

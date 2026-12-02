@@ -133,7 +133,7 @@ watch(
 
 const getRoutePaths = (routes: typeof router.options.routes, parentPath = ''): string[] =>
   routes.flatMap(item => {
-    const path = item.path.startsWith('/') ? item.path : `${parentPath}/${item.path}`;
+    const path = item.path.startsWith('/') ? item.path : `${parentPath.replace(/\/$/, '')}/${item.path}`;
     return [path, ...(item.children ? getRoutePaths(item.children, path) : [])];
   });
 const normalizePath = (path: string): string => path.replace(/\.html$/, '').replace(/\/$/, '');

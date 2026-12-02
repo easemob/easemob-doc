@@ -357,7 +357,7 @@ CallKit 4.8.2 及更高版本支持私有化部署，包括初始化和初测监
 
 #### 初始化
 
-配置私有化 AgoraAppId。其他可配置的选项，详见本文档中的[初始化](https://doc.easemob.com/document/android/easecallkit.html#初始化)一节。
+配置私有化 AgoraAppId。其他可配置的选项，详见本文档中的[初始化](#初始化)一节。
 
 ```kotlin
 EaseCallKitConfig().apply {

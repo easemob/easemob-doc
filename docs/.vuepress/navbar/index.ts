@@ -16,7 +16,7 @@ export const zhNavbar = navbar([
           {
             text: 'iOS',
             icon: '/icon-iOS.svg',
-            link: '/uikit/chatuikit/v4/ios/beginner_guide.html'
+            link: '/uikit/chatuikit/v5/ios/beginner_guide.html'
           },
           {
             text: 'Web',
