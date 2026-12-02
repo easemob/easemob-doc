@@ -4,10 +4,6 @@
 
 该版本在 2026 年 9 月 18 日发布。
 
-#### 新增功能
-
-**新增外部注入环信 ID 与 Agora UID 映射的接口**：`RTCConfigProvider` 新增 `onAsyncFetchUserIdByUid(uids, callback)`（及挂起函数扩展 `getUserIdsByUids()`），应用可自行提供 Agora UID 到环信用户 ID 的映射；返回 `null` 或映射缺失时自动回退到 SDK 查询。
-
 #### 优化
 
 - **RTC 引擎创建与销毁安全防护**：新引擎创建前会等待上一次通话的引擎销毁完成，避免旧引擎尚未释放摄像头等资源时新引擎 `startPreview` 采集失败，导致偶现远端无画面的问题（`RtcManager`）。
