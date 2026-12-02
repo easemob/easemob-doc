@@ -9,7 +9,7 @@
 开始前，确保你的开发环境满足如下条件：
 
 - Xcode：推荐最新版本。
-- 安装 iOS 14.0 或以上版本的 iOS 模拟器或 Apple 设备。使用 EaseChatUIKit 4.26.0 的 SPM 包时，最低要求为 iOS 15.0；其他版本请以对应 `Package.swift` 为准。
+- 安装 iOS 14.0 或以上版本的 iOS 模拟器或 Apple 设备。使用 EaseChatUIKit 5.0.0 的 SPM 包时，最低要求为 iOS 15.0；其他版本请以对应 `Package.swift` 为准。
 - 已选择 UIKit 集成方式：推荐使用 Swift Package Manager（SPM）；CocoaPods 集成方式即将废弃，仅选择该方式时需安装 CocoaPods 1.14.3 及以上版本。详见 [集成单群聊 UIKit](chatuikit_integrated.html)。
 - 已在[环信控制台](https://console.easemob.com/user/login)创建了有效的环信即时通讯 IM 开发者账号，并[获取了 App Key](/product/console/app_manage.html#管理应用)。
 - 如果你的网络环境部署了防火墙，请联系环信技术支持设置白名单。
@@ -39,12 +39,10 @@
 import EaseChatUIKit
     
 // 在导入 EaseChatUIKit 库后在 appdelegate.swift 中 'func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool' 方法中添加如下代码：
-// UIKit 4.10.0 及以上版本      
+// UIKit 5.0.0
  let option = ChatOptions(appkey: "ExampleRequiredConfig.appKey")
  option.enableConsoleLog = true
  _ = ChatUIKitClient.shared.setup(option: option)
-// UIKit 4.10.0 以下版本
-let error = EaseChatUIKitClient.shared.setup(appKey: "Appkey")
 ```
 
 ### 第四步 登录
@@ -59,9 +57,9 @@ let error = EaseChatUIKitClient.shared.setup(appKey: "Appkey")
 
 在生产环境中，为了安全考虑，你需要在你的应用服务器集成 [获取 App Token API](/document/server-side/easemob_app_token.html) 和 [获取用户 Token API](/document/server-side/easemob_user_token.html) 实现获取 Token 的业务逻辑，使你的用户从你的应用服务器获取 Token。
 
-- 4.10.0 及以上版本：
+UIKit 5.0.0 登录示例如下：
 
-```
+```swift
 public final class YourAppUser: NSObject, ChatUserProfileProtocol {
 
             public func toJsonObject() -> Dictionary<String, Any>? {
@@ -89,36 +87,6 @@ public final class YourAppUser: NSObject, ChatUserProfileProtocol {
  ChatUIKitClient.shared.login(user: YourAppUser(), token: ExampleRequiredConfig.chatToken) { error in 
  }
 
-```
-
-- 4.10.0 以下版本：
-
-```
-public final class YourAppUser: NSObject, EaseProfileProtocol {
-
-            public func toJsonObject() -> Dictionary<String, Any>? {
-        ["ease_chat_uikit_user_info":["nickname":self.nickname,"avatarURL":self.avatarURL,"userId":self.id]]
-    }
-    
-    
-    public var id: String = ""
-        
-    public var nickname: String = ""
-    
-    public var remark: String = ""
-        
-    public var selected: Bool = false
-    
-    public override func setValue(_ value: Any?, forUndefinedKey key: String) {
-        
-    }
-
-    public var avatarURL: String = "https://accktvpic.oss-cn-beijing.aliyuncs.com/pic/sample_avatar/sample_avatar_1.png"
-
-}
-// 使用当前用户对象符合 `EaseProfileProtocol` 协议的用户信息登录 EaseChatUIKit。
- EaseChatUIKitClient.shared.login(user: YourAppUser(), token: ExampleRequiredConfig.chatToken) { error in 
- }
 ```
 
 ### 第五步 创建聊天页面

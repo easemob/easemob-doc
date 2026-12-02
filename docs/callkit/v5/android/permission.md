@@ -46,7 +46,7 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" /> 
-    <!-- 对于 Android 12.0 及以上且集成 v4.1.0 以下 SDK 的设备，还需要添加以下权限 -->
+    <!-- 对于 Android 12.0 及以上设备，还需要添加以下权限 -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> 
     <!-- 对于 Android 12.0 及以上设备，还需要添加以下权限 -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />

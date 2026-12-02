@@ -2,7 +2,7 @@
 
 ## 功能概述
 
-环信 CallKit 是一套基于环信即时通讯 IM（基于 IM 4.16.0 及以上）和声网 RTC 结合开发的音视频 UI 库。使用环信 CallKit 之前，你需要将其集成到你的应用中。
+环信 CallKit 是一套基于环信即时通讯 IM（基于 IM 5.0.0 及以上）和声网 RTC 结合开发的音视频 UI 库。使用环信 CallKit 之前，你需要将其集成到你的应用中。
 
 <ImageGallery>
   <ImageItem src="/images/callkit/android/1v1_video_caller_invitation.png" title="一对一通话邀请" />
@@ -61,7 +61,7 @@ dependencyResolutionManagement {
 ```kotlin
 dependencies {
     ...
-    implementation("io.hyphenate:chat-call-kit:4.16.0")
+    implementation("io.hyphenate:chat-call-kit:5.0.0")
 }
 ```
 

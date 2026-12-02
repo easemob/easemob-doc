@@ -1,6 +1,6 @@
 # 快速开始
 
-利用环信 CallKit（基于环信即时通讯 IM SDK V4.16.0 或以上版本），你可以轻松实现一对一通话和群组通话功能。本文介绍如何快速实现发起音视频通话。
+利用环信 CallKit（基于环信即时通讯 IM SDK V5.0.0 或以上版本），你可以轻松实现一对一通话和群组通话功能。本文介绍如何快速实现发起音视频通话。
 
 ## 开发环境要求
 
@@ -40,11 +40,11 @@ Privacy - Camera Usage Description //相机权限
 
 #### （推荐）方式一：通过 Swift Package Manager 集成
 
-EaseCallUIKit 自 4.26.1 起提供 SPM 集成方式。请选用支持 SPM 的发布版本。
+EaseCallUIKit 5.0.0 支持 SPM 集成方式。请选用支持 SPM 的发布版本。
 
 1. 在 Xcode 中打开项目，选择 **File > Add Package Dependencies…**。
 2. 在搜索框中输入仓库地址：[https://github.com/easemob/easemob-callkit-iOS](https://github.com/easemob/easemob-callkit-iOS)。
-3. 在 **Dependency Rule** 中选择 **Exact Version**，填入支持 SPM 的发布版本号，例如 `4.26.1`，然后点击 **Add Package**。如需使用其他版本，请先确认对应版本标签包含 `Package.swift`。
+3. 在 **Dependency Rule** 中选择 **Exact Version**，填入支持 SPM 的发布版本号，例如 `5.0.0`，然后点击 **Add Package**。如需使用其他版本，请先确认对应版本标签包含 `Package.swift`。
 4. 在包产品选择页面，将 **EaseCallUIKit** 添加到你的 App Target，然后点击 **Add Package**。等待 Xcode 完成依赖解析和下载。
 
 SPM 会根据所选版本的包配置解析 IM SDK 和 RTC SDK 依赖。若项目已集成这些 SDK，请确认版本与 CallKit 的依赖要求兼容，并避免通过不同方式重复引入。

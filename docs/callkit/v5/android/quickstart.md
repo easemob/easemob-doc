@@ -1,6 +1,6 @@
 # 快速开始
 
-利用环信 CallKit（基于 IM 4.16.0 或以上版本），你可以轻松实现一对一通话和群组通话功能。本文介绍如何快速实现发起音视频通话。
+利用环信 CallKit（基于 IM 5.0.0 或以上版本），你可以轻松实现一对一通话和群组通话功能。本文介绍如何快速实现发起音视频通话。
 
 ## 推荐环境
 
@@ -66,7 +66,7 @@ dependencyResolutionManagement {
 ```kotlin
 dependencies {
     ...
-    implementation("io.hyphenate:chat-call-kit:4.16.0")
+    implementation("io.hyphenate:chat-call-kit:5.0.0")
 }
 ```
 
