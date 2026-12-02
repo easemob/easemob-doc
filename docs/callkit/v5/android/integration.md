@@ -93,7 +93,7 @@ dependencies {
 
 1. 初始化 IM SDK。CallKit 基于即时通讯 IM 作为信令通道，因此需先初始化 IM SDK。
    - 填入你的应用的 App Key。
-   - 设置即时通讯 IM SDK 中的一些选项（`EMOptions` 类），例如，是否自动登录。
+   - 根据应用需要配置即时通讯 IM SDK 的 `EMOptions` 选项。
 2. 初始化 CallKit。你可以自定义铃声和通话超时时间。
 
 在整个应用生命周期中，初始化一次即可。
@@ -111,7 +111,6 @@ class MainActivity : AppCompatActivity() {
         // 1. 初始化环信 IM SDK
         val options = ChatOptions().apply {
             appKey = "your_app_key"  // 替换为你的 App Key
-            autoLogin = false
         }
         ChatClient.getInstance().init(this, options)
         ChatClient.getInstance().setDebugMode(true)

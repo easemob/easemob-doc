@@ -35,14 +35,13 @@
 
 初始化时，需传入 App Key。你可以在 [环信控制台](https://console.easemob.com/user/login) 的 **应用概览** 页面查看 App Key。
 
-```
+```swift
 import EaseChatUIKit
     
 // 在导入 EaseChatUIKit 库后在 appdelegate.swift 中 'func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool' 方法中添加如下代码：
 // UIKit 4.10.0 及以上版本      
  let option = ChatOptions(appkey: "ExampleRequiredConfig.appKey")
  option.enableConsoleLog = true
- option.isAutoLogin = false
  _ = ChatUIKitClient.shared.setup(option: option)
 // UIKit 4.10.0 以下版本
 let error = EaseChatUIKitClient.shared.setup(appKey: "Appkey")
@@ -50,7 +49,7 @@ let error = EaseChatUIKitClient.shared.setup(appKey: "Appkey")
 
 ### 第四步 登录
 
-使用用户 ID 和用户 token 登录 EaseChatUIKit。
+初始化完成后，需调用 `ChatUIKitClient.shared.login`，使用用户 ID 和用户 Token 登录 EaseChatUIKit。
 
 :::tip
 若你已集成了 IM SDK，SDK 的所有用户 ID 均可用于登录 EaseChatUIKit。

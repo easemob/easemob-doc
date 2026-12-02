@@ -6,7 +6,7 @@
 
 ## 初始化
 
-与 [快速开始中的初始化](chatuikit_quickstart.html#第三步-初始化) 相比，本节增加了 `ChatOptions` 的参数，包括 SDK 中是否打印日志、是否自动登录以及是否默认使用用户属性的开关配置，详见 [Demo 文档](https://github.com/easemob/easemob-demo-ios/blob/main/EaseChatDemo/EaseChatDemo/AppDelegate.swift)。
+你可以通过 `ChatOptions` 配置 SDK 中是否打印日志以及是否默认使用用户属性等选项，初始化方式参见 [快速开始](chatuikit_quickstart.html#第三步-初始化)，更多配置示例详见 [Demo 文档](https://github.com/easemob/easemob-demo-ios/blob/main/EaseChatDemo/EaseChatDemo/AppDelegate.swift)。
 
 ```swift
 let error = ChatUIKitClient.shared.setup(option: ChatOptions(appKey: appKey))
@@ -14,7 +14,7 @@ let error = ChatUIKitClient.shared.setup(option: ChatOptions(appKey: appKey))
 
 ## 登录
 
-使用当前用户对象符合 `ChatUserProfileProtocol` 协议的用户信息登录 `EaseChatUIKit`。
+初始化完成后，需调用 `ChatUIKitClient.shared.login`，传入符合 `ChatUserProfileProtocol` 协议的当前用户对象和用户 Token 登录 `EaseChatUIKit`。
 
 [在环信控制台上创建用户](/product/console/operation_user.html#创建用户)，将用户 ID 传入以下代码中的 `userId`。
 
@@ -100,6 +100,7 @@ ControllerStack.toDestination(vc: vc)
 
 你可以调用 `registerUserStateListener` 方法监听 EaseChatUIKit 中用户以及与服务器之间的连接状态变更的相关事件和错误。
 
+```swift
 ChatUIKitClient.shared.registerUserStateListener(self)
 ```
 

@@ -390,7 +390,6 @@ class MainActivity : AppCompatActivity() {
         // 初始化环信IM SDK
         val options = ChatOptions().apply {
             this.appKey = appkey
-            autoLogin = false
         }
         ChatClient.getInstance().init(this, options)
         ChatClient.getInstance().setDebugMode(true)

@@ -2,6 +2,8 @@
 
 ## v5.0.0
 
+修复 iOS 27 下的导航界面适配问题，新增 Swift Package Manager（SPM）集成支持。
+
 移除自动登录。
 
 关于 SDK 5.0.0 的功能和 API 变化，详见 [SDK 5.0.0 更新日志](/document/android/releasenote.html#v5-0-0-dev-2026-8-12) 和 [IM Android SDK 4.x 到 5.x 迁移指南](/document/android/migration_guide.html)
