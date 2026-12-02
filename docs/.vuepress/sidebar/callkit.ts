@@ -6,7 +6,6 @@ const getSubDirectories = (dir) =>
     .readdirSync(dir)
     .filter((item) => fs.statSync(path.join(dir, item)).isDirectory());
 const CALL_DOC_PATH = path.resolve(__dirname, "../../callkit");
-const callKitPlatformList = getSubDirectories(CALL_DOC_PATH);
 
 const callKitSidebar = [
   { text: "入门指引", link: "beginner_guide.html" },
@@ -53,13 +52,16 @@ const callKitSidebar = [
 
 function buildCallKitSidebar() {
   const result = {};
-  callKitPlatformList.forEach((platform) => {
-    const key = `/callkit/${platform}/`;
-    result[key] = callKitSidebar
-      .map((sidebar) =>
-        handleSidebarItem(platform, sidebar, CALL_DOC_PATH, "callkit")
-      )
-      .filter((s) => s);
+  ["v4", "v5"].forEach((version) => {
+    const versionDocPath = path.join(CALL_DOC_PATH, version);
+    getSubDirectories(versionDocPath).forEach((platform) => {
+      const key = `/callkit/${version}/${platform}/`;
+      result[key] = callKitSidebar
+        .map((sidebar) =>
+          handleSidebarItem(platform, sidebar, versionDocPath, `callkit/${version}`)
+        )
+        .filter((s) => s);
+    });
   });
   return result;
 }

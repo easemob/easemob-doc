@@ -87,7 +87,7 @@
 2. 点击 **应用管理**，在应用列表中单击目标应用的 **App Key**（测试版或正式版）。
 3. 在左侧导航栏，选择 **增值服务**。
 4. 选择并订阅所需的增值服务：
-   - [实时音视频](/callkit/android/product_purchase.html)
+   - [实时音视频](/callkit/v5/android/product_purchase.html)
    - [内容审核](/value-added/moderation/moderation_billing_domestic.html)
    - [消息推送](/value-added/push/push_billing_domestic.html)
    - [消息搜索](/product/console/purchase_value_added.html#消息搜索)：用于开通服务端消息搜索。费用详见 [国内计费说明](/value-added/search/message_search_billing_domestic.html) 和 [海外计费说明](/value-added/search/message_search_billing_overseas.html)。

@@ -32,7 +32,7 @@ starter:
         link: /uikit/chatuikit/v5/android/beginner_guide.html
         text: UIKit 
       - icon: /guide/callkit.svg
-        link: /callkit/android/beginner_guide.html
+        link: /callkit/v5/android/beginner_guide.html
         text: CallKit
   - title: "使用 MCP 集成"
     desc: "环信 MCP Server 基于 MCP（Model Context Protocol）实现，为支持 MCP 的 AI 编程工具提供环信 IM 相关文档查询和源码检索能力。"
@@ -44,7 +44,7 @@ starter:
         link: /uikit/chatuikit/v5/android/easemob_mcp_server.html
         text: UIKit 
       - icon: /guide/callkit.svg
-        link: /callkit/android/easemob_mcp_server.html
+        link: /callkit/v5/android/easemob_mcp_server.html
         text: CallKit      
   - title: "SDK 快速开始"
     desc: "选择合适的 SDK 构建即时通讯应用，点击快速开始按钮快速实现即时通讯消息收发。"
@@ -92,7 +92,7 @@ starter:
         link: /uikit/chatuikit/v5/android/chatuikit_overview.html
         text: Android
       - icon: /sdk/iOS.svg
-        link: /uikit/chatuikit/v4/ios/chatuikit_overview.html
+        link: /uikit/chatuikit/v5/ios/chatuikit_overview.html
         text: iOS 
       - icon: /sdk/web.svg
         link: /uikit/chatuikit/v5/web/vue_overview.html
@@ -134,13 +134,13 @@ starter:
     desc: "选择 CallKit 构建音视频功能，点击各客户端按钮了解 CallKit 主要功能介绍。"
     platform:
       - icon: /sdk/android.svg
-        link: /callkit/android/product_overview.html
+        link: /callkit/v5/android/product_overview.html
         text: Android
       - icon: /sdk/iOS.svg
-        link: /callkit/ios/product_overview.html
+        link: /callkit/v5/ios/product_overview.html
         text: iOS  
       - icon: /sdk/web.svg
-        link: /callkit/web/product_overview.html
+        link: /callkit/v4/web/product_overview.html
         text: Web
   - title: "增值服务" 
     desc: "选择合适的增值服务构建内容审核、实时音视频、消息翻译、即时推送等功能，点击对应按钮了解主要功能介绍。"
@@ -149,7 +149,7 @@ starter:
         link: /value-added/moderation/moderation_overview.html
         text: 内容审核
       - icon: /sdk/video.svg
-        link: /callkit/android/product_overview.html
+        link: /callkit/v5/android/product_overview.html
         text: 实时音视频
       - icon: /sdk/instant.svg
         link: /value-added/push/push_overview.html
@@ -1261,7 +1261,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_conversation_list_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_conversation_list_intro.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_conversation_list_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#会话列表
@@ -1288,7 +1288,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_chat_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_chat_intro.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_chat_intro.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#聊天与消息
@@ -1315,7 +1315,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_contactlist_intro.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_list.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_contact_list.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#通讯录与好友
@@ -1339,7 +1339,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_custom_contact_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_contact_details.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_contact_details.html
               - icon: /sdk/flutter.svg
                 text: Flutter
                 link: /uikit/chatuikit/v4/flutter/chatuikit_custom_contact_details.html
@@ -1354,7 +1354,7 @@ projects:
                 link: /uikit/chatuikit/v5/android/chatuikit_custom_group_details.html
               - icon: /sdk/iOS.svg
                 text: iOS
-                link: /uikit/chatuikit/v4/ios/chatuikit_custom_group_details.html
+                link: /uikit/chatuikit/v5/ios/chatuikit_custom_group_details.html
               - icon: /sdk/web.svg
                 text: Web（Vue）
                 link: /uikit/chatuikit/v5/web/vue_overview.html#群组与群管理

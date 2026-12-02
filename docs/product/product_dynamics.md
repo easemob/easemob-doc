@@ -4,6 +4,36 @@ containerClass: product-dynamics-page
 
 # 产品动态
 
+## 2026-12
+
+#### UIKit
+
+**Android**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| Android 单群聊 UIKit 5.0.0 发布 | - 适配 IM Android SDK 5.0.0，登录统一使用用户 Token，移除密码登录和自动登录。<br/> - 会话、联系人和群组列表读取本地数据，配合 SDK 登录后的数据同步更新界面，并新增数据同步事件。<br/> - 适配单聊、群聊统一的批量已读回执及群组配置模型。<br/> - 移除客户端消息举报入口及相关 API。 | 2026-8-12 | - [Android UIKit 5.0.0 更新日志](/uikit/chatuikit/v5/android/releasenote.html#v5-0-0)<br/> - [Android UIKit 快速开始](/uikit/chatuikit/v5/android/chatuikit_quickstart.html) |
+
+**iOS**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| iOS 单群聊 UIKit 5.0.0 发布 | 适配 IM iOS SDK 5.0.0，移除自动登录。应用需在初始化完成后，使用用户信息和用户 Token 调用登录接口，再使用聊天、会话列表和通讯录等功能。 | 2026-8-12 | - [iOS UIKit 5.0.0 更新日志](/uikit/chatuikit/v5/ios/releasenote.html#v5-0-0)<br/> - [iOS UIKit 快速开始](/uikit/chatuikit/v5/ios/chatuikit_quickstart.html) |
+
+#### CallKit
+
+**Android**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| Android CallKit 5.0.0 发布 | 适配 IM Android SDK 5.0.0，CallKit 自身无功能与行为变化。清理 SDK 5.0.0 已删除类对应的 `ChatGroupStyle`、`ChatGroupOptions` 和 `ChatGroupReadAck` 类型别名。 | 2026-8-12 | - [Android CallKit 5.0.0 更新日志](/callkit/v5/android/releasenote.html#v5-0-0)<br/> - [Android CallKit 集成指南](/callkit/v5/android/integration.html) |
+
+**iOS**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| iOS CallKit 5.0.0 发布 | - 适配 IM iOS SDK 5.0.0，移除自动登录，应用需使用用户 ID 和 Token 登录 IM 后收发通话信令。<br/> - 新增 Swift Package Manager（SPM）集成支持。<br/> - 修复 iOS 27 下的导航界面适配问题。 | 2026-8-12 | - [iOS CallKit 5.0.0 更新日志](/callkit/v5/ios/releasenote.html#v5-0-0)<br/> - [iOS CallKit 集成指南](/callkit/v5/ios/integration.html) |
+
 ## 2026-11
 
 #### UIKit
@@ -304,7 +334,7 @@ Agora Realm 初始化所需的配置及对应方法如下：
 环信 MCP Server 支持的工具、安装与配置说明，详见环信 MCP Server 使用指南。例如，以下为 Android 平台文档链接：
 - [SDK](/document/android/easemob_mcp_server.html)
 - [单群聊 UIKit](/uikit/chatuikit/v5/android/easemob_mcp_server.html)
-- [CallKit](/callkit/android/easemob_mcp_server.html)
+- [CallKit](/callkit/v5/android/easemob_mcp_server.html)
 - [聊天室 UIKit](/uikit/chatroomuikit/android/easemob_mcp_server.html)
 
 #### SDK 发版
@@ -336,7 +366,7 @@ Agora Realm 初始化所需的配置及对应方法如下：
 
 | 动态名称   | 动态描述 | 发布时间       | 相关文档          |
 | :----- | :------- | :---------------- | :---------------- |
-| Android CallKit 4.19.0 发版   | - 支持灵活配置 RTC 参数。<br/> - 支持控制是否禁用 RTC Token 验证  | 2026-2-4     | [Android CallKit 4.19.0 更新日志](/callkit/android/releasenote.html#v4-19-0)          |
+| Android CallKit 4.19.0 发版   | - 支持灵活配置 RTC 参数。<br/> - 支持控制是否禁用 RTC Token 验证  | 2026-2-4     | [Android CallKit 4.19.0 更新日志](/callkit/v5/android/releasenote.html#v4-19-0)          |
 
 ## 2026-01
 
@@ -364,7 +394,7 @@ Agora Realm 初始化所需的配置及对应方法如下：
 
 | 动态名称   | 动态描述 | 发布时间       | 相关文档          |
 | :----- | :------- | :---------------- | :---------------- |
-| Web CallKit 2.4.0 发布    | 支持在多摄像头设备上切换摄像头（注意：部分机型有兼容问题）。  | 2026-1-9       | [Web CallKit 2.4.0 更新日志](/callkit/web/releasenote.html#v2-4-0)          |
+| Web CallKit 2.4.0 发布    | 支持在多摄像头设备上切换摄像头（注意：部分机型有兼容问题）。  | 2026-1-9       | [Web CallKit 2.4.0 更新日志](/callkit/v4/web/releasenote.html#v2-4-0)          |
 
 ## 2025-12
 
@@ -399,7 +429,7 @@ Agora Realm 初始化所需的配置及对应方法如下：
 
 | 动态名称   | 动态描述 | 发布时间       | 相关文档          |
 | :----- | :------- | :---------------- | :---------------- |
-| Web CallKit 2.3.1 发布    | 增加 `useRTCToken` 参数，控制是否开启 Token 校验。  | 2025-12-4       | [Web CallKit 2.3.1 更新日志](/callkit/web/releasenote.html#v2-3-1)          |
+| Web CallKit 2.3.1 发布    | 增加 `useRTCToken` 参数，控制是否开启 Token 校验。  | 2025-12-4       | [Web CallKit 2.3.1 更新日志](/callkit/v4/web/releasenote.html#v2-3-1)          |
 
 ## 2025-11
 
@@ -439,7 +469,7 @@ Agora Realm 初始化所需的配置及对应方法如下：
 
 | 动态名称   | 动态描述 | 发布时间       | 相关文档          |
 | :----- | :------- | :---------------- | :---------------- |
-| Web CallKit 2.0.1 发布    | 新增清屏功能。  | 2025-10-27       | [Web CallKit 2.1.0 更新日志](/callkit/web/releasenote.html#v2-1-0)          |
+| Web CallKit 2.0.1 发布    | 新增清屏功能。  | 2025-10-27       | [Web CallKit 2.1.0 更新日志](/callkit/v4/web/releasenote.html#v2-1-0)          |
 
 ## 2025-09
 
@@ -469,9 +499,9 @@ Agora Realm 初始化所需的配置及对应方法如下：
 
 | 动态名称   | 动态描述 | 发布时间       | 相关文档          |
 | :----- | :------- | :---------------- | :---------------- |
-| Android CallKit 4.16.0 发布    | 从该版本开始，Android CallKit 源码使用 Kotlin 语言开发，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-callkit-android) 或 [Gitee](https://gitee.com/easemob-code/easemob-callkit-android) ，老版本不再维护。该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/android/product_overview.html#界面效果)。<br/> - 采用 MVVM 框架设计抽离各个模块的代码，职责分离。<br/> - 合并信令，由原来三个地方合并为一处。解决了 Activity 被回收导致信令不通问题。<br/> - 在应用集成了 FCM 推送的设备上，当应用进程被杀死时，支持 [使用 Telecom](/callkit/android/telecom.html) 唤起设备，实现系统级丝滑呼叫体验。<br/> -  [群组通话的邀请界面](/callkit/android/integration.html#步骤-5-发起通话) 改为 CallKit 内部实现，不再需要开发者自己实现。<br/> - 移除 App Server 的依赖，直接由 CallKit 内部从 SDK 中获取 RTC App ID、rtcToken、UID 和 userID 映射关系等。  | 2025-8-29       | [Android CallKit 4.16.0 更新日志](/callkit/android/releasenote.html#v4-16-0)          |
-| iOS CallKit 4.16.0 发布    | 从该版本开始，iOS CallKit 源码使用 Swift 语言开发，并且支持 iOS 15.0 及以上版本，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-callkit-iOS) 和 [Gitee 地址](https://gitee.com/easemob-code/easemob-callkit-iOS)。老版本不再维护。<br/>该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/ios/product_overview.html#界面效果)。<br/> - 单人视频通话支持[画中画](/callkit/ios/picture_in_picture.html)。<br/> - 被叫离线时，支持 [使用 LiveCommunicationKit 进行呼叫](/callkit/ios/livecommunicationkit.html)。<br/> - 优化了 [群组通话的呼叫信令交互](/callkit/ios/signaling.html#群组通话信令交互流程)。<br/> - [群组通话的邀请界面](/callkit/ios/integration.html#发起群组通话) 改为 UIKit 内部实现，不再需要开发者自己实现。<br/> - 通话使用的声网 RTC App ID 及 Token 在 CallKit 内部通过 IM SDK 接口获取，不再依赖 App Server。  | 2025-8-29       | [iOS CallKit 4.16.0 更新日志](/callkit/ios/releasenote.html#v4-16-0)          |
-| Web CallKit 2.0.1 发布    | 从该版本开始，CallKit 移到 `easemob-chat-uikit` 中，为 UIKit 的中的一个组件，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-uikit-react) 和 [Gitee 地址](https://gitee.com/easemob-code/easemob-uikit-react)，老版本不再维护。<br/>该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/web/product_overview.html#界面效果)。<br/> - 优化了群组通话的呼叫信令交互。<br/> - [群组通话的邀请界面](/callkit/web/integration.html#发起群组通话) 改为 UIKit 内部实现，不再需要开发者自己实现。<br/> - 通话使用的声网 RTC App ID 及 Token 在 CallKit 内部通过 IM SDK 接口获取，不再依赖 App Server。  | 2025-8-29       | [Web CallKit 2.0.1 更新日志](/callkit/web/releasenote.html#v2-0-1)          |
+| Android CallKit 4.16.0 发布    | 从该版本开始，Android CallKit 源码使用 Kotlin 语言开发，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-callkit-android) 或 [Gitee](https://gitee.com/easemob-code/easemob-callkit-android) ，老版本不再维护。该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/v5/android/product_overview.html#界面效果)。<br/> - 采用 MVVM 框架设计抽离各个模块的代码，职责分离。<br/> - 合并信令，由原来三个地方合并为一处。解决了 Activity 被回收导致信令不通问题。<br/> - 在应用集成了 FCM 推送的设备上，当应用进程被杀死时，支持 [使用 Telecom](/callkit/v5/android/telecom.html) 唤起设备，实现系统级丝滑呼叫体验。<br/> -  [群组通话的邀请界面](/callkit/v5/android/integration.html#步骤-5-发起通话) 改为 CallKit 内部实现，不再需要开发者自己实现。<br/> - 移除 App Server 的依赖，直接由 CallKit 内部从 SDK 中获取 RTC App ID、rtcToken、UID 和 userID 映射关系等。  | 2025-8-29       | [Android CallKit 4.16.0 更新日志](/callkit/v5/android/releasenote.html#v4-16-0)          |
+| iOS CallKit 4.16.0 发布    | 从该版本开始，iOS CallKit 源码使用 Swift 语言开发，并且支持 iOS 15.0 及以上版本，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-callkit-iOS) 和 [Gitee 地址](https://gitee.com/easemob-code/easemob-callkit-iOS)。老版本不再维护。<br/>该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/v5/ios/product_overview.html#界面效果)。<br/> - 单人视频通话支持[画中画](/callkit/v5/ios/picture_in_picture.html)。<br/> - 被叫离线时，支持 [使用 LiveCommunicationKit 进行呼叫](/callkit/v5/ios/livecommunicationkit.html)。<br/> - 优化了 [群组通话的呼叫信令交互](/callkit/v5/ios/signaling.html#群组通话信令交互流程)。<br/> - [群组通话的邀请界面](/callkit/v5/ios/integration.html#发起群组通话) 改为 UIKit 内部实现，不再需要开发者自己实现。<br/> - 通话使用的声网 RTC App ID 及 Token 在 CallKit 内部通过 IM SDK 接口获取，不再依赖 App Server。  | 2025-8-29       | [iOS CallKit 4.16.0 更新日志](/callkit/v5/ios/releasenote.html#v4-16-0)          |
+| Web CallKit 2.0.1 发布    | 从该版本开始，CallKit 移到 `easemob-chat-uikit` 中，为 UIKit 的中的一个组件，代码迁移至 [GitHub 新 repo](https://github.com/easemob/easemob-uikit-react) 和 [Gitee 地址](https://gitee.com/easemob-code/easemob-uikit-react)，老版本不再维护。<br/>该版本的 CallKit 主要变更如下：<br/> - 优化了 [单群聊音视频通话的 UI 界面](/callkit/v4/web/product_overview.html#界面效果)。<br/> - 优化了群组通话的呼叫信令交互。<br/> - [群组通话的邀请界面](/callkit/v4/web/integration.html#发起群组通话) 改为 UIKit 内部实现，不再需要开发者自己实现。<br/> - 通话使用的声网 RTC App ID 及 Token 在 CallKit 内部通过 IM SDK 接口获取，不再依赖 App Server。  | 2025-8-29       | [Web CallKit 2.0.1 更新日志](/callkit/v4/web/releasenote.html#v2-0-1)          |
 
 ## 2025-07
 

@@ -16,7 +16,7 @@ export const zhNavbar = navbar([
           {
             text: 'iOS',
             icon: '/icon-iOS.svg',
-            link: '/uikit/chatuikit/v4/ios/beginner_guide.html'
+            link: '/uikit/chatuikit/v5/ios/beginner_guide.html'
           },
           {
             text: 'Web',
@@ -83,17 +83,17 @@ export const zhNavbar = navbar([
       {
         text: 'Android',
         icon: '/icon-Android.svg',
-        link: '/callkit/android/beginner_guide.html'
+        link: '/callkit/v5/android/beginner_guide.html'
       },
       {
         text: 'iOS',
         icon: '/icon-iOS.svg',
-        link: '/callkit/ios/beginner_guide.html'
+        link: '/callkit/v5/ios/beginner_guide.html'
       },
       {
         text: 'Web',
         icon: '/icon-web.svg',
-        link: '/callkit/web/beginner_guide.html'
+        link: '/callkit/v4/web/beginner_guide.html'
       },
     ]
   },
@@ -254,7 +254,7 @@ export const zhNavbar = navbar([
     text: '增值服务',
       children: [
         { text: '内容审核', link: '/value-added/moderation/moderation_overview.html'},
-        { text: '实时音视频', link: '/callkit/android/beginner_guide.html'},
+        { text: '实时音视频', link: '/callkit/v5/android/beginner_guide.html'},
         { text: '即时推送', link: '/value-added/push/push_overview.html'},
         { text: '消息翻译', link: '/value-added/translation/message_translation_overview.html'},
         { text: '服务端消息搜索', link: '/value-added/search/message_search_overview.html'},

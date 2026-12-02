@@ -13,7 +13,7 @@ containerClass: breadcrumb-landing
 ## 平台
 
 - [Android](/uikit/chatuikit/v5/android/)
-- [iOS](/uikit/chatuikit/v4/ios/)
+- [iOS](/uikit/chatuikit/v5/ios/)
 - [Web](/uikit/chatuikit/v5/web/)
 - [React Native](/uikit/chatuikit/v4/react-native/)
 - [Flutter](/uikit/chatuikit/v4/flutter/)
