@@ -264,7 +264,7 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
 
   if (path === '/callkit/') return [home, callKitHome]
   if (path === '/callkit/v2') {
-    return [home, callKitHome]
+    return [home, callKitHome, { title: 'V2', path: '/callkit/v2.html' }]
   }
   const callKitVersionMatch = path.match(/^\/callkit\/(v[45])\/?$/)
   if (callKitVersionMatch) {
@@ -314,12 +314,16 @@ const customBreadcrumb = computed(() => {
     const base = getCustomBreadcrumb(from.replace(/\.html$/, '')) ?? [home]
     const normalizedFrom = from.replace(/\.html$/, '')
     const preserveServerLanding = serverLandingPaths.has(normalizedFrom)
+    // A platform overview is an ancestor of its groups, not the article being
+    // replaced by the group page. Keep its platform/version in the trail.
+    const preserveLanding = preserveServerLanding ||
+      Boolean(getLandingSidebarRoot(from)) ||
+      getPlatformSidebarRoot(normalizedFrom) === normalizedFrom
     const lastBaseItem = base[base.length - 1]
     if (
-      base.length > 1 &&
+      base.length > 1 && !preserveLanding &&
       (lastBaseItem.title === pageData.value.title ||
-        (!preserveServerLanding &&
-          lastBaseItem.path?.replace(/\.html$/, '') === normalizedFrom))
+        lastBaseItem.path?.replace(/\.html$/, '') === normalizedFrom)
     ) {
       base.pop()
     }
