@@ -4,6 +4,36 @@ containerClass: product-dynamics-page
 
 # 产品动态
 
+## 2026-12
+
+#### UIKit
+
+**Android**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| Android 单群聊 UIKit 5.0.0 发布 | - 适配 IM Android SDK 5.0.0，登录统一使用用户 Token，移除密码登录和自动登录。<br/> - 会话、联系人和群组列表读取本地数据，配合 SDK 登录后的数据同步更新界面，并新增数据同步事件。<br/> - 适配单聊、群聊统一的批量已读回执及群组配置模型。<br/> - 移除客户端消息举报入口及相关 API。 | 2026-8-12 | - [Android UIKit 5.0.0 更新日志](/uikit/chatuikit/v5/android/releasenote.html#v5-0-0)<br/> - [Android UIKit 快速开始](/uikit/chatuikit/v5/android/chatuikit_quickstart.html) |
+
+**iOS**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| iOS 单群聊 UIKit 5.0.0 发布 | 适配 IM iOS SDK 5.0.0，移除自动登录。应用需在初始化完成后，使用用户信息和用户 Token 调用登录接口，再使用聊天、会话列表和通讯录等功能。 | 2026-8-12 | - [iOS UIKit 5.0.0 更新日志](/uikit/chatuikit/v5/ios/releasenote.html#v5-0-0)<br/> - [iOS UIKit 快速开始](/uikit/chatuikit/v5/ios/chatuikit_quickstart.html) |
+
+#### CallKit
+
+**Android**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| Android CallKit 5.0.0 发布 | 适配 IM Android SDK 5.0.0，CallKit 自身无功能与行为变化。清理 SDK 5.0.0 已删除类对应的 `ChatGroupStyle`、`ChatGroupOptions` 和 `ChatGroupReadAck` 类型别名。 | 2026-8-12 | - [Android CallKit 5.0.0 更新日志](/callkit/v5/android/releasenote.html#v5-0-0)<br/> - [Android CallKit 集成指南](/callkit/v5/android/integration.html) |
+
+**iOS**
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| iOS CallKit 5.0.0 发布 | - 适配 IM iOS SDK 5.0.0，移除自动登录，应用需使用用户 ID 和 Token 登录 IM 后收发通话信令。<br/> - 新增 Swift Package Manager（SPM）集成支持。<br/> - 修复 iOS 27 下的导航界面适配问题。 | 2026-8-12 | - [iOS CallKit 5.0.0 更新日志](/callkit/v5/ios/releasenote.html#v5-0-0)<br/> - [iOS CallKit 集成指南](/callkit/v5/ios/integration.html) |
+
 ## 2026-11
 
 #### UIKit

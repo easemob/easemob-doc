@@ -2,6 +2,8 @@
 
 ## v5.0.0
 
+该版本在 2026 年 8 月 12 日发布。
+
 移除自动登录。
 
 关于 SDK 5.0.0 的功能和 API 变化，详见 [SDK 5.0.0 更新日志](/document/ios/releasenote.html#v5-0-0-dev-2026-8-12) 和 [IM iOS SDK 4.x 到 5.x 迁移指南](/document/ios/migration_guide.html)

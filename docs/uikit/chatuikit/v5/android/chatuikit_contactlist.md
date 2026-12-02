@@ -189,7 +189,7 @@ ChatUIKitContactsListFragment.Builder()
 
 ### 获取好友请求未读数
 
-SDK 5.0 中本地创建的系统消息默认已读，系统会话的 `unreadMsgCount` 恒为 `0`，好友申请未读数改由会话游标计算，需要在协程中调用 `ChatUIKitNotificationMsgManager` 的挂起方法 `getRequestUnreadCount()` 获取：
+SDK 5.0.0 中本地创建的系统消息默认已读，系统会话的 `unreadMsgCount` 恒为 `0`，好友申请未读数改由会话游标计算，需要在协程中调用 `ChatUIKitNotificationMsgManager` 的挂起方法 `getRequestUnreadCount()` 获取：
 
 ```kotlin
 import androidx.lifecycle.lifecycleScope
