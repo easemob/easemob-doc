@@ -108,7 +108,7 @@
 
 两条路线的服务端职责不同，实施计划应分别评估：
 
-- **CallKit 路线（Android / iOS / Web 默认）**：A 调 `startSingleCall` → CallKit 经IM 把邀请送达 B 并弹来电页 → CallKit 内部通过 IM SDK 获取 RTC App ID、Token 与 UID，完成频道加入和媒体协商 → 挂断后回调把 `reason` 与 `callInfo` 给客户端，客户端上报服务端落记录。服务端**不参与逐通电话的调度**。
+- **CallKit 路线（Android / iOS / Web 默认）**：A 调 `startSingleCall` → CallKit 经 IM 把邀请送达 B 并弹来电页 → CallKit 内部通过 IM SDK 获取 RTC App ID、Token 与 UID，完成频道加入和媒体协商 → 挂断后回调把 `reason` 与 `callInfo` 给客户端，客户端上报服务端落记录。服务端**不参与逐通电话的调度**。
 
 - **自建信令路线（技术栈超出三端 / 深度定制）**：A 调业务接口 → 服务端生成 `callId`、频道名与 RTC Token 并落库 → 信令经 IM 自定义消息送达 B → 双方用服务端下发的参数加入同一频道 → 挂断按 `call_end` 对齐并结束处理。
 
@@ -387,9 +387,11 @@ const cred = await fetch("/api/im/token", {
 获取 App Token 与 User Token 共用同一接口，调用频率上限为 **300 次/秒/App Key**。生产环境务必缓存，不要每次登录都重新申请。
 :::
 
-### 跑通第一条视频通话（Android）
+### 跑通第一条视频通话（Android/iOS/Web）
 
-按以下五步完成最小接入。IM SDK 初始化 → CallKit 初始化 → 监听 → 登录 → 呼叫。
+按以下五步完成最小接入。IM SDK 初始化 → CallKit 初始化 → 监听 → 登录 → 呼叫。三端任选两端组合即可互打（例如 Android 主叫、iOS 被叫，或 Web 主叫、Android 被叫）。
+
+#### Android
 
 ```kotlin
 dependencies {
@@ -441,17 +443,142 @@ val ext = JSONObject().apply { put("callId", "c_20261124_001") }
 CallKitClient.startSingleCall(CallType.SINGLE_VIDEO_CALL, "peer_user_id", ext)
 ```
 
-用另一台设备（或模拟器）以 `peer_user_id` 登录，即可看到来电页。iOS 只需把依赖换成 `EaseCallUIKit`、初始化换成 `CallKitManager.shared.setup(_:)`、呼叫换成 `CallKitManager.shared.call(with:type:)`（需要透传扩展信息时用 `call(with:type:extensionInfo:)`）。
-
 :::tip
 **类名说明：** 上例的 `ChatClient` / `ChatOptions` / `ChatCallback` 是 CallKit 提供的类型别名（`import com.hyphenate.callkit.utils.*`），分别等价于 IM SDK 的 `EMClient` / `EMOptions` / `EMCallBack`。只集成 IM、未引入 CallKit 的模块请直接使用后者；引进 CallKit 后两种写法都可以，但同一文件内不要混用。
 :::
 
-官方入口：[Android 快速开始](https://doc.easemob.com/callkit/v5/android/quickstart.html)｜[Android 跑通示例项目](https://doc.easemob.com/callkit/v5/android/sample_runthrough.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/v5/ios/quickstart.html)｜[iOS 运行示例项目](https://doc.easemob.com/callkit/v5/ios/sample_runthrough.html)。
+#### iOS
 
-### 跑通第一条私聊消息（Web）
+```swift
+// 添加依赖：Xcode > File > Add Package Dependencies…
+//   https://github.com/easemob/easemob-callkit-iOS
+//   依赖规则选 Exact Version（与 IM SDK 同批，如 4.26.1），产品选 EaseCallUIKit 加入 App Target
+// Info.plist 需声明 NSCameraUsageDescription / NSMicrophoneUsageDescription
 
-通信的起点不是通话，而是**一条能送达的消息**。登录 IM 后先发一条文本，确认到达、已读与审核都正常，再去做呼叫。
+import HyphenateChat
+import EaseCallUIKit
+
+// 1) 初始化 IM SDK 与 CallKit（App 启动时各一次，顺序不可颠倒：先 IM，后 CallKit）
+let options = EMOptions(appkey: "org#app")
+options.apnsCertName = "Your_APNS_Dev"      // 离线来电需要；仅联调在线通话可先不配
+EMClient.shared().initializeSDK(with: options)
+
+let config = CallKitConfig()                 // EaseCallUIKit.CallKitConfig
+CallKitManager.shared.setup(config)
+```
+
+```swift
+// 2) 通话事件监听
+extension HomeViewController: CallServiceListener {
+    func didUpdateCallEndReason(reason: CallEndReason, info: CallInfo) {
+        // 上报业务服务端：结束原因 + 通话时长，用于通话记录与风控
+        api.reportCallEnd(callId: info.inviteMessageId, reason: reason, duration: Int(info.duration))
+    }
+    func remoteUserDidJoined(userId: String, channelName: String, type: CallType) {
+        // 对端已加入频道：开始计时
+        session.start(channelName: channelName)
+    }
+    func didOccurError(error: CallError) {
+        // 呼叫失败：给用户可解释的提示
+    }
+}
+CallKitManager.shared.addListener(self)
+
+// 3) 登录 IM（token 由你的服务端下发）
+EMClient.shared().login(withUsername: userId, token: token) { _, error in
+    if let error = error { print("login failed: \(error.errorDescription ?? "")") }
+}
+
+// 4) 发起呼叫（需要透传扩展信息时用 call(with:type:extensionInfo:)）
+CallKitManager.shared.call(with: "peer_user_id", type: .singleVideo)
+```
+
+:::tip
+以上签名按 EaseCallUIKit 4.26.1 源码核对：`remoteUserDidJoined / Left` 为 `(userId:channelName:type:)` 三参数；`CallInfo.inviteMessageId` 是非可选 `String`，`CallInfo.duration` 为 `UInt`（秒）。官方「集成」页示例里的 `uid: UInt` 参数在 4.26.1 / 5.0.0 源码中都不存在，以头文件为准。
+:::
+
+#### Web
+
+```bash
+npm install easemob-chat-uikit
+# 或 yarn add easemob-chat-uikit；生产环境必须 HTTPS，本地联调可用 localhost
+```
+
+```jsx
+import { Provider, CallKit, rootStore } from "easemob-chat-uikit";
+import "easemob-chat-uikit/style.css";
+
+const callKitRef = useRef(null);
+
+// Provider 内部完成 IM 登录（等价于 conn.open({ user, accessToken })）
+<Provider initConfig={{ appKey: "org#app", userId, token }}>
+  <CallKit
+    ref={callKitRef}
+    chatClient={rootStore.client}            // Provider 外首帧为空，正式接入建议在子组件里 useClient() 取 IM 实例
+    enableRingtone
+    onReceivedCall={(callType, userId, ext) => { /* 已自动弹来电窗并响铃 */ }}
+    onEndCallWithReason={(reason, callInfo) =>
+      api.reportCallEnd({ reason, callId: callInfo.callId, duration: callInfo.duration })}
+    onCallError={(err) => toast(err.message)}
+  />
+</Provider>
+
+// 发起呼叫：callType 取 "video" / "audio"
+callKitRef.current?.startSingleCall({
+  to: "peer_user_id",
+  callType: "video",
+  msg: "邀请你进行视频通话",
+});
+```
+
+用另一台设备、另一浏览器标签页或模拟器以 `peer_user_id` 登录，即可看到来电页。挂断后各端在结束回调里拿到 `reason` 与通话信息（Android 取 `CallInfo.callTime`，iOS / Web 取 `duration`），上报业务服务端落通话记录。
+
+官方入口：[Android 快速开始](https://doc.easemob.com/callkit/v5/android/quickstart.html)｜[Android 跑通示例项目](https://doc.easemob.com/callkit/v5/android/sample_runthrough.html)｜[iOS 快速开始](https://doc.easemob.com/callkit/v5/ios/quickstart.html)｜[iOS 运行示例项目](https://doc.easemob.com/callkit/v5/ios/sample_runthrough.html)｜[Web 快速开始](https://doc.easemob.com/callkit/v4/web/quickstart.html)｜[Web 跑通示例项目](https://doc.easemob.com/callkit/web/v4/sample_runthrough.html)。
+
+### 跑通第一条私聊消息（Android/iOS/Web）
+
+通信的起点不是通话，而是**一条能送达的消息**。登录 IM 后先发一条文本，确认到达、已读与审核都正常，再去做呼叫。三端 API 形状不同、语义一致：单聊 `to` 填对方 userId，消息送达后落库、参与漫游与未读计数。
+
+#### Android
+
+```kotlin
+import com.hyphenate.chat.EMClient
+import com.hyphenate.chat.EMMessage
+import com.hyphenate.chat.EMMessageListener
+
+// 发送：单聊 to 填对方 userId；createTextSendMessage(content, username) 默认即单聊
+val msg = EMMessage.createTextSendMessage("嗨，刚刷到你的主页", "u_2b7c40de")
+EMClient.getInstance().chatManager().sendMessage(msg)
+
+// 接收：登录成功后注册消息监听。接口中只有 onMessageReceived 是抽象方法，
+// 其余回调（onCmdMessageReceived / onMessageRead / onGroupMessageRead 等）均有默认实现，按需覆写
+private val msgListener = object : EMMessageListener {
+    override fun onMessageReceived(messages: List<EMMessage>) {
+        // 按会话聚合、刷新未读
+    }
+}
+EMClient.getInstance().chatManager().addMessageListener(msgListener)
+```
+
+#### iOS
+
+```swift
+import HyphenateChat
+
+// 发送：单聊会话 ID 即对方 userId（init 只有 conversationID、body、ext 三个参数）
+let body = EMTextMessageBody(text: "嗨，刚刷到你的主页")
+let msg = EMChatMessage(conversationID: "u_2b7c40de", body: body, ext: nil)
+msg.chatType = .chat                        // 单聊；群聊 / 聊天室改为 .groupChat / .chatRoom
+EMClient.shared().chatManager?.sendMessage(msg, progress: nil) { _, error in
+    if let error = error { print("send failed: \(error.errorDescription ?? "")") }
+}
+
+// 接收：登录成功后添加代理，实现 EMChatManagerDelegate
+EMClient.shared().chatManager?.add(self, delegateQueue: nil)
+// func messagesDidReceive(_ messages: [EMChatMessage]) { /* 按会话聚合、刷新未读 */ }
+```
+
+#### Web
 
 ```javascript
 import WebIM from "easemob-websdk";
@@ -476,7 +603,7 @@ await conn.send(msg);
 **验收三条：** 对端能收到并落库；未读红点随会话已读清除；命中敏感词的消息被拦截或替换。三条都过，再进入通话联调。
 :::
 
-官方入口：[Web 快速开始](https://doc.easemob.com/v4/web/quickstart.html)｜[Web 发送消息](https://doc.easemob.com/v4/web/message_send.html)｜[Web 会话已读回执](https://doc.easemob.com/v4/web/conversation_receipt.html)。
+官方入口：快速开始 [Android](https://doc.easemob.com/v4/android/quickstart.html)｜[iOS](https://doc.easemob.com/v4/ios/quickstart.html)｜[Web](https://doc.easemob.com/v4/web/quickstart.html)；发送消息 [Android](https://doc.easemob.com/v4/android/message_send.html)｜[iOS](https://doc.easemob.com/v4/ios/message_send.html)｜[Web](https://doc.easemob.com/v4/web/message_send.html)；会话已读回执 [Android](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)。
 
 ### 环境与版本要求
 
@@ -930,6 +1057,8 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 初始化 IM SDK，使用业务服务端下发的 `userId + token` 登录，并注册消息监听。配置 APNs 证书名称，供离线消息与来电提醒使用。
 
 ```swift
+import HyphenateChat
+
 let options = EMOptions(appkey: "org#app")
 options.apnsCertName = "Your_APNS_Product"
 EMClient.shared().initializeSDK(with: options)
@@ -965,8 +1094,6 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
     "sync_device": true
   }'
 ```
-
-
 
 ##### 消息类型与使用建议
 
@@ -1020,7 +1147,6 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
-
 消息收发、回执与漫游的官方入口：[发送消息（Android）](https://doc.easemob.com/v4/android/message_send.html)｜[iOS](https://doc.easemob.com/v4/ios/message_send.html)｜[Web](https://doc.easemob.com/v4/web/message_send.html)｜[接收消息（Android）](https://doc.easemob.com/v4/android/message_receive.html)｜[iOS](https://doc.easemob.com/v4/ios/message_receive.html)｜[Web](https://doc.easemob.com/v4/web/message_receive.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 #### 4. 发起和接听通话
@@ -1054,15 +1180,15 @@ extension MainViewController: CallServiceListener {
 
   func didUpdateCallEndReason(reason: CallEndReason, info: CallInfo) {
     // reason 见「通话结束原因（CallEndReason）」表
-    // 官方示例以 inviteMessageId 关联邀请消息；其余 CallInfo 字段以 SDK 头文件为准，时长取本地计时
-    api.reportCallEnd(callId: info.inviteMessageId ?? "", reason: reason, duration: elapsedSeconds)
+    // inviteMessageId 为非可选 String；duration 为 UInt（秒）
+    api.reportCallEnd(callId: info.inviteMessageId, reason: reason, duration: Int(info.duration))
   }
 
-  func remoteUserDidJoined(userId: String, uid: UInt, channelName: String, type: CallType) {
+  func remoteUserDidJoined(userId: String, channelName: String, type: CallType) {
     session.start(channelName: channelName)
   }
 
-  func remoteUserDidLeft(userId: String, uid: UInt, channelName: String, type: CallType) {
+  func remoteUserDidLeft(userId: String, channelName: String, type: CallType) {
     session.stop(channelName: channelName)
   }
 
@@ -1079,7 +1205,7 @@ CallKitManager.shared.addListener(self)
 ```
 
 :::tip
-iOS 的 `remoteUserDidJoined / remoteUserDidLeft` 在官方「API 参考」中为 3 参数、在「集成」示例中带 `uid: UInt`，此处按集成示例书写；升级 SDK 时以 `CallServiceListener` 头文件签名为准。`CallInfo` 的字段清单同理。
+以上签名按 EaseCallUIKit 4.26.1 源码核对：`CallServiceListener` 的方法均带 `@objc optional`，但签名必须与头文件一致才会被调用——`remoteUserDidJoined / Left` 是 `(userId:channelName:type:)` 三参数，官方「集成」页示例中多出的 `uid: UInt` 在 4.26.1 / 5.0.0 源码中不存在，照抄会导致回调静默不触发。`CallInfo` 的 `inviteMessageId` 是非可选 `String`、`duration` 是 `UInt`。
 :::
 
 ```swift
@@ -1928,6 +2054,7 @@ signature = lowercase_hex( SHA256( UTF8(source) ) )
 payload = { signature, appkey, userId, curTime, ttl }
 userToken = Base64URL( "dt-" + JSON(payload) )
 ```
+
 :::tip
 拼接顺序必须严格一致、不插入分隔符；`curTime` 与 `ttl` 用十进制整数。签名逻辑只能放在服务端。
 :::
@@ -1950,7 +2077,6 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 官方入口：[App Token 鉴权](https://doc.easemob.com/document/server-side/easemob_app_token.html)｜[发送单聊消息](https://doc.easemob.com/document/server-side/message_single.html)｜[查询在线状态](https://doc.easemob.com/document/server-side/account_presence_obtain_single.html)｜[REST API 参考](https://doc.easemob.com/document/server-side/api-reference.html)｜[调用频率限制](https://doc.easemob.com/document/server-side/limitationapi.html)。
 
 ##### RTC 凭证与频道规划
-
 
 - `App ID` 可放客户端配置；Token 鉴权密钥只放服务端，客户端仅获取服务端签发的 RTC Token；获取路径可在环信控制台的应用管理 / 实时音视频配置中查看。
 
@@ -1981,6 +2107,8 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 初始化 IM SDK，使用业务服务端下发的 `userId + token` 登录，并注册消息监听。配置 APNs 证书名称，供离线消息与来电提醒使用。
 
 ```swift
+import HyphenateChat
+
 let options = EMOptions(appkey: "org#app")
 options.apnsCertName = "Your_APNS_Product"
 EMClient.shared().initializeSDK(with: options)
@@ -2107,7 +2235,7 @@ let body = EMTextMessageBody(text: "邀请你进行视频通话")
 let msg = EMChatMessage(conversationID: peerId, body: body,
                         ext: ["callId": call.callId, "channel": call.channel, "media": "video"])
 msg.chatType = .chat
-EMClient.shared().chatManager?.send(msg, progress: nil, completion: nil)
+EMClient.shared().chatManager?.sendMessage(msg, progress: nil, completion: nil)
 ```
 
 ##### 4.3 被叫收到邀请并接听或拒绝
@@ -2129,7 +2257,7 @@ let callee = try await api.acceptCall(callId: callId)
 let body = EMCmdMessageBody(action: "call_accept") // 拒接改为 call_reject
 let cmd = EMChatMessage(conversationID: peerId, body: body, ext: ["callId": callId])
 cmd.chatType = .chat
-EMClient.shared().chatManager?.send(cmd, progress: nil, completion: nil)
+EMClient.shared().chatManager?.sendMessage(cmd, progress: nil, completion: nil)
 ```
 
 ##### 4.4 双方使用各自的 Token 加入同一频道
@@ -2165,7 +2293,7 @@ func cmdMessagesDidReceive(_ messages: [EMChatMessage]) {
                                     body: EMCmdMessageBody(action: "call_ack"),
                                     ext: ["callId": callId, "stage": stage])
             ack.chatType = .chat
-            EMClient.shared().chatManager?.send(ack, progress: nil, completion: nil)
+            EMClient.shared().chatManager?.sendMessage(ack, progress: nil, completion: nil)
         }
     }
 }
@@ -2227,7 +2355,7 @@ let end = EMChatMessage(conversationID: peerId,
                         body: EMCmdMessageBody(action: "call_end"),
                         ext: ["callId": callId, "reason": reason])
 end.chatType = .chat
-EMClient.shared().chatManager?.send(end, progress: nil, completion: nil)
+EMClient.shared().chatManager?.sendMessage(end, progress: nil, completion: nil)
 rtc.stopPreview()
 rtc.leaveChannel(nil)
 ```
@@ -2343,7 +2471,6 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 
 ##### RTC 凭证与频道规划
 
-
 - `App ID` 可放客户端配置；Token 鉴权密钥只放服务端，客户端仅获取服务端签发的 RTC Token；获取路径可在环信控制台的应用管理 / 实时音视频配置中查看。
 
 - 一次通话一个频道：`channel = "vc_" + callId`；`uid` 用 userId 的稳定数字哈希，并与 IM userId 建映射落库。
@@ -2446,7 +2573,7 @@ conn.addEventHandler("message", {
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android/iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
