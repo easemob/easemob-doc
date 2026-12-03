@@ -29,7 +29,7 @@
 - **语音优先**：无需开启摄像头的语音通话；弱网、夜间或摄像头不可用时降级为纯语音。
 
 :::tip
-本文以 **「陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规」** 为主线设计，其他变体可按第 4、5 章模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
+本文以 **“陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规”** 为主线设计，其他变体可按第 4、5 章模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
 :::
 
 ### 场景拆解：异步私聊与实时通话
@@ -38,7 +38,7 @@
 
 | 维度 | 私聊（异步主线） | 通话（同步主线） |
 | --- | --- | --- |
-| 触发方式 | 匹配成功、打招呼、消息列表点开 | 私聊页「视频/语音」按钮、来电 |
+| 触发方式 | 匹配成功、打招呼、消息列表点开 | 私聊页“视频/语音”按钮、来电 |
 | 依赖组件 | IM 长连接 + 离线推送 | IM 信令 + RTC 频道 |
 | 典型时延 | 秒级送达即可，允许离线补发 | 200–400ms；抖动与卡顿会影响实时体验 |
 | 断线处理 | 重连后补拉、消息漫游补齐 | 短断线提示并尝试重连，长断线结束并留证 |
@@ -48,7 +48,7 @@
 
 ### 细分场景矩阵
 
-同一个「1V1 视频社交」，实际由下面这些细分场景组合而成。可按行确定功能范围并估算工作量。
+同一个“1V1 视频社交”，实际由下面这些细分场景组合而成。可按行确定功能范围并估算工作量。
 
 | 细分场景 | 用户诉求 | 关键能力 | 本文位置 |
 | --- | --- | --- | --- |
@@ -84,13 +84,13 @@
 
 3. **私聊破冰**： 在同一单聊会话里发第一条文本/语音/图片；离线由推送唤醒，送达后回已读；消息全量过内容审核。
 
-4. **发起通话（Ringing）**： 在私聊页点「视频」或「语音」，CallKit 或自建信令发出邀请（callId、媒体类型、扩展字段）；被叫弹来电页并响铃。
+4. **发起通话（Ringing）**： 在私聊页点“视频”或“语音”，CallKit 或自建信令发出邀请（callId、媒体类型、扩展字段）；被叫弹来电页并响铃。
 
 5. **接通（Connected）**： 被叫接听后加入RTC 频道，双方开始音视频；同时开启时长打点，UI 展示计时与结束按钮。
 
 6. **通话中互动**： 通话中继续发文字、送礼、举报；弱网可降级为纯语音，摄像头关闭时通话不结束。
 
-7. **挂断与记录**： 按结束原因（挂断/拒接/超时/中断）写通话记录，并在会话里插入一条「通话时长」系统消息，触发评价、互关或冷却期。
+7. **挂断与记录**： 按结束原因（挂断/拒接/超时/中断）写通话记录，并在会话里插入一条“通话时长”系统消息，触发评价、互关或冷却期。
 
 8. **离线触达与召回**： 被叫离线时由 APNs / 厂商通道唤醒到振铃页；消息未读走离线推送，运营召回走即时推送，点击后按 callId / conversationId 路由。
 
@@ -125,7 +125,7 @@
 | 一对一语音通话 | CallKit / RTC SDK | 建议 | callType=audio，适用于弱网、夜间及无需视频的场景 |
 | 消息漫游与多端同步 | IM | 建议 | 换机/多端仍可看到历史；离线消息默认存 7 天 |
 | 已读回执与撤回 | IM | 建议 | 会话已读 + 单条已读；撤回默认 2 分钟，控制台可调 |
-| 关系链与黑名单 | IM + App Server | 必须 | 关注/互关、拉黑、举报冷却，决定「能不能发、是否允许呼叫」 |
+| 关系链与黑名单 | IM + App Server | 必须 | 关注/互关、拉黑、举报冷却，决定“能不能发、是否允许呼叫” |
 | 呼叫信令 | IM | 必须 | 邀请、接听、拒绝、取消、挂断、忙线 |
 | 通话中文本消息 | IM | 必须 | 单聊会话贯通呼叫前后，形成完整聊天记录 |
 | 离线来电推送 | 离线推送（APNs / 厂商） | 必须 | 被叫 App 离线时唤醒到振铃页 |
@@ -494,7 +494,7 @@ CallKitManager.shared.call(with: "peer_user_id", type: .singleVideo)
 ```
 
 :::tip
-以上签名按 EaseCallUIKit 4.26.1 源码核对：`remoteUserDidJoined / Left` 为 `(userId:channelName:type:)` 三参数；`CallInfo.inviteMessageId` 是非可选 `String`，`CallInfo.duration` 为 `UInt`（秒）。官方「集成」页示例里的 `uid: UInt` 参数在 4.26.1 / 5.0.0 源码中都不存在，以头文件为准。
+以上签名按 EaseCallUIKit 4.26.1 源码核对：`remoteUserDidJoined / Left` 为 `(userId:channelName:type:)` 三参数；`CallInfo.inviteMessageId` 是非可选 `String`，`CallInfo.duration` 为 `UInt`（秒）。官方“集成”页示例里的 `uid: UInt` 参数在 4.26.1 / 5.0.0 源码中都不存在，以头文件为准。
 :::
 
 #### Web
@@ -647,7 +647,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -692,7 +692,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -725,11 +725,11 @@ EMClient.getInstance().loginWithToken(userId, token, object : EMCallBack {
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -756,25 +756,25 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -782,19 +782,19 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -855,7 +855,7 @@ private val listener = object : CallKitListener {
     }
 
     override fun onRtcEngineCreated(engine: RtcEngine) {
-        // 定制视频分辨率/美颜等，见「体验与质量优化」一节
+        // 定制视频分辨率/美颜等，见“体验与质量优化”一节
     }
 }
 CallKitClient.callKitListener = listener
@@ -914,16 +914,16 @@ CallKitClient.callInfoProvider = MyCallInfoProvider()
 
 | 状态 | 进入条件 | 退出与超时 | UI 要点 |
 | --- | --- | --- | --- |
-| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示「正在呼叫」，可取消 |
+| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示“正在呼叫”，可取消 |
 | RINGING | 被叫收到邀请 | 接听 → CONNECTED；拒接 → ENDED；超时同主叫 | 来电页 + 铃声 + 通知栏，接听/挂断双按钮 |
 | CONNECTED | 双方加入同一频道 | 任一方挂断 / 断线超时 → ENDED | 计时、静音、翻转摄像头、切换扬声器、礼物、举报 |
 | ENDED | 收到 call_end 或本地结束 | — | 展示时长；弹出评价与举报入口 |
 
 #### 呼叫前的五道校验（建议放在服务端）
 
-1. **在线状态**：查询对方是否在线（离线则直接走推送或提示「对方当前不在线」）。
+1. **在线状态**：查询对方是否在线（离线则直接走推送或提示“对方当前不在线”）。
 
-2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回「对方忙线中」。
+2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回“对方忙线中”。
 
 3. **关系与黑名单**：拉黑、举报冷却期内不可呼叫。
 
@@ -953,9 +953,9 @@ CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话�
 
 - **分辨率与帧率**：CallKit 默认 1280×720。移动端 1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，不建议客户端强行锁定高码率。
 
-- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免「接通后长时间黑屏」；如需调整编码参数，用 `onRtcEngineCreated` 微调。
+- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免“接通后长时间黑屏”；如需调整编码参数，用 `onRtcEngineCreated` 微调。
 
-- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示「网络不稳定」，超过 30s 自动结束并记异常。
+- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示“网络不稳定”，超过 30s 自动结束并记异常。
 
 - **功耗与发热**：后台/画中画时降低采集帧率；长时间通话关闭不必要的美颜滤镜，减少 GPU 占用。
 
@@ -1001,7 +1001,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -1046,7 +1046,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -1076,11 +1076,11 @@ EMClient.shared().login(withUsername: userId, token: token) { _, error in
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -1105,25 +1105,25 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -1131,19 +1131,19 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -1179,7 +1179,7 @@ private func setupCallKit() {
 extension MainViewController: CallServiceListener {
 
   func didUpdateCallEndReason(reason: CallEndReason, info: CallInfo) {
-    // reason 见「通话结束原因（CallEndReason）」表
+    // reason 见“通话结束原因（CallEndReason）”表
     // inviteMessageId 为非可选 String；duration 为 UInt（秒）
     api.reportCallEnd(callId: info.inviteMessageId, reason: reason, duration: Int(info.duration))
   }
@@ -1205,7 +1205,7 @@ CallKitManager.shared.addListener(self)
 ```
 
 :::tip
-以上签名按 EaseCallUIKit 4.26.1 源码核对：`CallServiceListener` 的方法均带 `@objc optional`，但签名必须与头文件一致才会被调用——`remoteUserDidJoined / Left` 是 `(userId:channelName:type:)` 三参数，官方「集成」页示例中多出的 `uid: UInt` 在 4.26.1 / 5.0.0 源码中不存在，照抄会导致回调静默不触发。`CallInfo` 的 `inviteMessageId` 是非可选 `String`、`duration` 是 `UInt`。
+以上签名按 EaseCallUIKit 4.26.1 源码核对：`CallServiceListener` 的方法均带 `@objc optional`，但签名必须与头文件一致才会被调用——`remoteUserDidJoined / Left` 是 `(userId:channelName:type:)` 三参数，官方“集成”页示例中多出的 `uid: UInt` 在 4.26.1 / 5.0.0 源码中不存在，照抄会导致回调静默不触发。`CallInfo` 的 `inviteMessageId` 是非可选 `String`、`duration` 是 `UInt`。
 :::
 
 ```swift
@@ -1222,16 +1222,16 @@ CallKitManager.shared.call(with: peerId, type: .singleVideo)
 
 | 状态 | 进入条件 | 退出与超时 | UI 要点 |
 | --- | --- | --- | --- |
-| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示「正在呼叫」，可取消 |
+| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示“正在呼叫”，可取消 |
 | RINGING | 被叫收到邀请 | 接听 → CONNECTED；拒接 → ENDED；超时同主叫 | 来电页 + 铃声 + 通知栏，接听/挂断双按钮 |
 | CONNECTED | 双方加入同一频道 | 任一方挂断 / 断线超时 → ENDED | 计时、静音、翻转摄像头、切换扬声器、礼物、举报 |
 | ENDED | 收到 call_end 或本地结束 | — | 展示时长；弹出评价与举报入口 |
 
 #### 呼叫前的五道校验（建议放在服务端）
 
-1. **在线状态**：查询对方是否在线（离线则直接走推送或提示「对方当前不在线」）。
+1. **在线状态**：查询对方是否在线（离线则直接走推送或提示“对方当前不在线”）。
 
-2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回「对方忙线中」。
+2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回“对方忙线中”。
 
 3. **关系与黑名单**：拉黑、举报冷却期内不可呼叫。
 
@@ -1261,9 +1261,9 @@ CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话�
 
 - **分辨率与帧率**：CallKit 默认 1280×720。移动端 1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，不建议客户端强行锁定高码率。
 
-- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免「接通后长时间黑屏」；如需调整编码参数，用 `onRtcEngineCreated` 微调。
+- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免“接通后长时间黑屏”；如需调整编码参数，用 `onRtcEngineCreated` 微调。
 
-- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示「网络不稳定」，超过 30s 自动结束并记异常。
+- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示“网络不稳定”，超过 30s 自动结束并记异常。
 
 - **功耗与发热**：后台/画中画时降低采集帧率；长时间通话关闭不必要的美颜滤镜，减少 GPU 占用。
 
@@ -1301,7 +1301,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -1346,7 +1346,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -1377,11 +1377,11 @@ await conn.open({ user: userId, accessToken: token });
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -1424,25 +1424,25 @@ conn.addEventHandler("message", {
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -1450,19 +1450,19 @@ conn.addEventHandler("message", {
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -1532,16 +1532,16 @@ useEffect(() => () => callKitRef.current?.exitCall(), []);
 
 | 状态 | 进入条件 | 退出与超时 | UI 要点 |
 | --- | --- | --- | --- |
-| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示「正在呼叫」，可取消 |
+| CALLING | 主叫发出邀请 | 收到接听 → CONNECTED；收到拒绝/取消 → ENDED；30s 无响应 → 超时 | 显示“正在呼叫”，可取消 |
 | RINGING | 被叫收到邀请 | 接听 → CONNECTED；拒接 → ENDED；超时同主叫 | 来电页 + 铃声 + 通知栏，接听/挂断双按钮 |
 | CONNECTED | 双方加入同一频道 | 任一方挂断 / 断线超时 → ENDED | 计时、静音、翻转摄像头、切换扬声器、礼物、举报 |
 | ENDED | 收到 call_end 或本地结束 | — | 展示时长；弹出评价与举报入口 |
 
 #### 呼叫前的五道校验（建议放在服务端）
 
-1. **在线状态**：查询对方是否在线（离线则直接走推送或提示「对方当前不在线」）。
+1. **在线状态**：查询对方是否在线（离线则直接走推送或提示“对方当前不在线”）。
 
-2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回「对方忙线中」。
+2. **忙碌锁**：Redis 以用户为 key 做互斥，通话中拒绝新呼叫，返回“对方忙线中”。
 
 3. **关系与黑名单**：拉黑、举报冷却期内不可呼叫。
 
@@ -1571,9 +1571,9 @@ CallKit 的 `CallEndReason`（忙线、无响应、其他设备接听、通话�
 
 - **分辨率与帧率**：CallKit 默认 1280×720。移动端 1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，不建议客户端强行锁定高码率。
 
-- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免「接通后长时间黑屏」；如需调整编码参数，用 `onRtcEngineCreated` 微调。
+- **首帧与接通速度**：CallKit 接听后自动入会，组件内先推音频轨、视频轨到位后再显示画面，避免“接通后长时间黑屏”；如需调整编码参数，用 `onRtcEngineCreated` 微调。
 
-- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示「网络不稳定」，超过 30s 自动结束并记异常。
+- **弱网与断线**：监听 `connection-state-change`，断线 5s 内展示“网络不稳定”，超过 30s 自动结束并记异常。
 
 - **功耗与发热**：后台/画中画时降低采集帧率；长时间通话关闭不必要的美颜滤镜，减少 GPU 占用。
 
@@ -1619,7 +1619,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -1664,7 +1664,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -1677,7 +1677,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 
 - 一次通话一个频道：`channel = "vc_" + callId`；`uid` 用 userId 的稳定数字哈希，并与 IM userId 建映射落库。
 
-- RTC Token 按「频道 + uid」签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
+- RTC Token 按“频道 + uid”签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
 
 官方入口：[管理鉴权方式](https://docs.shengwang.cn/introduction/user-guides/manage-authentication)｜[使用 Token 鉴权](https://docs.shengwang.cn/zh-CN/realtime-media/rtc/build/setup-and-access/token-authentication)｜[Token 校验](https://docs.shengwang.cn/introduction/user-guides/token-info)｜[RTC 概览](https://docs.shengwang.cn/zh-CN/realtime-media/rtc)。
 
@@ -1726,11 +1726,11 @@ EMClient.getInstance().loginWithToken(userId, token, object : EMCallBack {
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -1757,25 +1757,25 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -1783,19 +1783,19 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -1804,7 +1804,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 邀请使用带 `callId`、`channel`、`media` 的文本消息；若不希望邀请进入会话列表，可改用可离线存储的自定义消息。接听、拒绝和挂断使用 CMD，不参与回执或漫游。
 
-自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示「来电已结束」。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
+自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示“来电已结束”。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
 
 #### 4. 发起和接听通话
 
@@ -1986,7 +1986,7 @@ if (endOnce.add(callId)) {
 
 - **分辨率与帧率**：1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，客户端不要锁死高码率。
 
-- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示「网络不稳定」并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
+- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示“网络不稳定”并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
 
 - **心跳**：客户端每 15s 调 `/call/{callId}/heartbeat`，服务端据此判定存活；心跳缺失用于处理未收到挂断消息的情况。
 
@@ -2024,7 +2024,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -2070,7 +2070,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -2082,7 +2082,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 
 - 一次通话一个频道：`channel = "vc_" + callId`；`uid` 用 userId 的稳定数字哈希，并与 IM userId 建映射落库。
 
-- RTC Token 按「频道 + uid」签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
+- RTC Token 按“频道 + uid”签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
 
 官方入口：[管理鉴权方式](https://docs.shengwang.cn/introduction/user-guides/manage-authentication)｜[使用 Token 鉴权](https://docs.shengwang.cn/zh-CN/realtime-media/rtc/build/setup-and-access/token-authentication)｜[Token 校验](https://docs.shengwang.cn/introduction/user-guides/token-info)｜[RTC 概览](https://docs.shengwang.cn/zh-CN/realtime-media/rtc)。
 
@@ -2128,11 +2128,11 @@ EMClient.shared().login(withUsername: userId, token: token) { _, error in
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -2159,25 +2159,25 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -2185,19 +2185,19 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -2206,7 +2206,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 邀请使用带 `callId`、`channel`、`media` 的文本消息；若不希望邀请进入会话列表，可改用可离线存储的自定义消息。接听、拒绝和挂断使用 CMD，不参与回执或漫游。
 
-自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示「来电已结束」。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
+自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示“来电已结束”。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
 
 #### 4. 发起和接听通话
 
@@ -2380,7 +2380,7 @@ saveCallRecord(callId: callId, reason: reason, duration: connectedSeconds)
 
 - **分辨率与帧率**：1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，客户端不要锁死高码率。
 
-- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示「网络不稳定」并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
+- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示“网络不稳定”并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
 
 - **心跳**：客户端每 15s 调 `/call/{callId}/heartbeat`，服务端据此判定存活；心跳缺失用于处理未收到挂断消息的情况。
 
@@ -2418,7 +2418,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -2463,7 +2463,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -2475,7 +2475,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 
 - 一次通话一个频道：`channel = "vc_" + callId`；`uid` 用 userId 的稳定数字哈希，并与 IM userId 建映射落库。
 
-- RTC Token 按「频道 + uid」签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
+- RTC Token 按“频道 + uid”签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
 
 官方入口：[管理鉴权方式](https://docs.shengwang.cn/introduction/user-guides/manage-authentication)｜[使用 Token 鉴权](https://docs.shengwang.cn/zh-CN/realtime-media/rtc/build/setup-and-access/token-authentication)｜[Token 校验](https://docs.shengwang.cn/introduction/user-guides/token-info)｜[RTC 概览](https://docs.shengwang.cn/zh-CN/realtime-media/rtc)。
 
@@ -2522,11 +2522,11 @@ await conn.open({ user: userId, accessToken: token });
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -2569,25 +2569,25 @@ conn.addEventHandler("message", {
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android/iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android/iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -2595,19 +2595,19 @@ conn.addEventHandler("message", {
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -2617,7 +2617,7 @@ conn.addEventHandler("message", {
 
 邀请使用带 `callId`、`channel`、`media` 的文本消息；若不希望邀请进入会话列表，可改用可离线存储的自定义消息。接听、拒绝和挂断使用 CMD，不参与回执或漫游。
 
-自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示「来电已结束」。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
+自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示“来电已结束”。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
 
 #### 4. 发起和接听通话
 
@@ -2762,7 +2762,7 @@ if (!endedCallIds.has(callId)) {
 
 - **分辨率与帧率**：1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，客户端不要锁死高码率。
 
-- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示「网络不稳定」并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
+- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示“网络不稳定”并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
 
 - **心跳**：客户端每 15s 调 `/call/{callId}/heartbeat`，服务端据此判定存活；心跳缺失用于处理未收到挂断消息的情况。
 
@@ -2800,7 +2800,7 @@ IM 用户 ID 与应用内账号需一一映射，建议规则：
 
 - **与业务账号解耦**：业务侧用自增 ID / UUID，映射到 IM userId 后落库，便于后续换绑与迁移。
 
-- **注册模式用「授权注册」**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
+- **注册模式用“授权注册”**：仅服务端携带 App Token 才能创建用户，防止被刷注册。
 
 ```bash
 # POST /{org_name}/{app_name}/users（请求体为数组，可一次传多个用户）
@@ -2845,7 +2845,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 | 发送单聊消息 | POST /messages/users | from、to（数组）、type、body.msg、sync_device |
 | 封禁 / 解禁用户 | POST /users/{username}/deactivate、/users/{username}/activate | 风控处置 |
 | 拉黑关系 | POST /users/{owner_username}/blocks/users | usernames（数组），与业务黑名单双向同步 |
-| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见「消息翻译」集成文档 |
+| 消息翻译 | 翻译消息内容 / 语言列表 / 检测源语言 | 见“消息翻译”集成文档 |
 
 调用频率：获取 App/User Token 上限 **300 次/秒/App Key**；用户账户、离线推送相关接口合计 **100 次/秒/App Key**。建议统一在一个 `EasemobClient` 里做令牌缓存、重试（401 时重建 App Token）与限流。
 
@@ -2858,7 +2858,7 @@ userToken = Base64URL( "dt-" + JSON(payload) )
 
 - 一次通话一个频道：`channel = "vc_" + callId`；`uid` 用 userId 的稳定数字哈希，并与 IM userId 建映射落库。
 
-- RTC Token 按「频道 + uid」签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
+- RTC Token 按“频道 + uid”签发，有效期建议 ≤ 2 小时；长通话在到期前由服务端续签。
 
 官方入口：[管理鉴权方式](https://docs.shengwang.cn/introduction/user-guides/manage-authentication)｜[使用 Token 鉴权](https://docs.shengwang.cn/zh-CN/realtime-media/rtc/build/setup-and-access/token-authentication)｜[Token 校验](https://docs.shengwang.cn/introduction/user-guides/token-info)｜[RTC 概览](https://docs.shengwang.cn/zh-CN/realtime-media/rtc)。
 
@@ -2888,11 +2888,11 @@ HarmonyOS 使用 `ChatClient.getInstance().init(...)` 初始化，使用 `loginW
 
 （文字主线）
 
-视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点「视频」。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
+视频社交的第一触点通常发生在**单聊会话**里：打招呼、发表情、发语音、约时间，再到点“视频”。会话是两条主线的共用容器，会话能力为后续通话提供用户关系与历史消息。
 
 ##### 会话模型与消息收发
 
-单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启「好友关系检查」，否则陌生人可直接私信。
+单聊会话以**对方 userId** 为键，不需要业务侧再建一张会话表；本地会话列表、未读数、置顶、免打扰都由 SDK 维护。单聊**默认允许陌生人之间发消息**，如果应用仅允许好友互聊，需要在控制台开启“好友关系检查”，否则陌生人可直接私信。
 
 ```bash
 curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
@@ -2919,25 +2919,25 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 | 视频 / 文件 | 短视频、资料 | 限制大小与时长，上传失败要可重试 |
 | 位置 | 线下见面、附近场景 | 注意隐私，默认不主动分享 |
 | 自定义消息 | 通话邀请、礼物、评价卡片、系统提示 | 用 customEvent 区分语义，便于灰度与埋点 |
-| 透传消息 | 「正在输入」「已读」等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
+| 透传消息 | “正在输入”“已读”等轻指令 | 不存储、不走离线，不能承载关键业务状态 |
 
 ##### 回执、漫游与撤回
 
-- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有「已读文案」类产品才需要逐条已读回执。
+- **会话已读 vs 单条已读**：进入会话时发一次会话已读回执（Android / iOS 调 `ackConversationRead`，Web 发一条 `type: "channel"` 的会话已读回执消息）即可清红点，成本最低；只有“已读文案”类产品才需要逐条已读回执。
 
 - **消息漫游**：换机、重装、多端登录都要能拉到历史消息；离线消息默认存储 **7 天**，存储时长与套餐相关，上线前确认。
 
 - **撤回与编辑**：撤回默认限制 **2 分钟**内，可在控制台调整（上限 7 天）；编辑消息与表情回复属于增强项，按产品需要开启。
 
-- **本地优先**：消息先落本地再发，弱网时展示「发送中」，失败可重发，避免用户以为丢消息。
+- **本地优先**：消息先落本地再发，弱网时展示“发送中”，失败可重发，避免用户以为丢消息。
 
 官方入口：[会话已读回执（Android）](https://doc.easemob.com/v4/android/conversation_receipt.html)｜[iOS](https://doc.easemob.com/v4/ios/conversation_receipt.html)｜[Web](https://doc.easemob.com/v4/web/conversation_receipt.html)｜[撤回消息（Android）](https://doc.easemob.com/v4/android/message_recall.html)｜[iOS](https://doc.easemob.com/v4/ios/message_recall.html)｜[Web](https://doc.easemob.com/v4/web/message_recall.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
 ##### 关系链与安全
 
-- **关注 / 互关**：作为推荐权重与「是否允许呼叫」的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
+- **关注 / 互关**：作为推荐权重与“是否允许呼叫”的软门槛，互关后才开放视频呼叫可减少陌生呼叫带来的骚扰。
 
-- **黑名单双写**：IM 黑名单负责「消息不落地」，业务黑名单负责「不能出现在推荐、不能呼叫」，两处必须同步，否则会出现「拉黑了还能被呼」。
+- **黑名单双写**：IM 黑名单负责“消息不落地”，业务黑名单负责“不能出现在推荐、不能呼叫”，两处必须同步，否则会出现“拉黑了还能被呼”。
 
 - **举报入口**：会话页与通话页都要常驻举报；举报成功后进入冷却期，期间禁止主动发起聊天与通话。
 
@@ -2945,19 +2945,19 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 ##### 会话列表、离线推送与通知路由
 
-- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条「通话时长 03:21」的系统消息，让沟通链路可追溯。
+- 会话列表展示最后一条消息、未读数与在线状态；通话结束后插入一条“通话时长 03:21”的系统消息，让沟通链路可追溯。
 
-- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为「常联系」的推荐信号。
+- 置顶与免打扰由 SDK 本地能力实现，服务端不必重复存；置顶会话同时作为“常联系”的推荐信号。
 
-- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+- 通知点击要能区分来源：**消息通知**跳到对应会话，**来电通知**先按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 **离线推送（App 未运行时的唯一触达）**：消息与来电在 App 退出或长连接不可达时，由 IM 云通过 APNs / 厂商通道唤醒设备。上线前完成三件事：控制台上传 APNs 证书（开发 / 生产环境分开）；配置华为、荣耀、小米、OPPO、vivo、魅族与 FCM（海外 Android）的推送密钥；客户端登录成功后上传 Device Token，换机或重装后重新上传。
 
 官方文档：[离线推送概述（Android）](https://doc.easemob.com/document/android/push/push_overview.html)｜[离线推送概述（iOS）](https://doc.easemob.com/document/ios/push/push_overview.html)｜[推送证书管理](https://doc.easemob.com/value-added/push/push_certificate_config.html)。
 
-- **消息通知**：同一会话的消息按「发送者 + 会话」聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
+- **消息通知**：同一会话的消息按“发送者 + 会话”聚合展示，点击后按 `conversationId` 进入会话并补拉漫游。
 
-- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示「来电已结束」，不要进通话页。
+- **来电通知**：邀请消息的 `ext` 带 `callId`，点击后先校验该通话是否仍在振铃期，过期时提示“来电已结束”，不要进通话页。
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
@@ -2966,7 +2966,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/messages/users' \
 
 邀请使用带 `callId`、`channel`、`media` 的文本消息；若不希望邀请进入会话列表，可改用可离线存储的自定义消息。接听、拒绝和挂断使用 CMD，不参与回执或漫游。
 
-自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示「来电已结束」。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
+自建信令中的呼叫校验由 `/call/create` 完成，包括在线状态、拉黑、忙碌、额度与频次。来电通知点击后调用 `/call/{callId}` 校验通话是否仍有效，过期时显示“来电已结束”。离线推送沿用 APNs / 厂商通道和 Device Token 上传流程。
 
 #### 4. 发起和接听通话
 
@@ -3122,7 +3122,7 @@ if (!endedCallIds.has(callId)) {
 
 - **分辨率与帧率**：1V1 建议 720p / 15–20fps 起步，弱网由 RTC 自动降级，客户端不要锁死高码率。
 
-- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示「网络不稳定」并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
+- **弱网与重连**：Web 监听 `connection-state-change`，原生端监听相应连接状态回调。短暂断线时提示“网络不稳定”并等待 SDK 重连；超过 30s 仍未恢复时结束并记异常。确认已离会后，才使用有效 Token 重新入会。
 
 - **心跳**：客户端每 15s 调 `/call/{callId}/heartbeat`，服务端据此判定存活；心跳缺失用于处理未收到挂断消息的情况。
 
@@ -3152,7 +3152,7 @@ if (!endedCallIds.has(callId)) {
 | --- | --- | --- | --- | --- |
 | 内容审核 | 控制台 → 增值服务 | 0 行（可选：接回调做处置） | IM 服务端自动送审 | 必做（合规） |
 | 消息翻译 | 控制台 → 增值服务 | 按需：1 个调用或 1 个按钮 | 文本消息发送/展示时 | 可选（跨语言才开） |
-| 语音转文字 | 控制台 → 增值服务 | 1 行 SDK 调用 | 点击语音消息「转文字」 | 可选（体验项） |
+| 语音转文字 | 控制台 → 增值服务 | 1 行 SDK 调用 | 点击语音消息“转文字” | 可选（体验项） |
 | 即时推送 | 控制台 → 增值服务 | 1 次 REST 调用 | 召回、活动、系统公告 | 可选（运营需要） |
 
 :::tip
@@ -3180,7 +3180,7 @@ if (!endedCallIds.has(callId)) {
 | 模态 | 可识别 | 1V1 场景建议 |
 | --- | --- | --- |
 | 文本 | 涉政、违禁、暴恐、色情、辱骂、广告导流 + 自定义词库 | 全量审核，命中即拦截并计入违规分 |
-| 图片 | 涉政、违禁、暴恐、色情、广告、图片内违规文字 | 头像/相册单独送审，避免「资料页违规」 |
+| 图片 | 涉政、违禁、暴恐、色情、广告、图片内违规文字 | 头像/相册单独送审，避免“资料页违规” |
 | 音频 | 涉政、违禁、暴恐、色情、辱骂、广告、娇喘 | 语音留言必审；通话内音频建议叠加实时审核能力 |
 | 视频 | 涉政、违禁、暴恐、色情、辱骂、广告、LOGO 水印 | 短视频/录制回放审核 |
 
@@ -3206,7 +3206,7 @@ if (!endedCallIds.has(callId)) {
 
 | 方式 | 行为 | 适用 |
 | --- | --- | --- |
-| 按需翻译 | 接收方点击「翻译」，结果只在本端展示，不回传对端 | 用户主动触发，调用量可控 |
+| 按需翻译 | 接收方点击“翻译”，结果只在本端展示，不回传对端 | 用户主动触发，调用量可控 |
 | 自动翻译 | 发送前翻译，原文与译文一起下发 | 跨语种好友聊天，适合该场景 |
 | 服务端接口 | 翻译消息内容、获取翻译语言列表、检测源语言 | 批量处理、离线补翻、内容审核前置 |
 
@@ -3260,7 +3260,7 @@ try {
 
 ### 6.5 即时推送（运营触达）
 
-即时推送是环信提供的运营型推送服务，支持单用户、批量、标签、全量四种形态。它与 IM 自身的离线推送是两件事、两套配置：**离线推送负责「消息 / 来电必达」，已在第 4/5 章各端第 3 步说明；即时推送负责「运营触达」**，不能互相替代。官方文档：[即时推送服务介绍](https://doc.easemob.com/value-added/push/push_overview.html)｜[开通服务](https://doc.easemob.com/value-added/push/push_activate.html)｜[发送推送通知](https://doc.easemob.com/value-added/push/push_send_notification.html)。
+即时推送是环信提供的运营型推送服务，支持单用户、批量、标签、全量四种形态。它与 IM 自身的离线推送是两件事、两套配置：**离线推送负责“消息 / 来电必达”，已在第 4/5 章各端第 3 步说明；即时推送负责“运营触达”**，不能互相替代。官方文档：[即时推送服务介绍](https://doc.easemob.com/value-added/push/push_overview.html)｜[开通服务](https://doc.easemob.com/value-added/push/push_activate.html)｜[发送推送通知](https://doc.easemob.com/value-added/push/push_send_notification.html)。
 
 | 能力 | 典型用途 | 接口形态 |
 | --- | --- | --- |
@@ -3290,7 +3290,7 @@ try {
 全量推送与标签推送会创建推送任务：同一统计周期（5 分钟）内并发运行数上限 **3 个**，超出报错；需要更高并发联系商务。
 :::
 
-`ext` 用来决定点击后的路由：做来电补提醒时带 `callId`，客户端点击后校验该通话是否仍然有效，避免「点开已过期来电」；活动、召回类用 `scene` / `campaignId` 等字段跳转对应页面。需要跳转指定页面时，用 `config.clickAction` 配置点击动作。
+`ext` 用来决定点击后的路由：做来电补提醒时带 `callId`，客户端点击后校验该通话是否仍然有效，避免“点开已过期来电”；活动、召回类用 `scene` / `campaignId` 等字段跳转对应页面。需要跳转指定页面时，用 `config.clickAction` 配置点击动作。
 
 官方入口：[推送任务](https://doc.easemob.com/value-added/push/push_task.html)｜[标签管理](https://doc.easemob.com/value-added/push/push_tag_mgmt.html)｜[推送数据统计](https://doc.easemob.com/value-added/push/push_statistics.html)｜[推送常见错误码](https://doc.easemob.com/document/server-side/push_error.html)｜[离线推送回调事件](https://doc.easemob.com/document/server-side/callback_offline_push.html)。
 
@@ -3332,7 +3332,7 @@ try {
 | CallEndReasonRemoteCancel | remoteCancel | 对方取消 | 不计时 |
 | CallEndReasonRefuse | refuse | 本地用户拒接 | 不计时，计入拒接率 |
 | CallEndReasonRemoteRefuse | remoteRefuse | 对方拒接 | 不计时，计入拒接率 |
-| CallEndReasonBusy | busy | 忙线中 | 提示「对方忙线」，引导稍后再拨 |
+| CallEndReasonBusy | busy | 忙线中 | 提示“对方忙线”，引导稍后再拨 |
 | CallEndReasonNoResponse | noResponse | 本地用户无响应 | 超时结束，不计时 |
 | CallEndReasonRemoteNoResponse | remoteNoResponse | 对方无响应 | 超时结束，不计时 |
 | CallEndReasonHandleOnOtherDevice | handleOnOtherDevice | 在其他设备接听 | 本端退出，通话继续；多端一致性处理 |
@@ -3359,23 +3359,23 @@ iOS 使用 Swift 枚举 case 时去掉 `CallEndReason` 前缀（如 `.hangup`、
 
 #### Q1：Web 端能不能直接用 CallKit？
 
-能。CallKit 覆盖 **Android / iOS / Web** 三端，Web 版是 `easemob-chat-uikit` 里的 React 组件（`Provider` + `CallKit`），依赖 IM SDK 4.16.0+ 或 UIKit 2.0.0+。只有 **HarmonyOS** 目前没有 CallKit，所以技术栈一旦包含鸿蒙，整包按第 5 章用「IM 消息 + RTC SDK」自建信令。若只做三端，在 Web 上重复实现一套信令与通话状态机属于不必要的重复开发。
+能。CallKit 覆盖 **Android / iOS / Web** 三端，Web 版是 `easemob-chat-uikit` 里的 React 组件（`Provider` + `CallKit`），依赖 IM SDK 4.16.0+ 或 UIKit 2.0.0+。只有 **HarmonyOS** 目前没有 CallKit，所以技术栈一旦包含鸿蒙，整包按第 5 章用“IM 消息 + RTC SDK”自建信令。若只做三端，在 Web 上重复实现一套信令与通话状态机属于不必要的重复开发。
 
 #### Q2：被叫离线时来电怎么触达？
 
-两层：IM 的离线推送负责在 App 退出时弹通知（需配置 APNs / 厂商通道并上传 Device Token）；即时推送可补一条运营型提醒。客户端点击通知后按 `callId` 校验通话是否仍有效，过期则展示「来电已结束」。
+两层：IM 的离线推送负责在 App 退出时弹通知（需配置 APNs / 厂商通道并上传 Device Token）；即时推送可补一条运营型提醒。客户端点击通知后按 `callId` 校验通话是否仍有效，过期则展示“来电已结束”。
 
 #### Q3：同一账号多端登录，来电该响在哪一端？
 
-CallKit 已处理「其他设备接听」场景（`CallEndReasonHandleOnOtherDevice`）。业务侧建议约定优先级（手机 > 平板 > Web），非优先端仅展示提示，避免多端同时响铃打扰。
+CallKit 已处理“其他设备接听”场景（`CallEndReasonHandleOnOtherDevice`）。业务侧建议约定优先级（手机 > 平板 > Web），非优先端仅展示提示，避免多端同时响铃打扰。
 
 #### Q4：通话中被打断（来电、闹钟、切后台）怎么办？
 
 移动端需处理音频焦点与中断事件：系统来电时暂停采集并提示；回到前台自动恢复。iOS 使用画中画可降低切后台断流概率，但需申请后台摄像头权限。
 
-#### Q5：怎么判断「通话真的接通了」而不是 UI 假接通？
+#### Q5：怎么判断“通话真的接通了”而不是 UI 假接通？
 
-以「双方都成功加入同一频道」为准，可通过 RTC 的远端用户加入回调或服务端记录双向入会时间判定；不要以本地点击接听的时间作为时长起点。
+以“双方都成功加入同一频道”为准，可通过 RTC 的远端用户加入回调或服务端记录双向入会时间判定；不要以本地点击接听的时间作为时长起点。
 
 ### 官方文档
 
@@ -3453,7 +3453,7 @@ CallKit 已处理「其他设备接听」场景（`CallEndReasonHandleOnOtherDev
 
 - [声网 API 参考](https://docs.shengwang.cn/api-reference/api)｜[RTC REST API 分类](https://docs.shengwang.cn/api-reference/api-ref/rtc)｜[查询频道列表](https://docs.shengwang.cn/api-reference/api-ref/rtc/query-channel-list)｜[查询用户列表](https://docs.shengwang.cn/api-reference/api-ref/rtc/query-user-list)｜[云端录制](https://docs.shengwang.cn/api-reference/api-ref/cloud-recording)｜[声网常见问题](https://docs.shengwang.cn/reference/faq)
 
-- 客户端 RTC SDK 的入会、推流、订阅方法以声网官方「实现音视频互动」文档与示例工程为准（本方案只固定「服务端分配频道名与 Token、客户端不自造」这一约束）。
+- 客户端 RTC SDK 的入会、推流、订阅方法以声网官方“实现音视频互动”文档与示例工程为准（本方案只固定“服务端分配频道名与 Token、客户端不自造”这一约束）。
 
 ### 术语表
 
