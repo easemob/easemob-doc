@@ -124,7 +124,7 @@
 | 消息翻译 | 跨语言客服 | 按业务选接 | [消息翻译](#消息翻译) |
 | 语音转文字 | 访客语音留言转文本 | 按业务选接 | [语音转文字](#语音转文字) |
 
-### 方案选型：重点走路线 A，路线 B 只说明思路
+### 方案选型：重点走路线 A，B 只说明思路
 
 存在两条真实路线，**先选一条，不要两边同时开工**。本文后续章节全部按 **路线 A** 展开；路线 B 只解释边界与接入位置，不做逐步实现。
 
@@ -429,7 +429,7 @@ SDK 版本与依赖坐标以仓库 `pom.xml` / `package.json` / `pubspec.yaml` �
 
 ### 路线落地：选定之后各改哪几处
 
-路线结论见 [方案选型：重点走路线 A，路线 B 只说明思路](#方案选型-重点走路线-a-路线-b-只说明思路)（默认 A）。**路线 B 的完整实现不在本文范围**，本节只保留改造点对照，用于判断工作量：
+路线结论见 [方案选型：重点走路线 A，路线 B 只说明思路](#方案选型-重点走路线-a-b-只说明思路)（默认 A）。**路线 B 的完整实现不在本文范围**，本节只保留改造点对照，用于判断工作量：
 
 | 改造点 | 路线 A：二开 Demo | 路线 B：自研中台 |
 | --- | --- | --- |
@@ -1259,48 +1259,9 @@ A：复合消息及其中的文本消息体不支持翻译；另外确认目标�
 **Q：坐席端消息延迟很大？**
 A：检查是否同一坐席账号在手机和工作台同时登录。同端多设备会互踢，且切换期间消息收发会抖动。
 
-### 官方文档链接清单
-
-每条都可在 `skill-2026/easemob-doc-skill/references` 下检索到，命中位置一并列出，与《来源核对表》对齐。下表行号基于 `doc-index.md`（2026-11-24 快照，仓库提交 `4e25d9d`）；索引刷新后行号会变，以路径检索为准。
-
-| 页面 | 分区 | skill 索引命中 |
-| --- | --- | --- |
-| [使用环信 App Token 鉴权](/document/server-side/easemob_app_token.html) | 服务端 REST | `doc-index.md:601` |
-| [使用环信 User Token 鉴权](/document/server-side/easemob_user_token.html) | 服务端 REST | `doc-index.md:602` |
-| [授权注册单个用户](/document/server-side/account_register_authorized_single.html) | 服务端 REST | `doc-index.md:513` |
-| [设置用户属性](/document/server-side/user_attribute_set.html) | 服务端 REST | `doc-index.md:736` |
-| [发送群聊消息](/document/server-side/message_group.html) | 服务端 REST | `doc-index.md:678` |
-| [创建群组](/document/server-side/group_create.html) | 服务端 REST | `doc-index.md:616` |
-| [批量添加群组成员](/document/server-side/group_members_add_batch.html) | 服务端 REST | `doc-index.md:635` |
-| [解散群组](/document/server-side/group_delete.html) | 服务端 REST | `doc-index.md:617` |
-| [发送后回调](/document/server-side/callback_postsending.html) | 服务端 REST | `doc-index.md:548` |
-| [消息发送回调事件](/document/server-side/callback_message_send.html) | 服务端 REST | `doc-index.md:544` |
-| [消息回调（控制台）](/product/console/basic_webhook.html) | 产品 · 控制台 | `doc-index.md:1044` |
-| [会话 / 群组 / 聊天室（控制台）](/product/console/basic_conversation_group_chatroom.html) | 产品 · 控制台 | `doc-index.md:1039` |
-| [Web 初始化](/v4/web/initialization.html) | V4 · Web | `doc-index.md:1848` |
-| [Web 登录](/v4/web/login.html) | V4 · Web | `doc-index.md:1852` |
-| [Web 发送消息](/v4/web/message_send.html) | V4 · Web | `doc-index.md:1864` |
-| [Web 接收消息](/v4/web/message_receive.html) | V4 · Web | `doc-index.md:1862` |
-| [Web 群组管理](/v4/web/group_manage.html) | V4 · Web | `doc-index.md:1844` |
-| [产品限制（消息/群组/多设备）](/product/limitation.html) | 产品 · 限制 | `doc-index.md:959` |
-| [Flutter 初始化](/v4/flutter/initialization.html) | V4 · Flutter | `doc-index.md:1556` |
-| [Flutter 登录](/v4/flutter/login.html) | V4 · Flutter | `doc-index.md:1559` |
-| [Flutter 发送消息](/v4/flutter/message_send.html) | V4 · Flutter | `doc-index.md:1573` |
-| [Flutter 接收消息](/v4/flutter/message_receive.html) | V4 · Flutter | `doc-index.md:1570` |
-| [Flutter 发送消息（语音 chatType 说明）](/document/flutter/message_send.html) | Flutter | `doc-index.md:244` |
-| [Flutter 群组管理](/v4/flutter/group_manage.html) | V4 · Flutter | `doc-index.md:1552` |
-| [开通内容审核](/value-added/moderation/moderation_enable.html) | 增值服务 | `doc-index.md:1903` |
-| [消息审核机制](/value-added/moderation/moderation_mechanism.html) | 增值服务 | `doc-index.md:1908` |
-| [配置审核规则](/value-added/moderation/moderation_rule_config.html) | 增值服务 | `doc-index.md:1913` |
-| [消息翻译概述](/value-added/translation/message_translation_overview.html) | 增值服务 | `doc-index.md:1982` |
-| [语音转文字（Web）](/value-added/stt/voice_to_text_web.html) | 增值服务 | `doc-index.md:1969` |
-| [语音转文字（Flutter）](/value-added/stt/voice_to_text_flutter.html) | 增值服务 | `doc-index.md:1965` |
-| [即时推送 开通服务](/value-added/push/push_activate.html) | 增值服务 | `doc-index.md:1923` |
-| [即时推送 发送通知](/value-added/push/push_send_notification.html) | 增值服务 | `doc-index.md:1939` |
-
 ### 术语表
 
-| 术语 | 在这份文档里的含义 |
+| 术语 | 在本文档中的含义 |
 | --- | --- |
 | 会话 | 一次完整的接待过程，物理形态是一个私有群 |
 | 进线 | 访客发起咨询动作 |
