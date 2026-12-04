@@ -47,6 +47,7 @@ containerClass: product-dynamics-page
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
 | 新增 1v1 视频社交解决方案 | 介绍如何结合环信 IM 与 RTC 构建一对一视频社交应用，覆盖匹配、私聊、呼叫、音视频通话及通话记录。提供 CallKit 和自建信令两种接入方式，以及示例代码和常见问题排查说明。 | 2026-11 | [1v1 视频社交解决方案](/solution/1v1_video_solution/1v1_video_solution.html) |
+| 新增 AI 客服 + 人工客服解决方案 | 介绍如何基于环信 IM 构建 AI 与人工协同的在线客服，覆盖访客进线、AI 自动应答、转人工与排队、坐席接管、会话收尾及满意度评价。提供 Web 和 Flutter 访客端、Web 坐席工作台与服务端的接入说明及示例代码。 | 2026-11 | [AI 客服 + 人工客服解决方案](/solution/customer_service_solution/customer_service_scenario_solution.html) |
 
 #### 推送
 
