@@ -40,7 +40,7 @@ curl -X GET 'https://XXXX/XXXX/XXXX/users?limit=2'   \
 ```shell
 将 <YourAppToken> 替换为你在服务端生成的 App Token
 curl -X GET 'https://XXXX/XXXX/XXXX/users?limit=2&cursor=LTgzXXXX2tB'    \
--H 'Accept: application/json'   \ 
+-H 'Accept: application/json'   \
 -H 'Authorization: Bearer <YourAppToken>' 
 ```
 

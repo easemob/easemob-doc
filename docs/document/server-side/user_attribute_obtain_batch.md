@@ -27,7 +27,7 @@ POST https://{host}/{org_name}/{app_name}/metadata/user/get
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
-curl -X POST 'https://XXXX/XXXX/XXXX/metadata/user/get'
+curl -X POST 'https://XXXX/XXXX/XXXX/metadata/user/get' \
 -H 'Content-Type: application/json' \
 -H 'Accept: application/json'  \
 -H 'Authorization: Bearer <YourAppToken>' \

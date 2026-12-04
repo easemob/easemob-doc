@@ -46,7 +46,7 @@ curl -X GET 'https://XXXX/XXXX/XXXX/chatgroups?limit=2'   \
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
 curl -X GET 'https://XXXX/XXXX/XXXX/chatgroups?limit=2&cursor=ZGNXXXX6Mg'  \
--H 'Accept: application/json'  \ 
+-H 'Accept: application/json'  \
 -H 'Authorization: Bearer <YourAppToken>' 
 ```
 
