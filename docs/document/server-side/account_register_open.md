@@ -28,6 +28,7 @@ POST https://{host}/{org_name}/{app_name}/users
 ```shell
 ## 无需传入 token
 curl -X POST -i "https://XXXX.com/XXXX-demo/XXXX/users"  \
+-H "Content-Type: application/json" \
 -d '{"username":"user1","password":"123","nickname":"testuser"}'
 ```
 

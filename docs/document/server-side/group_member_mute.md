@@ -34,13 +34,14 @@ POST https://{host}/{org_name}/{app_name}/chatgroups/{group_id}/mute
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
 curl -X POST https://XXXX/XXXX/XXXX/chatgroups/10XXXX85/mute   \
+-H 'Content-Type: application/json' \
 -H 'Authorization: Bearer <YourAppToken>'  \
 -d '{"usernames":["user1"], "mute_duration":1000}' 
 ```
 
 ## 请求 header 参数
 
-关于 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
+关于 `Content-Type` 和 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
 
 ## 请求 body 参数
 
