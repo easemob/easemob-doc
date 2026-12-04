@@ -266,11 +266,11 @@ export const zhNavbar = navbar([
     children: [
       {
         text: '1v1 视频社交',
-        link: '/solution/1v1_video_solution/1v1_video_solution.html'
+        link: '/solution/1v1_video_solution.html'
       },
       {
         text: 'AI/人工客服',
-        link: '/solution/customer_service_solution/customer_service_scenario_solution.html'
+        link: '/solution/customer_service_scenario_solution.html'
       }
     ]
   },

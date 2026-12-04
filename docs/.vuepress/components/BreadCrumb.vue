@@ -109,7 +109,7 @@ const withCurrentPage = (
 const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   const current = makeCurrentItem()
 
-  if (path === '/solution/1v1_video_solution/1v1_video_solution') {
+  if (path === '/solution/1v1_video_solution') {
     return [
       home,
       { title: '解决方案' },
@@ -117,7 +117,7 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
     ]
   }
 
-  if (path === '/solution/customer_service_solution/customer_service_scenario_solution') {
+  if (path === '/solution/customer_service_scenario_solution') {
     return [home, { title: '解决方案' }, current]
   }
 
