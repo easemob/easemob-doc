@@ -47,6 +47,7 @@ POST https://{host}/{org_name}/{app_name}/messages/chatgroups/import
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 curl -X POST "https://XXXX/XXXX/XXXX/messages/chatgroups/import" \
+-H "Content-Type: application/json" \
 -H "Authorization: Bearer <YourAppToken>"  \
 -d '{
     "target": "1123376564212",
@@ -67,7 +68,8 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/chatgroups/import" \
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 curl -X POST "https://XXXX/XXXX/XXXX/messages/chatgroups/import"   \
--H "Authorization: Bearer <YourAppToken> "   \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <YourAppToken>"   \
 -d '{
     "target": "1123376564212",
     "type": "img",
@@ -90,7 +92,7 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/chatgroups/import"   \
 
 ## 请求 header 参数
 
-关于 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
+关于 `Content-Type` 和 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
 
 ## 请求 body 参数
 

@@ -31,8 +31,8 @@ GET https://{host}/{org_name}/{app_name}/users/{username}/joined_chatrooms?pagen
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
-curl -X GET 'https://XXXX/XXXX/XXXX/users/user1/joined_chatrooms?pagenum=1&pagesize=10' \ 
--H 'Accept: application/json'   \  
+curl -X GET 'https://XXXX/XXXX/XXXX/users/user1/joined_chatrooms?pagenum=1&pagesize=10' \
+-H 'Accept: application/json'   \
 -H 'Authorization: Bearer <YourAppToken>' 
 ```
 

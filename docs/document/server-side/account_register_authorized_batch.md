@@ -31,7 +31,7 @@ POST https://{host}/{org_name}/{app_name}/users
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
-curl -X POST -H "Authorization: Bearer <YourAppToken>" -i  "https://XXXX/XXXX/XXXX/users" -d '[{"username":"user1", "password":"123"}, {"username":"user2", "password":"456"}]'
+curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer <YourAppToken>" -i  "https://XXXX/XXXX/XXXX/users" -d '[{"username":"user1", "password":"123"}, {"username":"user2", "password":"456"}]'
 ```
 
 ## 响应示例一
@@ -76,6 +76,7 @@ curl -X POST -H "Authorization: Bearer <YourAppToken>" -i  "https://XXXX/XXXX/XX
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
 curl -X POST -i  "https://XXXX/XXXX/XXXX/users"  \
+-H "Content-Type: application/json" \
 -H "Authorization: Bearer <YourAppToken>"  \
 -d '[
       {"username":"user1", "password":"123"}, 
