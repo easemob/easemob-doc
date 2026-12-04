@@ -29,7 +29,7 @@
 - **语音优先**：无需开启摄像头的语音通话；弱网、夜间或摄像头不可用时降级为纯语音。
 
 :::tip
-本文以 **“陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规”** 为主线设计，其他变体可按第 4、5 章模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
+本文以 **“陌生人匹配 + 私聊破冰 + 通话留证 + 内容合规”** 为主线设计，其他变体可按 [开发与集成（CallKit 方式）](#开发与集成-callkit-方式) 和 [开发与集成（自建信令）](#开发与集成-自建信令) 模块裁剪；不涉及的能力（如直播推流、多人语聊房）不在本文范围。
 :::
 
 ### 场景拆解：异步私聊与实时通话
@@ -52,18 +52,18 @@
 
 | 细分场景 | 用户诉求 | 关键能力 | 本文位置 |
 | --- | --- | --- | --- |
-| 匹配后破冰打招呼 | 先通过消息建立联系，降低直接发起视频呼叫的拒接率 | 单聊消息、离线推送、内容审核 | 第 4/5 章所选端第 3 步 / 6.2 |
-| 文字与语音长聊 | 连续对话不丢消息，能撤回、能看已读 | 会话漫游、已读回执、语音转文字 | 第 4/5 章所选端第 3 步 / 6.4 |
-| 图片与短视频分享 | 发照片、作品、生活片段 | 图片/视频消息、缩略图、审核 | 第 4/5 章所选端第 3 步 / 6.2 |
-| 1V1 语音通话 | 不想露脸，弱网也要聊得下去 | CallKit 音频通话、单频道 RTC | 第 4 章所选端第 4 步 |
-| 1V1 视频通话 | 通过视频实时交流，需要清晰、稳定的画面 | CallKit / 自建信令、首帧优化、弱网降级 | 第 4/5 章所选端第 4 步 |
-| 通话中互动 | 边聊边发消息、送礼、随时举报 | 通话中文本、自定义消息、通话内举报 | 第 4/5 章所选端第 3 步 |
-| 跨语言交友 | 支持不同语言的用户交流 | 消息翻译、源语言检测 | 6.3 |
-| 关系与安全 | 拉黑、举报、冷却、封禁要闭环 | 黑名单、举报入口、审核回调处置 | 第 4/5 章所选端第 3 步 / 6.2 |
-| 离线召回 | App 没开也能收到消息与来电 | 离线推送、即时推送、通知点击路由 | 第 4/5 章所选端第 3 步 / 6.5 |
+| 匹配后破冰打招呼 | 先通过消息建立联系，降低直接发起视频呼叫的拒接率 | 单聊消息、离线推送、内容审核 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）；[内容审核（合规必开）](#内容审核-合规必开) |
+| 文字与语音长聊 | 连续对话不丢消息，能撤回、能看已读 | 会话漫游、已读回执、语音转文字 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）；[语音转文字（弱听 / 不方便听语音）](#语音转文字-弱听-不方便听语音) |
+| 图片与短视频分享 | 发照片、作品、生活片段 | 图片/视频消息、缩略图、审核 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）；[内容审核（合规必开）](#内容审核-合规必开) |
+| 1V1 语音通话 | 不想露脸，弱网也要聊得下去 | CallKit 音频通话、单频道 RTC | 发起和接听通话（CallKit：[Android](#_4-发起和接听通话)、[iOS](#_4-发起和接听通话-1)、[Web](#_4-发起和接听通话-2)） |
+| 1V1 视频通话 | 通过视频实时交流，需要清晰、稳定的画面 | CallKit / 自建信令、首帧优化、弱网降级 | 发起和接听通话（CallKit：[Android](#_4-发起和接听通话)、[iOS](#_4-发起和接听通话-1)、[Web](#_4-发起和接听通话-2)；自建信令：[Android](#_4-发起和接听通话-3)、[iOS](#_4-发起和接听通话-4)、[Web](#_4-发起和接听通话-5)、[HarmonyOS](#_4-发起和接听通话-6)） |
+| 通话中互动 | 边聊边发消息、送礼、随时举报 | 通话中文本、自定义消息、通话内举报 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)） |
+| 跨语言交友 | 支持不同语言的用户交流 | 消息翻译、源语言检测 | [消息翻译（跨语言）](#消息翻译-跨语言) |
+| 关系与安全 | 拉黑、举报、冷却、封禁要闭环 | 黑名单、举报入口、审核回调处置 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）；[内容审核（合规必开）](#内容审核-合规必开) |
+| 离线召回 | App 没开也能收到消息与来电 | 离线推送、即时推送、通知点击路由 | 建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）；[即时推送（运营触达）](#即时推送-运营触达) |
 
 :::tip
-**接入顺序：** 先实现私聊与视频通话两条主路径（对应所选端第 3、4 步），再接入语音通话与翻译，最后完善安全与召回能力。矩阵中的功能可以按行分别验收。
+**接入顺序：** 先实现私聊与视频通话两条主路径（接入位置见 [开发与集成（CallKit 方式）](#开发与集成-callkit-方式) 和 [开发与集成（自建信令）](#开发与集成-自建信令)），再接入语音通话与翻译，最后完善安全与召回能力。矩阵中的功能可以按行分别验收。
 :::
 
 ## 概览
@@ -113,7 +113,7 @@
 - **自建信令路线（技术栈超出三端 / 深度定制）**：A 调业务接口 → 服务端生成 `callId`、频道名与 RTC Token 并落库 → 信令经 IM 自定义消息送达 B → 双方用服务端下发的参数加入同一频道 → 挂断按 `call_end` 对齐并结束处理。
 
 :::tip
-**选型建议：** Android、iOS、Web 全端使用 CallKit 时，邀请、来电页、状态机和频道管理由组件处理，服务端负责 IM User Token 签发、通话记录与风控；RTC 凭证由 CallKit 内部获取，无需额外的 RTC Token 接口。技术栈包含 HarmonyOS 等其他端，或需要完全自定义呼叫流程时，使用第 5 章的自建信令方案。
+**选型建议：** Android、iOS、Web 全端使用 CallKit 时，邀请、来电页、状态机和频道管理由组件处理，服务端负责 IM User Token 签发、通话记录与风控；RTC 凭证由 CallKit 内部获取，无需额外的 RTC Token 接口。技术栈包含 HarmonyOS 等其他端，或需要完全自定义呼叫流程时，使用 [开发与集成（自建信令）](#开发与集成-自建信令) 的自建信令方案。
 :::
 
 ### 能力清单
@@ -148,7 +148,7 @@
 | 适用条件 | 仅接入 Android / iOS / Web，且使用组件提供的呼叫流程 | 接入 HarmonyOS 等其他平台，或需要自行定义呼叫流程 |
 
 :::tip
-**建议的策略：** 只做 Android / iOS / Web 三端，全端用 CallKit，减少信令与通话状态机的开发工作量；技术栈只要超出这三端（鸿蒙、小程序、自研容器、需复用既有通话框架等），**全端改用第 5 章自建信令**，各端应使用同一条信令路线。通话标识按接入路线分别管理：CallKit 路线的 `callId` 由组件在结束回调里给出，自建信令路线的 `callId` 与频道名由业务服务端生成；中途切换路线时，历史记录里的旧标识单独保留，**应分别保存，不合并为同一标识**。
+**建议的策略：** 只做 Android / iOS / Web 三端，全端用 CallKit，减少信令与通话状态机的开发工作量；技术栈只要超出这三端（鸿蒙、小程序、自研容器、需复用既有通话框架等），**全端按 [开发与集成（自建信令）](#开发与集成-自建信令) 实现**，各端应使用同一条信令路线。通话标识按接入路线分别管理：CallKit 路线的 `callId` 由组件在结束回调里给出，自建信令路线的 `callId` 与频道名由业务服务端生成；中途切换路线时，历史记录里的旧标识单独保留，**应分别保存，不合并为同一标识**。
 :::
 
 ## 快速开始
@@ -622,7 +622,7 @@ await conn.send(msg);
 | 登录失败 Unable to authenticate | User Token 与 App Key 不属于同一应用，或用户 ID 不匹配 | 核对 token 所属 App 与登录用户；确认未被封禁 |
 | 发起通话立即失败 | 对方不在线 / 自己未登录成功 / 未开通 RTC | 先查在线状态，再确认 RTC 服务已开通 |
 | 能振铃，接通黑屏 | 摄像头权限未授予，或频道/Uid 不一致 | 动态申请权限；核对两端 channelName 与 uid |
-| 被叫收不到来电（App 已退出） | 未配置离线推送或证书错误 | 按所选端第 3 步的离线推送说明配置 APNs / 厂商通道并上传设备 Token |
+| 被叫收不到来电（App 已退出） | 未配置离线推送或证书错误 | 按“建立单聊与通知链路”（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）中的离线推送说明配置 APNs / 厂商通道并上传设备 Token |
 | Web 端无法采集音视频 | 非 HTTPS 或未 localhost | 改用 HTTPS 域名；浏览器需用户手势触发采集 |
 
 ## 开发与集成（CallKit 方式）
@@ -1466,7 +1466,7 @@ conn.addEventHandler("message", {
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
-- **Web 端**：Web SDK 不支持离线推送，页面关闭后的消息与来电靠重登后的消息漫游补齐；需要运营型强提醒时，用 6.5 的即时推送补充。
+- **Web 端**：Web SDK 不支持离线推送，页面关闭后的消息与来电靠重登后的消息漫游补齐；需要运营型强提醒时，用 [即时推送（运营触达）](#即时推送-运营触达) 补充。
 
 消息收发、回执与漫游的官方入口：[发送消息（Android）](https://doc.easemob.com/v4/android/message_send.html)｜[iOS](https://doc.easemob.com/v4/ios/message_send.html)｜[Web](https://doc.easemob.com/v4/web/message_send.html)｜[接收消息（Android）](https://doc.easemob.com/v4/android/message_receive.html)｜[iOS](https://doc.easemob.com/v4/ios/message_receive.html)｜[Web](https://doc.easemob.com/v4/web/message_receive.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
@@ -1843,8 +1843,10 @@ EMClient.getInstance().chatManager().sendMessage(invite)
 
 被叫在 IM 登录成功后调用监听注册函数，并在等待来电前完成注册；随后从文本邀请读取 `callId` 并展示来电页。点击接听时先调用 `/call/{callId}/accept` 领取本端入会参数，再发送 `call_accept` CMD；拒绝时发送 `call_reject`，不加入 RTC 频道。振铃 30 秒无响应，主叫发送 `call_cancel` 并结束本次呼叫。
 
+CMD 回调实现见 [确认信令并停止重发](#_4-5-确认信令并停止重发)；本段监听与该回调需由同一对象实现。
+
 ```kotlin
-// 将本段和 4.5 的 CMD 回调实现放在同一个 EMMessageListener 中。
+// 将本段和“确认信令并停止重发”的 CMD 回调实现放在同一个 EMMessageListener 中。
 val callMessageListener = object : EMMessageListener {
     override fun onMessageReceived(messages: MutableList<EMMessage>) {
         messages.forEach { msg ->
@@ -2242,8 +2244,10 @@ EMClient.shared().chatManager?.sendMessage(msg, progress: nil, completion: nil)
 
 被叫在 IM 登录成功后调用监听注册函数，并在等待来电前完成注册；随后从文本邀请读取 `callId` 并展示来电页。点击接听时先调用 `/call/{callId}/accept` 领取本端入会参数，再发送 `call_accept` CMD；拒绝时发送 `call_reject`，不加入 RTC 频道。振铃 30 秒无响应，主叫发送 `call_cancel` 并结束本次呼叫。
 
+CMD 回调实现见 [确认信令并停止重发](#_4-5-确认信令并停止重发-1)；本段监听与该回调需由同一对象实现。
+
 ```swift
-// 在等待来电前注册 EMChatManagerDelegate；本段和 4.5 的 CMD 回调由同一对象实现。
+// 在等待来电前注册 EMChatManagerDelegate；本段和“确认信令并停止重发”的 CMD 回调由同一对象实现。
 func registerCallMessages() {
     EMClient.shared().chatManager?.add(self, delegateQueue: nil)
 }
@@ -2611,7 +2615,7 @@ conn.addEventHandler("message", {
 
 - **多设备**：推送按设备维度下发；被叫在任一设备接听后，其余端的来电页靠状态同步收起。
 
-- **Web 端**：Web SDK 不支持离线推送，页面关闭后的消息与来电靠重登后的消息漫游补齐；需要运营型强提醒时，用 6.5 的即时推送补充。
+- **Web 端**：Web SDK 不支持离线推送，页面关闭后的消息与来电靠重登后的消息漫游补齐；需要运营型强提醒时，用 [即时推送（运营触达）](#即时推送-运营触达) 补充。
 
 消息收发、回执与漫游的官方入口：[发送消息（Android）](https://doc.easemob.com/v4/android/message_send.html)｜[iOS](https://doc.easemob.com/v4/ios/message_send.html)｜[Web](https://doc.easemob.com/v4/web/message_send.html)｜[接收消息（Android）](https://doc.easemob.com/v4/android/message_receive.html)｜[iOS](https://doc.easemob.com/v4/ios/message_receive.html)｜[Web](https://doc.easemob.com/v4/web/message_receive.html)｜[消息与会话功能详情](https://doc.easemob.com/product/conversation_function.html)。
 
@@ -3146,7 +3150,7 @@ if (!endedCallIds.has(callId)) {
 
 内容审核、消息翻译、语音转文字与即时推送：控制台开通 + 一处调用，不需要改服务端架构、不需要自建模型服务。单独成章，是为了不把它们混进开发排期。
 
-### 6.1 四者的共性：开通即用，不是集成项目
+### 四者的共性：开通即用，不是集成项目
 
 | 能力 | 开通位置 | 要写的代码 | 触发位置 | 是否必做 |
 | --- | --- | --- | --- | --- |
@@ -3159,11 +3163,11 @@ if (!endedCallIds.has(callId)) {
 **排期建议：** 审核在提审前 1 天开通并跑通回调即可；翻译与转文字放到体验优化阶段，先用试用额度验证效果，再决定是否长期开通。审核、翻译与转文字都不占客户端主流程的开发工时。即时推送是由服务端调用，联调 0.5 人日即可。
 :::
 
-### 6.2 内容审核（合规必开）
+### 内容审核（合规必开）
 
 社交产品的合规基线。内容审核**开通即用、无需额外集成**，按单聊/群聊/聊天室维度分别配置规则，支持文本、图片、音频、视频四类消息。官方文档：[内容审核总览](https://doc.easemob.com/value-added/moderation/moderation_overview.html)。
 
-#### 6.2.1 开通与配置
+#### 开通与配置
 
 1. 控制台 **增值服务 > 内容审核** 开通，首次开通含 **7 天免费试用**。
 
@@ -3175,7 +3179,7 @@ if (!endedCallIds.has(callId)) {
 
 5. 填写审核结果回调地址，接收命中结果做二次处置（如累计违规封禁）。
 
-#### 6.2.2 检测能力
+#### 检测能力
 
 | 模态 | 可识别 | 1V1 场景建议 |
 | --- | --- | --- |
@@ -3188,7 +3192,7 @@ if (!endedCallIds.has(callId)) {
 **注意能力边界：** 内容审核针对 **消息**（文本/图片/音频/视频文件）。1V1 通话中的 **实时画面** 不在消息审核范围内，如需通话内容留证与审核，需另行接入 RTC 侧的音视频处理/录制能力并做送审，二者是两套链路。
 :::
 
-#### 6.2.3 审核结果回调处理
+#### 审核结果回调处理
 
 回调应做到**幂等**（同一 `msgId` 多次投递只处理一次）与**可追溯**（保留原始结果与处置动作）。典型处置：
 
@@ -3200,7 +3204,7 @@ if (!endedCallIds.has(callId)) {
 
 官方入口：[开通内容审核](https://doc.easemob.com/value-added/moderation/moderation_enable.html)｜[配置审核规则](https://doc.easemob.com/value-added/moderation/moderation_rule_config.html)｜[消息审核机制](https://doc.easemob.com/value-added/moderation/moderation_mechanism.html)｜[审核回调通知](https://doc.easemob.com/value-added/moderation/moderation_record_callback.html)｜[审核回调事件（服务端）](https://doc.easemob.com/document/server-side/callback_moderation.html)。
 
-### 6.3 消息翻译（跨语言）
+### 消息翻译（跨语言）
 
 跨语种社交的加分项：接收方按需翻译，或发送方设置目标语言后自动翻译。官方文档：[消息翻译总览](https://doc.easemob.com/value-added/translation/message_translation_overview.html)。
 
@@ -3218,7 +3222,7 @@ if (!endedCallIds.has(callId)) {
 
 官方入口：[翻译消息内容](https://doc.easemob.com/document/server-side/message_translation_text.html)｜[获取翻译语言列表](https://doc.easemob.com/document/server-side/message_translation_language_list.html)｜[检测文本源语言](https://doc.easemob.com/document/server-side/message_translation_detect.html)｜[Android 集成](https://doc.easemob.com/document/android/message_translation.html)｜[iOS 集成](https://doc.easemob.com/document/ios/message_translation.html)｜[Web 集成](https://doc.easemob.com/document/web/message_translation.html)｜[HarmonyOS 集成](https://doc.easemob.com/document/harmonyos/message_translation.html)。
 
-### 6.4 语音转文字（弱听 / 不方便听语音）
+### 语音转文字（弱听 / 不方便听语音）
 
 语音转文字功能可将语音消息转换为文本，便于在不方便播放音频的场景中查看消息内容。推荐使用标准 **MP3** 格式语音消息以获得更稳定的识别效果。官方文档：[语音转文字](https://doc.easemob.com/value-added/stt/)｜[Android 集成](https://doc.easemob.com/value-added/stt/voice_to_text_android.html)｜[iOS 集成](https://doc.easemob.com/value-added/stt/voice_to_text_ios.html)｜[Web 集成](https://doc.easemob.com/value-added/stt/voice_to_text_web.html)｜[HarmonyOS 集成](https://doc.easemob.com/value-added/stt/voice_to_text_harmonyos.html)｜[计费说明](https://doc.easemob.com/value-added/stt/speech_to_text_billing.html)。
 
@@ -3258,9 +3262,9 @@ try {
 
 语音转文字属增值服务，需先在控制台开通；开通方式与可用额度请联系环信商务确认。
 
-### 6.5 即时推送（运营触达）
+### 即时推送（运营触达）
 
-即时推送是环信提供的运营型推送服务，支持单用户、批量、标签、全量四种形态。它与 IM 自身的离线推送是两件事、两套配置：**离线推送负责“消息 / 来电必达”，已在第 4/5 章各端第 3 步说明；即时推送负责“运营触达”**，不能互相替代。官方文档：[即时推送服务介绍](https://doc.easemob.com/value-added/push/push_overview.html)｜[开通服务](https://doc.easemob.com/value-added/push/push_activate.html)｜[发送推送通知](https://doc.easemob.com/value-added/push/push_send_notification.html)。
+即时推送是环信提供的运营型推送服务，支持单用户、批量、标签、全量四种形态。它与 IM 自身的离线推送是两件事、两套配置：**离线推送负责“消息 / 来电必达”，已在建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）说明；即时推送负责“运营触达”**，不能互相替代。官方文档：[即时推送服务介绍](https://doc.easemob.com/value-added/push/push_overview.html)｜[开通服务](https://doc.easemob.com/value-added/push/push_activate.html)｜[发送推送通知](https://doc.easemob.com/value-added/push/push_send_notification.html)。
 
 | 能力 | 典型用途 | 接口形态 |
 | --- | --- | --- |
@@ -3270,10 +3274,10 @@ try {
 | 全量推送 | 版本更新、规则变更公告 | 全量任务接口 |
 
 :::tip
-即时推送不承担来电唤醒：被叫离线时的来电提醒仍由第 4/5 章各端第 3 步的离线推送完成。两条通话路线都可以用它发送未接来电提醒、审核结果与召回，但不要把它当离线推送用。
+即时推送不承担来电唤醒：被叫离线时的来电提醒仍由建立单聊与通知链路（CallKit：[Android](#_3-建立单聊与通知链路)、[iOS](#_3-建立单聊与通知链路-1)、[Web](#_3-建立单聊与通知链路-2)；自建信令：[Android](#_3-建立单聊与通知链路-3)、[iOS](#_3-建立单聊与通知链路-4)、[Web](#_3-建立单聊与通知链路-5)、[HarmonyOS](#_3-建立单聊与通知链路-6)）的离线推送完成。两条通话路线都可以用它发送未接来电提醒、审核结果与召回，但不要把它当离线推送用。
 :::
 
-#### 6.5.1 推送通知配置要点
+#### 推送通知配置要点
 
 ```json
 {
@@ -3311,10 +3315,10 @@ try {
 | CallKitListener / CallServiceListener | Android / iOS | 来电、加入/离开、结束原因、错误、RTC 引擎回调 |
 | EMMessage.createSendMessage(EMMessage.Type.CUSTOM) + sendMessage｜WebIM.message.create({type:'custom'}) + conn.send | Android｜Web | 自建信令：发送/接收自定义消息（可选） |
 | EMMessage.createSendMessage(EMMessage.Type.CMD) + EMCmdMessageBody(action)｜ChatMessage.createSendMessage + CmdMessageBody｜WebIM.message.create({type:'cmd', action}) | Android｜HarmonyOS｜iOS｜Web | 自建信令：CMD 透传消息，接收回调 onCmdMessageReceived / cmdMessagesDidReceive / onCmdMessage；不存储、无离线 |
-| AgoraRTC.createClient / join / publish / subscribe / leave | Web | 自建信令路线的入会、媒体发布、远端订阅与离会，见第 5 章 Web 标签第 4 步 |
-| RtcEngine.create / joinChannel / leaveChannel | Android | 通过 ChannelMediaOptions 设置发布与自动订阅，见第 5 章 Android 标签第 4 步 |
-| AgoraRtcEngineKit.sharedEngine / joinChannel / leaveChannel | iOS | 通过 AgoraRtcChannelMediaOptions 设置发布与自动订阅，见第 5 章 iOS 标签第 4 步 |
-| RtcEngine.create / joinChannelWithOptions / leaveChannel | HarmonyOS | 通过 ChannelMediaOptions 设置发布与自动订阅，见第 5 章 HarmonyOS 标签第 4 步 |
+| AgoraRTC.createClient / join / publish / subscribe / leave | Web | 自建信令路线的入会、媒体发布、远端订阅与离会，见 [Web：发起和接听通话（自建信令）](#_4-发起和接听通话-5) |
+| RtcEngine.create / joinChannel / leaveChannel | Android | 通过 ChannelMediaOptions 设置发布与自动订阅，见 [Android：发起和接听通话（自建信令）](#_4-发起和接听通话-3) |
+| AgoraRtcEngineKit.sharedEngine / joinChannel / leaveChannel | iOS | 通过 AgoraRtcChannelMediaOptions 设置发布与自动订阅，见 [iOS：发起和接听通话（自建信令）](#_4-发起和接听通话-4) |
+| RtcEngine.create / joinChannelWithOptions / leaveChannel | HarmonyOS | 通过 ChannelMediaOptions 设置发布与自动订阅，见 [HarmonyOS：发起和接听通话（自建信令）](#_4-发起和接听通话-6) |
 | voiceMessageToText | 全平台 | 语音消息转文字 |
 | POST /token | 服务端 | App Token 与 User Token |
 | GET /users/{username}/status | 服务端 | 查询在线状态，返回 data.<用户ID> |
@@ -3359,7 +3363,7 @@ iOS 使用 Swift 枚举 case 时去掉 `CallEndReason` 前缀（如 `.hangup`、
 
 #### Q1：Web 端能不能直接用 CallKit？
 
-能。CallKit 覆盖 **Android / iOS / Web** 三端，Web 版是 `easemob-chat-uikit` 里的 React 组件（`Provider` + `CallKit`），依赖 IM SDK 4.16.0+ 或 UIKit 2.0.0+。只有 **HarmonyOS** 目前没有 CallKit，所以技术栈一旦包含鸿蒙，整包按第 5 章用“IM 消息 + RTC SDK”自建信令。若只做三端，在 Web 上重复实现一套信令与通话状态机属于不必要的重复开发。
+能。CallKit 覆盖 **Android / iOS / Web** 三端，Web 版是 `easemob-chat-uikit` 里的 React 组件（`Provider` + `CallKit`），依赖 IM SDK 4.16.0+ 或 UIKit 2.0.0+。只有 **HarmonyOS** 目前没有 CallKit，所以技术栈一旦包含鸿蒙，整包按 [开发与集成（自建信令）](#开发与集成-自建信令) 用“IM 消息 + RTC SDK”自建信令。若只做三端，在 Web 上重复实现一套信令与通话状态机属于不必要的重复开发。
 
 #### Q2：被叫离线时来电怎么触达？
 
