@@ -117,6 +117,10 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
     ]
   }
 
+  if (path === '/solution/customer_service_solution/customer_service_scenario_solution') {
+    return [home, { title: '解决方案' }, current]
+  }
+
   if (path === '/product/') {
     return [home, { title: '产品简介', path: '/product/' }]
   }
