@@ -186,7 +186,7 @@ async function deleteLocalMessage(convId: string, msgId: string): Promise<void> 
 调用 `ChatContactManager#deleteContact` 删除好友时，可选参数 `keepConversation` 的公开语义为是否保留会话，默认为 `false`。
 
 :::tip
-iOS 支持通过 `keepConversation` 控制是否保留本地会话及其消息：`true` 保留，`false` 删除。Android 会忽略该参数，删除好友时同时删除对应的本地单聊会话及消息。详见 [删除好友](user_relationship.html#删除好友)。
+自 React Native SDK 5.1.0 起，iOS 支持通过 `keepConversation` 控制是否保留本地会话及其消息：`true` 保留，`false` 删除。Android 会忽略该参数，删除好友时同时删除对应的本地单聊会话及消息。详见 [删除好友](user_relationship.html#删除好友)。
 :::
 
 以下示例展示删除好友。由于两端对 `keepConversation` 的处理不同，该调用不能保证在两端均保留本地会话及消息。

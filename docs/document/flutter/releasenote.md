@@ -1,6 +1,6 @@
 # Flutter IM SDK 更新日志
 
-## 5.1.0 Dev 2026-11-24 
+## 5.1.0 Dev 2026-11-24
 
 Flutter IM SDK 5.1.0 将 iOS 和 Android 原生 SDK 升级至 5.1.0，新增本地会话分页、会话排序控制和群共享文件下载回调，并统一两端的部分默认行为。
 
@@ -34,7 +34,7 @@ Android 登录后的默认数据同步范围由不同步改为同步会话列表
 
 #### 修复
 
-- iOS：修复删除好友时保留会话选项的行为相反的问题。`ChatContactManager.deleteContact` 的 `keepConversation` 为 `true` 时保留会话，为 `false` 时删除会话，与 Android 和 API 定义一致。详见 [删除好友](/document/flutter/user_relationship.html#删除好友)。
+- iOS：随 iOS 原生 SDK 升级至 5.1.0，修复删除好友时保留会话选项的行为相反的问题。修复位于原生 SDK 层，Flutter 桥接层的参数转换逻辑未变更。`ChatContactManager.deleteContact` 的 `keepConversation` 为 `true` 时保留会话，为 `false` 时删除会话，与 Android 和 API 定义一致。详见 [删除好友](/document/flutter/user_relationship.html#删除好友)。
 - 修复发送附件消息时不触发回调的问题：iOS 在关闭附件自动传输且 `remotePath` 为空时、Android 在附件远程路径无效时均能返回相应发送结果。详见 [上传消息附件至自有服务器](/document/flutter/message_send.html#上传消息附件至自有服务器)。
 - 修复消息事件和群组事件的顺序异常问题。
 - 修复私有化部署场景下重复配置服务器地址不生效的问题。

@@ -240,7 +240,7 @@ options.setNtpServers(['ntp.example.com', 'ntp-backup.example.com']);
 ChatClient.getInstance().init(context, options);
 ```
 
-`setNtpServers` 接受单个服务器地址（`string`）或地址列表（`string[]`），仅在 SDK 初始化前设置生效。不设置时使用 SDK 内置的 NTP 服务器。也可通过 `ChatOptionsParam.ntpServers` 在初始化配置中传入，使用 `getNtpServers()` 查询已配置的地址。
+`setNtpServers` 接受单个服务器地址（`string`）或地址列表（`string[]`），仅在 SDK 初始化前设置生效。不设置时使用 SDK 默认的 NTP 服务器。也可通过 `ChatOptionsParam.ntpServers` 在初始化配置中传入，使用 `getNtpServers()` 查询已配置的地址。
 
 ## 接口列表
 
