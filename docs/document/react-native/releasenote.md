@@ -2,39 +2,26 @@
 
 ## 5.2.0 Dev 2026-12-10
 
-依赖的原生 SDK 升级至 iOS 5.2.0 和 Android 5.2.1。
+React Native IM SDK 5.2.0 将 iOS 原生 SDK 升级至 5.2.0、Android 原生 SDK 升级至 5.2.1，新增复合消息、完整连接状态查询和断线通知宽限期配置，并优化附件传输与封装层错误处理。
 
 #### 新增特性
 
-- 新增复合消息：一条消息可以携带多个消息体（例如文本加文件）。`ChatMessage` 新增 `bodies`（完整消息体列表）和 `contentType`（消息含多个消息体时为 `ChatMessageType.MULTIBODY`，否则为唯一消息体的类型）；`ChatMessage.createSendMessage` 除 `body` 外也可传入 `bodies`；发送前可用 `ChatMessage.appendBody` 追加消息体，或用 `ChatMessage.setBodies` 替换整个列表。原生 SDK 限制每条消息最多 20 个消息体，并在发送时校验消息体类型组合。
-- 新增 `ChatClient.getConnectionState`，返回三态的 `ChatConnectionState`（`connected`、`connecting`、`disconnected`）。
-- 新增 `ChatOptions.disconnectNotifyThreshold`（单位：秒，默认 `10`）。可恢复的断开若在阈值内恢复，则不回调 `onDisconnected`。
-
-### 行为变更
-
-- `ChatMessage.body` 改为基于 `bodies` 的访问器：读取返回第一个消息体，赋值会把整个列表替换为该单个消息体。单消息体消息的使用方式不变。由于它不再是实例自身属性，`JSON.stringify(message)` 的结果中包含 `bodies` 而不再包含 `body`。
-- `ChatOptions.enableChatroomConversation` 的含义改为：获取本地会话列表时是否包含聊天室会话。它不再控制会话的创建或存储，也不影响聊天室消息的收发。
-- `ChatConnectEventListener.onDisconnected` 现在可被 `ChatOptions.disconnectNotifyThreshold` 延迟回调。
-- （Android）原生 SDK 现在仅在开启 `usePushInBackground` 且已绑定推送 token 时，才会在应用退到后台 10 秒后断开连接（此前：FCM 类型为 3 分钟）。本 React Native SDK 未暴露 `usePushInBackground`，因此默认不再因切到后台而断开连接。
+- **支持复合消息**：单条消息可按顺序携带多个消息体，最多支持 20 个，便于组合发送和展示多种内容。`ChatMessage.createSendMessage` 新增 `bodies` 参数，可替代 `body` 传入有序消息体列表；通过 `setBodies` 替换整个列表，通过 `appendBody` 在发送前追加消息体。消息包含多个消息体时，`contentType` 返回 `ChatMessageType.MULTIBODY`；发送时会校验消息体数量和类型组合。
+- **支持查询完整连接状态**：可区分已断开、连接中和已连接三种状态，便于应用展示连接进度、判断当前连接状态。新增 `ChatClient.getConnectionState`，返回 `ChatConnectionState.disconnected`、`connecting` 或 `connected`。
+- **支持配置断线通知宽限期**：成功建立连接后，发生网络异常等可恢复断开时，SDK 可暂缓通知应用，减少短暂网络波动引起的断线提示。新增 `ChatOptions.disconnectNotifyThreshold`，用于在初始化时设置宽限时间，单位为秒，默认为 10 秒。
 
 #### 优化
 
-- 多体消息的上传、下载进度按消息级别上报（按文件大小聚合）；下载的结果每次请求只上报一次。
-
-#### 废弃
-
-- `ChatClient.isConnected` 已被原生 SDK 废弃，请改用 `ChatClient.getConnectionState`。
+- **调整流式消息扩展字段的更新逻辑**：此前，本地保留消息首次入库时的扩展字段，后续分片或完整消息更新不会同步更新这些字段。现改为使用最新处理的分片或完整消息更新中的 `attributes` 整体覆盖本地旧值，并保存到数据库；若新扩展字段为空，则清空本地原有扩展字段。
+- **[优化复合消息的附件传输进度和下载结果回调](message_receive.html#接收附件消息)**：附件上传、原文件下载及大图下载的进度按文件大小加权，汇总为消息级 0–100 总进度；缩略图下载不提供进度回调。每次下载请求仅返回一次最终结果，应用可继续通过 `ChatMessageStatusCallback` 监听进度、成功和失败事件。
+- Android：原生 SDK 仅在开启 `usePushInBackground` 且已绑定推送 Token 时，才会在应用进入后台约 10 秒后断开长连接；此前 FCM 场景的等待时间为 3 分钟。React Native SDK 未开放该配置项，默认不会因应用进入后台而主动断开长连接，连接能否持续保持仍受系统后台限制和应用保活策略影响。
 
 #### 修复
 
-仅 wrapper 修复版本；底层原生 SDK 保持 iOS 5.1.0 和 Android 5.1.0 不变。
+- 修复未知方法名或平台未实现的方法返回错误不一致的问题，现统一返回错误码为 `111`（`OPERATION_UNSUPPORTED`）的 `ChatError`。此前 iOS 可能因未捕获的 `NSException` 崩溃，Android 则可能返回未封装为 `ChatError` 的错误，错误码为 `1`。
+- Android：修复请求参数无法解析时返回错误码 `1` 的问题，现统一返回错误码为 `110`（`INVALID_PARAM`）的 `ChatError`，便于应用区分参数错误与不支持的操作。
 
-### 问题修复（Bug Fixes）
-
-- (Android/iOS) 统一 dispatch 兜底错误：未知方法名及平台未实现的路由现在返回 `OPERATION_UNSUPPORTED`（111），不再返回错误码 1。此前 iOS 对未知方法名会抛出未捕获的 `NSException` 导致 App 崩溃，Android 则以裸错误 reject 而非 `ChatError`。
-- (Android) 参数无法解析的请求现在返回 `INVALID_PARAM`（110），不再返回错误码 1。
-
-## v5.1.0 Dev
+## v5.1.0 Dev 2024-11-24
 
 React Native IM SDK 5.1.0 将 iOS 和 Android 原生 SDK 升级至 5.1.0，新增本地会话分页和排序控制，并统一两端的部分默认行为。
 
