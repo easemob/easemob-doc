@@ -1,5 +1,32 @@
 # Flutter IM SDK 更新日志
 
+## 5.2.0 Dev 2026-12-10
+
+将 iOS/Android 原生 SDK 升级至 5.2.0 和 5.2.1。
+
+#### 新增特性
+
+- 新增 `ChatClient.getConnectionState()` 方法，用于返回三种连接状态 `ChatConnectionState`（`connected` 已连接 / `disconnected` 已断开 / `connecting` 连接中）；同时废弃 `ChatClient.isConnected()` 方法，建议改用此新接口。
+- 新增 `ChatOptions.disconnectNotifyThreshold` 配置项（默认 10 秒）：用于设置可恢复断连场景下，SDK 触发断连回调前的宽限期；若设置值小于或等于 0，则禁用该延迟。
+- 新增多消息体（复合消息）支持：
+  - `ChatMessage.bodies` 可获取完整的有序消息体列表；
+  - `ChatMessage.appendBody` 支持在发送前追加消息体；
+  - `ChatMessage.setBodies` 可替换整个消息体列表；
+  - `ChatMessage.createMultiBodySendMessage` 用于创建复合消息；
+  - 当消息包含多个消息体时，`ChatMessage.contentType` 会返回 `MessageType.MULTIBODY`；
+  - 复合消息的附件上传与下载进度将在消息级别进行汇总。
+
+#### 行为变更
+
+- **Android 与 iOS**：调用当前平台未实现的方法时，不再抛出 `MissingPluginException`，而是返回错误码为 `111`（不支持的操作）的 `ChatError`，并在错误描述中包含对应的方法名。目前 SDK 暴露的所有方法均已在双端实现；应用可通过判断 `ChatError.code == 111` 来检测某个 API 是否受当前平台支持。
+
+#### 修复
+
+- 修复了 `ChatConversation.deleteLocalAndServerMessagesByTime` 未传递会话 ID 和会话类型（原生封装层用于解析目标会话的必要参数）的问题。此前该问题会导致 Android 端调用报错（`MissingPluginException` 找不到方法），iOS 端无法解析到目标会话。
+- 修复了 `CombineMessageBody.fromJson` 丢失 `messageList` 和 `compatibleText` 字段的问题，解决了合并转发消息在传回 SDK（例如重新发送）时信息丢失的缺陷。
+- 修复了 `ChatImageMessageBody.toJson` 遗漏 `bigImageRemotePath` 和 `bigImageDownloadStatus` 字段的问题，解决了图片消息经过 JSON 序列化与反序列化后大图信息丢失的缺陷。
+- **Android**：当请求参数无法解析时，不再报找不到方法的错误，而是返回错误码为 `110`（参数无效）的 `ChatError`，并在描述中附带方法名。此前在此情况下，调用 `ChatMessage` 相关方法（如消息反应 Reaction、子区 Thread、置顶信息 Pin info）的请求会一直处于挂起（永不返回）状态。
+
 ## 5.1.0 Dev 2026-11-24
 
 Flutter IM SDK 5.1.0 将 iOS 和 Android 原生 SDK 升级至 5.1.0，新增本地会话分页、会话排序控制和群共享文件下载回调，并统一两端的部分默认行为。
