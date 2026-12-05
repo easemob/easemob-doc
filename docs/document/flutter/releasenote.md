@@ -6,14 +6,14 @@ Flutter IM SDK 5.2.0 将 iOS 和 Android 原生 SDK 分别升级至 5.2.0 和 5.
 
 #### 新增特性
 
-- **支持复合消息**：单条消息可按顺序携带多个消息体，最多支持 20 个，便于组合发送和展示多种内容。新增 `ChatMessage.createMultiBodySendMessage`，用于创建复合消息；通过 `bodies` 读取完整的有序消息体列表，通过 `setBodies` 替换整个列表，通过 `appendBody` 在发送前追加消息体。消息包含多个消息体时，`contentType` 返回 `MessageType.MULTIBODY`。
-- **支持查询完整连接状态**：可区分已断开、连接中和已连接三种状态，便于应用展示连接进度、判断当前连接状态。新增 `ChatClient.getConnectionState()`，返回 `ChatConnectionState.disconnected`、`connecting` 或 `connected`。`ChatClient.isConnected()` 标记为废弃，现有调用仍可使用，建议改用新属性。
-- **支持配置断线通知宽限期**：成功建立连接后，发生网络异常等可恢复断开时，SDK 可暂缓通知应用，减少短暂网络波动引起的断线提示。新增 `ChatOptions.disconnectNotifyThreshold`，用于在初始化时设置宽限时间，单位为秒，默认为 10 秒。
+- **[支持复合消息](message_send.html#发送复合消息)**：单条消息可按顺序携带多个消息体，最多支持 20 个，便于组合发送和展示多种内容。新增 `ChatMessage.createMultiBodySendMessage`，用于创建复合消息；通过 `bodies` 读取完整的有序消息体列表，通过 `setBodies` 替换整个列表，通过 `appendBody` 在发送前追加消息体。消息包含多个消息体时，`contentType` 返回 `MessageType.MULTIBODY`。
+- **[支持查询完整连接状态](connection.html#获取连接状态)**：可区分已断开、连接中和已连接三种状态，便于应用展示连接进度、判断当前连接状态。新增 `ChatClient.getConnectionState()`，返回 `ChatConnectionState.disconnected`、`connecting` 或 `connected`。
+- **[支持配置断线通知宽限期](connection.html#配置断线通知宽限期)**：成功建立连接后，发生网络异常等可恢复断开时，SDK 可暂缓通知应用，减少短暂网络波动引起的断线提示。新增 `ChatOptions.disconnectNotifyThreshold`，用于在初始化时设置宽限时间，单位为秒，默认为 10 秒。
 
 #### 优化
 
-- **调整流式消息扩展字段的更新逻辑**：此前，本地保留消息首次入库时的扩展字段，后续分片或完整消息更新不会同步更新这些字段。现改为使用最新处理的分片或完整消息更新中的 `attributes` 整体覆盖本地旧值，并保存到数据库；若新扩展字段为空，则清空本地原有扩展字段。
-- **[优化复合消息的附件传输进度和下载结果回调](message_receive.html#接收附件消息)**：附件上传、原文件下载及大图下载的进度按文件大小加权，汇总为消息级 0–100 总进度；缩略图下载不提供进度回调。每次下载请求仅返回一次最终结果，应用可继续通过 `ChatMessageEvent` 监听进度、成功和失败事件。
+- **[调整流式消息扩展字段的更新逻辑](message_stream_receive.html#扩展字段)**：此前，本地保留消息首次入库时的扩展字段，后续分片或完整消息更新不会同步更新这些字段。现改为使用最新处理的分片或完整消息更新中的 `attributes` 整体覆盖本地旧值，并保存到数据库；若新扩展字段为空，则清空本地原有扩展字段。
+- **[优化复合消息的附件传输进度和下载结果回调](message_receive.html#附件下载接口与回调)**：附件上传、原文件下载及大图下载的进度按文件大小加权，汇总为消息级 0–100 总进度；缩略图下载不提供进度回调。每次下载请求仅返回一次最终结果，应用可继续通过 `ChatMessageEvent` 监听进度、成功和失败事件。
 - 调用当前平台未实现的方法时，统一返回错误码为 `111`（不支持的操作）的 `ChatError`，不再抛出 `MissingPluginException`；错误描述中包含方法名，应用可通过 `ChatError.code` 判断失败原因。
 
 #### 修复

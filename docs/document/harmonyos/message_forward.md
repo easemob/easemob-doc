@@ -20,11 +20,12 @@
 
 ## 转发单条消息
 
-转发单条消息时，可以先调用 `ChatManager#getMessage` 根据消息 ID 获取本地消息，再通过 `ChatMessage#getBody` 获取原消息的消息体。调用 `ChatMessage#createSendMessage` 时，传入目标会话 ID、原消息体和目标会话类型，即可创建一条相同内容的新消息。如果还需保留原消息的扩展信息，可以通过 `ChatMessage#ext` 获取原消息的扩展字段，并调用新消息的 `ChatMessage#setExt` 进行设置。最后，调用 `ChatManager#sendMessage` 发送新消息。
+转发单条消息时，先获取原消息及其消息体，再创建独立的新消息。
 
-单条消息可以转发至单聊、群聊或聊天室，支持文本、图片、语音、视频、文件、位置、透传、自定义和合并消息等消息类型。
-
-转发附件消息时，SDK 可以复用原消息中的服务端附件地址，无需重新上传附件。如果附件因超过存储期限已从服务器删除，转发后的消息仍可包含原附件地址，但接收方将无法下载该附件。
+1. 调用 `ChatManager#getMessage` 根据消息 ID 获取本地原消息。若返回 `undefined`，应先获取完整消息，再继续转发。
+2. 调用 `ChatMessage#getBody` 获取原消息体。确认消息体存在后，调用 `ChatMessage#createSendMessage`，依次传入目标 ID、原消息体和目标 `ChatType`，创建新的发送消息。
+3. 如需保留业务扩展字段，通过原消息的 `ext()` 读取扩展，再调用新消息的 `setExt` 设置。只保留适用于目标会话且为 SDK 支持类型的字段。
+4. 调用新消息的 `setMessageStatusCallback` 设置 `ChatCallback`，再调用 `ChatManager#sendMessage` 发送。通过 `onSuccess`、`onError` 获取最终结果，通过 `onProgress` 处理附件上传进度。
 
 :::tip
 合并消息也可以作为单条消息直接转发。
@@ -60,6 +61,17 @@ function forwardMessage(messageId: string, to: string, chatType: ChatType): void
   const ext: Map<string, MessageExtType> = targetMessage.ext();
   newMessage.setExt(ext);
 
+  newMessage.setMessageStatusCallback({
+    onSuccess: (): void => {
+      // 转发成功。
+    },
+    onError: (code: number, error: string): void => {
+      // 转发失败，根据错误码和错误描述处理。
+    },
+    onProgress: (progress: number): void => {
+      // 附件上传进度，不代表整条消息已发送成功。
+    },
+  });
   chatManager.sendMessage(newMessage);
 }
 ```

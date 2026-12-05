@@ -27,6 +27,14 @@ Flutter SDK 5.x 不负责接入厂商推送 SDK、申请通知权限或获取推
 
 应用进入后台不等同于用户离线。多设备登录时，对离线设备是否推送还需结合 [多设备离线推送策略](#多设备离线推送策略) 判断，不能仅凭另一台设备在线就判定所有设备都不会收到推送。
 
+## Android 后台连接与推送
+
+SDK 5.2.0 依赖 Android 原生 SDK 5.2.1。Android 原生 SDK 只有在开启后台推送策略且推送 Token 已绑定时，才会按后台策略主动断开长连接。Flutter SDK 未开放 `usePushInBackground` 配置项，默认不会仅因应用进入后台而主动断开长连接；不能直接照搬 Android 原生的配置代码。连接是否持续仍受系统后台限制及应用保活策略影响。
+
+应用进入后台不等于用户离线。仍在线时通过 IM 长连接接收消息；满足离线推送条件后，才由第三方推送服务下发通知。请正常完成推送证书与设备 Token 的绑定，不要为了触发推送而直接登出账号。
+
+自 SDK 5.2.0 起，可恢复断开还可能处于 [断线通知宽限期](/document/flutter/connection.html#配置断线通知宽限期)。它只影响 `onDisconnected` 的通知时机，不会推迟实际断开或自动重连，也不是离线推送的额外等待时间。需要查询连接状态时使用 `ChatClient.getConnectionState`，不要仅凭是否收到断开回调判断设备是否在线。
+
 ## 推送原理
 
 Android 端通过已集成的厂商推送服务接收通知，流程如下图所示：
@@ -68,13 +76,13 @@ iOS 端通过 APNs 接收普通离线推送通知，流程如下图所示：
 
 ## 推送证书与推送 Token
 
-**推送证书**：推送证书及其配置的凭据用于环信服务器识别推送通道，并向对应推送服务进行鉴权。在发送推送通知前，需在 [环信控制台](https://console.easemob.com/user/login) 为应用配置推送证书或厂商凭据，并确保与客户端使用的推送项目、应用及环境一致。各平台的证书配置要求和 Android `notifierName` 取值，详见 [上传推送证书及绑定推送信息](app://-/push_easemob_console.html)。
+**推送证书**：推送证书及其配置的凭据用于环信服务器识别推送通道，并向对应推送服务进行鉴权。在发送推送通知前，需在 [环信控制台](https://console.easemob.com/user/login) 为应用配置推送证书或厂商凭据，并确保与客户端使用的推送项目、应用及环境一致。各平台的证书配置要求和 Android `notifierName` 取值，详见 [上传推送证书及绑定推送信息](push_easemob_console.html)。
 
 **推送 Token（Device Token）**：推送 Token 是第三方推送服务为应用实例生成的标识。以 FCM 推送为例，应用初次启动时，FCM SDK 会为客户端应用实例生成一个注册令牌（registration token），FCM 据此将通知投递至目标设备上的应用。在 Android 端集成 `firebase_messaging` 插件后，可通过 `FirebaseMessaging.instance.getToken()` 获取 FCM Token；iOS 普通 APNs 推送应获取 APNs Device Token。Flutter IM SDK 不提供这些 Token 的获取接口。推送 Token 与 `loginWithToken` 使用的用户登录 Token 不同，不能混用。
 
 推送 Token 发生变化后，应在用户已登录的状态下重新调用 `bindDeviceToken` 绑定最新 Token。若退出即时通讯 IM 登录时选择不解绑 Device Token，可调用 `ChatClient.getInstance.logout(false)`；在推送证书和 Token 有效且满足推送条件时，用户仍可收到离线推送通知。`logout()` 默认解绑 Device Token，显式调用 `logout(true)` 同样表示解绑；`unbindDeviceToken` 是可选的位置参数，不是命名参数。
 
-关于推送证书上传和 Token 获取，可参考 [上传推送证书](app://-/push_easemob_console.html#上传推送证书)、[Android FCM 推送集成文档](app://-/document/android/push/push_fcm.html#步骤四-fcm-推送集成) 和 [iOS APNs 推送集成文档](app://-/document/ios/push/push_apns.html)。原生文档中的工程配置可作为参考，Flutter SDK 5.x 的客户端配置与 Token 绑定调用以本文为准。
+关于推送证书上传和 Token 获取，可参考 [上传推送证书](push_easemob_console.html#上传推送证书)、[Android FCM 推送集成文档](/document/android/push/push_fcm.html#步骤四-fcm-推送集成) 和 [iOS APNs 推送集成文档](/document/ios/push/push_apns.html)。原生文档中的工程配置可作为参考，Flutter SDK 5.x 的客户端配置与 Token 绑定调用以本文为准。
 
 **iOS PushKit 推送**
 

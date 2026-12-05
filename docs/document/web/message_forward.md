@@ -21,22 +21,33 @@
 
 ## 转发单条消息
 
-转发单条消息时，需要先获取原始消息对象，再根据原消息类型调用对应的 `create*Message()` 方法创建一条同类型的新消息。创建新消息时，可复用原消息的消息体内容和扩展字段；完成目标会话及会话类型设置后，调用 `ChatManager#sendMessage` 发送新消息。
+自 SDK 5.2.0 起，支持转发复合消息。转发时先获取原消息，再根据其类型创建新消息。普通单消息体消息与复合消息的流程如下。
 
-实际转发时，通常使用以下来源之一获取原始消息对象：
+#### 转发普通单消息体消息
 
-- 通过 `onMessage` 事件收到的消息对象；
-- 当前页面已持有的消息列表项；
-- 调用 `getHistoryMessages` 获取到的历史消息；
-- 调用 `searchMessages` 获取到的服务端搜索结果。
-
-单条消息可以转发至单聊、群聊、聊天室或消息话题。转发到消息话题时，需将 `conversationId` 设置为消息话题 ID，将 `conversationType` 设置为 `groupChat`，并设置 `isChatThread: true`。
-
-转发附件消息时，SDK 可以复用原消息中的服务端附件地址，无需重新上传附件。如果附件因超过存储期限已从服务器删除，转发后的消息仍可包含原附件地址，但接收方将无法下载该附件。
+1. 获取原消息对象。可以使用 `onMessage` 事件返回的消息、当前消息列表项，或 `getHistoryMessages`、`searchMessages` 返回的消息；确认原消息存在且内容完整后再继续。
+2. 根据 `message.type` 调用对应的 `create*Message()` 方法，传入原 `message.body` 中需要的内容字段，以及目标 `conversationId` 和 `conversationType`，创建同类型的新消息。例如，文本使用 `createTextMessage()`，图片使用 `createImageMessage()`；复用远程附件时通过 `originalUrl` 传入其有效地址。
+3. 如需保留业务扩展字段，将原消息 `ext` 中适用于目标会话的数据传给新消息。`receiverList`、回执和推送等可选配置也应按目标会话的需要设置。
+4. 调用 `sendMessage()` 发送新消息，并通过返回的 Promise 获取最终结果：成功完成表示整条消息发送成功，失败时通过 `try...catch` 或 `.catch()` 处理。附件上传进度或上传完成回调不代替整条消息的发送结果。
 
 :::tip
 合并消息也可以作为单条消息直接转发。
 :::
+
+#### 转发复合消息
+
+1. 获取原消息，确认 `message.type === 'multi_body'`，并读取 `message.body` 中完整、有序的分段数组。
+2. 调用 `createMultiBodyMessage()`，将完整分段数组传入 `bodies`，同时设置目标 `conversationId`、`conversationType` 和按需保留的 `ext`。保留每个分段的类型、内容及有效的服务端附件信息，不要只复制首个分段。
+3. 调用 `sendMessage()` 发送新消息，通过返回的 Promise 处理最终结果。
+
+上述复合消息转发流程适用于已成功发送或接收到、具有完整分段内容和有效远端附件信息的消息。若附件尚未上传，仅有本地文件，应按照 [发送复合消息](message_send.html#发送复合消息) 的说明重新创建文件分段并组装，保持本地文件关联。
+
+单条消息可以转发至单聊、群聊、聊天室或消息话题。转发到消息话题时，将 `conversationId` 设置为话题 ID，`conversationType` 设置为 `groupChat`，并设置 `isChatThread: true`。
+
+转发应通过创建方法生成独立的新消息，不要直接修改原消息的会话信息后重发，也不要沿用原消息的 `msgLocalId`、`msgServerId` 或发送状态。
+
+转发图片、语音、视频或文件等附件消息时，可复用仍然有效的服务端附件地址，无需重新上传对应附件。如果原附件因超过存储期限已从服务器删除，转发后的消息仍可能包含原附件地址，但接收方将无法下载该附件。
+
 
 ```typescript
 import type {
@@ -245,13 +256,33 @@ async function buildForwardMessage(message: Message): Promise<Message> {
       });
     }
 
+    case 'multi_body': {
+      if (!Array.isArray(message.body)) {
+        throw new Error('复合消息的 body 必须为完整分段数组');
+      }
+      // 原消息应为已成功发送或接收的消息，附件需具有有效的远端信息。
+      // 接收模型中的 body 数组对应创建参数中的 bodies，保持全部分段及原有顺序。
+      return client.chatManager.createMultiBodyMessage({
+        conversationId,
+        conversationType,
+        isChatThread,
+        bodies: message.body,
+        ext: message.ext,
+      });
+    }
+
     default:
       throw new Error(`Unsupported message type: ${message.type}`);
   }
 }
 
-const newMessage = await buildForwardMessage(targetMessage);
-await client.chatManager.sendMessage(newMessage);
+try {
+  const newMessage = await buildForwardMessage(targetMessage);
+  const sentMessage = await client.chatManager.sendMessage(newMessage);
+  console.log('转发成功：', sentMessage);
+} catch (error) {
+  console.error('创建或发送转发消息失败：', error);
+}
 ```
 
 ## 转发多条消息
@@ -281,6 +312,7 @@ await client.chatManager.sendMessage(newMessage);
 | [`createLocationMessage`](message_send.html#发送位置消息) | `ChatManager` | 创建转发后的位置消息。 |
 | [`createCmdMessage`](message_send.html#发送透传消息) | `ChatManager` | 创建转发后的命令消息。 |
 | [`createCustomMessage`](message_send.html#发送自定义类型消息) | `ChatManager` | 创建转发后的自定义消息。 |
+| [`createMultiBodyMessage`](#转发单条消息) | `ChatManager` | 使用完整有序分段数组创建复合转发消息。 |
 | [`createCombineMessage`](message_send.html#发送合并消息) | `ChatManager` | 创建转发后的合并消息。 |
 | [`downloadAndParseCombineMessage`](message_send.html#接收端解析合并消息) | `ChatManager` | 下载并解析合并消息中的原始子消息列表。 |
 | [`sendMessage`](message_send.html#发送过程回调) | `ChatManager` | 发送转发消息。 |
