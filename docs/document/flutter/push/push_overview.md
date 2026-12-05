@@ -1,182 +1,50 @@
 # 离线推送概述
 
-即时通讯 IM 支持集成第三方离线消息推送服务，为 Flutter 开发者提供低延时、高送达率、高并发且不侵犯用户个人数据的离线消息推送服务。Android 端支持 Google FCM、华为、荣耀、小米、OPPO、VIVO 和魅族推送，iOS 端支持 APNs。此外，Flutter SDK 5.x 提供 iOS PushKit（VoIP 推送）接口，适用于 VoIP 场景，不属于普通离线消息推送。
 
-如需体验离线推送功能，请前往 [环信官网](https://www.easemob.com/download/demo) 下载即时通讯 IM 的 Demo 应用。
+## 功能说明
 
-## 离线推送流程
+即时通讯 IM 支持通过第三方推送服务，在用户离线时向设备发送消息通知。Flutter 的 Android 应用可接入 Google FCM、华为、荣耀、小米、OPPO、vivo 和魅族推送，iOS 应用可接入 APNs。iOS PushKit 用于 VoIP 场景，需单独配置。
 
-### 触发条件与消息下发机制
+离线推送通知用于提醒用户有新消息。用户重新打开应用并登录成功后，SDK 会接收离线期间的消息。推送通知与 IM 消息同步是两个过程，收到推送通知不等于 SDK 已收到对应的完整消息，推送中的离线消息数也不等同于会话实际未读数。
 
-当客户端断开连接或应用进程被系统关闭导致用户离线时，即时通讯 IM 会通过第三方消息推送服务向该离线用户的设备发送消息通知。待用户重新上线后，服务器会将离线期间的消息下发给用户（推送通知中的角标表示离线消息数量，而非客户端会话的实际未读消息数）。例如，当你离线期间收到其他用户发送的消息，手机通知中心会弹出相应的消息提醒；当你再次打开应用并成功登录后，即时通讯 IM SDK 会接收离线期间的消息。
-
-收到离线推送通知不等同于 SDK 已接收到对应的聊天消息，应用应在重新上线并收到 SDK 消息后更新会话和聊天页面。推送是否触发还取决于证书与设备 Token 是否有效、推送通知方式、免打扰设置及多设备推送策略。
-
-### 前置配置要求
-
-除满足用户离线条件外，使用第三方离线推送服务还需在 [环信控制台](https://console.easemob.com/user/login) 完成推送证书信息的配置。以华为推送为例，需配置 **证书名称** 和 **推送密钥**，并在客户端集成华为推送服务、获取 device token，然后调用 `ChatPushManager.bindDeviceToken` 向环信服务器绑定推送信息。
-
-Flutter SDK 5.x 不负责接入厂商推送 SDK、申请通知权限或获取推送 Token，这些工作需由应用在 Android 或 iOS 原生工程中，按照对应推送服务的接入要求完成。Android 端绑定时还需传入对应厂商的推送凭据；iOS 端需在 SDK 初始化时配置 APNs 证书名称。详见 [推送证书与推送 Token](#推送证书与推送-token) 和 [配置推送接口](#配置推送接口)。
-
-### 不触发离线推送的场景
-
-在以下两种情况下，即时通讯 IM 不会因应用进入后台或手机锁屏而自动触发离线推送通知：
-
-1. 应用在后台运行时，若客户端仍与服务器保持连接、用户仍处于在线状态，即时通讯 IM 直接投递消息，不触发该设备的离线推送通知。
-2. 手机锁屏等状态下，若客户端与服务器的连接未断开，即时通讯 IM 也不会触发该设备的离线推送通知。
-
-应用进入后台不等同于用户离线。多设备登录时，对离线设备是否推送还需结合 [多设备离线推送策略](#多设备离线推送策略) 判断，不能仅凭另一台设备在线就判定所有设备都不会收到推送。
-
-## Android 后台连接与推送
-
-SDK 5.2.0 依赖 Android 原生 SDK 5.2.1。Android 原生 SDK 只有在开启后台推送策略且推送 Token 已绑定时，才会按后台策略主动断开长连接。Flutter SDK 未开放 `usePushInBackground` 配置项，默认不会仅因应用进入后台而主动断开长连接；不能直接照搬 Android 原生的配置代码。连接是否持续仍受系统后台限制及应用保活策略影响。
-
-应用进入后台不等于用户离线。仍在线时通过 IM 长连接接收消息；满足离线推送条件后，才由第三方推送服务下发通知。请正常完成推送证书与设备 Token 的绑定，不要为了触发推送而直接登出账号。
-
-自 SDK 5.2.0 起，可恢复断开还可能处于 [断线通知宽限期](/document/flutter/connection.html#配置断线通知宽限期)。它只影响 `onDisconnected` 的通知时机，不会推迟实际断开或自动重连，也不是离线推送的额外等待时间。需要查询连接状态时使用 `ChatClient.getConnectionState`，不要仅凭是否收到断开回调判断设备是否在线。
-
-## 推送原理
-
-Android 端通过已集成的厂商推送服务接收通知，流程如下图所示：
-
-![Android 离线推送原理](/images/android/push/push_android_understand.png)
-
-消息推送的完整流程如下：
-
-1. 用户 B（消息接收者）的应用检测设备支持的推送渠道，即应用已配置的第三方推送服务类型及其使用条件。
-2. 用户 B 通过已配置的第三方推送 SDK 从第三方推送服务器请求获取推送 Token。
-3. 第三方推送服务器向用户 B 返回推送 Token。
-4. 用户 B 向环信服务器上传推送证书名称和推送 token。
-5. 用户 A 向用户 B 发送消息。
-6. 环信服务器检查用户 B 的在线状态。若用户 B 在线，服务器直接将消息投递给用户 B。
-7. 若用户 B 离线，环信服务器根据已绑定的推送信息确定使用的推送服务类型，并结合推送设置和多设备策略判断是否推送。
-8. 环信服务器将推送通知交给第三方推送服务器。
-9. 第三方推送服务器将通知最终投递至用户 B 的设备。
-
-:::tip
-推送证书的控制台配置及客户端 Token 绑定要求，详见 [上传推送证书及绑定推送信息](push_easemob_console.html)。
-:::
-
-### iOS 平台离线推送
-
-iOS 端通过 APNs 接收普通离线推送通知，流程如下图所示：
-
-![iOS 离线推送原理](/images/ios/push/push_ios_1_understand.png)
-
-推送流程如下：
-
-1. 用户 B 向 APNs 推送服务注册，获取推送 token。
-2. APNs 返回推送 token。
-3. 用户 B 向环信服务器上传推送证书名称和推送 token。
-4. 用户 A 向 用户 B 发送消息。
-5. 环信服务器检查用户 B 是否在线。若在线，环信服务器直接将消息发送给用户 B。
-6. 若用户 B 离线，环信服务器判断该用户是否使用了 APNs 推送。
-7. 环信服务器将消息发送给 APNs 推送服务器。
-8. APNs 推送服务器将消息发送给用户 B。
-
-## 推送证书与推送 Token
-
-**推送证书**：推送证书及其配置的凭据用于环信服务器识别推送通道，并向对应推送服务进行鉴权。在发送推送通知前，需在 [环信控制台](https://console.easemob.com/user/login) 为应用配置推送证书或厂商凭据，并确保与客户端使用的推送项目、应用及环境一致。各平台的证书配置要求和 Android `notifierName` 取值，详见 [上传推送证书及绑定推送信息](push_easemob_console.html)。
-
-**推送 Token（Device Token）**：推送 Token 是第三方推送服务为应用实例生成的标识。以 FCM 推送为例，应用初次启动时，FCM SDK 会为客户端应用实例生成一个注册令牌（registration token），FCM 据此将通知投递至目标设备上的应用。在 Android 端集成 `firebase_messaging` 插件后，可通过 `FirebaseMessaging.instance.getToken()` 获取 FCM Token；iOS 普通 APNs 推送应获取 APNs Device Token。Flutter IM SDK 不提供这些 Token 的获取接口。推送 Token 与 `loginWithToken` 使用的用户登录 Token 不同，不能混用。
-
-推送 Token 发生变化后，应在用户已登录的状态下重新调用 `bindDeviceToken` 绑定最新 Token。若退出即时通讯 IM 登录时选择不解绑 Device Token，可调用 `ChatClient.getInstance.logout(false)`；在推送证书和 Token 有效且满足推送条件时，用户仍可收到离线推送通知。`logout()` 默认解绑 Device Token，显式调用 `logout(true)` 同样表示解绑；`unbindDeviceToken` 是可选的位置参数，不是命名参数。
-
-关于推送证书上传和 Token 获取，可参考 [上传推送证书](push_easemob_console.html#上传推送证书)、[Android FCM 推送集成文档](/document/android/push/push_fcm.html#步骤四-fcm-推送集成) 和 [iOS APNs 推送集成文档](/document/ios/push/push_apns.html)。原生文档中的工程配置可作为参考，Flutter SDK 5.x 的客户端配置与 Token 绑定调用以本文为准。
-
-**iOS PushKit 推送**
-
-Flutter SDK 5.x 支持 iOS PushKit 接口。VoIP 推送使用独立的证书和 Token，配置与绑定流程如下：
-
-1. 初始化 SDK 时，通过 `ChatOptions.pushKitCertName` 配置 PushKit 证书名称。
-2. 将 `PKPushRegistry` 回调中获取的 PushKit Token 转换为十六进制字符串。
-3. 用户登录成功后，调用 `ChatPushManager.bindPushKitToken` 绑定该 Token。`bindDeviceToken` 不用于绑定 PushKit Token。
-
-需要在保持登录状态下单独解绑 PushKit Token 时，调用 `ChatPushManager.unbindPushKitToken`。iOS 端调用 `logout(true)` 时会同时解绑普通推送 Token 和 PushKit Token。
-
-`bindPushKitToken` 和 `unbindPushKitToken` 仅在 iOS 生效，其他平台调用不做任何处理。
-
-## 推送高级功能
-
-### 功能开通
-
-[推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html) 属于推送的高级功能。使用前，你需在 [环信控制台](https://console.easemob.com/user/login) 免费开通相关服务。**激活后如需关闭推送高级功能，必须联系环信商务处理，因为该操作会删除高级功能相关的全部配置。**
-
-开通步骤如下：
-
-1. 登录 [环信控制台](https://console.easemob.com/user/login)。
-2. 选择页面上方的 **应用管理**。在应用列表中，单击测试应用或正式版应用的 App Key。
-3. 选择 **增值服务 > 消息推送 > 离线推送**。
-4. 点击 **免费开通**。
-
-![开通推送高级功能](/images/android/push/push_advanced_feature_enable.png)
-
-### 推送通知方式
-
-推送通知方式提供以下三种类型：
-
-- 接收所有离线消息的推送通知。
-- 仅接收提及特定用户的消息的推送通知。
-- 不接收任何离线消息的推送通知。
-
-你可以为应用级别或单聊/群聊会话级别分别设置推送通知方式，会话级别的配置优先级高于应用级别的配置。
-
-更多详情，请参见[推送通知方式介绍](push_notification_mode_dnd.html#推送通知方式)。
-
-### 免打扰模式
-
-完成 SDK 初始化并成功登录应用后，你可以为当前用户的应用级别及单聊/群聊会话级别设置免打扰模式，即在指定范围内关闭离线推送。该模式提供以下能力：
-
-- 支持设置免打扰时间段（例如，8:00-10:00）或免打扰时长（例如，30 分钟）。
-- 支持应用级别及单聊/群聊会话级别的免打扰模式配置。
-- 支持开启全天免打扰或完全关闭免打扰模式。
-- 若在免打扰模式下需要向指定用户推送消息，可设置强制推送。
-
-更多详情，请参见 [免打扰模式介绍](push_notification_mode_dnd.html#免打扰模式)。
-
-### 推送模板
-
-当服务器提供的默认离线推送配置无法满足业务需求时，可通过推送模板设置全局范围的推送标题和推送内容。推送模板包括默认模板 `default`、`detail` 以及自定义模板，你可在 [环信控制台](https://console.easemob.com/user/login) 进行配置。
-
-推送模板的具体配置方法和使用说明，请参见 [相关文档介绍](push_template.html)。
-
-## 多设备离线推送策略
-
-在多设备登录场景下，你可在 [环信控制台](https://console.easemob.com/user/login) 的 **证书管理** 页面配置推送策略，该策略对所有推送通道统一生效：
-
-- 所有设备均离线时，才发送推送消息。
-- 任一设备离线时，即向满足推送条件的离线设备发送推送消息。
-
-**多端登录时，若有设备被踢下线，即使已接入 IM 离线推送，该设备也不会收到离线推送消息。**
-
-![多设备离线推送策略](/images/android/push/push_multidevice_policy.png)
+如需体验离线推送功能，请在 [环信官网](https://www.easemob.com/download/demo) 下载即时通讯 IM 的 Demo。
 
 ## 前提条件
 
-1. 已开通环信即时通讯服务，详见 [开启和配置即时通讯服务](/product/console/app_create.html)。
-2. 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-3. 若需使用推送模板，须先在 [环信控制台](https://console.easemob.com/user/login) 完成激活。
-4. 各推送服务的适用条件如下：
-   - Google FCM：Android 设备启用 Google Play 服务且可连接至 Google 服务器。
-   - 小米推送：仅限小米设备。
-   - 华为推送：仅限华为设备。
-   - 魅族推送：仅限魅族设备。
-   - OPPO 推送：仅限 OPPO 设备。
-   - VIVO 推送：仅限 VIVO 设备。
-   - 荣耀推送：仅限荣耀设备。
-   - APNs：适用于 iOS 设备，需配置正确的证书、签名及推送环境。
-   - PushKit（VoIP）：仅适用于 iOS 的 VoIP 推送场景，需单独配置 PushKit 证书并注册获取 Token。
+### SDK 与运行环境
 
-Flutter SDK 5.x 需要由应用集成推送插件或原生推送 SDK，并按设备条件选择推送渠道、获取 Token，再调用绑定接口。不能套用 Android 原生 SDK 的厂商推送配置示例，认为只配置 Flutter IM SDK 就会自动检测、注册各厂商推送服务。
+- 已 [开启和配置即时通讯服务](/product/console/app_create.html)，获取有效的 App Key，并完成 [Flutter SDK 接入](/document/flutter/integration.html)。
+- 已了解即时通讯 IM 的 [使用限制](/product/limitation.html)。
+- 设备满足所选推送通道的使用条件：
 
-若未配置第三方推送或不满足使用条件，客户端在线时仍可通过与环信服务器的长连接接收消息；应用进程被关闭或连接断开后，不能依赖长连接或保活机制保证收到通知。
+| 推送通道 | 设备与运行环境要求 |
+| :--- | :--- |
+| Google FCM | Android 设备支持并启用 Google Play 服务，且可以连接 Google 服务器。 |
+| 华为、荣耀、小米、OPPO、vivo、魅族 | 使用支持对应厂商推送服务的 Android 设备。 |
+| APNs | 使用 iOS 设备，并配置正确的推送能力、应用签名和推送环境。 |
+| PushKit | 适用于 iOS VoIP 场景，需单独配置 PushKit 证书并注册获取 Token。 |
 
-**如你的应用有海外使用场景，建议 Android 端接入 FCM 推送。由于各推送服务的适用条件不同，建议尽可能同时集成多家厂商推送服务。**
+### 厂商推送与控制台配置
 
-5. 使用消息推送前，需在对应厂商推送服务平台完成项目注册，并将设备的推送证书或厂商凭据配置到 [环信控制台](https://console.easemob.com/user/login)。
-6. 在 Flutter 工程的 Android/iOS 原生目录完成推送依赖、应用标识、权限和回调配置，并按系统及推送服务要求处理用户授权和隐私同意。
+在厂商开发者平台注册应用并开通推送服务，然后在 [环信控制台](https://console.easemob.com/user/login) 配置对应的推送证书或厂商凭据，并确保与客户端使用的应用、推送项目及环境一致。
 
-## 配置推送接口
+### 系统通知权限
+
+按 Android、iOS 系统版本及推送服务要求，配置并申请通知权限，确认系统设置已允许应用展示通知。Android 13 及以上版本需处理通知运行时权限，Android 通知渠道也需允许展示通知。
+
+设备已获取 Token 或完成 Token 绑定，不代表通知展示权限已开启。
+
+### 厂商集成文档入口
+
+| 配置内容 | 参考文档 |
+| :--- | :--- |
+| 环信控制台证书配置及 Token 绑定 | [上传推送证书及绑定推送信息](push_easemob_console.html) |
+| Android 厂商工程配置 | [FCM](/document/android/push/push_fcm.html)、[华为](/document/android/push/push_huawei.html)、[荣耀](/document/android/push/push_honor.html)、[小米](/document/android/push/push_xiaomi.html)、[OPPO](/document/android/push/push_oppo.html)、[vivo](/document/android/push/push_vivo.html)、[魅族](/document/android/push/push_meizu.html) |
+| iOS APNs 工程配置 | [集成 APNs 推送](/document/ios/push/push_apns.html) |
+
+原生平台文档用于参考依赖、应用标识、签名、权限和回调等工程配置；Flutter SDK 的初始化及 Token 绑定使用下文的接口。如果有海外使用场景，建议 Android 端接入 FCM；如需覆盖多个品牌设备，可按业务需要集成多个厂商通道。
+
+### 配置推送接口
 
 Flutter SDK 5.x 的配置流程为：完成推送服务的工程配置，在 SDK 初始化阶段配置 iOS 证书名称，然后在登录成功且取得推送 Token 后绑定设备。Android 端的厂商推送凭据在绑定时传入，不通过 `ChatOptions` 配置。
 
@@ -245,7 +113,17 @@ Future<void> bindApnsToken(String deviceToken) async {
 
 若 Token 在登录前已获取，应用可先保存该 Token，在登录成功后再调用绑定接口；Token 更新后同样需要绑定最新值。绑定接口返回成功表示推送信息绑定成功，不代表系统通知权限已开启，也不保证每条通知均能送达，应在真实设备上验证离线推送。
 
-## 混淆配置
+### iOS PushKit 推送
+
+VoIP 推送使用独立的证书和 Token，配置流程如下：
+
+1. 初始化 SDK 时，通过 `ChatOptions.pushKitCertName` 配置环信控制台中的 PushKit 证书名称。
+2. 通过 `PKPushRegistry` 获取 PushKit Token，并转换为十六进制字符串。
+3. 用户登录成功后，调用 `ChatPushManager.bindPushKitToken` 绑定该 Token。普通推送的 `bindDeviceToken` 不用于绑定 PushKit Token。
+
+保持登录状态时，如需单独解绑 PushKit Token，调用 `ChatPushManager.unbindPushKitToken`。这两个 PushKit 接口仅在 iOS 生效，其他平台调用不做处理。登出时的解绑规则见 [退出登录与 Token 解绑](#退出登录与-token-解绑)。
+
+### 混淆配置
 
 如果你在 Flutter 工程的 Android 应用模块中开启了 R8/ProGuard 代码混淆，请将以下规则添加到应用的混淆配置文件（例如 `android/app/proguard-rules.pro`）中，并确保发布构建使用该文件：
 
@@ -255,3 +133,135 @@ Future<void> bindApnsToken(String deviceToken) async {
 ```
 
 此外，你还需要根据各厂商开发者平台文档及所用 Flutter 推送插件的指引，添加相应第三方推送服务的混淆规则。
+
+## 推送原理
+
+### 推送证书与推送 Token
+
+| 概念 | 作用 |
+| :--- | :--- |
+| 推送证书 | 环信服务器调用第三方推送服务所需的证书或凭据配置。客户端使用的证书名称及厂商凭据需与控制台配置对应。 |
+| 推送 Token（Device Token） | 推送服务为应用实例生成的标识，用于确定通知目标。应用获取后，需将其与当前 IM 账号绑定。 |
+
+Flutter IM SDK 不负责接入厂商推送 SDK、申请通知权限或获取普通推送 Token。应用需集成推送插件或原生推送 SDK，获取 Token 后，在 IM 登录成功时调用 `ChatPushManager.bindDeviceToken` 完成绑定。推送 Token 与 `loginWithToken` 使用的 IM 用户登录 Token 不同，不能混用。
+
+若 Token 在 IM 登录前已获取，可先由应用保存，登录成功后再绑定；Token 更新后需及时绑定最新值。绑定成功仅表示推送信息已提交成功，不代表通知权限已开启，也不保证每条通知都能送达。
+
+### 推送通道选择
+
+Flutter 应用应根据已集成的推送服务和设备支持情况选择通道，并在厂商 Token 获取、更新回调中完成绑定。SDK 不会仅凭 Flutter 的初始化配置自动检测并注册所有 Android 厂商推送服务。
+
+### Android 平台推送流程
+
+Android 端通过已集成的厂商推送服务接收通知，流程如下图所示：
+
+![Android 离线推送原理](/images/android/push/push_android_understand.png)
+
+消息推送的完整流程如下：
+
+1. 用户 B（消息接收者）的应用检测设备支持的推送渠道，即应用已配置的第三方推送服务类型及其使用条件。
+2. 用户 B 通过已配置的第三方推送 SDK 从第三方推送服务器请求获取推送 Token。
+3. 第三方推送服务器向用户 B 返回推送 Token。
+4. 用户 B 向环信服务器上传推送证书名称和推送 token。
+5. 用户 A 向用户 B 发送消息。
+6. 环信服务器检查用户 B 的在线状态。若用户 B 在线，服务器直接将消息投递给用户 B。
+7. 若用户 B 离线，环信服务器根据已绑定的推送信息确定使用的推送服务类型，并结合推送设置和多设备策略判断是否推送。
+8. 环信服务器将推送通知交给第三方推送服务器。
+9. 第三方推送服务器将通知最终投递至用户 B 的设备。
+
+:::tip
+推送证书的控制台配置及客户端 Token 绑定要求，详见 [上传推送证书及绑定推送信息](push_easemob_console.html)。
+:::
+
+### iOS 平台推送流程
+
+iOS 端通过 APNs 接收普通离线推送通知，流程如下图所示：
+
+![iOS 离线推送原理](/images/ios/push/push_ios_1_understand.png)
+
+推送流程如下：
+
+1. 用户 B 向 APNs 推送服务注册，获取推送 token。
+2. APNs 返回推送 token。
+3. 用户 B 向环信服务器上传推送证书名称和推送 token。
+4. 用户 A 向 用户 B 发送消息。
+5. 环信服务器检查用户 B 是否在线。若在线，环信服务器直接将消息发送给用户 B。
+6. 若用户 B 离线，环信服务器判断该用户是否使用了 APNs 推送。
+7. 环信服务器将消息发送给 APNs 推送服务器。
+8. APNs 推送服务器将消息发送给用户 B。
+
+## 推送触发条件与消息接收策略
+
+### 在线状态与应用前后台状态
+
+应用进入后台或手机锁屏，不代表用户已经离线。客户端与服务器仍保持 IM 长连接时，消息通过长连接接收，不会仅因应用进入后台而触发该设备的离线推送。
+
+是否发送离线推送，由环信服务器结合在线状态、多设备推送策略、推送通知方式及免打扰等配置判断；设备还需已完成有效的推送 Token 绑定。聊天室不支持离线消息推送。
+
+### Android 后台连接与推送
+
+Flutter SDK 未提供 Android 原生的 `usePushInBackground` 配置项。应用进入后台后的连接是否可持续保持，仍受系统后台限制及应用保活策略影响，不能仅凭应用处于后台或 Token 已绑定，判断长连接已经断开。
+
+连接仍在线时通过 IM 长连接接收消息；满足离线推送条件后，通知才通过第三方推送通道下发。请正常完成推送集成和 Token 绑定，不要通过登出账号来触发离线推送。
+
+### 断线通知宽限期
+
+自 SDK 5.2.0 起，发生可恢复的连接断开时，SDK 可能在断线通知宽限期内暂缓触发 `onDisconnected`。宽限期仅影响断开回调的时机，不会延迟实际断开或自动重连，也不是离线推送的额外等待时间。
+
+SDK 5.2.0 及以上版本可调用 `ChatClient.getInstance.getConnectionState()` 查询当前连接状态；较早版本可通过 `ChatClient.getInstance.isConnected()` 判断当前是否已连接。不能仅凭是否收到断开回调判断连接是否仍然在线。完整规则见 [配置断线通知宽限期](/document/flutter/connection.html#配置断线通知宽限期)。
+
+### 多设备离线推送策略
+
+同一账号登录多个设备时，可在 [环信控制台](https://console.easemob.com/user/login) 的 **证书管理** 页面配置以下策略，该配置对所有推送通道生效：
+
+- 所有设备均离线时，才发送推送消息。
+- 任一设备离线时，即向满足推送条件的离线设备发送推送消息。
+
+判断某台设备是否收到推送，还需结合账号的多设备推送策略，不能仅凭另一台设备在线就判定所有设备都不会收到推送。多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送通知。
+
+![多设备离线推送策略](/images/android/push/push_multidevice_policy.png)
+
+### 退出登录与 Token 解绑
+
+调用 `ChatClient.getInstance.logout()` 退出 IM 登录时，可选的位置参数 `unbindDeviceToken` 默认为 `true`：
+
+| 参数值 | 行为 |
+| :--- | :--- |
+| `true`（默认） | 请求在退出登录时解绑设备推送 Token。解绑成功后，不再通过该绑定接收此账号的离线推送通知。 |
+| `false` | 退出 IM 登录并保留推送 Token 绑定。证书和 Token 有效且满足服务端推送条件时，设备仍可能收到此账号的离线推送通知。 |
+
+例如，`ChatClient.getInstance.logout(false)` 表示不解绑 Token。退出登录与被踢下线是不同场景，不能直接套用相同的推送行为。接口说明见 [退出登录](/document/flutter/login.html#退出登录)。
+
+iOS 端调用 `logout(true)` 时，会同时请求解绑普通推送 Token 和 PushKit Token。
+
+## 推送高级功能
+
+### 开通功能
+
+[推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html) 属于可选的高级功能。使用前需在 [环信控制台](https://console.easemob.com/user/login) 免费开通，操作步骤见 [开通功能](push_notification_mode_dnd.html#开通功能)。
+
+**激活后，如需关闭推送高级功能，必须联系商务；关闭操作会删除高级功能相关的所有配置。**
+
+### 推送通知方式
+
+支持接收所有离线消息的通知、仅接收提及当前用户的消息通知，或不接收通知。可在应用级别和单聊、群聊会话级别设置，会话级别设置优先于应用级别设置。
+
+详见 [推送通知方式](push_notification_mode_dnd.html#推送通知方式)。
+
+### 免打扰模式
+
+完成 SDK 初始化并成功登录后，可设置应用级别和单聊、群聊会话级别的免打扰规则，包括免打扰时间段和免打扰时长。业务需要在免打扰期间通知指定用户时，可使用强制推送。
+
+详见 [免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [强制推送](push_extension.html#强制推送)。
+
+### 推送模板
+
+支持默认模板 `default`、`detail` 及自定义模板，用于配置推送标题和内容。可在环信控制台配置模板，并在消息发送或接收侧按需使用。
+
+详见 [推送模板](push_template.html)。
+
+### 推送语言与扩展功能
+
+支持设置离线推送的首选语言，配合消息翻译展示相应语言的消息内容。也可通过消息扩展字段添加自定义推送信息、设置强制推送或发送静默消息。
+
+详见 [设置推送翻译](push_translation.html) 和 [推送扩展功能](push_extension.html)。
