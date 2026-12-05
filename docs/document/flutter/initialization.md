@@ -44,6 +44,7 @@ Future<void> initializeChatSdk() async {
 | `autoLoadConversations` | 自 5.1.0 起支持。设置是否自动将全部本地会话加载到内存，默认 `true`。使用本地会话分页前必须设为 `false`；仅在初始化前设置生效。详见 [分页获取本地会话](conversation_list.html#分页获取本地会话)。 |
 | `enableChatroomConversation` | 自 5.1.0 起支持。设置本地会话列表是否包含聊天室会话，默认 `false`；如需包含，设为 `true`。仅在初始化前设置生效。 |
 | `ntpServers` | 自定义 NTP 服务器列表，类型为 `List<String>?`。元素格式为 `host` 或 `host:port`，默认端口为 123，服务器需支持 NTPv4。仅在初始化时生效，运行时不可修改。详见 [设置 NTP 服务器](#设置-ntp-服务器)。 |
+| `disconnectNotifyThreshold` | 自 5.2.0 起支持。`int` 类型，单位为秒，默认 `10`，小于或等于 `0` 时关闭延迟。仅在初始化前设置生效，详见 [配置断线通知宽限期](connection.html#配置断线通知宽限期)。 |
 | `enableEmptyConversation` | 设置从本地数据库加载会话时是否包含空会话。<br/> - `true`：包含空会话。<br/> -（默认）`false`：不包含空会话。 |
 | `requireDeliveryAck` | 设置是否发送消息送达回执，默认 `false`。|
 | `enableUserInfo` | 设置是否开启用户信息自动管理，默认 `false`。详见 [用户信息自动管理](userinfo_provider.html)。 |
@@ -79,6 +80,8 @@ await ChatClient.getInstance.init(options);
 :::tip
 该配置仅对 iOS 生效，只控制插件是否自动转发生命周期事件，不会禁用系统的前后台切换。通常建议保持默认行为，仅在业务需要自行接管原生 SDK 生命周期处理时关闭自动转发。
 :::
+
+自 SDK 5.2.0 起，可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `ChatClient.getConnectionState`，详见 [连接状态](connection.html#获取连接状态)。
 
 ## 初始化后设置监听
 
@@ -307,6 +310,7 @@ await ChatClient.getInstance.init(options);
 | [`withAppKey`](#初始化-sdk) | `ChatOptions` | 使用 App Key 创建初始化配置。 |
 | [`init`](#初始化-sdk) | `ChatClient` | 初始化 Flutter SDK，返回 `Future<void>`。 |
 | [`autoLoadConversations`](#初始化-sdk) | `ChatOptions` | 控制是否自动全量加载本地会话，默认 `true`。 |
+| [`disconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 自 5.2.0 起配置断线通知宽限时间，需在初始化前设置。 |
 | [`enableChatroomConversation`](#初始化-sdk) | `ChatOptions` | 控制本地会话列表是否包含聊天室会话，默认 `false`。 |
 | [`ntpServers`](#设置-ntp-服务器) | `ChatOptions` | 在初始化时配置自定义 NTP 服务器列表。 |
 | [`dataSyncType`](#配置方式) | `ChatOptions` | 配置登录后自动同步的数据类型，必须在初始化前设置。 |

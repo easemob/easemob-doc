@@ -8,6 +8,8 @@
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
 - 关于消息发送控制，详见 [单聊](/product/message_single_chat.html#单聊消息发送控制)、[群组聊天](/product/message_group.html#群组消息发送控制) 和 [聊天室](/product/message_chatroom.html#聊天室消息发送控制) 的相关文档。
 
+自 SDK 5.2.0 起，还支持在一条 [复合消息](#发送复合消息) 中按顺序组合多个消息体。普通单消息体消息仍可沿用原有创建方式。
+
 ## 前提条件
 
 开始前，请确保满足以下条件：
@@ -36,7 +38,7 @@ Flutter SDK 通过 `ChatMessage` 的不同命名构造方法创建各类消息�
 | 参数或属性 | Flutter 设置方式 | 是否必需 | 适用场景 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 目标会话 ID | 各 `create*SendMessage` 的 `targetId` 参数，或 `createSendMessage` 的 `to` 参数 | 必需 | 所有消息 | 单聊时传入对端用户 ID，群聊时传入群组 ID，聊天室时传入聊天室 ID。 |
-| 消息内容 | 各消息构造方法的内容参数，或 `createSendMessage` 的 `body` 参数 | 必需 | 所有消息 | 参数随消息类型而不同，例如文本内容、附件路径、位置坐标、透传命令或自定义事件。 |
+| 消息内容 | 各消息构造方法的内容参数，或 `createSendMessage` 的 `body` 参数 | 必需 | 所有消息 | 参数随消息类型而不同。单消息体使用 `body`；自 5.2.0 起，复合消息使用 `createMultiBodySendMessage` 的 `bodies` 参数设置完整有序列表。 |
 | 会话类型 | `chatType` 参数 | 群聊和聊天室必需 | 所有消息 | 单聊、群聊和聊天室分别为 `ChatType.Chat`、`ChatType.GroupChat` 和 `ChatType.ChatRoom`，默认值为 `ChatType.Chat`。 |
 | 扩展字段 | `ChatMessage.attributes` | 可选 | 所有消息 | 类型为 `Map<String, dynamic>?`，用于携带业务附加信息；扩展字段会计入消息大小限制。 |
 | 仅在线投递 | `ChatMessage.deliverOnlineOnly` | 可选 | 所有消息 | 设置为 `true` 时，消息仅投递给在线用户，离线用户不会收到该消息。透传消息也可通过 `createCmdSendMessage` 的同名参数设置。 |
@@ -613,6 +615,121 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 | `targetId` | `String` | 必填 | 目标会话 ID。单聊为对端用户 ID，群聊为群组 ID，聊天室为聊天室 ID。 |
 | `chatType` | `ChatType` | 群聊和聊天室必填 | 会话类型，默认为单聊。单聊、群聊和聊天室分别为 `Chat`、`GroupChat` 和 `ChatRoom`。 |
 
+## 发送复合消息
+
+自 SDK 5.2.0 起，一条消息可以按顺序组合多个文本、图片、语音、视频、文件、位置或自定义消息体，用于图文混排、多图等场景。复合消息不是 [合并消息](#发送合并消息)：前者组合多个消息体，后者封装多条已有消息用于聊天记录转发。
+
+#### 使用限制
+
+- 复合消息包含 2–20 个有效消息体，按列表顺序保存和展示。只有一个消息体时，仍按普通单消息体消息处理。
+- 不支持将透传、合并、流式或另一条复合消息作为其中的消息体。消息体数量及类型组合最终由原生 SDK 在发送时校验，构造对象成功不代表一定能发送成功。
+- 在发送前准备全部消息体，不要在发送过程中增删、替换或重排列表；需要上传的本地附件应在发送完成前保持可读。
+- 不支持编辑复合消息的消息体或扩展字段，也不支持翻译复合消息；其中的文本消息体不触发自动翻译。详见 [编辑消息](message_modify.html#支持范围)。
+
+#### 发送流程
+
+1. 创建文本、图片、文件、语音、视频、位置或自定义消息体，按阅读顺序组成非空列表。
+2. 调用 `ChatMessage.createMultiBodySendMessage` 创建新消息，设置目标 ID 和会话类型，按需设置扩展字段。
+3. 注册发送状态回调后调用 `ChatManager.sendMessage`，通过成功、失败及进度回调更新界面。
+4. 接收方按完整列表展示，详见 [接收复合消息](message_receive.html#接收复合消息)。
+
+创建参数如下：
+
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `targetId` | `String` | 是 | 单聊对端用户 ID、群组 ID 或聊天室 ID。 |
+| `bodies` | `List<ChatMessageBody>` | 是 | 非空有序列表；包含 2–20 个消息体时为复合消息，传入一个时仍为单消息体消息。空列表在 Dart 层抛出 `ArgumentError`。 |
+| `chatType` | `ChatType` | 否 | 默认为 `ChatType.Chat`；群聊和聊天室分别设置 `GroupChat`、`ChatRoom`。 |
+| `ext` | `Map<String, dynamic>?` | 否 | 消息扩展字段，对应消息对象的 `attributes`。 |
+
+以下示例按“文本、本地图片、本地文件”的顺序创建并发送单聊复合消息，展示多个附件的消息级进度；初始化、登录和连接需事先完成：
+
+```dart
+Future<void> sendCompositeMessage(
+  String targetId,
+  String imagePath,
+  String filePath,
+  String handlerId,
+) async {
+  // imagePath、filePath 必须是应用可读取的本地图片和文件路径。
+  final ChatMessage message = ChatMessage.createMultiBodySendMessage(
+    targetId: targetId,
+    chatType: ChatType.Chat,
+    bodies: <ChatMessageBody>[
+      ChatTextMessageBody(content: '图片说明'),
+      ChatImageMessageBody(localPath: imagePath),
+      ChatFileMessageBody(localPath: filePath, displayName: 'document.pdf'),
+    ],
+  );
+  final String localId = message.msgId;
+  ChatClient.getInstance.chatManager.addMessageEvent(
+    handlerId,
+    ChatMessageEvent(
+      onProgress: (msgId, progress) {
+        if (msgId == localId) debugPrint('整条消息上传进度：$progress%');
+      },
+      onSuccess: (msgId, sentMessage) {
+        if (msgId == localId) debugPrint('发送成功：${sentMessage.msgId}');
+      },
+      onError: (msgId, failedMessage, error) {
+        if (msgId == localId) debugPrint('发送失败：${error.code}，${error.description}');
+      },
+    ),
+  );
+  try {
+    await ChatClient.getInstance.chatManager.sendMessage(message);
+  } on ChatError catch (error) {
+    debugPrint('提交发送失败：${error.code}，${error.description}');
+  }
+}
+// handlerId 为页面管理的唯一 ID，不再使用时执行：
+// ChatClient.getInstance.chatManager.removeMessageEvent(handlerId);
+```
+
+#### 消息体创建方式
+
+先创建各个消息体，再按阅读顺序传入 `bodies`，具体参数沿用相应消息类型的创建规则：
+
+| 消息体 | 类型及创建说明 |
+| :--- | :--- |
+| 文本 | `ChatTextMessageBody`，见 [发送文本消息](#发送文本消息)。 |
+| 图片 | `ChatImageMessageBody`，见 [发送图片消息](#发送图片消息)。 |
+| 文件 | `ChatFileMessageBody`，见 [发送文件消息](#发送文件消息)。 |
+| 语音 | `ChatVoiceMessageBody`，见 [发送语音消息](#发送语音消息)。 |
+| 视频 | `ChatVideoMessageBody`，见 [发送视频消息](#发送视频消息)。 |
+| 位置 | `ChatLocationMessageBody`，见 [发送位置消息](#发送位置消息)。 |
+| 自定义 | `ChatCustomMessageBody`，见 [发送自定义类型消息](#发送自定义类型消息)。 |
+
+#### 操作消息体列表
+
+消息体操作在发送前完成：
+
+| API 或属性 | 说明 |
+| :--- | :--- |
+| `bodies` | 获取完整有序列表。Flutter 返回不可直接修改的列表视图，增删或替换应使用下述方法。 |
+| `body` | 读取时仅返回首个消息体；赋值会将整个列表替换为该单个消息体。 |
+| `appendBody` | 在末尾追加一个消息体，不要通过给 `body` 赋值实现追加。 |
+| `setBodies` | 复制传入的非空列表并替换全部消息体；空列表不改变原消息。 |
+| `contentType` | 多个消息体返回 `MessageType.MULTIBODY`；一个消息体返回该消息体的类型；无消息体时返回 `MessageType.TXT`。它表示整条消息的类型，各消息体仍有自己的 `type`。 |
+
+#### 发送进度与结果处理
+
+通过 `ChatMessageEvent` 监听整条消息的发送状态：
+
+| 回调 | 含义 |
+| :--- | :--- |
+| `onProgress` | 所有适用附件按原始文件大小加权的总上传进度，范围为 0–100，不分别上报每个消息体的进度。 |
+| `onSuccess` | 整条消息发送成功，使用回调中的新消息对象及其最终消息 ID 更新界面。 |
+| `onError` | 附件上传或消息发送失败，读取错误码和错误描述处理。 |
+
+附件上传到 100% 不等于整条消息发送成功，最终结果以 `onSuccess` 或 `onError` 为准。`ChatMessageEvent` 同时承载发送与下载事件，使用回调中的本地消息 ID 匹配当前请求，不再需要时移除监听器。通用使用方式见 [发送过程回调](#发送过程回调)，下载规则见 [下载复合消息附件](message_receive.html#下载复合消息附件)。
+
+#### 逻辑说明
+
+- **创建与发送校验**：`createMultiBodySendMessage` 收到空列表时抛出 `ArgumentError`；`setBodies([])` 不修改原消息。发送时仍校验消息体数量和类型组合；超过 20 个消息体时发送失败。创建对象成功不代表已通过全部发送校验。
+- **本地附件与重发**：发送前准备完整列表，发送完成前保持本地附件可读；重发失败消息时保留原消息对象及全部 `bodies`，见 [重新发送失败消息](#重新发送失败消息)。
+- **已有服务器附件**：复用已上传附件时，需保留对应消息体中的服务端地址、密钥等有效信息。具体方式见 [转发单条消息](message_forward.html#转发单条消息) 和 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
+
 ## 发送合并消息
 
 合并消息可将多条已有消息作为聊天记录一起转发。
@@ -659,6 +776,23 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 #### 使用建议
 
 合并消息适用于转发聊天记录等场景。创建合并消息前，应确认消息 ID 列表非空且不超过 300 条。为兼容不支持合并消息的旧版本，建议同时提供 `title`、`summary` 和 `compatibleText`。
+
+## 重新发送失败消息
+
+消息发送失败后，先排除失败原因，再将原失败消息传给 `ChatManager.resendMessage`。不要用已成功发送的消息执行失败重发；转发到其他会话应创建新消息，见 [转发单条消息](message_forward.html#转发单条消息)。
+
+自 SDK 5.2.0 起，复合消息重发同样需要保留完整的 `bodies`。确认消息体数量和组合有效，需上传的本地附件仍可读取；有效的服务端附件地址可供原生 SDK 复用。调用异常与发送最终结果分别处理，结果回调注册方式见 [发送过程回调](#发送过程回调)。
+
+```dart
+Future<void> resendFailedMessage(ChatMessage message) async {
+  try {
+    await ChatClient.getInstance.chatManager.resendMessage(message);
+    // 最终发送结果仍由事先注册的 ChatMessageEvent 通知。
+  } on ChatError catch (error) {
+    debugPrint('重发失败：${error.code}，${error.description}');
+  }
+}
+```
 
 ## 发送过程回调
 
@@ -859,7 +993,7 @@ void removeSeatListener(String roomId) {
 
 发送图片、GIF、语音、视频或文件等附件消息时，可以通过 `ChatManager.addMessageEvent` 注册 `ChatMessageEvent`，在 `onProgress` 回调中获取附件上传进度。应先注册监听器，再调用 `ChatManager.sendMessage`。
 
-`progress` 的取值范围为 `0-100`，表示附件上传百分比。通过 `onSuccess` 和 `onError` 回调可以获取消息最终发送结果：
+`progress` 的取值范围为 `0-100`，表示消息级附件上传百分比。复合消息中的多个附件按原始文件大小加权汇总为一条总进度，不分别回调各消息体的进度。通过 `onSuccess` 和 `onError` 回调可以获取消息最终发送结果：
 
 - `onProgress(String msgId, int progress)`：上传附件时触发，`msgId` 为发送前的本地消息 ID。
 - `onSuccess(String msgId, ChatMessage msg)`：消息发送成功，`msg` 为发送完成后的消息对象，可通过 `msg.msgId` 获取发送成功后的消息 ID。
@@ -1021,6 +1155,13 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
+| [`createMultiBodySendMessage`](#发送复合消息) | `ChatMessage` | 自 5.2.0 起使用非空有序消息体列表创建消息。 |
+| [`bodies`](#操作消息体列表) | `ChatMessage` | 获取完整有序消息体列表。 |
+| [`body`](#操作消息体列表) | `ChatMessage` | 获取首个消息体；赋值时替换全部消息体。 |
+| [`setBodies`](#操作消息体列表) | `ChatMessage` | 复制非空列表并替换全部消息体。 |
+| [`appendBody`](#操作消息体列表) | `ChatMessage` | 在末尾追加消息体。 |
+| [`contentType`](#发送复合消息) | `ChatMessage` | 查询整条消息的内容类型。 |
+| [`resendMessage`](#重新发送失败消息) | `ChatManager` | 重发失败消息，保留完整消息体列表。 |
 | [`createTxtSendMessage`](#发送文本消息) | `ChatMessage` | 创建文本消息。 |
 | [`createImageSendMessage`](#发送图片消息) | `ChatMessage` | 创建图片或 GIF 消息。 |
 | [`createVoiceSendMessage`](#发送语音消息) | `ChatMessage` | 创建语音消息。 |
