@@ -74,9 +74,47 @@ SDK 在登录成功后向 Push Kit 请求 Token，取得非空 Token 后发起�
 
 是否发送离线推送，由环信服务器结合在线状态、多设备推送策略、推送通知方式及免打扰等配置判断；设备还需已完成有效的推送 Token 绑定。聊天室不支持离线消息推送。
 
-### 后台连接状态
+### 配置后台消息接收策略
 
-应用进入后台时，不应仅凭页面状态或手机锁屏判断用户已经离线。需要检查当前连接时，可调用 `ChatClient.getInstance().isConnected()`。该分支未提供 Android 原生的后台推送策略配置接口，接入时使用本端的 Client ID 配置和 Token 绑定机制。
+自 SDK 5.2.0 起，可通过 `ChatOptions#setUsePushInBackground(usePushInBackground: boolean)` 配置进入后台后的消息接收策略，通过 `isUsePushInBackground()` 查询开关值。建议在主线程初始化 SDK，并在初始化前设置该配置，由 SDK 监听应用前后台变化。
+
+| `usePushInBackground` | 行为 |
+| :--- | :--- |
+| `false`（默认） | 不因应用进入后台而按此策略主动断开长连接。后台连接能否持续保持，仍受系统后台限制影响。 |
+| `true` | 切入后台时，若当前用户已登录、长连接已建立且已成功绑定推送 Token，SDK 安排约 10 秒后断连；到期仍处于后台且条件满足时执行。之后的消息满足服务端离线推送条件时，通过推送通道下发通知。 |
+
+应用回到前台时，SDK 会取消尚未执行的后台断连任务。若已经因该策略断开，在已初始化、用户仍登录且网络可用时自动重连。若应用持续处于后台，后续连接成功时开关已开启且已绑定 Token，SDK 会直接断开连接，不再等待约 10 秒。
+
+切入后台时不满足条件，不安排该次延迟断连任务。该开关不会自动完成 Push Kit 配置或 Token 绑定，也不保证通知一定送达。推送接入见 [集成 HarmonyOS 推送](push_harmony.html)。
+
+```typescript
+const options: ChatOptions = new ChatOptions({
+  appKey: 'your-org#your-app'
+});
+options.setAppIDForPush('your-client-id');
+// 完成 Push Kit 和控制台配置后，按业务需要开启后台推送策略。
+options.setUsePushInBackground(true);
+ChatClient.getInstance().init(context, options);
+```
+
+### 确认推送 Token 绑定结果
+
+登录前通过 `PushManager#addListener` 注册 `PushListener`，以 `onBindTokenSuccess(token)` 确认绑定成功，以 `onError(error)` 处理 Token 获取或上传失败。登录成功不代表推送 Token 已绑定，见 [监听 Push Token 上传结果](push_harmony.html#步骤五-监听-push-token-上传结果)。
+
+SDK 根据本地保存的非空推送 Token 判断后台断连条件。当前鸿蒙公开接口未提供 Android 的 `isPushTokenBound()` 查询方法，应用应通过本端监听器观察绑定结果。绑定成功不等于系统通知权限已开启，也不代表每条通知都能送达。
+
+### 后台断连与断线通知宽限期
+
+自 SDK 5.2.0 起，后台断连等待时间和断线通知宽限期是两项独立机制：
+
+| 机制 | 作用与配置 |
+| :--- | :--- |
+| 后台断连等待时间 | 开启后台推送策略、已登录且已连接、已绑定 Token 时，切入后台约 10 秒后断连；回到前台取消尚未执行的任务。在后台连接成功且满足推送策略条件时直接断连。 |
+| 断线通知宽限期 | 本次登录已连接成功后，发生可恢复断开时，SDK 可暂缓触发 `onDisconnected(errorCode)`。默认 10 秒，通过 `ChatOptions#setDisconnectNotifyThreshold` 配置。 |
+
+宽限期只影响回调时机，不会推迟实际断开或自动重连。未收到断开回调不代表长连接仍可用，应通过 `ChatClient#getConnectionState()` 获取实际状态，见 [获取连接状态](../connection.html#获取连接状态)。
+
+宽限期不是离线推送的额外等待时间，不能与后台断连等待时间简单相加来推算通知触发或送达时间。完整规则见 [配置断线通知宽限期](../connection.html#配置断线通知宽限期)。
 
 ### 多设备离线推送策略
 

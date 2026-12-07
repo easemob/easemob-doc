@@ -6,7 +6,7 @@
 
 环信即时通讯 IM HarmonyOS SDK 支持以下转发方式：
 
-- **转发单条消息**：基于原消息的消息体和扩展字段创建一条新消息，再将其发送至目标单聊、群聊或聊天室。该方式支持文本、图片、语音、视频、文件、位置、透传、自定义及合并消息等消息类型。
+- **转发单条消息**：基于原消息的消息体和扩展字段创建一条新消息，再将其发送至目标单聊、群聊或聊天室。该方式支持文本、图片、语音、视频、文件、位置、透传、自定义及合并消息等消息类型；自 SDK 5.2.0 起支持转发复合消息，需保留完整有序消息体列表。
 - **转发多条消息**：将多条消息合并为一条合并消息，再发送至目标会话。接收方可以展开合并消息，查看其中包含的消息内容。详见 [发送合并消息](message_send.html#发送合并消息)。
 
 转发操作会生成并发送一条新消息。新消息拥有独立的消息 ID、发送方、接收方和发送时间，不会改变原消息及其所在会话的数据。对于附件消息，SDK 可以复用原消息中的服务端附件地址，无需重新上传附件；若原附件因超过存储期限已从服务器删除，接收方将无法下载该附件。
@@ -20,48 +20,56 @@
 
 ## 转发单条消息
 
-转发单条消息时，先获取原消息及其消息体，再创建独立的新消息。
+自 SDK 5.2.0 起，支持转发复合消息。转发时需创建独立的新消息，并按消息体结构选择 `ChatMessage#createSendMessage` 的第二个参数。普通单消息体消息与复合消息的流程如下。
 
-1. 调用 `ChatManager#getMessage` 根据消息 ID 获取本地原消息。若返回 `undefined`，应先获取完整消息，再继续转发。
-2. 调用 `ChatMessage#getBody` 获取原消息体。确认消息体存在后，调用 `ChatMessage#createSendMessage`，依次传入目标 ID、原消息体和目标 `ChatType`，创建新的发送消息。
-3. 如需保留业务扩展字段，通过原消息的 `ext()` 读取扩展，再调用新消息的 `setExt` 设置。只保留适用于目标会话且为 SDK 支持类型的字段。
-4. 调用新消息的 `setMessageStatusCallback` 设置 `ChatCallback`，再调用 `ChatManager#sendMessage` 发送。通过 `onSuccess`、`onError` 获取最终结果，通过 `onProgress` 处理附件上传进度。
+#### 转发普通单消息体消息
+
+1. 调用 `ChatManager#getMessage` 根据消息 ID 获取原消息。若返回 `undefined` 或消息体不存在，应先获取完整消息，再继续转发。
+2. 调用 `ChatMessage#createSendMessage`，依次传入目标 ID、原消息的 `getBody()` 和目标 `ChatType`，创建新消息。
+3. 如需保留业务扩展字段，通过原消息 `ext()` 读取扩展，再调用新消息的 `setExt` 设置。只保留适用于目标会话的数据。
+4. 通过 `setMessageStatusCallback` 设置 `ChatCallback`，再调用 `ChatManager#sendMessage`，通过 `onSuccess`、`onError` 获取最终结果。
+
+#### 转发复合消息
+
+1. 调用 `ChatManager#getMessage` 获取原消息，确认 `getType()` 为 `ContentType.MULTIBODY`，并通过 `getBodies()` 读取完整有序消息体数组。
+2. 调用 `ChatMessage#createSendMessage(to, bodies, chatType)`，传入目标 ID、完整数组和会话类型，保留全部内容及排列顺序。仅复制 `getBody()` 会丢失后续消息体；创建结果为 `undefined` 时不要继续发送。
+3. 按需复制适用于目标会话的扩展字段，并设置发送状态回调，方式与单消息体消息相同。
+4. 调用 `ChatManager#sendMessage` 发送新消息，通过发送状态回调获取最终结果。
 
 :::tip
 合并消息也可以作为单条消息直接转发。
 :::
 
+单条消息可以转发至单聊、群聊或聊天室，支持文本、图片、语音、视频、文件、位置、透传、自定义、合并及复合消息。目标会话类型分别使用 `ChatType.Chat`、`GroupChat` 和 `ChatRoom`。
+
+两种流程均应创建新消息，不要复用原消息对象或复制原消息的 ID、发送状态和接收方。`sendMessage` 返回 `void`，最终结果以发送状态回调为准，见 [发送过程回调](message_send.html#发送过程回调)。
+
+转发附件消息时，可复用仍然有效的服务端附件地址，无需重新上传对应附件。如果原附件已因超过存储期限被服务器删除，转发消息仍可能包含原地址，但接收方将无法下载该附件。
+
 ```typescript
 function forwardMessage(messageId: string, to: string, chatType: ChatType): void {
-  const chatManager: ChatManager | undefined = ChatClient.getInstance().chatManager();
-  if (!chatManager) {
+  const manager: ChatManager | undefined = ChatClient.getInstance().chatManager();
+  const source: ChatMessage | undefined = manager?.getMessage(messageId);
+  if (!manager || !source) {
     return;
   }
-
-  // messageId 为要转发的消息 ID。
-  const targetMessage: ChatMessage | undefined = chatManager.getMessage(messageId);
-  if (!targetMessage) {
+  let forwarded: ChatMessage | undefined;
+  if (source.getType() === ContentType.MULTIBODY) {
+    // 复合消息：保留全部消息体及其排列顺序。
+    forwarded = ChatMessage.createSendMessage(to, source.getBodies(), chatType);
+  } else {
+    const body: ChatMessageBody | undefined = source.getBody();
+    if (!body) {
+      return;
+    }
+    forwarded = ChatMessage.createSendMessage(to, body, chatType);
+  }
+  if (!forwarded) {
     return;
   }
-
-  const targetMessageBody: ChatMessageBody | undefined = targetMessage.getBody();
-  if (!targetMessageBody) {
-    return;
-  }
-
-  // to：单聊传入对端用户 ID，群聊传入群组 ID，聊天室传入聊天室 ID。
-  // chatType：分别传入 ChatType.Chat、ChatType.GroupChat 或 ChatType.ChatRoom。
-  const newMessage: ChatMessage = ChatMessage.createSendMessage(
-    to,
-    targetMessageBody,
-    chatType
-  );
-
-  // 复制原消息的扩展字段。
-  const ext: Map<string, MessageExtType> = targetMessage.ext();
-  newMessage.setExt(ext);
-
-  newMessage.setMessageStatusCallback({
+  // 示例复制全部扩展，实际使用时按目标会话的业务需要筛选。
+  forwarded.setExt(source.ext());
+  forwarded.setMessageStatusCallback({
     onSuccess: (): void => {
       // 转发成功。
     },
@@ -69,10 +77,10 @@ function forwardMessage(messageId: string, to: string, chatType: ChatType): void
       // 转发失败，根据错误码和错误描述处理。
     },
     onProgress: (progress: number): void => {
-      // 附件上传进度，不代表整条消息已发送成功。
-    },
+      // 消息级附件总上传进度，不代表整条消息已经发送成功。
+    }
   });
-  chatManager.sendMessage(newMessage);
+  manager.sendMessage(forwarded);
 }
 ```
 
@@ -95,8 +103,10 @@ function forwardMessage(messageId: string, to: string, chatType: ChatType): void
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
 | [`getMessage`](#转发单条消息) | `ChatManager` | 根据消息 ID 获取本地消息；未找到时返回 `undefined`。 |
-| [`getBody`](#转发单条消息) | `ChatMessage` | 获取原消息的消息体。 |
-| [`createSendMessage`](#转发单条消息) | `ChatMessage` | 根据目标会话、原消息体和目标会话类型创建待发送消息。 |
+| [`getBody`](#转发单条消息) | `ChatMessage` | 获取原消息的首个消息体。 |
+| [`getBodies`](#转发单条消息) | `ChatMessage` | 自 5.2.0 起读取全部有序消息体。 |
+| [`getType`](#转发单条消息) | `ChatMessage` | 判断整条消息是否为复合消息。 |
+| [`createSendMessage`](#转发单条消息) | `ChatMessage` | 根据目标会话、单个消息体或完整有序消息体数组、会话类型创建新消息。 |
 | [`ext`](#转发单条消息) | `ChatMessage` | 获取原消息的扩展字段。 |
 | [`setExt`](#转发单条消息) | `ChatMessage` | 设置新消息的扩展字段。 |
 | [`sendMessage`](#转发单条消息) | `ChatManager` | 发送转发消息。 |

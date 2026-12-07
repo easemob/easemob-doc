@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM HarmonyOS SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义和合并消息，可用于单聊、群聊和聊天室。
+环信即时通讯 IM HarmonyOS SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义、合并和复合消息，可用于单聊、群聊和聊天室。
 
 - 对于单聊，默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要 [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。
 - 对于群组和聊天室，用户每次只能向所属的单个群组或聊天室发送消息。
@@ -32,7 +32,7 @@ HarmonyOS SDK 通过 `ChatMessage` 的不同静态方法创建各类消息。不
 | 参数或属性 | HarmonyOS 设置方式 | 是否必需 | 适用场景 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 目标会话 ID | 各 `create*SendMessage()` 方法的 `to` 参数 | 必需 | 所有消息 | 单聊时传入对端用户 ID，群聊时传入群组 ID，聊天室时传入聊天室 ID。 |
-| 消息内容 | 各消息创建方法的内容参数，或 `ChatMessage#setBody` | 必需 | 所有消息 | 参数随消息类型而不同，例如文本内容、附件路径、位置坐标、透传命令或自定义事件。 |
+| 消息内容 | 各消息创建方法的内容参数，或 `ChatMessage#setBody` / `setBodies` | 必需 | 所有消息 | 参数随消息类型而不同。自 5.2.0 起，可通过 `createSendMessage` 传入有序消息体数组，见 [发送复合消息](#发送复合消息)。 |
 | 会话类型 | `ChatMessage#setChatType` | 群聊和聊天室必需 | 所有消息 | 单聊、群聊和聊天室分别设置为 `ChatType.Chat`、`ChatType.GroupChat` 和 `ChatType.ChatRoom`。默认值为 `ChatType.Chat`。 |
 | 扩展字段 | `ChatMessage#setExt` | 可选 | 所有消息 | 传入 `Map<string, MessageExtType>`。字段值支持字符串、布尔值、数值、对象和数组；对象和数组由 SDK 序列化为 JSON 字符串。扩展字段会计入消息大小限制。 |
 | 仅在线投递 | `ChatMessage#deliverOnlineOnly` | 可选 | 单聊和群聊的各类消息 | 设置为 `true` 时，消息仅投递给在线用户；接收方离线时消息会被丢弃。该功能不适用于聊天室。 |
@@ -491,6 +491,126 @@ ChatClient.getInstance().chatManager()?.sendMessage(message);
 
 合并消息适用于转发聊天记录等场景。创建前应确认原始消息 ID 列表非空且不超过 300 条，并通过 `title`、`summary` 和 `compatibleText` 提供清晰的摘要及旧版本兼容提示。
 
+## 发送复合消息
+
+自 SDK 5.2.0 起，一条消息可以按顺序携带多个消息体，便于将文本、图片等内容作为一条消息发送和展示。包含多个消息体时，`ChatMessage#getType()` 返回 `ContentType.MULTIBODY`。
+
+复合消息与合并消息不同：复合消息在一条消息中组合多个消息体；[合并消息](#发送合并消息) 封装多条已有消息，用于聊天记录转发。
+
+#### 使用限制
+
+- 一条复合消息包含 2–20 个消息体，按传入顺序保存和展示。消息体列表不能为空，也不能包含空或无效消息体。
+- 可组合文本、图片、语音、视频、文件、位置和自定义消息体，不支持将透传、合并、流式或其他复合消息作为其中的消息体。
+- 发送期间不要增删、替换或重排消息体列表；需要上传的本地附件应在发送完成前持续可读。
+- 当前不支持编辑复合消息的消息体或扩展字段，也不支持翻译复合消息；其中的文本消息体不触发自动翻译。
+
+#### 发送流程
+
+1. 创建各个消息体。
+   使用文本、图片、文件、语音、视频、位置或自定义消息体的构造方法准备内容。先创建全部消息体，再按阅读顺序放入数组；本地附件需具备读取权限。
+2. 创建复合消息。
+   调用 `ChatMessage#createSendMessage(to, bodies, chatType)`，传入接收方 ID、有序消息体数组及目标会话类型。数组为空或含空消息体时返回 `undefined`；数量上限和类型组合在发送时校验。传入一个消息体时，仍按普通单消息体消息处理。
+3. 发送复合消息。
+   先通过 `setMessageStatusCallback` 注册回调，再调用 `ChatManager#sendMessage`。需要由 SDK 上传的本地附件先完成上传，再发送整条消息；通过回调处理总进度和最终结果。
+
+以下示例按“文本、本地图片、本地文件”的顺序创建并发送复合消息：
+
+```typescript
+function sendCompositeMessage(to: string, imagePath: string, filePath: string): void {
+  const manager: ChatManager | undefined = ChatClient.getInstance().chatManager();
+  if (!manager) {
+    return;
+  }
+  // imagePath、filePath 为应用具有读取权限的本地文件路径。
+  const bodies: ChatMessageBody[] = [
+    new TextMessageBody('图片说明'),
+    new ImageMessageBody(imagePath),
+    new FileMessageBody(filePath)
+  ];
+  const message: ChatMessage | undefined = ChatMessage.createSendMessage(
+    to, bodies, ChatType.Chat
+  );
+  if (!message) {
+    return;
+  }
+  message.setMessageStatusCallback({
+    onSuccess: (): void => {
+      // 整条消息发送成功。
+    },
+    onError: (code: number, error: string): void => {
+      // 根据错误码和错误信息处理发送失败。
+    },
+    onProgress: (progress: number): void => {
+      // 所有附件按原始文件大小加权后的总上传进度，范围为 0–100。
+    }
+  });
+  manager.sendMessage(message);
+}
+```
+
+#### 关键参数
+
+其他通用设置见 [通用消息创建参数](#通用消息创建参数)。
+
+| 参数或属性 | 类型 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `to` | `string` | 必需 | 单聊传对方用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
+| `bodies` | `ChatMessageBody[]` | 必需 | 完整有序消息体列表；2–20 个消息体构成复合消息，仅一个时仍为单消息体消息。 |
+| `chatType` | `ChatType` | 必需 | 单聊、群聊、聊天室分别使用 `Chat`、`GroupChat`、`ChatRoom`。 |
+| 扩展字段 | `Map<string, MessageExtType>` | 可选 | 通过 `setExt` 设置在整条消息上，不分别设置在各个消息体中。 |
+
+**消息体创建方式**
+
+| 消息体 | 类型及创建说明 |
+| :--- | :--- |
+| 文本 | `TextMessageBody`，见 [发送文本消息](#发送文本消息)。 |
+| 图片 | `ImageMessageBody`，见 [发送图片消息](#发送图片消息)。 |
+| 文件 | `FileMessageBody`，见 [发送文件消息](#发送文件消息)。 |
+| 语音 | `VoiceMessageBody`，见 [发送语音消息](#发送语音消息)。 |
+| 视频 | `VideoMessageBody`，见 [发送视频消息](#发送视频消息)。 |
+| 位置 | `LocationMessageBody`，见 [发送位置消息](#发送位置消息)。 |
+| 自定义 | `CustomMessageBody`，见 [发送自定义类型消息](#发送自定义类型消息)。 |
+
+**操作消息体列表**
+
+| API | 行为 |
+| :--- | :--- |
+| `getBodies()` | 返回完整有序消息体数组。修改返回数组的结构不会改写消息，应使用下列列表设置方法。 |
+| `getBody()` | 仅返回首个消息体，不会返回全部内容。 |
+| `setBodies(bodies)` | 按传入顺序替换全部消息体；数组为空或含空消息体时不修改原消息。 |
+| `setBody(body)` | 用单个消息体替换全部消息体，原列表中的其他消息体不保留。 |
+| `appendBody(body)` | 在列表末尾追加消息体；传入空消息体时不修改原消息。 |
+| `getType()` | 多个消息体返回 `MULTIBODY`；一个时返回该消息体的类型；无消息体时返回 `TXT`。 |
+
+列表修改应在发送前完成。各消息体仍通过 `type()` 返回自己的具体类型。
+
+#### 发送进度与结果处理
+
+通过 `ChatMessage#setMessageStatusCallback` 设置 `ChatCallback`，监听整条消息的发送状态：
+
+- `onProgress(progress)`：多个附件按各自原始文件大小加权，汇总为消息级 0–100 总进度，不分别回调每个消息体的上传进度。
+- `onSuccess()`：整条消息发送成功。
+- `onError(code, error)`：附件上传或消息发送失败。
+
+`sendMessage` 返回 `void`，不代表发送已经完成。附件上传完成也不等于整条消息发送成功，应以 `onSuccess` 或 `onError` 判断最终结果。通用说明见 [发送过程回调](#发送过程回调)。
+
+#### 逻辑说明
+
+- **创建与发送校验**：数组为空或含空消息体时创建返回 `undefined`；数量上限和类型组合在发送时校验。超过 20 个或类型组合不合法时返回 `ChatError.MESSAGE_INVALID`（500）；附件无效时可能返回 `ChatError.FILE_INVALID`（401）。创建成功不代表已通过全部发送校验。
+- **本地附件与重发**：先准备全部消息体，发送完成前保持附件可读；重发同一条失败消息时沿用原消息对象，见 [重新发送失败消息](#重新发送失败消息)。
+- **已有服务器附件**：复用已上传附件时应保留相应消息体的服务端信息，见 [转发单条消息](message_forward.html#转发单条消息) 和 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
+
+## 重新发送失败消息
+
+重发同一条失败消息时，保留原消息对象及其消息 ID，在确认连接和附件资源可用后，设置发送状态回调并再次调用 `ChatManager#sendMessage`。不要重新创建消息代替重发，也不要在首次发送尚未结束时重复提交。
+
+```typescript
+// message 为发送失败的原消息，先设置或复用其发送状态回调。
+ChatClient.getInstance().chatManager()?.sendMessage(message);
+```
+
+自 SDK 5.2.0 起，复合消息重发仍需满足消息体数量、类型组合和附件有效性要求。保留完整的有序消息体列表，不要将其降为首个消息体。
+
 ## 发送过程回调
 
 #### 使用说明
@@ -609,7 +729,7 @@ ChatClient.getInstance().chatroomManager()?.addListener(listener);
 ```typescript
 message.setMessageStatusCallback({
   onProgress: (progress: number): void => {
-    // 附件上传进度，取值范围为 0-100。
+    // 消息级附件总上传进度，取值范围为 0–100；复合消息不逐个回调附件进度。
   },
   onSuccess: (): void => {
     let messageId = message.getMsgId();
@@ -710,7 +830,9 @@ let webhookEnv = message.getWebhookEnv();
 | [`createVideoSendMessage`](#发送视频消息) | `ChatMessage` | 创建视频消息。 |
 | [`createFileSendMessage`](#发送文件消息) | `ChatMessage` | 创建文件消息。 |
 | [`createLocationSendMessage`](#发送位置消息) | `ChatMessage` | 创建位置消息。 |
-| [`createSendMessage`](#发送透传消息) | `ChatMessage` | 根据消息体和会话类型创建待发送消息。 |
+| [`createSendMessage`](#发送复合消息) | `ChatMessage` | 根据单个消息体或有序消息体数组、会话类型创建待发送消息。 |
+| [`getBodies`](#发送复合消息) / [`setBodies`](#发送复合消息) / [`appendBody`](#发送复合消息) | `ChatMessage` | 读取、替换或追加消息体，自 5.2.0 起支持。 |
+| [`getType`](#发送复合消息) | `ChatMessage` | 获取整条消息的类型，复合消息为 `ContentType.MULTIBODY`。 |
 | [`createCombinedSendMessage`](#发送合并消息) | `ChatMessage` | 创建合并消息。 |
 | [`deliverOnlineOnly`](#通用消息创建参数) | `ChatMessage` | 设置消息是否仅投递给在线用户。 |
 | [`sendMessage`](#发送消息统一流程) | `ChatManager` | 发送消息。 |

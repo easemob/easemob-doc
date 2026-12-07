@@ -41,7 +41,7 @@ ChatClient.getInstance().loginWithToken(userId, token)
 ```
 
 :::tip
-应用可以通过 `ChatClient#isLoggedIn()` 和 `ChatClient#isConnected()` 分别判断登录状态和服务器连接状态，但不能依赖 SDK 自动发起登录。
+应用可以通过 `ChatClient#isLoggedIn()` 和 `ChatClient#getConnectionState()`（自 5.2.0 起支持） 分别判断登录状态和服务器连接状态，但不能依赖 SDK 自动发起登录。
 :::
 
 ## 登录完成前使用本地数据库
@@ -151,12 +151,16 @@ let currentUser: string = ChatClient.getInstance().getCurrentUser();
 
 ## 获取登录状态
 
-调用 `ChatClient#isLoggedIn` 判断当前用户是否已登录，调用 `ChatClient#isConnected` 判断 SDK 是否已连接到 IM 服务器。登录状态与连接状态含义不同，例如，网络断开时，用户可能仍处于登录状态，但当前未连接到服务器。
+调用 `ChatClient#isLoggedIn` 判断当前用户是否已登录。自 SDK 5.2.0 起，调用 `ChatClient#getConnectionState` 获取 `DISCONNECTED`、`CONNECTING` 或 `CONNECTED` 三种连接状态。
 
 ```typescript
-let loggedIn: boolean = ChatClient.getInstance().isLoggedIn();
-let connected: boolean = ChatClient.getInstance().isConnected();
+const loggedIn: boolean = ChatClient.getInstance().isLoggedIn();
+const state: ConnectionState = ChatClient.getInstance().getConnectionState();
 ```
+
+登录状态与连接状态含义不同。例如，网络断开时用户可能仍处于登录状态，但长连接已断开并由 SDK 自动重连。断开回调还可能受 [断线通知宽限期](connection.html#配置断线通知宽限期) 影响，不能仅凭是否收到回调判断当前是否连接。
+
+自 5.2.0 起，`isConnected()` 标记为废弃，现有调用行为不变，建议改用 `getConnectionState()`。完整说明见 [获取连接状态](connection.html#获取连接状态)。
 
 ## 退出登录
 
@@ -344,7 +348,8 @@ ChatClient.getInstance()
 | [`renewToken`](#token-续期) | `ChatClient` | 更新当前登录使用的 Token。 |
 | [`getCurrentUser`](#获取当前登录的用户) | `ChatClient` | 获取当前登录用户的用户 ID。 |
 | [`isLoggedIn`](#获取登录状态) | `ChatClient` | 判断当前用户是否已登录。 |
-| [`isConnected`](#获取登录状态) | `ChatClient` | 判断 SDK 是否已连接到 IM 服务器。 |
+| [`getConnectionState`](#获取登录状态) | `ChatClient` | 自 5.2.0 起获取完整连接状态。 |
+| [`isConnected`](#获取登录状态) | `ChatClient` | 自 5.2.0 起废弃，现有调用行为不变。 |
 | [`logout`](#退出登录) | `ChatClient` | 退出当前账号，并按参数决定是否解绑设备推送 Token。 |
 | [`setCustomOSPlatform`](#多设备登录) | `ChatOptions` | 设置登录设备的自定义平台编号。 |
 | [`setCustomDeviceName`](#多设备登录) | `ChatOptions` | 设置当前设备的自定义名称。 |
