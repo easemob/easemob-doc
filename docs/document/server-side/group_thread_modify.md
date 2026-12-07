@@ -27,13 +27,14 @@ PUT https://{host}/{org_name}/{app_name}/thread/{thread_id}
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
 curl -X PUT https://XXXX/XXXX/XXXX/thread/1XXXX7   \
+-H 'Content-Type: application/json' \
 -H 'Authorization: Bearer <YourAppToken>' \
 -d '{"name": "test4"}'
 ```
 
 ## 请求 header 参数
 
-关于 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
+关于 `Content-Type` 和 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
 
 ## 请求 body 参数
 

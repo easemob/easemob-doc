@@ -78,10 +78,10 @@ curl -X POST 'https://XXXX/XXXX/XXXX/messages/users' \
 
 ```bash
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
-curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups' 
--H 'Content-Type: application/json' 
--H 'Accept: application/json' 
--H 'Authorization: Bearer <YourAppToken>' 
+curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>' \
 -d '{
     "from": "user1",
     "to": ["184524748161025"],

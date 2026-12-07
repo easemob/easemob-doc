@@ -715,7 +715,7 @@ POST https://{host}/{org_name}/{app_name}/messages/chatrooms
 
 curl -X POST -i "https://XXXX/XXXX/XXXX/messages/chatrooms" \
 -H 'Content-Type: application/json' \
--H 'Accept: application/json' \ 
+-H 'Accept: application/json' \
 -H "Authorization:Bearer <YourAppToken>" \
 -d '{
   "from": "user1",

@@ -258,8 +258,8 @@ POST https://{host}/{org_name}/{app_name}/messages/users
 
 curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/users' \
 -H 'Content-Type: application/json' \
--H 'Accept: application/json' \ 
--H 'Authorization: Bearer <YourAppToken>'\ 
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>'\
 -d '{
   "from": "user1",
   "to": ["user2"],
@@ -814,7 +814,7 @@ POST https://{host}/{org_name}/{app_name}/messages/users
 
 curl -X POST -i "https://XXXX/XXXX/XXXX/messages/users" \
 -H 'Content-Type: application/json' \
--H 'Accept: application/json' \ 
+-H 'Accept: application/json' \
 -H "Authorization:Bearer <YourAppToken>" \
 -d '{
   "from": "user1",

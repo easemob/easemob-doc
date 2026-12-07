@@ -26,10 +26,10 @@ POST https://{host}/{org_name}/{app_name}/users/{username}/collections
 
 ```shell
 将 <YourAppToken> 替换为你在服务端生成的 App Token 
-curl -X POST https://XXX/XXX/XXX/users/{username}/collections
+curl -X POST https://XXX/XXX/XXX/users/{username}/collections \
 -H 'Content-Type: application/json' \
 -H 'Accept: application/json' \
--H 'Authorization: Bearer <YourAppToken>' 
+-H 'Authorization: Bearer <YourAppToken>' \
 -d '{
   "id": "string",
   "data": "string",

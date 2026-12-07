@@ -25,7 +25,7 @@ GET https://{host}/{org_name}/{app_name}/chatrooms/{chatroom_id}
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
 
-curl -X GET 'https://XXXX/XXXX/XXXX/chatrooms/662XXXX13' \ 
+curl -X GET 'https://XXXX/XXXX/XXXX/chatrooms/662XXXX13' \
 -H 'Accept: application/json'  \
 -H 'Authorization: Bearer <YourAppToken>' 
 ```
