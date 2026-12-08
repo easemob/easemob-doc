@@ -47,13 +47,6 @@
 
 若你在初始化时打开了 `EMOptions#setRegardImportedMsgAsRead` 开关，调用该接口获取的[通过服务端接口](/document/server-side/message_import_single.html)导入的消息为已读状态，会话中未读取的消息数量，即 `EMConversation#getUnreadMsgCount` 的返回值不发生变化。若该开关为关闭状态，`EMConversation#getUnreadMsgCount` 的返回值会增加。
 
-:::tip
-1. 若使用该 API，需将 SDK 版本升级至 V4.0.2 版本或以上。
-2. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需升级至 4.5.0 版本，并联系环信商务。**
-3. 自 4.11.0 版本开始，获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请联系环信商务开通。 
-4. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
-
 ```java
 String conversationId = " ";
 EMConversation.EMConversationType type = EMConversation.EMConversationType.Chat;
@@ -120,6 +113,13 @@ EMClient.getInstance().chatManager().asyncFetchHistoryMessage(
     }
 );
 ```
+
+:::tip
+1. 若使用该 API，需将 SDK 版本升级至 V4.0.2 版本或以上。
+2. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需升级至 4.5.0 版本，并联系环信商务。**
+3. 自 4.11.0 版本起，获取单聊历史消息时，可读取消息级已读回执状态和送达回执状态。此能力仅适用于单聊，默认关闭；**如需使用，请联系环信商务开通**。开通后，对端发送该消息的消息级已读回执，才能获取已读状态；对端回送该消息的送达回执，才能获取送达状态。若未获取到相应回执状态，返回数据可能缺少对应字段，SDK 布尔状态接口也可能返回 `false`。此时不能据此判定消息未读或未送达，应按“未回执/状态未知”处理。
+4. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
 
 ### 从服务器获取指定群成员发送的消息
 

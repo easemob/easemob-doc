@@ -42,12 +42,6 @@
 - 是否将拉取的消息保存到数据库；
 - 对于群组聊天，你可以设置 `from` 参数拉取群组中单个成员发送的历史消息。
 
-:::tip
-1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 自 1.5.0 版本开始，获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请联系环信商务开通。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
-
 ```typescript
 ChatClient.getInstance().chatManager()?.fetchHistoryMessages(conversationId, conversationType, pageSize, cursor, fetchMessageOption).then((result) => {
   //自 HarmonyOS SDK 1.7.0 版本开始，拉取到最后一页时，返回的 `CursorResult#getNextCursor` 由字符串 `undefined` 改为空字符串。
@@ -58,6 +52,12 @@ ChatClient.getInstance().chatManager()?.fetchHistoryMessages(conversationId, con
   }
 })
 ```
+
+:::tip
+1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
+2. 自 1.5.0 版本起，获取单聊历史消息时，可读取消息级已读回执状态和送达回执状态。此能力仅适用于单聊，默认关闭；**如需使用，请联系环信商务开通**。开通后，对端发送该消息的消息级已读回执，才能获取已读状态；对端回送该消息的送达回执，才能获取送达状态。若未获取到相应回执状态，返回数据可能缺少对应字段，SDK 布尔状态接口也可能返回 `false`。此时不能据此判定消息未读或未送达，应按“未回执/状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
 
 ### 从本地获取指定群成员发送的消息
 

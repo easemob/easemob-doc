@@ -19,16 +19,6 @@
 
 你可以调用 `ChatManager#fetchHistoryMessagesByOptions` 方法基于 `ChatFetchMessageOptions` 类从服务端分页拉取单聊和群组聊天的历史消息。为确保数据可靠，我们建议你每次获取 20 条消息，最大不超过 50。
 
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `convId` | `string` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
-| `convType` | `ChatConversationType` | 会话类型。单聊传 `PeerChat`，群聊传 `GroupChat`，聊天室传 `RoomChat`。 |
-| `params.pageSize` | `number` | 每页拉取的消息数，建议为 20，最大不超过 50。若满足查询条件的消息总数大于 `pageSize` 的数量，则返回 `pageSize` 数量的消息，若小于 `pageSize` 的数量，返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize` 的数量。 |
-| `params.cursor` | `string` | 分页游标。首次拉取传空字符串，后续传入上一次返回结果中 `ChatCursorResult.cursor` 的值。 |
-| `params.options` | `ChatFetchMessageOptions` | 可选的拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以设置 `senders` 属性拉取群组中指定成员发送的历史消息。 |
-
 方法返回 `Promise<ChatCursorResult<ChatMessage>>`，通过 `list` 获取当前页消息，通过 `cursor` 获取下一页游标。`list` 为可选值，读取时使用 `result.list ?? []`；最后一页的 `cursor` 为空字符串。
 
 传入 `options` 时，字段说明如下：
@@ -40,12 +30,6 @@
 | `startTs` / `endTs` | `number` | 是 | 查询时间范围，Unix 时间戳，单位为毫秒；设为 `-1` 表示不指定对应边界。 |
 | `direction` | `ChatSearchDirection` | 是 | `UP` 为按消息时间戳逆序查询，`DOWN` 为正序查询。 |
 | `needSave` | `boolean` | 是 | 是否将拉取结果保存到本地数据库。 |
-
-:::tip
-1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请联系环信商务开通。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ```typescript
 async function fetchAllHistoryMessages(): Promise<void> {
@@ -94,19 +78,25 @@ async function fetchAllHistoryMessages(): Promise<void> {
 void fetchAllHistoryMessages();
 ```
 
-## 从服务器获取指定群成员发送的消息
-
-对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `convId` | `string` | 群组 ID。 |
-| `convType` | `ChatConversationType` | 会话类型。获取群聊消息时传 `GroupChat`。 |
-| `params.pageSize` | `number` | 每页拉取的消息数，建议为 20，最大不超过 50。 |
-| `params.cursor` | `string` | 分页游标。首次拉取传空字符串，后续传入上一次返回的游标。 |
-| `params.options` | `ChatFetchMessageOptions` | 拉取选项。通过 `senders` 属性设置要查询的群成员 ID，最多可设置 10 个。其余必需字段与上一节相同。 |
+| `convId` | `string` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
+| `convType` | `ChatConversationType` | 会话类型。单聊传 `PeerChat`，群聊传 `GroupChat`，聊天室传 `RoomChat`。 |
+| `params.pageSize` | `number` | 每页拉取的消息数，建议为 20，最大不超过 50。若满足查询条件的消息总数大于 `pageSize` 的数量，则返回 `pageSize` 数量的消息，若小于 `pageSize` 的数量，返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize` 的数量。 |
+| `params.cursor` | `string` | 分页游标。首次拉取传空字符串，后续传入上一次返回结果中 `ChatCursorResult.cursor` 的值。 |
+| `params.options` | `ChatFetchMessageOptions` | 可选的拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以设置 `senders` 属性拉取群组中指定成员发送的历史消息。 |
+
+:::tip
+1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
+2. 获取单聊历史消息时，可读取消息级已读回执状态和送达回执状态。此能力仅适用于单聊，默认关闭；**如需使用，请联系环信商务开通**。开通后，对端发送该消息的消息级已读回执，才能获取已读状态；对端回送该消息的送达回执，才能获取送达状态。若未获取到相应回执状态，返回数据可能缺少对应字段，SDK 布尔属性也可能为 `false`。此时不能据此判定消息未读或未送达，应按“未回执/状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
+
+## 从服务器获取指定群成员发送的消息
+
+对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。
 
 方法返回 `Promise<ChatCursorResult<ChatMessage>>`，成功时获取消息列表和下一页游标。
 
@@ -156,21 +146,21 @@ async function fetchMemberHistory(): Promise<void> {
 void fetchMemberHistory();
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `convId` | `string` | 群组 ID。 |
+| `convType` | `ChatConversationType` | 会话类型。获取群聊消息时传 `GroupChat`。 |
+| `params.pageSize` | `number` | 每页拉取的消息数，建议为 20，最大不超过 50。 |
+| `params.cursor` | `string` | 分页游标。首次拉取传空字符串，后续传入上一次返回的游标。 |
+| `params.options` | `ChatFetchMessageOptions` | 拉取选项。通过 `senders` 属性设置要查询的群成员 ID，最多可设置 10 个。其余必需字段与上一节相同。 |
+
 ## 根据关键字获取本地会话中的消息
 
 你可通过设置关键词获取本地数据库中会话的某些消息。SDK 返回会话 ID 及消息 ID 列表的映射关系，消息 ID 根据你设置的 `direction` 参数按照消息时间戳的正序或倒序列明。
 
 调用 `ChatManager#getConvsMsgsWithKeyword`，返回 `Promise<Map<string, string[]>>`。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `keywords` | `string` | 要搜索的关键词。 |
-| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数表示从当前时间开始搜索。 |
-| `from` | `string` | 发送方用户 ID。不传表示不按发送方筛选。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索。建议显式传入；当前实现省略时使用 `DOWN`。 |
-| `searchScope` | `ChatMessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容，默认 `All`。 |
 
 ```typescript
 const keyword = '时间';
@@ -187,19 +177,21 @@ ChatClient.getInstance().chatManager.getConvsMsgsWithKeyword({
 });
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `keywords` | `string` | 要搜索的关键词。 |
+| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数表示从当前时间开始搜索。 |
+| `from` | `string` | 发送方用户 ID。不传表示不按发送方筛选。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索。建议显式传入；当前实现省略时使用 `DOWN`。 |
+| `searchScope` | `ChatMessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容，默认 `All`。 |
+
 ## 根据消息 ID 获取本地消息
 
 你可以传入单个或多个消息 ID 获取单个本地会话中的消息。
 
 调用 `ChatManager#getMessagesWithIds`，返回 `Promise<ChatMessage[]>`，成功时返回找到的本地消息列表。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `msgIds` | `string[]` | 要查询的消息 ID 列表。每次最多传入 20 个消息 ID。 |
-| `convId` | `string` | 消息所属的会话 ID。 |
-| `convType` | `ChatConversationType` | 消息所属的会话类型。 |
 
 ```typescript
 // msgIds：消息 ID 列表。每次最多可传入 20 个消息 ID
@@ -214,22 +206,19 @@ ChatClient.getInstance().chatManager.getMessagesWithIds({
 });
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `msgIds` | `string[]` | 要查询的消息 ID 列表。每次最多传入 20 个消息 ID。 |
+| `convId` | `string` | 消息所属的会话 ID。 |
+| `convType` | `ChatConversationType` | 消息所属的会话类型。 |
+
 ## 从本地获取指定群成员发送的消息
 
 对于单个群组会话，你可以从本地获取指定成员（而非全部成员）发送的消息。
 
 调用 `ChatConversation#getMsgsWithKeyword`，返回 `Promise<ChatMessage[]>`。也可以调用 `ChatManager#getConvMsgsWithKeyword`，传入群组 ID 和会话类型。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `keywords` | `string` | 要搜索的关键词。 |
-| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数表示从当前时间开始搜索。 |
-| `count` | `number` | 每次最多返回的消息数，默认 20，取值范围为 `[1,400]`。 |
-| `senders` | `string[]` | 要筛选的发送方用户 ID 列表，最多 10 个；不传或空数组表示不限制发送方。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索，默认 `UP`。 |
-| `searchScope` | `ChatMessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容，默认 `All`。 |
 
 ```typescript
 try {
@@ -263,18 +252,20 @@ try {
 }
 ```
 
-## 从本地读取指定会话的消息
-
-你可以调用 `ChatConversation#getMsgs` 方法从本地数据库中分页加载消息，加载的消息会基于消息中的时间戳放入当前会话的内存中。也可以调用 `ChatManager#getMsgs`，传入会话 ID 和类型。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `convId` / `convType` | `string` / `ChatConversationType` | 会话 ID 和类型。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID；获取会话对象时传入。 |
-| `startMsgId` | `string` | 分页查询的起始消息 ID。传空字符串并使用 `UP` 时，从最新消息开始加载。结果不包含起始消息。 |
-| `loadCount` | `number` | 每页期望加载的消息数，取值范围为 [1,50]，默认为 20。 |
-| `direction` | `ChatSearchDirection` | 默认 `UP`，按消息时间戳逆序加载；`DOWN` 为正序加载。 |
+| `keywords` | `string` | 要搜索的关键词。 |
+| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数表示从当前时间开始搜索。 |
+| `count` | `number` | 每次最多返回的消息数，默认 20，取值范围为 `[1,400]`。 |
+| `senders` | `string[]` | 要筛选的发送方用户 ID 列表，最多 10 个；不传或空数组表示不限制发送方。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索，默认 `UP`。 |
+| `searchScope` | `ChatMessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容，默认 `All`。 |
+
+## 从本地读取指定会话的消息
+
+你可以调用 `ChatConversation#getMsgs` 方法从本地数据库中分页加载消息，加载的消息会基于消息中的时间戳放入当前会话的内存中。也可以调用 `ChatManager#getMsgs`，传入会话 ID 和类型。
 
 ```typescript
 try {
@@ -294,17 +285,20 @@ try {
 }
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `convId` / `convType` | `string` / `ChatConversationType` | 会话 ID 和类型。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID；获取会话对象时传入。 |
+| `startMsgId` | `string` | 分页查询的起始消息 ID。传空字符串并使用 `UP` 时，从最新消息开始加载。结果不包含起始消息。 |
+| `loadCount` | `number` | 每页期望加载的消息数，取值范围为 [1,50]，默认为 20。 |
+| `direction` | `ChatSearchDirection` | 默认 `UP`，按消息时间戳逆序加载；`DOWN` 为正序加载。 |
+
 ### 根据消息 ID 获取单个本地消息
 
 你可以调用 `ChatManager#getMessage` 方法根据消息 ID 获取本地存储的指定消息。如果消息不存在会返回 `undefined`。
 
 方法返回 `Promise<ChatMessage | undefined>`。该接口只查询本地，不会自动拉取服务端消息，也不会将消息标记为已读或清零会话未读数。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `msgId` | `string` | 要获取的消息 ID。 |
 
 ```typescript
 try {
@@ -316,22 +310,17 @@ try {
 }
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `msgId` | `string` | 要获取的消息 ID。 |
+
 ### 获取本地会话中特定类型的消息
 
 你可以调用 `ChatConversation#getMsgsWithMsgType` 方法从本地存储中获取指定会话中特定类型的消息。也可以调用 `ChatManager#getMsgsWithMsgType`，传入会话 ID 和类型。
 
 每次最多可获取 400 条消息。若未获取到任何消息，SDK 返回空列表。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `convId` / `convType` | `string` / `ChatConversationType` | 要搜索的会话 ID 和类型；获取会话对象时传入。 |
-| `msgType` | `ChatMessageType` | 要搜索的消息类型，例如 `TXT`。 |
-| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数时从当前时间开始搜索。 |
-| `count` | `number` | 每次获取的消息数，取值范围为 `[1,400]`。 |
-| `sender` | `string` | 发送方用户 ID。不传表示不按发送方筛选。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索，默认 `UP`。 |
 
 ```typescript
 try {
@@ -354,21 +343,22 @@ try {
 }
 ```
 
-### 获取一定时间内本地会话的消息
-
-你可以调用 `ChatConversation#getMsgWithTimestamp` 方法从本地存储中搜索一定时间段内指定会话中发送和接收的消息。也可以调用 `ChatManager#getMsgWithTimestamp`，传入会话 ID 和类型。
-
-每次最多可获取 400 条消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `convId` / `convType` | `string` / `ChatConversationType` | 要搜索的会话 ID 和类型；获取会话对象时传入。 |
-| `startTime` | `number` | 搜索起始时间戳，单位为毫秒。 |
-| `endTime` | `number` | 搜索结束时间戳，单位为毫秒。 |
-| `count` | `number` | 每次获取的消息数，默认 20，取值范围为 `[1,400]`。 |
-| `direction` | `ChatSearchDirection` | 可选，TypeScript 层默认 `UP`；当前双端原生桥接未向时间范围查询传递该参数，不应依赖它控制返回顺序。 |
+| `msgType` | `ChatMessageType` | 要搜索的消息类型，例如 `TXT`。 |
+| `timestamp` | `number` | 搜索起始时间戳，单位为毫秒，默认 `-1`。传负数时从当前时间开始搜索。 |
+| `count` | `number` | 每次获取的消息数，取值范围为 `[1,400]`。 |
+| `sender` | `string` | 发送方用户 ID。不传表示不按发送方筛选。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索，默认 `UP`。 |
+
+### 获取一定时间内本地会话的消息
+
+你可以调用 `ChatConversation#getMsgWithTimestamp` 方法从本地存储中搜索一定时间段内指定会话中发送和接收的消息。也可以调用 `ChatManager#getMsgWithTimestamp`，传入会话 ID 和类型。
+
+每次最多可获取 400 条消息。
 
 方法返回 `Promise<ChatMessage[]>`，没有结果时返回空数组；返回结果不包含时间戳与起止边界相同的消息。
 
@@ -391,19 +381,19 @@ try {
 }
 ```
 
-### 获取会话在一定时间内的消息数
-
-你可以调用 `ChatManager#getMessageCountWithTimestamp` 方法从 SDK 本地数据库中获取会话在某个时间段内的全部消息数。返回 `Promise<number>`。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `convId` | `string` | 要统计的会话 ID。 |
-| `convType` | `ChatConversationType` | 要统计的会话类型。 |
-| `start` | `number` | 统计起始时间戳，单位为毫秒。 |
-| `end` | `number` | 统计结束时间戳，单位为毫秒。 |
-| `isChatThread` | `boolean` | 是否为消息话题，普通会话传 `false`。 |
+| `convId` / `convType` | `string` / `ChatConversationType` | 要搜索的会话 ID 和类型；获取会话对象时传入。 |
+| `startTime` | `number` | 搜索起始时间戳，单位为毫秒。 |
+| `endTime` | `number` | 搜索结束时间戳，单位为毫秒。 |
+| `count` | `number` | 每次获取的消息数，默认 20，取值范围为 `[1,400]`。 |
+| `direction` | `ChatSearchDirection` | 可选，TypeScript 层默认 `UP`；当前双端原生桥接未向时间范围查询传递该参数，不应依赖它控制返回顺序。 |
+
+### 获取会话在一定时间内的消息数
+
+你可以调用 `ChatManager#getMessageCountWithTimestamp` 方法从 SDK 本地数据库中获取会话在某个时间段内的全部消息数。返回 `Promise<number>`。
 
 ```typescript
 try {
@@ -428,6 +418,16 @@ try {
   console.error('统计消息数量失败：', error);
 }
 ```
+
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `convId` | `string` | 要统计的会话 ID。 |
+| `convType` | `ChatConversationType` | 要统计的会话类型。 |
+| `start` | `number` | 统计起始时间戳，单位为毫秒。 |
+| `end` | `number` | 统计结束时间戳，单位为毫秒。 |
+| `isChatThread` | `boolean` | 是否为消息话题，普通会话传 `false`。 |
 
 ## 接口列表
 
