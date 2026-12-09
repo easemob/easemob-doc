@@ -19,20 +19,9 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 
 你可以调用 `fetchHistoryMessagesByOption` 方法基于 `FetchMessageOptions` 类从服务端分页拉取单聊和群组聊天的历史消息。为确保数据可靠，我们建议你每次获取 20 条消息，最大不超过 50。
 
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `conversationId` | `String` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
-| `type` | `ChatConversationType` | 会话类型。单聊传 `Chat`，群聊传 `GroupChat`，聊天室传 `ChatRoom`。 |
-| `pageSize` | `int` | 每页拉取的消息数。建议为 20，取值范围为 `[1,50]`。若满足查询条件的消息总数大于 `pageSize`，则返回 `pageSize` 条消息；若小于 `pageSize`，则返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize`。 |
-| `cursor` | `String?` | 分页游标。首次拉取传 `null` 或不传，后续传入上一次结果中 `ChatCursorResult.cursor` 返回的游标。 |
-| `options` | `FetchMessageOptions?` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，可以通过 `senders` 拉取一个或多个群成员发送的历史消息。 |
-| 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后，通过 `ChatCursorResult.data` 获取消息列表，通过 `cursor` 获取下一页游标。调用失败时抛出 `ChatError`。 |
-
 :::tip
 1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请联系环信商务开通。
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `hasDeliverAck` 属性值为 `false`，应按“未回执／状态未知”处理。
 3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
 :::
 
@@ -72,20 +61,20 @@ Future<List<ChatMessage>> fetchAllHistoryMessages({
 }
 ```
 
-## 从服务器获取指定群成员发送的消息
-
-对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `conversationId` | `String` | 群组 ID。 |
-| `type` | `ChatConversationType` | 会话类型。获取群聊消息时传 `GroupChat`。 |
-| `pageSize` | `int` | 每页拉取的消息数。建议为 20，最大不超过 50。 |
-| `cursor` | `String?` | 分页游标。首次拉取传 `null` 或不传，后续传入上一次结果返回的游标。 |
-| `options` | `FetchMessageOptions` | 拉取选项。通过 `senders` 设置要查询的群成员 ID，最多可设置 10 个。 |
-| 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后返回消息列表和下一页游标；调用失败时抛出 `ChatError`。 |
+| `conversationId` | `String` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
+| `type` | `ChatConversationType` | 会话类型。单聊传 `Chat`，群聊传 `GroupChat`，聊天室传 `ChatRoom`。 |
+| `pageSize` | `int` | 每页拉取的消息数。建议为 20，取值范围为 `[1,50]`。若满足查询条件的消息总数大于 `pageSize`，则返回 `pageSize` 条消息；若小于 `pageSize`，则返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize`。 |
+| `cursor` | `String?` | 分页游标。首次拉取传 `null` 或不传，后续传入上一次结果中 `ChatCursorResult.cursor` 返回的游标。 |
+| `options` | `FetchMessageOptions?` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，可以通过 `senders` 拉取一个或多个群成员发送的历史消息。 |
+| 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后，通过 `ChatCursorResult.data` 获取消息列表，通过 `cursor` 获取下一页游标。调用失败时抛出 `ChatError`。 |
+
+## 从服务器获取指定群成员发送的消息
+
+对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。
 
 ```dart
 Future<List<ChatMessage>> fetchGroupMemberMessages({
@@ -123,20 +112,20 @@ Future<List<ChatMessage>> fetchGroupMemberMessages({
 }
 ```
 
-## 根据关键字获取本地会话中的消息
-
-你可通过设置关键词获取本地数据库中会话的某些消息。SDK 返回会话 ID 及消息 ID 列表的映射关系，消息 ID 根据你设置的 `direction` 参数按照消息时间戳的正序或倒序列明。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `keyword` | `String` | 要搜索的关键词。 |
-| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数表示从最新消息开始搜索。 |
-| `sender` | `String?` | 发送方用户 ID。传 `null` 表示不按发送方筛选。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
-| `scope` | `MessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容。 |
-| 返回值 | `Future<Map<String, List<String>>>` | 搜索成功后返回会话 ID 与消息 ID 列表的映射；调用失败时抛出 `ChatError`。 |
+| `conversationId` | `String` | 群组 ID。 |
+| `type` | `ChatConversationType` | 会话类型。获取群聊消息时传 `GroupChat`。 |
+| `pageSize` | `int` | 每页拉取的消息数。建议为 20，最大不超过 50。 |
+| `cursor` | `String?` | 分页游标。首次拉取传 `null` 或不传，后续传入上一次结果返回的游标。 |
+| `options` | `FetchMessageOptions` | 拉取选项。通过 `senders` 设置要查询的群成员 ID，最多可设置 10 个。 |
+| 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后返回消息列表和下一页游标；调用失败时抛出 `ChatError`。 |
+
+## 根据关键字获取本地会话中的消息
+
+你可通过设置关键词获取本地数据库中会话的某些消息。SDK 返回会话 ID 及消息 ID 列表的映射关系，消息 ID 根据你设置的 `direction` 参数按照消息时间戳的正序或倒序列明。
 
 ```dart
 final Map<String, List<String>> result =
@@ -150,17 +139,20 @@ final Map<String, List<String>> result =
 );
 ```
 
-## 根据消息 ID 获取本地消息
-
-你可以传入单个或多个消息 ID 获取单个本地会话中的消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `messageIds` | `List<String>` | 要查询的消息 ID 列表。每次最多传入 20 个消息 ID。 |
-| `conversationId` | `String` | 消息所属的会话 ID。 |
-| 返回值 | `Future<List<ChatMessage>>` | 查询成功后返回找到的本地消息列表；调用失败时抛出 `ChatError`。 |
+| `keyword` | `String` | 要搜索的关键词。 |
+| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数表示从最新消息开始搜索。 |
+| `sender` | `String?` | 发送方用户 ID。传 `null` 表示不按发送方筛选。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
+| `scope` | `MessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容。 |
+| 返回值 | `Future<Map<String, List<String>>>` | 搜索成功后返回会话 ID 与消息 ID 列表的映射；调用失败时抛出 `ChatError`。 |
+
+## 根据消息 ID 获取本地消息
+
+你可以传入单个或多个消息 ID 获取单个本地会话中的消息。
 
 ```dart
 // messageIds：消息 ID 列表。每次最多可传入 20 个消息 ID。
@@ -171,21 +163,17 @@ final List<ChatMessage> messages =
 );
 ```
 
-## 从本地获取指定群成员发送的消息
-
-对于单个群组会话，你可以从本地获取指定成员（而非全部成员）发送的消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `keywords` | `String` | 要搜索的关键词。 |
-| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数表示从当前时间开始搜索。 |
-| `count` | `int` | 每次最多返回的消息数，取值范围为 `[1,400]`。 |
-| `senders` | `List<String>?` | 要筛选的发送方用户 ID 列表，最多 10 个；传 `null` 或空列表表示不限制发送方。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
-| `searchScope` | `MessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容。 |
-| 返回值 | `Future<List<ChatMessage>>` | 搜索成功后返回消息列表；调用失败时抛出 `ChatError`。 |
+| `messageIds` | `List<String>` | 要查询的消息 ID 列表。每次最多传入 20 个消息 ID。 |
+| `conversationId` | `String` | 消息所属的会话 ID。 |
+| 返回值 | `Future<List<ChatMessage>>` | 查询成功后返回找到的本地消息列表；调用失败时抛出 `ChatError`。 |
+
+## 从本地获取指定群成员发送的消息
+
+对于单个群组会话，你可以从本地获取指定成员（而非全部成员）发送的消息。
 
 ```dart
 const String conversationId = 'group_id';
@@ -216,20 +204,21 @@ if (conversation != null) {
 }
 ```
 
-## 从本地读取指定会话的消息
-
-你可以调用 `loadMessages` 方法从本地数据库中分页加载消息，加载的消息会基于消息中的时间戳放入当前会话的内存中。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `conversationId` | `String` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
-| `type` | `ChatConversationType` | 会话类型。单聊传 `Chat`，群聊传 `GroupChat`，聊天室传 `ChatRoom`。 |
-| `createIfNeed` | `bool` | 会话不存在时是否创建会话，默认为 `true`。仅读取现有会话时建议传 `false`。 |
-| `startMsgId` | `String` | 分页查询的起始消息 ID。传空字符串时，从最新消息开始加载。 |
-| `loadCount` | `int` | 每页加载的消息数，取值范围为 `[1,400]`。 |
-| `direction` | `ChatSearchDirection` | 消息加载方向，默认为 `Up`，即按消息时间戳逆序加载。 |
+| `keywords` | `String` | 要搜索的关键词。 |
+| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数表示从当前时间开始搜索。 |
+| `count` | `int` | 每次最多返回的消息数，取值范围为 `[1,400]`。 |
+| `senders` | `List<String>?` | 要筛选的发送方用户 ID 列表，最多 10 个；传 `null` 或空列表表示不限制发送方。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
+| `searchScope` | `MessageSearchScope` | 搜索范围，例如 `Content` 表示搜索消息内容。 |
+| 返回值 | `Future<List<ChatMessage>>` | 搜索成功后返回消息列表；调用失败时抛出 `ChatError`。 |
+
+## 从本地读取指定会话的消息
+
+你可以调用 `loadMessages` 方法从本地数据库中分页加载消息，加载的消息会基于消息中的时间戳放入当前会话的内存中。
 
 ```dart
 final ChatConversation? conversation =
@@ -251,15 +240,20 @@ if (conversation != null) {
 }
 ```
 
-### 根据消息 ID 获取单个本地消息
-
-你可以调用 `loadMessage` 方法根据消息 ID 获取本地存储的指定消息。如果消息不存在会返回空值。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `messageId` | `String` | 要获取的消息 ID。 |
+| `conversationId` | `String` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
+| `type` | `ChatConversationType` | 会话类型。单聊传 `Chat`，群聊传 `GroupChat`，聊天室传 `ChatRoom`。 |
+| `createIfNeed` | `bool` | 会话不存在时是否创建会话，默认为 `true`。仅读取现有会话时建议传 `false`。 |
+| `startMsgId` | `String` | 分页查询的起始消息 ID。传空字符串时，从最新消息开始加载。 |
+| `loadCount` | `int` | 每页加载的消息数，取值范围为 `[1,400]`。 |
+| `direction` | `ChatSearchDirection` | 消息加载方向，默认为 `Up`，即按消息时间戳逆序加载。 |
+
+### 根据消息 ID 获取单个本地消息
+
+你可以调用 `loadMessage` 方法根据消息 ID 获取本地存储的指定消息。如果消息不存在会返回空值。
 
 ```dart
 // messageId：要获取的消息 ID。
@@ -267,22 +261,17 @@ final ChatMessage? message =
     await ChatClient.getInstance.chatManager.loadMessage(messageId);
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `messageId` | `String` | 要获取的消息 ID。 |
+
 ### 获取本地会话中特定类型的消息
 
 你可以调用 `loadMessagesWithMsgType` 方法从本地存储中获取指定会话中特定类型的消息。
 
 每次最多可获取 400 条消息。若未获取到任何消息，SDK 返回空列表。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `conversationId` | `String` | 要搜索的会话 ID。 |
-| `type` | `MessageType` | 要搜索的消息类型，例如 `TXT`。 |
-| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数时从当前时间开始搜索。 |
-| `count` | `int` | 每次获取的消息数，取值范围为 `[1,400]`。 |
-| `sender` | `String?` | 发送方用户 ID。传 `null` 表示不按发送方筛选。 |
-| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
 
 ```dart
 final ChatConversation? conversation =
@@ -304,20 +293,22 @@ if (conversation != null) {
 }
 ```
 
-### 获取一定时间内本地会话的消息
-
-你可以调用 `loadMessagesFromTime` 方法从本地存储中搜索一定时间段内指定会话中发送和接收的消息。
-
-每次最多可获取 400 条消息。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `conversationId` | `String` | 要搜索的会话 ID。 |
-| `startTime` | `int` | 搜索起始时间戳，单位为毫秒。 |
-| `endTime` | `int` | 搜索结束时间戳，单位为毫秒。 |
+| `type` | `MessageType` | 要搜索的消息类型，例如 `TXT`。 |
+| `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数时从当前时间开始搜索。 |
 | `count` | `int` | 每次获取的消息数，取值范围为 `[1,400]`。 |
+| `sender` | `String?` | 发送方用户 ID。传 `null` 表示不按发送方筛选。 |
+| `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |
+
+### 获取一定时间内本地会话的消息
+
+你可以调用 `loadMessagesFromTime` 方法从本地存储中搜索一定时间段内指定会话中发送和接收的消息。
+
+每次最多可获取 400 条消息。
 
 ```dart
 final ChatConversation? conversation =
@@ -337,17 +328,18 @@ if (conversation != null) {
 }
 ```
 
-### 获取会话在一定时间内的消息数
-
-你可以调用 `getLocalMessageCount` 方法从 SDK 本地数据库中获取会话在某个时间段内的全部消息数。
-
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `conversationId` | `String` | 要统计的会话 ID。 |
-| `startMs` | `int` | 统计起始时间戳，单位为毫秒。 |
-| `endMs` | `int` | 统计结束时间戳，单位为毫秒。 |
+| `conversationId` | `String` | 要搜索的会话 ID。 |
+| `startTime` | `int` | 搜索起始时间戳，单位为毫秒。 |
+| `endTime` | `int` | 搜索结束时间戳，单位为毫秒。 |
+| `count` | `int` | 每次获取的消息数，取值范围为 `[1,400]`。 |
+
+### 获取会话在一定时间内的消息数
+
+你可以调用 `getLocalMessageCount` 方法从 SDK 本地数据库中获取会话在某个时间段内的全部消息数。
 
 ```dart
 final ChatConversation? conversation =
@@ -366,6 +358,14 @@ if (conversation != null) {
   );
 }
 ```
+
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `conversationId` | `String` | 要统计的会话 ID。 |
+| `startMs` | `int` | 统计起始时间戳，单位为毫秒。 |
+| `endMs` | `int` | 统计结束时间戳，单位为毫秒。 |
 
 ## 接口列表
 

@@ -22,19 +22,9 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。本�
 
 :::tip
 1. **默认可获取单聊和群聊历史消息；聊天室历史消息功能需联系环信商务开通。**
-2. 获取单聊历史消息时读取服务端保存的送达和已读状态的功能默认关闭；如需使用，请联系环信商务开通。
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
 3. 历史消息在服务器上的存储时间与产品套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
 :::
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `conversationId` | `NSString *` | 单聊传对端用户 ID；群聊传群组 ID；聊天室传聊天室 ID。 |
-| `conversationType` | `EMConversationType` | 会话类型。 |
-| `cursor` | `NSString *` | 分页游标。首次调用传空字符串；后续传上一次返回的 `cursor`。 |
-| `pageSize` | `NSUInteger` | 每页拉取消息数，取值范围为 `[1, 50]`。 |
-| `option` | `EMFetchServerMessagesOption *` | 服务端历史消息拉取选项。 |
 
 ```objectivec
 EMFetchServerMessagesOption *option = [EMFetchServerMessagesOption new];
@@ -53,23 +43,19 @@ option.direction = EMMessageSearchDirectionDown;
 }];
 ```
 
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `conversationId` | `NSString *` | 单聊传对端用户 ID；群聊传群组 ID；聊天室传聊天室 ID。 |
+| `conversationType` | `EMConversationType` | 会话类型。 |
+| `cursor` | `NSString *` | 分页游标。首次调用传空字符串；后续传上一次返回的 `cursor`。 |
+| `pageSize` | `NSUInteger` | 每页拉取消息数，取值范围为 `[1, 50]`。 |
+| `option` | `EMFetchServerMessagesOption *` | 服务端历史消息拉取选项。 |
+
 ## 从服务器获取指定群成员发送的消息
 
 对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。将 `fromIds` 设置为目标成员的用户 ID 列表即可。
-
-参数说明如下：
-
-| 参数名             | 类型                                | 描述                                                        |
-| ------------------ | ----------------------------------- | ----------------------------------------------------------- |
-| `conversationId`   | `NSString *`                        | 群聊传群组 ID。                                             |
-| `conversationType` | `EMConversationType`                | 会话类型，此处设置为 `EMConversationTypeGroupChat`。        |
-| `cursor`           | `NSString *`                        | 分页游标。首次调用传空字符串；后续传上一次返回的 `cursor`。 |
-| `pageSize`         | `NSUInteger`                        | 每页拉取消息数，取值范围为 `[1, 50]`。                      |
-| `option`           | `EMFetchServerMessagesOption *`     | 服务端历史消息拉取选项。                                    |
-| `option.isSave`    | `BOOL`                     | 是否将拉取到的消息保存到本地数据库。                         |
-| `option.direction` | `EMMessageSearchDirection` | 搜索方向。  - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；  - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
-| `option.fromIds`   | `NSArray<NSString *> *`             | 指定要拉取的群成员用户 ID 列表。                            |
-| `messages`         | `NSMutableArray<EMChatMessage *> *` | 业务侧用于累积各分页拉取结果的数组。                        |
 
 ```objectivec
 // 单聊传对端用户 ID；群聊传群组 ID；聊天室传聊天室 ID。
@@ -133,19 +119,23 @@ NSMutableArray<EMChatMessage *> *messages = [NSMutableArray array];
 }
 ```
 
+参数说明如下：
+
+| 参数名             | 类型                                | 描述                                                        |
+| ------------------ | ----------------------------------- | ----------------------------------------------------------- |
+| `conversationId`   | `NSString *`                        | 群聊传群组 ID。                                             |
+| `conversationType` | `EMConversationType`                | 会话类型，此处设置为 `EMConversationTypeGroupChat`。        |
+| `cursor`           | `NSString *`                        | 分页游标。首次调用传空字符串；后续传上一次返回的 `cursor`。 |
+| `pageSize`         | `NSUInteger`                        | 每页拉取消息数，取值范围为 `[1, 50]`。                      |
+| `option`           | `EMFetchServerMessagesOption *`     | 服务端历史消息拉取选项。                                    |
+| `option.isSave`    | `BOOL`                     | 是否将拉取到的消息保存到本地数据库。                         |
+| `option.direction` | `EMMessageSearchDirection` | 搜索方向。 <br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取； <br/>  - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
+| `option.fromIds`   | `NSArray<NSString *> *`             | 指定要拉取的群成员用户 ID 列表。                            |
+| `messages`         | `NSMutableArray<EMChatMessage *> *` | 业务侧用于累积各分页拉取结果的数组。                        |
+
 ## 根据关键字获取本地会话中的消息
 
 你可通过关键词获取本地数据库中会话的某些消息。SDK 返回会话 ID 与消息 ID 列表的映射关系，消息 ID 根据 `searchDirection` 按消息时间戳正序或倒序排列。
-
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `keyword` | `NSString *` | 搜索关键词。 |
-| `timestamp` | `long long` | 搜索起始时间戳，单位为毫秒；传负数表示从最新消息开始。 |
-| `fromUser` | `NSString *` | 指定发送方用户 ID；传 `nil` 表示不限制。 |
-| `searchDirection` | `EMMessageSearchDirection` | 搜索方向。<br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；<br/> - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
-| `scope` | `EMMessageSearchScope` | 搜索内容、扩展字段或两者。 |
 
 ```objectivec
 [[EMClient sharedClient].chatManager loadConversationMessagesWithKeyword:@"时间"
@@ -159,6 +149,16 @@ NSMutableArray<EMChatMessage *> *messages = [NSMutableArray array];
     }
 }];
 ```
+
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `keyword` | `NSString *` | 搜索关键词。 |
+| `timestamp` | `long long` | 搜索起始时间戳，单位为毫秒；传负数表示从最新消息开始。 |
+| `fromUser` | `NSString *` | 指定发送方用户 ID；传 `nil` 表示不限制。 |
+| `searchDirection` | `EMMessageSearchDirection` | 搜索方向。<br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；<br/> - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
+| `scope` | `EMMessageSearchScope` | 搜索内容、扩展字段或两者。 |
 
 ## 根据消息 ID 获取本地消息
 
@@ -196,14 +196,6 @@ if (conversation) {
 
 你可以调用 `loadMessagesStartFromId` 从本地数据库分页加载指定会话的消息。传入空消息 ID 时，`EMMessageSearchDirectionUp` 从最新消息开始倒序加载，`EMMessageSearchDirectionDown` 从最早消息开始正序加载。
 
-参数说明如下：
-
-| 参数名 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| `startMessageId` | `NSString *` | 查询起始消息 ID；传空表示按搜索方向从最新或最早消息开始。 |
-| `count` | `int` | 每次加载的消息数；小于等于 `0` 时加载 1 条。 |
-| `searchDirection` | `EMMessageSearchDirection` | 消息搜索方向：<br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；<br/> - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
-
 ```objectivec
 EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
 if (conversation) {
@@ -215,6 +207,14 @@ if (conversation) {
     }];
 }
 ```
+
+参数说明如下：
+
+| 参数名 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `startMessageId` | `NSString *` | 查询起始消息 ID；传空表示按搜索方向从最新或最早消息开始。 |
+| `count` | `int` | 每次加载的消息数；小于等于 `0` 时加载 1 条。 |
+| `searchDirection` | `EMMessageSearchDirection` | 消息搜索方向：<br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；<br/> - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
 
 ## 根据消息 ID 获取单个本地消息
 
@@ -229,6 +229,13 @@ EMChatMessage *message = [[EMClient sharedClient].chatManager getMessageWithMess
 
 你可以调用 `loadMessagesWithType` 从本地存储中获取指定会话中特定类型的消息。每次最多可获取 400 条消息；若未获取到任何消息，SDK 返回空列表。
 
+```objectivec
+EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+[conversation loadMessagesWithType:EMMessageBodyTypeText timestamp:timestamp count:50 fromUser:fromUser searchDirection:EMMessageSearchDirectionUp completion:^(NSArray<EMChatMessage *> *messages, EMError *error) {
+    // 处理 messages 或 error。
+}];
+```
+
 参数说明如下：
 
 | 参数名 | 类型 | 描述 |
@@ -239,16 +246,16 @@ EMChatMessage *message = [[EMClient sharedClient].chatManager getMessageWithMess
 | `fromUser` | `NSString *` | 发送方用户 ID；传 `nil` 表示不限制。 |
 | `searchDirection` | `EMMessageSearchDirection` | 消息搜索方向：<br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；<br/> - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
 
-```objectivec
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
-[conversation loadMessagesWithType:EMMessageBodyTypeText timestamp:timestamp count:50 fromUser:fromUser searchDirection:EMMessageSearchDirectionUp completion:^(NSArray<EMChatMessage *> *messages, EMError *error) {
-    // 处理 messages 或 error。
-}];
-```
-
 ## 获取一定时间内本地会话的消息
 
 你可以调用 `loadMessagesFrom` 从本地存储中获取指定会话在一定时间内发送和接收的消息，每次最多可获取 400 条消息。
+
+```objectivec
+EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+[conversation loadMessagesFrom:startTime to:endTime count:50 completion:^(NSArray<EMChatMessage *> *messages, EMError *error) {
+    // 处理 messages 或 error。
+}];
+```
 
 参数说明如下：
 
@@ -257,13 +264,6 @@ EMConversation *conversation = [[EMClient sharedClient].chatManager getConversat
 | `startTime` | `long long` | 查询起始时间戳，单位为毫秒。 |
 | `endTime` | `long long` | 查询结束时间戳，单位为毫秒。 |
 | `count` | `int` | 每次获取的消息数量，取值范围为 `[1, 400]`。 |
-
-```objectivec
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
-[conversation loadMessagesFrom:startTime to:endTime count:50 completion:^(NSArray<EMChatMessage *> *messages, EMError *error) {
-    // 处理 messages 或 error。
-}];
-```
 
 ## 获取会话在一定时间内的消息数
 
