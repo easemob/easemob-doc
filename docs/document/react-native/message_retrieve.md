@@ -21,6 +21,12 @@
 
 方法返回 `Promise<ChatCursorResult<ChatMessage>>`，通过 `list` 获取当前页消息，通过 `cursor` 获取下一页游标。`list` 为可选值，读取时使用 `result.list ?? []`；最后一页的 `cursor` 为空字符串。
 
+:::tip
+1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `hasDeliverAck` 属性值为 `false`，应按“未回执／状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
+
 传入 `options` 时，字段说明如下：
 
 | 属性 | 类型 | 是否必需 | 描述 |
@@ -87,12 +93,6 @@ void fetchAllHistoryMessages();
 | `params.pageSize` | `number` | 每页拉取的消息数，建议为 20，最大不超过 50。若满足查询条件的消息总数大于 `pageSize` 的数量，则返回 `pageSize` 数量的消息，若小于 `pageSize` 的数量，返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize` 的数量。 |
 | `params.cursor` | `string` | 分页游标。首次拉取传空字符串，后续传入上一次返回结果中 `ChatCursorResult.cursor` 的值。 |
 | `params.options` | `ChatFetchMessageOptions` | 可选的拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以设置 `senders` 属性拉取群组中指定成员发送的历史消息。 |
-
-:::tip
-1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `hasDeliverAck` 属性值为 `false`，应按“未回执／状态未知”处理。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ## 从服务器获取指定群成员发送的消息
 

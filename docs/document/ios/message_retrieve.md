@@ -20,6 +20,12 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。本�
 通过 `EMFetchServerMessagesOption`，可以设置消息发送方、消息类型、时间段、搜索方向，以及是否保存到本地数据库。对于群组聊天，你可以设置 `fromIds` 拉取群组中一个或多个指定成员发送的历史消息。
 若初始化时开启 `EMOptions#regardImportMessagesAsRead`，通过 [通过服务端接口](/document/server-side/message_import_single.html) 导入的消息在拉取后为已读状态，会话的 `unreadMessagesCount` 不增加；关闭时则会增加。
 
+:::tip
+1. **默认可获取单聊和群聊历史消息；聊天室历史消息功能需联系环信商务开通。**
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
+
 ```objectivec
 EMFetchServerMessagesOption *option = [EMFetchServerMessagesOption new];
 option.isSave = YES;
@@ -46,12 +52,6 @@ option.direction = EMMessageSearchDirectionDown;
 | `cursor` | `NSString *` | 分页游标。首次调用传空字符串；后续传上一次返回的 `cursor`。 |
 | `pageSize` | `NSUInteger` | 每页拉取消息数，取值范围为 `[1, 50]`。 |
 | `option` | `EMFetchServerMessagesOption *` | 服务端历史消息拉取选项。 |
-
-:::tip
-1. **默认可获取单聊和群聊历史消息；聊天室历史消息功能需联系环信商务开通。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
-3. 历史消息在服务器上的存储时间与产品套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ## 从服务器获取指定群成员发送的消息
 

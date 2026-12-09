@@ -49,6 +49,13 @@
 
 若你在初始化时打开了 `EMOptions#regardImportMessagesAsRead` 开关，调用该接口获取的[通过服务端接口](/document/server-side/message_import_single.html)导入的消息为已读状态，即会话中未读取的消息数量 `EMConversation#unreadMessagesCount` 不发生变化。若该开关为关闭状态，`EMConversation#unreadMessagesCount` 的数量会增加。
 
+:::tip
+1. 若使用该 API，需将 SDK 版本升级至 V4.0.2 版本或以上。
+2. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需升级至 4.5.0 版本，并联系环信商务。**
+3. 自 4.11.0 起，iOS V4 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isReadAcked` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
+4. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
+
 ```swift
 let option = EMFetchServerMessagesOption();
 // 自 iOS SDK 4.14.0 版本开始，拉取到最后一页时，返回的 `cursor` 由 `undefined` 改为空字符串。
@@ -69,13 +76,6 @@ let option = EMFetchServerMessagesOption();
              [self.conversation loadMessagesStartFromId:self.moreMsgId count:10 searchDirection:EMMessageSearchDirectionUp completion:block];
           }];
 ```
-
-:::tip
-1. 若使用该 API，需将 SDK 版本升级至 V4.0.2 版本或以上。
-2. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需升级至 4.5.0 版本，并联系环信商务。**
-3. 自 4.11.0 起，iOS V4 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isReadAcked` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
-4. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ### 从服务器获取指定群成员发送的消息
 

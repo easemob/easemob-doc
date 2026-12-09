@@ -23,6 +23,13 @@ HarmonyOS SDK 使用本地数据库保存消息，应用既可以从服务器分
 
 `fetchHistoryMessages` 返回 `Promise<CursorResult<ChatMessage>>`。通过 `getResult()` 获取当前页消息，通过 `getNextCursor()` 获取下一页游标；游标为空字符串表示已经拉取到最后一页。
 
+:::tip
+1. 默认支持获取单聊和群聊历史消息。若要获取聊天室历史消息，请联系环信商务开通。
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
+3. 历史消息的服务端保存时长与产品套餐相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+4. `FetchMessageOption#setIsSave` 默认为 `false`。设置为 `true` 后，SDK 将拉取到的消息保存到本地数据库。
+:::
+
 ```typescript
 async function fetchAllHistoryMessages(
   conversationId: string,
@@ -71,13 +78,6 @@ async function fetchAllHistoryMessages(
 | `pageSize` | `number` | 每页获取的消息数，默认值为 `20`，取值范围为 `[1,50]`。若满足查询条件的消息总数大于 `pageSize` 的数量，则返回 `pageSize` 数量的消息，若小于 `pageSize` 的数量，返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize` 的数量。 |
 | `cursor` | `String` | 分页游标。首次查询传空字符串；后续传入上一次结果中 `CursorResult#getNextCursor()` 返回的游标。 |
 | `fetchOption` | `FetchMessageOption` |拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以通过 `setFrom` 拉取群组中单个成员发送的历史消息。 |
-
-:::tip
-1. 默认支持获取单聊和群聊历史消息。若要获取聊天室历史消息，请联系环信商务开通。
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
-3. 历史消息的服务端保存时长与产品套餐相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-4. `FetchMessageOption#setIsSave` 默认为 `false`。设置为 `true` 后，SDK 将拉取到的消息保存到本地数据库。
-:::
 
 ### 从服务器获取指定群成员发送的消息
 

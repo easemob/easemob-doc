@@ -19,6 +19,12 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 
 你可以调用 `fetchHistoryMessagesByOption` 方法基于 `FetchMessageOptions` 类从服务端分页拉取单聊和群组聊天的历史消息。为确保数据可靠，我们建议你每次获取 20 条消息，最大不超过 50。
 
+:::tip
+1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `hasDeliverAck` 属性值为 `false`，应按“未回执／状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::
+
 ```dart
 Future<List<ChatMessage>> fetchAllHistoryMessages({
   required String conversationId,
@@ -65,12 +71,6 @@ Future<List<ChatMessage>> fetchAllHistoryMessages({
 | `cursor` | `String?` | 分页游标。首次拉取传 `null` 或不传，后续传入上一次结果中 `ChatCursorResult.cursor` 返回的游标。 |
 | `options` | `FetchMessageOptions?` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，可以通过 `senders` 拉取一个或多个群成员发送的历史消息。 |
 | 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后，通过 `ChatCursorResult.data` 获取消息列表，通过 `cursor` 获取下一页游标。调用失败时抛出 `ChatError`。 |
-
-:::tip
-1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `hasDeliverAck` 属性值为 `false`，应按“未回执／状态未知”处理。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ## 从服务器获取指定群成员发送的消息
 

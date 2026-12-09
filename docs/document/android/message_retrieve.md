@@ -19,6 +19,12 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 
 你可以调用 `asyncFetchHistoryMessages` 方法基于 `EMFetchMessageOption` 类从服务端分页拉取单聊和群组聊天的历史消息。为确保数据可靠，我们建议你每次获取 20 条消息，最大不超过 50。
 
+:::tip
+1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
+2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+:::   
+
 ```java
 String conversationId = " ";
 EMConversation.EMConversationType type = EMConversation.EMConversationType.Chat;
@@ -72,12 +78,6 @@ int pageSize,String cursor,
 | `cursor` | `String` | 分页游标。首次拉取传空字符串，后续传入上一次回调中 `EMCursorResult#getCursor()` 返回的游标。 |
 | `option` | `EMFetchMessageOption` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以设置 `from` 参数拉取群组中单个成员发送的历史消息。 |
 | `callBack` | `EMValueCallBack<EMCursorResult<EMMessage>>` | 拉取结果回调。成功时通过 `EMCursorResult` 获取消息列表和下一页游标。 |
-
-:::tip
-1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需联系环信商务。**
-2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需联系环信商务开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-:::
 
 ## 从服务器获取指定群成员发送的消息
 
