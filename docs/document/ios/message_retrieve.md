@@ -129,7 +129,7 @@ NSMutableArray<EMChatMessage *> *messages = [NSMutableArray array];
 | `pageSize`         | `NSUInteger`                        | 每页拉取消息数，取值范围为 `[1, 50]`。                      |
 | `option`           | `EMFetchServerMessagesOption *`     | 服务端历史消息拉取选项。                                    |
 | `option.isSave`    | `BOOL`                     | 是否将拉取到的消息保存到本地数据库。                         |
-| `option.direction` | `EMMessageSearchDirection` | 搜索方向。  - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取；  - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
+| `option.direction` | `EMMessageSearchDirection` | 搜索方向。 <br/> - `EMMessageSearchDirectionUp`：按消息时间戳的降序获取； <br/>  - `EMMessageSearchDirectionDown`：按消息时间戳的升序获取。 |
 | `option.fromIds`   | `NSArray<NSString *> *`             | 指定要拉取的群成员用户 ID 列表。                            |
 | `messages`         | `NSMutableArray<EMChatMessage *> *` | 业务侧用于累积各分页拉取结果的数组。                        |
 
