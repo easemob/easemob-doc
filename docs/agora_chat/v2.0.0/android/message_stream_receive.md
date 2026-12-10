@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-即时通讯 IM 支持在单聊和群组聊天中接收流式消息。流式消息是一种边生成、边发送、边接收的实时消息传输机制，适用于长文本逐段输出的场景，例如 AI 对话、实时协作写作和分段生成内容展示等。
+Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是一种边生成、边发送、边接收的实时消息传输机制，适用于长文本逐段输出的场景，例如 AI 对话、实时协作写作和分段生成内容展示等。
 
 流式消息由业务服务端生成并通过 [RESTful API](/document/server-side/message_stream_send_single.html) 发送，Android SDK 负责接收、排序、合并和回调，不提供客户端主动发送流式消息的能力。
 
@@ -13,10 +13,10 @@
 - **流式消息**：将一条完整消息拆分为多个分片，并按顺序逐步发送和接收的消息传输方式。
 - **消息分片**：流式消息中的单个数据片段。多个分片按顺序组合后构成一条完整消息。
 - **当前分片内容**：当前回调中接收到的单个分片内容，可通过 `EMStreamChunk#getText()` 获取。
-- **累计合并内容**：从首个分片到当前分片为止已合并的完整内容，可通过 `EMTextMessageBody#getMessage()` 获取。
+- **累计合并内容**：从首个分片到当前分片为止已合并的完整内容，可通过 `TextMessageBody#getMessage()` 获取。
 - **流式消息传输状态**：流式消息在传输过程中的阶段标识，例如开始、传输中、完成或异常结束，可通过 `EMStreamChunk#getStatus()` 获取。
 - **完成原因码**：流式消息结束时的业务原因标识，可通过 `EMStreamChunk#getFinishReason()` 获取。
-- **消息 ID**：流式消息的唯一标识，用于标识整条流式消息。在 Android SDK 中，可通过 `EMMessage#getMsgId` 获取。
+- **消息 ID**：流式消息的唯一标识，用于标识整条流式消息。在 Android SDK 中，可通过 `ChatMessage#getMsgId` 获取。
 
 ## 支持范围与限制
 
@@ -31,13 +31,13 @@
 
 开始前，请确保满足以下条件：
 - 已完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 已了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的 [使用限制](/product/limitation.html)。
 
 ## 技术原理
 
-流式消息由业务服务端生成，并通过环信 IM 服务端按分片方式下发至客户端 SDK。Android SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
+流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。Android SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
 
-![img](/images/server-side/message_stream_flowchart.png)
+![img](../image/android/message_stream_flowchart.png)
 
 ## 接入流程与示例
 
@@ -45,11 +45,11 @@
 
 接收流式消息的基本流程如下：
 
-1. 在 SDK 初始化完成后，注册消息监听器 `EMMessageListener`。
+1. 在 SDK 初始化完成后，注册消息监听器 `MessageListener`。
 2. 监听流式消息回调 `onStreamMessageReceived`。当新分片到达时，SDK 会在排序后触发该回调。
-3. 在回调中遍历收到的 `EMMessage`，通过 `msgId` 定位同一条流式消息。
-4. 通过 `EMMessage#getStreamChunk()` 获取当前分片信息。
-5. 通过 `EMTextMessageBody#getMessage()` 获取从首个分片到当前分片的累计合并内容。
+3. 在回调中遍历收到的 `ChatMessage`，通过 `msgId` 定位同一条流式消息。
+4. 通过 `ChatMessage#getStreamChunk()` 获取当前分片信息。
+5. 通过 `TextMessageBody#getMessage()` 获取从首个分片到当前分片的累计合并内容。
 6. 根据 `status` 更新界面展示，并在消息完成或异常结束时结束该条流式消息的渲染。
 
 ### 示例代码
@@ -57,22 +57,22 @@
 以下示例展示了如何注册消息监听器并接收流式消息分片。
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
-    public void onMessageReceived(List<EMMessage> messages) {
+    public void onMessageReceived(List<ChatMessage> messages) {
         // 普通消息回调
     }
 
     @Override
-    public void onStreamMessageReceived(List<EMMessage> messages) {
+    public void onStreamMessageReceived(List<ChatMessage> messages) {
         // 流式消息分片回调
-        for (EMMessage message : messages) {
+        for (ChatMessage message : messages) {
             handleStreamChunk(message);
         }
     }
 };
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .addMessageListener(messageListener);
 ```
@@ -80,7 +80,7 @@ EMClient.getInstance()
 不再需要接收消息事件时，应移除监听器：
 
 ```java
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .removeMessageListener(messageListener);
 ```
@@ -88,7 +88,7 @@ EMClient.getInstance()
 在接收到流式消息分片后，你可以进一步获取当前分片内容、传输状态、累计合并内容、自定义类型、错误码和完成原因等信息，并根据 `msgId` 更新同一条消息的展示内容。
 
 ```java
-private void handleStreamChunk(EMMessage message) {
+private void handleStreamChunk(ChatMessage message) {
     String msgId = message.getMsgId();
 
     EMStreamChunk chunk = message.getStreamChunk();
@@ -100,12 +100,12 @@ private void handleStreamChunk(EMMessage message) {
     String incrementText = chunk.getText();
 
     // 当前传输状态
-    EMMessage.EMStreamStatus status = chunk.getStatus();
+    ChatMessage.EMStreamStatus status = chunk.getStatus();
 
     // 累计合并内容
     String fullText = "";
-    if (message.getBody() instanceof EMTextMessageBody) {
-        fullText = ((EMTextMessageBody) message.getBody()).getMessage();
+    if (message.getBody() instanceof TextMessageBody) {
+        fullText = ((TextMessageBody) message.getBody()).getMessage();
     }
 
     // 自定义类型，例如 text / markdown
@@ -127,31 +127,31 @@ private void handleStreamChunk(EMMessage message) {
 
 ### 当前分片信息
 
-通过 `EMMessage#getStreamChunk()` 获取 `EMStreamChunk` 对象。该对象表示当前收到的分片信息。
+通过 `ChatMessage#getStreamChunk()` 获取 `EMStreamChunk` 对象。该对象表示当前收到的分片信息。
 
 | 方法 | 返回值类型 | 说明 |
 | :--- | :--- | :--- |
 | `getText()` | String | 获取当前分片的文本内容。 |
-| `getStatus()` | EMMessage.EMStreamStatus | 获取当前分片对应的流式消息的传输状态。 |
+| `getStatus()` | ChatMessage.EMStreamStatus | 获取当前分片对应的流式消息的传输状态。 |
 | `isCompleted()` | Boolean | 判断流式消息是否已结束。<br>当 `getStatus()` 返回 `COMPLETE`、`START_AND_COMPLETE` 或 `ERROR` 中任意一种状态时，`isCompleted()` 方法返回 `true`。 |
 | `getCustomType()` | String | 获取自定义透传类型，例如，用于标识文本格式的 `"markdown"`。 |
 | `getErrorCode()` | Int | 获取错误码。默认值 `0` 表示正常。其他值详见 [错误码文档](error.html)。 |
 | `getFinishReason()` | Int | 获取完成原因码（由业务服务器设置）。默认值 `0` 表示无异常。 |
 
 ```java
-private void handleStreamChunk(EMMessage message) {
+private void handleStreamChunk(ChatMessage message) {
     // 获取当前分片的内容
     EMStreamChunk chunk = message.getStreamChunk();
     if (chunk != null) {
         String incrementText = chunk.getText();
-        EMMessage.EMStreamStatus status = chunk.getStatus();
+        ChatMessage.EMStreamStatus status = chunk.getStatus();
     }
 }
 ```
 
 :::tip
  - `getText()` 获取的是当前分片的内容。
- - `EMTextMessageBody#getMessage()` 获取的是从首个分片到当前分片的累计合并内容。
+ - `TextMessageBody#getMessage()` 获取的是从首个分片到当前分片的累计合并内容。
  - 建议界面展示优先使用累计合并内容。如需实现动画效果，可结合当前分片内容进行展示。
 :::
 
@@ -159,15 +159,15 @@ private void handleStreamChunk(EMMessage message) {
 
 SDK 会自动按分片顺序在本地合并流式消息内容，并写入消息体。
 
-`EMTextMessageBody#getMessage()` 用于获取从首个分片到当前分片的累计合并内容。
+`TextMessageBody#getMessage()` 用于获取从首个分片到当前分片的累计合并内容。
 
 ```java
-private void handleStreamChunk(EMMessage message) {
+private void handleStreamChunk(ChatMessage message) {
     // 1. 获取当前分片内容
     EMStreamChunk chunk = message.getStreamChunk();
     // 2. 获取首个分片到当前分片的累计合并内容
-    if (message.getBody() instanceof EMTextMessageBody) {
-        String currentFullText = ((EMTextMessageBody)message.getBody()).getMessage();
+    if (message.getBody() instanceof TextMessageBody) {
+        String currentFullText = ((TextMessageBody)message.getBody()).getMessage();
     }
 }
 ```
@@ -180,7 +180,7 @@ UI 使用建议如下：
 
 ### 扩展字段
 
-流式消息支持 `ext` 扩展字段。自 SDK 5.2.1 起，SDK 会使用最新处理的分片或完整消息更新中的 `ext`，整体替换本地已保存的扩展字段，并写入数据库。
+流式消息支持 `ext` 扩展字段。SDK 会使用最新处理的分片或完整消息更新中的 `ext`，整体替换本地已保存的扩展字段，并写入数据库。
 
 - 分片按顺序处理，以最新处理分片中的 `ext` 为准，而非按网络到达顺序直接覆盖。
 - 扩展字段采用整体替换方式，不会按字段合并；新 `ext` 中未携带的旧字段不会保留。
@@ -188,10 +188,8 @@ UI 使用建议如下：
 
 例如，本地 `ext` 为 `{"requestId":"123","status":"generating"}`，后续处理的分片携带 `{"status":"complete"}`，更新后的本地 `ext` 为 `{"status":"complete"}`，不再保留 `requestId`。
 
-SDK 5.2.1 之前，本地保留消息首次入库时的扩展字段，后续分片或完整消息更新不会同步更新这些字段。
-
 :::tip
-如果业务需要持续保留某些字段，业务服务端应在后续分片或完整消息更新中继续携带这些字段。升级至 SDK 5.2.1 时，请检查服务端的 `ext` 下发逻辑，避免仅在首个分片中携带需要持续保留的信息。
+如果业务需要持续保留某些字段，业务服务端应在后续分片或完整消息更新中继续携带这些字段。
 :::
 
 ### 传输状态与错误处理
@@ -263,7 +261,7 @@ SDK 5.2.1 之前，本地保留消息首次入库时的扩展字段，后续分�
 
 #### 4. 后续分片中的 `ext` 是否会更新到本地？
 
-自 SDK 5.2.1 起会更新。本地扩展字段以最新处理的分片或完整消息更新为准，整体替换旧值；新 `ext` 为空时会清空原值，不会与旧字段合并。此前版本保留消息首次入库时的扩展字段。详见 [扩展字段](#扩展字段)。
+本地扩展字段以最新处理的分片或完整消息更新为准，整体替换旧值；新 `ext` 为空时会清空原值，不会与旧字段合并。详见 [扩展字段](#扩展字段)。
 
 #### 5. 是否需自行合并分片？
 

@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM 提供消息编辑功能。用户可以修改已发送成功的消息，服务端和本地存储的消息将同步更新，无需重新发送一条消息。
+Agora Chat 提供消息编辑功能。用户可以修改已发送成功的消息，服务端和本地存储的消息将同步更新，无需重新发送一条消息。
 
 ### 支持范围
 
@@ -30,19 +30,19 @@
 
 ## 功能开通
 
-若使用该功能，**需联系环信商务开通**。
+若使用该功能，**需 Contact sales 开通**。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html) 及 [初始化](initialization.html) 文档。
-- 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
-- 联系环信商务开通消息编辑功能。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
+- Contact sales 开通消息编辑功能。
 
 ## 编辑消息
 
-你可以调用 `EMChatManager#asyncModifyMessage` 编辑已经发送成功的消息。该方法会同时更新服务端和本地消息，消息 ID 不会变化。对于编辑后的消息，消息体中除了内容变化，还包含最后一次编辑者的用户 ID、编辑时间和编辑次数。除消息体和消息扩展属性 `ext` 外，该消息的其他信息（例如消息 ID、消息发送方和接收方）均不会发生变化。
+你可以调用 `ChatManager#asyncModifyMessage` 编辑已经发送成功的消息。该方法会同时更新服务端和本地消息，消息 ID 不会变化。对于编辑后的消息，消息体中除了内容变化，还包含最后一次编辑者的用户 ID、编辑时间和编辑次数。除消息体和消息扩展属性 `ext` 外，该消息的其他信息（例如消息 ID、消息发送方和接收方）均不会发生变化。
 
 `messageBodyModified` 和 `ext` 不能同时为 `null`。传入非 `null` 的 `ext` 时，新扩展字段会覆盖原消息的全部扩展字段；如需保留原有扩展字段，应先将其合并到新的 `Map` 中再传入。扩展字段的值支持 `String`、`Integer`、`Double`、`Boolean`、`Long`、`Float`、`JSONObject` 和 `JSONArray` 类型。
 
@@ -52,20 +52,20 @@
 
 ```java
 // 文本消息：可以同时编辑消息体和消息扩展字段。
-EMTextMessageBody textBody =
-        new EMTextMessageBody("new content");
+TextMessageBody textBody =
+        new TextMessageBody("new content");
 Map<String, Object> textExt = new HashMap<>();
 textExt.put("newKey", "new value");
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncModifyMessage(
                 messageId,
                 textBody,
                 textExt,
-                new EMValueCallBack<EMMessage>() {
+                new ValueCallBack<ChatMessage>() {
                     @Override
-                    public void onSuccess(EMMessage message) {
+                    public void onSuccess(ChatMessage message) {
                         // message 为编辑后的消息。
                     }
 
@@ -77,21 +77,21 @@ EMClient.getInstance()
                 });
 
 // 自定义消息：可以同时编辑消息体和消息扩展字段。
-EMCustomMessageBody customBody =
-        new EMCustomMessageBody("new action");
+CustomMessageBody customBody =
+        new CustomMessageBody("new action");
 Map<String, Object> customExt = new HashMap<>();
 customExt.put("newKey1", "new value");
 customExt.put("newKey2", 123);
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncModifyMessage(
                 messageId,
                 customBody,
                 customExt,
-                new EMValueCallBack<EMMessage>() {
+                new ValueCallBack<ChatMessage>() {
                     @Override
-                    public void onSuccess(EMMessage message) {
+                    public void onSuccess(ChatMessage message) {
                         // message 为编辑后的消息。
                     }
 
@@ -108,15 +108,15 @@ Map<String, Object> attachmentExt = new HashMap<>();
 attachmentExt.put("newKey1", false);
 attachmentExt.put("newKey2", "new value");
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncModifyMessage(
                 messageId,
                 null,
                 attachmentExt,
-                new EMValueCallBack<EMMessage>() {
+                new ValueCallBack<ChatMessage>() {
                     @Override
-                    public void onSuccess(EMMessage message) {
+                    public void onSuccess(ChatMessage message) {
                         // message 为编辑后的消息。
                     }
 
@@ -128,20 +128,20 @@ EMClient.getInstance()
                 });
 ```
 
-消息编辑后，消息接收方以及当前账号的其他在线设备会收到 `EMMessageListener#onMessageContentChanged` 回调。该回调携带编辑后的消息、最后一次编辑消息的用户 ID 以及最新编辑时间。对于群组和聊天室会话，除执行编辑操作的用户外，群组或聊天室内的其他成员均会收到该回调。
+消息编辑后，消息接收方以及当前账号的其他在线设备会收到 `MessageListener#onMessageContentChanged` 回调。该回调携带编辑后的消息、最后一次编辑消息的用户 ID 以及最新编辑时间。对于群组和聊天室会话，除执行编辑操作的用户外，群组或聊天室内的其他成员均会收到该回调。
 
 :::tip
-若 [通过 RESTful API 编辑自定义消息](/document/server-side/message_modify.html)，消息接收方也通过 `EMMessageListener#onMessageContentChanged` 回调接收编辑后的自定义消息。
+若 [通过 RESTful API 编辑自定义消息](/document/server-side/message_modify.html)，消息接收方也通过 `MessageListener#onMessageContentChanged` 回调接收编辑后的自定义消息。
 :::
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
     public void onMessageContentChanged(
-            EMMessage modifiedMessage,
+            ChatMessage modifiedMessage,
             String operatorId,
             long operationTime) {
-        EMMessageBody body = modifiedMessage.getBody();
+        MessageBody body = modifiedMessage.getBody();
 
         // 获取消息累计编辑次数。
         int operationCount = body.operationCount();
@@ -164,12 +164,12 @@ EMMessageListener messageListener = new EMMessageListener() {
     }
 };
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .addMessageListener(messageListener);
 
 // 不再需要监听时移除监听器。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .removeMessageListener(messageListener);
 ```
@@ -178,6 +178,6 @@ EMClient.getInstance()
 
 | API 名称                          | 所属模块/类     | 说明                                     |
 | :-------------------------------- | :-------------- | :--------------------------------------- |
-| [`asyncModifyMessage`](#编辑消息) | `EMChatManager` | 编辑服务端及本地消息的消息体或扩展字段。 |
-| [`operatorId`](#编辑消息)         | `EMMessageBody` | 获取最后一次编辑消息的用户 ID。          |
-| [`ext`](#编辑消息)                | `EMMessage`     | 获取编辑后的消息扩展字段。               |
+| [`asyncModifyMessage`](#编辑消息) | `ChatManager` | 编辑服务端及本地消息的消息体或扩展字段。 |
+| [`operatorId`](#编辑消息)         | `MessageBody` | 获取最后一次编辑消息的用户 ID。          |
+| [`ext`](#编辑消息)                | `ChatMessage`     | 获取编辑后的消息扩展字段。               |

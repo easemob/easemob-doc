@@ -9,13 +9,13 @@
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见 [使用限制](/product/limitation.html)。
 
 ## 会话未读数清零流程
 
 会话未读数清零的核心流程如下：
 
-![](/images/android/conversation_unread_count_clear.png)
+![](../image/android/conversation_unread_count_clear.png)
 
 会话未读数清零的基本步骤如下：
 
@@ -38,16 +38,16 @@
 
 - 不统计聊天室会话。
 - 不统计消息话题（Thread）的未读消息数。
-- 不统计推送通知方式为 `EMPushRemindType.MENTION_ONLY` 或 `EMPushRemindType.NONE` 的会话。这些会话即使存在未读消息，也不纳入统计。
-- 仅统计推送通知方式为 `EMPushRemindType.ALL` 的单聊和群聊会话。
+- 不统计推送通知方式为 `PushRemindType.MENTION_ONLY` 或 `PushRemindType.NONE` 的会话。这些会话即使存在未读消息，也不纳入统计。
+- 仅统计推送通知方式为 `PushRemindType.ALL` 的单聊和群聊会话。
 
 ```java
-int unreadCount = EMClient.getInstance()
+int unreadCount = ChatClient.getInstance()
         .chatManager()
         .getUnreadMessageCount();
 ```
 
-如果此前调用过 `cleanConversationsMemoryCache` 清理会话内存缓存，返回的未读消息总数可能为 `0`。如需统计特定会话的未读数，可获取对应 `EMConversation` 后调用 `getUnreadMsgCount`。
+如果此前调用过 `cleanConversationsMemoryCache` 清理会话内存缓存，返回的未读消息总数可能为 `0`。如需统计特定会话的未读数，可获取对应 `Conversation` 后调用 `getUnreadMsgCount`。
 
 ## 获取指定会话的未读消息数
 
@@ -58,7 +58,7 @@ int unreadCount = EMClient.getInstance()
 :::
 
 ```java
-EMConversation conversation = EMClient.getInstance()
+Conversation conversation = ChatClient.getInstance()
         .chatManager()
         .getConversation(conversationId);
 
@@ -71,13 +71,13 @@ int unreadCount = conversation == null
 
 调用 `asyncClearAllConversationUnreadMessageCount` 将本地全部会话（包括聊天室会话）的未读消息数清零。清零状态会同步到当前账号的其他设备，但不会向消息发送方发送已读回执。
 
-其他登录设备会通过 `EMMultiDeviceListener#onConversationEvent(int event, String conversationId, EMConversation.EMConversationType type)` 收到 `EMMultiDeviceListener#ALL_CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。清空全部会话时，`conversationId` 和 `type` 不表示某个具体会话。
+其他登录设备会通过 `MultiDeviceListener#onConversationEvent(int event, String conversationId, Conversation.ConversationType type)` 收到 `MultiDeviceListener#ALL_CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。清空全部会话时，`conversationId` 和 `type` 不表示某个具体会话。
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
-        .asyncClearAllConversationUnreadMessageCount(new EMCallBack() {
+        .asyncClearAllConversationUnreadMessageCount(new CallBack() {
             @Override
             public void onSuccess() {
                 // 全部会话的未读消息数已清零。
@@ -91,26 +91,26 @@ EMClient.getInstance()
 ```
 
 :::tip
-会话未读数清零不会向消息发送方发送已读回执。若需要向对方发送消息已读回执，请单独调用 `EMChatManager#asyncSendMessageReadReceipts`。该接口仅支持单聊和群聊，不支持聊天室。详见 [消息回执文档](message_receipt.html)。
+会话未读数清零不会向消息发送方发送已读回执。若需要向对方发送消息已读回执，请单独调用 `ChatManager#asyncSendMessageReadReceipts`。该接口仅支持单聊和群聊，不支持聊天室。详见 [消息回执文档](message_receipt.html)。
 :::
 
 ## 指定会话的未读消息数清零
 
 调用 `asyncClearConversationUnreadMessageCount` 将指定会话的本地未读消息数清零。清零状态会同步到当前账号的其他设备，但不会向消息发送方发送已读回执。
 
-其他登录设备会通过 `EMMultiDeviceListener#onConversationEvent(int event, String conversationId, EMConversation.EMConversationType type)` 收到 `EMMultiDeviceListener.CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。其中，`conversationId` 为会话 ID，`type` 为会话类型。
+其他登录设备会通过 `MultiDeviceListener#onConversationEvent(int event, String conversationId, Conversation.ConversationType type)` 收到 `MultiDeviceListener.CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。其中，`conversationId` 为会话 ID，`type` 为会话类型。
 
 :::tip
-会话未读数清零不会向消息发送方发送已读回执。若需要向对方发送消息已读回执，请单独调用 `EMChatManager#asyncSendMessageReadReceipts`。详见 [消息回执文档](message_receipt.html)。
+会话未读数清零不会向消息发送方发送已读回执。若需要向对方发送消息已读回执，请单独调用 `ChatManager#asyncSendMessageReadReceipts`。详见 [消息回执文档](message_receipt.html)。
 :::
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncClearConversationUnreadMessageCount(
                 conversationId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 指定会话的未读消息数已清零。
@@ -131,16 +131,16 @@ EMClient.getInstance()
 
 假设当前用户同时登录设备 A 和设备 B：
 
-- 用户在设备 A 上清空指定会话的未读数后，设备 B 会收到 `EMMultiDeviceListener#CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。
-- 用户在设备 A 上清空所有会话的未读数后，设备 B 会收到 `EMMultiDeviceListener#ALL_CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。
+- 用户在设备 A 上清空指定会话的未读数后，设备 B 会收到 `MultiDeviceListener#CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。
+- 用户在设备 A 上清空所有会话的未读数后，设备 B 会收到 `MultiDeviceListener#ALL_CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED` 事件。
 
-你需要实现 `EMMultiDeviceListener`，并调用 `addMultiDeviceListener` 注册监听器。收到 `onConversationEvent` 回调后，重新读取 SDK 中的会话数据并刷新界面。
+你需要实现 `MultiDeviceListener`，并调用 `addMultiDeviceListener` 注册监听器。收到 `onConversationEvent` 回调后，重新读取 SDK 中的会话数据并刷新界面。
 
 ```java
 public final class ConversationListActivity extends AppCompatActivity {
 
-    private final EMMultiDeviceListener multiDeviceListener =
-            new EMMultiDeviceListener() {
+    private final MultiDeviceListener multiDeviceListener =
+            new MultiDeviceListener() {
                 @Override
                 public void onContactEvent(int event, String target, String ext) {
                     // 本示例不处理好友多设备事件。
@@ -156,15 +156,15 @@ public final class ConversationListActivity extends AppCompatActivity {
                 public void onConversationEvent(
                         int event,
                         String conversationId,
-                        EMConversation.EMConversationType type) {
-                    EMChatManager chatManager =
-                            EMClient.getInstance().chatManager();
+                        Conversation.ConversationType type) {
+                    ChatManager chatManager =
+                            ChatClient.getInstance().chatManager();
 
-                    if (event == EMMultiDeviceListener
+                    if (event == MultiDeviceListener
                             .CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED) {
                         // 指定会话的未读数已在其他设备上清空。
                         // 重新读取 SDK 中最新的本地会话数据。
-                        EMConversation conversation = chatManager.getConversation(
+                        Conversation conversation = chatManager.getConversation(
                                 conversationId,
                                 type,
                                 false
@@ -179,7 +179,7 @@ public final class ConversationListActivity extends AppCompatActivity {
                                     conversationId, unreadCount);
                         });
 
-                    } else if (event == EMMultiDeviceListener
+                    } else if (event == MultiDeviceListener
                             .ALL_CONVERSATION_UNREAD_MESSAGECOUNT_CLEARED) {
                         // 所有会话的未读数已在其他设备上清空。
                         int unreadCount = chatManager.getUnreadMessageCount();
@@ -196,12 +196,12 @@ public final class ConversationListActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        EMClient.getInstance().addMultiDeviceListener(multiDeviceListener);
+        ChatClient.getInstance().addMultiDeviceListener(multiDeviceListener);
     }
 
     @Override
     protected void onStop() {
-        EMClient.getInstance().removeMultiDeviceListener(multiDeviceListener);
+        ChatClient.getInstance().removeMultiDeviceListener(multiDeviceListener);
         super.onStop();
     }
 
@@ -212,8 +212,8 @@ public final class ConversationListActivity extends AppCompatActivity {
 
     private void refreshConversationList() {
         // 重新读取会话列表并刷新 UI。
-        Map<String, EMConversation> conversations =
-                EMClient.getInstance().chatManager().getAllConversations();
+        Map<String, Conversation> conversations =
+                ChatClient.getInstance().chatManager().getAllConversations();
     }
 
     private void updateAppBadge(int unreadCount) {
@@ -222,15 +222,15 @@ public final class ConversationListActivity extends AppCompatActivity {
 }
 ```
 
-:::tip 
+:::tip
 多设备回调仅表示数据已发生变化。建议在回调中重新读取 SDK 本地会话数据，而不是只修改界面缓存的数字。 `onConversationEvent` 的回调不保证运行在主线程，更新 Android UI 时需切换到主线程，例如使用 `runOnUiThread`。此外，清空未读数的 API 不会自动刷新应用界面或应用角标；应在 `asyncClearConversationUnreadMessageCount`、`asyncClearAllConversationUnreadMessageCount` 的成功回调，以及多设备回调中，根据最新未读数自行刷新。
 :::
 
 ## 单条消息的已读状态和已读回执
 
-你可以通过 `EMMessage#isRead` 查询，但不能通过该接口修改。
+你可以通过 `ChatMessage#isRead` 查询，但不能通过该接口修改。
 
-如果需要通知消息发送方消息已读，可调用 `asyncSendMessageReadReceipts` 发送一条或多条消息的已读回执。消息发送方可通过 `EMMessageListener#onMessageReadReceipts(List<EMMessageReadReceipt>)` 统一接收单聊和群聊消息的已读回执列表；列表中的每个元素均为 `EMMessageReadReceipt`。
+如果需要通知消息发送方消息已读，可调用 `asyncSendMessageReadReceipts` 发送一条或多条消息的已读回执。消息发送方可通过 `MessageListener#onMessageReadReceipts(List<ChatMessageReadReceipt>)` 统一接收单聊和群聊消息的已读回执列表；列表中的每个元素均为 `ChatMessageReadReceipt`。
 
 关于消息的已读回执和已读状态，详见 [消息回执文档](message_receipt.html)。
 
@@ -242,10 +242,10 @@ public final class ConversationListActivity extends AppCompatActivity {
 
 | API 名称 | 所属模块/类 | 是否支持聊天室 | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`getUnreadMessageCount`](#获取所有会话的未读消息数) | `EMChatManager` | 否 | 获取本地单聊和群聊会话的未读消息总数。 |
-| [`cleanConversationsMemoryCache`](#获取所有会话的未读消息数) | `EMChatManager` | 是 | 清理内存中的全部会话缓存。 |
-| [`getConversation`](#获取指定会话的未读消息数) | `EMChatManager` | 是 | 获取指定会话对象，包括聊天室会话。 |
-| [`getUnreadMsgCount`](#获取指定会话的未读消息数) | `EMConversation` | 是 | 获取指定会话的本地未读消息数。 |
-| [`asyncClearAllConversationUnreadMessageCount`](#将所有会话的未读消息数清零) | `EMChatManager` | 是 | 清空全部本地会话的未读消息数，并同步当前账号的其他设备。 |
-| [`asyncClearConversationUnreadMessageCount`](#指定会话的未读消息数清零) | `EMChatManager` | 是 | 清空指定会话的本地未读消息数，并同步当前账号的其他设备。 |
-| [`asyncSendMessageReadReceipts`](#单条消息的已读状态和已读回执) | `EMChatManager` | 否 | 为单聊或群聊消息发送已读回执。 |
+| [`getUnreadMessageCount`](#获取所有会话的未读消息数) | `ChatManager` | 否 | 获取本地单聊和群聊会话的未读消息总数。 |
+| [`cleanConversationsMemoryCache`](#获取所有会话的未读消息数) | `ChatManager` | 是 | 清理内存中的全部会话缓存。 |
+| [`getConversation`](#获取指定会话的未读消息数) | `ChatManager` | 是 | 获取指定会话对象，包括聊天室会话。 |
+| [`getUnreadMsgCount`](#获取指定会话的未读消息数) | `Conversation` | 是 | 获取指定会话的本地未读消息数。 |
+| [`asyncClearAllConversationUnreadMessageCount`](#将所有会话的未读消息数清零) | `ChatManager` | 是 | 清空全部本地会话的未读消息数，并同步当前账号的其他设备。 |
+| [`asyncClearConversationUnreadMessageCount`](#指定会话的未读消息数清零) | `ChatManager` | 是 | 清空指定会话的本地未读消息数，并同步当前账号的其他设备。 |
+| [`asyncSendMessageReadReceipts`](#单条消息的已读状态和已读回执) | `ChatManager` | 否 | 为单聊或群聊消息发送已读回执。 |

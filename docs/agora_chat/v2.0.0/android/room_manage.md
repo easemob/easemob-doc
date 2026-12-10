@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-聊天室是支持大量用户实时互动的即时通讯场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请联系环信商务经理。
+聊天室是支持大量用户实时互动的 Chat 场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请 Contact sales。
 
 聊天室成员角色如下表所示：
 
@@ -23,8 +23,8 @@
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
-- 了解环信即时通讯 IM 不同版本的聊天室相关数量限制，详见 [环信即时通讯 IM 价格](https://www.easemob.com/pricing/im)。
+- 了解 Agora Chat 的 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 不同版本的聊天室相关数量限制，详见 [Agora Chat 价格](https://www.easemob.com/pricing/Agora Chat)。
 - 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](/document/server-side/chatroom_superadmin_add.html)。
 
 ## 创建聊天室
@@ -40,7 +40,7 @@
 获取聊天室 ID 后，你可以根据业务需求选择以下方式加入聊天室：
 
 - **普通加入**：仅需加入指定聊天室时，调用基础 `joinChatRoom` 方法。
-- **携带扩展信息加入**：需要在加入聊天室时传递自定义业务信息，或控制是否退出已加入的其他聊天室时，调用 `EMChatRoomManager#joinChatRoom` 重载方法。
+- **携带扩展信息加入**：需要在加入聊天室时传递自定义业务信息，或控制是否退出已加入的其他聊天室时，调用 `ChatRoomManager#joinChatRoom` 重载方法。
 
 用户申请加入聊天室的步骤如下：
 
@@ -53,10 +53,10 @@
 // 获取应用的聊天室列表。
 // pageNum：当前页码，从 1 开始。
 // pageSize：每页期望返回的记录数。取值范围为 [1,1000]。
-EMClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
-        pageNumber, pageSize, new EMValueCallBack<EMPageResult<EMChatRoom>>() {
+ChatClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
+        pageNumber, pageSize, new ValueCallBack<PageResult<ChatRoom>>() {
             @Override
-            public void onSuccess(EMPageResult<EMChatRoom> value) {
+            public void onSuccess(PageResult<ChatRoom> value) {
                 // 获取聊天室列表成功。
             }
 
@@ -67,9 +67,9 @@ EMClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
         });
 
 // 加入聊天室
-EMClient.getInstance().chatroomManager().joinChatRoom(chatRoomId, new EMValueCallBack<EMChatRoom>() {
+ChatClient.getInstance().chatroomManager().joinChatRoom(chatRoomId, new ValueCallBack<ChatRoom>() {
     @Override
-    public void onSuccess(EMChatRoom value) {
+    public void onSuccess(ChatRoom value) {
 
     }
 
@@ -82,23 +82,23 @@ EMClient.getInstance().chatroomManager().joinChatRoom(chatRoomId, new EMValueCal
 
 #### 携带扩展信息加入聊天室
 
-如果需要在加入聊天室时传递自定义业务信息，请调用 `EMChatRoomManager#joinChatRoom` 重载方法。该方法还支持控制用户加入当前聊天室时，是否退出已加入的其他聊天室。
+如果需要在加入聊天室时传递自定义业务信息，请调用 `ChatRoomManager#joinChatRoom` 重载方法。该方法还支持控制用户加入当前聊天室时，是否退出已加入的其他聊天室。
 
 该重载方法包含以下两个重要参数：
 
 - `ext`：加入聊天室时携带的自定义扩展信息。
 - `leaveOtherRooms`：指定加入当前聊天室时是否退出已加入的其他聊天室。
 
-用户成功加入聊天室后，聊天室内的其他成员会收到 `EMChatRoomChangeListener#onMemberJoined` 回调。如果加入聊天室时传入了扩展信息，其他成员可以通过该回调的 `ext` 参数获取。
+用户成功加入聊天室后，聊天室内的其他成员会收到 `ChatRoomChangeListener#onMemberJoined` 回调。如果加入聊天室时传入了扩展信息，其他成员可以通过该回调的 `ext` 参数获取。
 
 以下示例演示如何携带扩展信息加入聊天室，并获取其他成员加入聊天室时携带的扩展信息：
 
 ```java
 String ext= "your ext info";
 boolean leaveOtherRooms=true;
-EMClient.getInstance().chatroomManager().joinChatRoom(chatRoomID,leaveOtherRooms,ext, new EMValueCallBack<EMChatRoom>() {
+ChatClient.getInstance().chatroomManager().joinChatRoom(chatRoomID,leaveOtherRooms,ext, new ValueCallBack<ChatRoom>() {
     @Override
-    public void onSuccess(EMChatRoom value) {
+    public void onSuccess(ChatRoom value) {
         EMLog.i(TAG, "joinChatRoom onSuccess value:" + value);
     }
 
@@ -108,7 +108,7 @@ EMClient.getInstance().chatroomManager().joinChatRoom(chatRoomID,leaveOtherRooms
     }
 });
 
-EMChatRoomChangeListener chatRoomChangeListener = new EMChatRoomChangeListener() {
+ChatRoomChangeListener chatRoomChangeListener = new ChatRoomChangeListener() {
     ……
 
     @Override
@@ -116,7 +116,7 @@ EMChatRoomChangeListener chatRoomChangeListener = new EMChatRoomChangeListener()
         EMLog.e(TAG, "onMemberJoined roomId:" + roomId + " participant:" + participant + " ext:" + ext);
     }
 }
-EMClient.getInstance().chatroomManager().addChatRoomChangeListener(chatRoomChangeListener);
+ChatClient.getInstance().chatroomManager().addChatRoomChangeListener(chatRoomChangeListener);
 
 ```
 
@@ -124,12 +124,12 @@ EMClient.getInstance().chatroomManager().addChatRoomChangeListener(chatRoomChang
 
 用户退出聊天室时分为两三种情况：主动退出、被聊天室所有者或管理员移出、以及离线后自动退出。
 
-用户退出聊天室时，SDK 默认删除该聊天室所有本地消息，若要保留这些消息，可在 SDK 初始化时将 `EMOptions#setDeleteMessagesAsExitChatRoom` 设置为 `false`。
+用户退出聊天室时，SDK 默认删除该聊天室所有本地消息，若要保留这些消息，可在 SDK 初始化时将 `ChatOptions#setDeleteMessagesAsExitChatRoom` 设置为 `false`。
 
 示例代码如下：
 
 ```java
-EMOptions options = new EMOptions();
+ChatOptions options = new ChatOptions();
 options.setDeleteMessagesAsExitChatRoom(false);
 ```
 
@@ -141,16 +141,16 @@ options.setDeleteMessagesAsExitChatRoom(false);
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().leaveChatRoom(chatRoomId);
+ChatClient.getInstance().chatroomManager().leaveChatRoom(chatRoomId);
 ```
 
-与群主无法退出群组不同，聊天室所有者可以离开聊天室，重新进入聊天室仍是该聊天室的所有者。若 `EMOptions#allowChatroomOwnerLeave` 参数在初始化时设置为 `true` 时，聊天室所有者可以离开聊天室；若该参数设置为 `false`，聊天室所有者调用 `leaveChatRoom` 方法离开聊天室时会提示错误 706 `CHATROOM_OWNER_NOT_ALLOW_LEAVE`。
+与群主无法退出群组不同，聊天室所有者可以离开聊天室，重新进入聊天室仍是该聊天室的所有者。若 `ChatOptions#allowChatroomOwnerLeave` 参数在初始化时设置为 `true` 时，聊天室所有者可以离开聊天室；若该参数设置为 `false`，聊天室所有者调用 `leaveChatRoom` 方法离开聊天室时会提示错误 706 `CHATROOM_OWNER_NOT_ALLOW_LEAVE`。
 
 ### 被移出
 
-仅聊天室所有者和管理员可调用 `EMChatRoomManager#asyncRemoveChatRoomMembers` 方法将单个或多个成员移出聊天室。
+仅聊天室所有者和管理员可调用 `ChatRoomManager#asyncRemoveChatRoomMembers` 方法将单个或多个成员移出聊天室。
 
-被移出后，该成员收到 `onRemovedFromChatRoom` 回调，其他成员收到 `EMChatRoomChangeListener#onMemberExited` 回调。
+被移出后，该成员收到 `onRemovedFromChatRoom` 回调，其他成员收到 `ChatRoomChangeListener#onMemberExited` 回调。
 
 被移出的成员可以重新进入聊天室。
 
@@ -158,10 +158,10 @@ EMClient.getInstance().chatroomManager().leaveChatRoom(chatRoomId);
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncRemoveChatRoomMembers(
-        chatRoomId, members, new EMValueCallBack<EMChatRoom>() {
+ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomMembers(
+        chatRoomId, members, new ValueCallBack<ChatRoom>() {
             @Override
-            public void onSuccess(EMChatRoom value) {
+            public void onSuccess(ChatRoom value) {
                 // 成员移出成功。
             }
 
@@ -174,7 +174,7 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomMembers(
 
 ### 离线后自动退出
 
-由于网络等原因，聊天室中的成员离线超过 2 分钟会自动退出聊天室。若需调整该时间，需联系环信商务。
+由于网络等原因，聊天室中的成员离线超过 2 分钟会自动退出聊天室。若需调整该时间，需 Contact sales。
 
 以下两类成员即使离线也不会退出聊天室：
 
@@ -187,15 +187,15 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomMembers(
 
 你可以调用 `asyncFetchPublicChatRoomsFromServer` 方法分页获取聊天室列表。
 
-该接口获取当前应用下的聊天室列表，不仅限于当前用户已加入的聊天室。若要获取本地已加入的聊天室详情，可使用 `EMChatRoomManager#getChatRoom`；若要获取当前用户加入的聊天室列表，需要结合业务侧本地维护。
+该接口获取当前应用下的聊天室列表，不仅限于当前用户已加入的聊天室。若要获取本地已加入的聊天室详情，可使用 `ChatRoomManager#getChatRoom`；若要获取当前用户加入的聊天室列表，需要结合业务侧本地维护。
 
 ```java
 // 异步方法。
 // pageSize：每页期望返回的聊天室数量，取值范围为 [1, 1000]。
-EMClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
-        pageNum, pageSize, new EMValueCallBack<EMPageResult<EMChatRoom>>() {
+ChatClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
+        pageNum, pageSize, new ValueCallBack<PageResult<ChatRoom>>() {
             @Override
-            public void onSuccess(EMPageResult<EMChatRoom> result) {
+            public void onSuccess(PageResult<ChatRoom> result) {
                 // 通过 result.getData() 获取当前页聊天室列表。
             }
 
@@ -206,14 +206,14 @@ EMClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
         });
 ```
 
-返回结果 `EMPageResult<EMChatRoom>` 的主要字段如下：
+返回结果 `PageResult<ChatRoom>` 的主要字段如下：
 
 | 字段             | 类型               | 描述                                                         |
 | ---------------- | ------------------ | ------------------------------------------------------------ |
-| `getData()`      | `List<EMChatRoom>` | 当前页的聊天室列表。                                         |
+| `getData()`      | `List<ChatRoom>` | 当前页的聊天室列表。                                         |
 | `getPageCount()` | `int`              | 下一页可获取的聊天室数量。若该值小于请求时传入的 `pageSize`，表示服务端没有更多聊天室数据。 |
 
-`getData()` 返回的每个 `EMChatRoom` 对象可读取以下主要字段：
+`getData()` 返回的每个 `ChatRoom` 对象可读取以下主要字段：
 
 | 字段                   | 类型     | 描述                           |
 | ---------------------- | -------- | ------------------------------ |
@@ -226,22 +226,22 @@ EMClient.getInstance().chatroomManager().asyncFetchPublicChatRoomsFromServer(
 
 ## 监听聊天室事件
 
-`EMChatRoomChangeListener` 类中提供了聊天室事件的监听接口。你可以通过注册聊天室监听器，获取聊天室事件，并作出相应处理。如不再使用该监听器，需要移除，防止出现内存泄露。
+`ChatRoomChangeListener` 类中提供了聊天室事件的监听接口。你可以通过注册聊天室监听器，获取聊天室事件，并作出相应处理。如不再使用该监听器，需要移除，防止出现内存泄露。
 
 示例代码如下：
 
 
 ```java
 // 注册聊天室回调
-EMClient.getInstance().chatroomManager().addChatRoomChangeListener(chatRoomChangeListener);
+ChatClient.getInstance().chatroomManager().addChatRoomChangeListener(chatRoomChangeListener);
 // 移除聊天室回调
-EMClient.getInstance().chatroomManager().removeChatRoomChangeListener(chatRoomChangeListener);
+ChatClient.getInstance().chatroomManager().removeChatRoomChangeListener(chatRoomChangeListener);
 ```
 
 具体事件如下：
 
 ```java
-public interface EMChatRoomChangeListener {
+public interface ChatRoomChangeListener {
     // 聊天室被解散。聊天室的所有成员会收到该事件。
     void onChatRoomDestroyed(final String roomId, final String roomName);
 
@@ -285,7 +285,7 @@ public interface EMChatRoomChangeListener {
     void onOwnerChanged(final String chatRoomId, final String newOwner, final String oldOwner);
 
     // 聊天室详情有变更。聊天室的所有成员会收到该事件。
-    default void onSpecificationChanged(EMChatRoom chatRoom) {}
+    default void onSpecificationChanged(ChatRoom chatRoom) {}
     // 聊天室公告变更。聊天室的所有成员会收到该事件。
     void onAnnouncementChanged(String chatRoomId, String announcement);
 
@@ -304,21 +304,21 @@ public interface EMChatRoomChangeListener {
 
 1. 聊天室内有成员加入时，其他成员会收到 `onMemberJoined` 事件。有成员主动或被动退出时，其他成员会收到 `onMemberExited` 和 `onRemovedFromChatRoom` 事件。
 
-2. 收到通知事件后，调用 `EMChatRoomManager#getChatRoom` 方法获取本地聊天室详情，再通过`EMChatRoom#getMemberCount`获取聊天室当前人数。
+2. 收到通知事件后，调用 `ChatRoomManager#getChatRoom` 方法获取本地聊天室详情，再通过`ChatRoom#getMemberCount`获取聊天室当前人数。
 
 ```java
-EMClient.getInstance().chatroomManager().addChatRoomChangeListener(new EMChatRoomChangeListener() {
+ChatClient.getInstance().chatroomManager().addChatRoomChangeListener(new ChatRoomChangeListener() {
 
             @Override
             public void onMemberJoined(String roomId, String participant, String ext) {
                 //获取聊天室在线人数
-                int memberCount = EMClient.getInstance().chatroomManager().getChatRoom(roomId).getMemberCount();
+                int memberCount = ChatClient.getInstance().chatroomManager().getChatRoom(roomId).getMemberCount();
 
             }
 
             @Override
             public void onMemberExited(String roomId, String roomName, String participant) {
-                //int memberCount = EMClient.getInstance().chatroomManager().getChatRoom(roomId).getMemberCount();
+                //int memberCount = ChatClient.getInstance().chatroomManager().getChatRoom(roomId).getMemberCount();
             }
 
             ……
@@ -330,9 +330,9 @@ EMClient.getInstance().chatroomManager().addChatRoomChangeListener(new EMChatRoo
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncFetchPublicChatRoomsFromServer`](#获取聊天室列表) | `EMChatRoomManager` | 获取应用下的聊天室列表。 |
-| [`joinChatRoom`](#加入聊天室) | `EMChatRoomManager` | 加入聊天室。 |
-| [`leaveChatRoom`](#主动退出) | `EMChatRoomManager` | 主动退出聊天室。 |
-| [`asyncRemoveChatRoomMembers`](#被移出) | `EMChatRoomManager` | 将成员移出聊天室。 |
-| [`getChatRoom`](#实时更新聊天室成员人数) | `EMChatRoomManager` | 获取本地聊天室详情。 |
+| [`asyncFetchPublicChatRoomsFromServer`](#获取聊天室列表) | `ChatRoomManager` | 获取应用下的聊天室列表。 |
+| [`joinChatRoom`](#加入聊天室) | `ChatRoomManager` | 加入聊天室。 |
+| [`leaveChatRoom`](#主动退出) | `ChatRoomManager` | 主动退出聊天室。 |
+| [`asyncRemoveChatRoomMembers`](#被移出) | `ChatRoomManager` | 将成员移出聊天室。 |
+| [`getChatRoom`](#实时更新聊天室成员人数) | `ChatRoomManager` | 获取本地聊天室详情。 |
 

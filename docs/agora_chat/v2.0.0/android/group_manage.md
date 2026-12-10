@@ -2,13 +2,13 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM Android SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
+群组是支持多人实时沟通的 Chat场景。本文介绍如何使用 Android SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
 
 ### 群组分类
 
 群组按照是否对用户公开，可以分为公开群和私有群。
 
-Android SDK 使用 `EMGroupConfigs` 的多个字段定义群组类型：
+Android SDK 使用 `GroupConfigs` 的多个字段定义群组类型：
 
 | 群组类型                   | Android 配置                                      | 说明                                       |
 | :--- | :--- | :--- |
@@ -42,9 +42,9 @@ Android SDK 使用 `EMGroupConfigs` 的多个字段定义群组类型：
 
 ## 创建群组
 
-调用 `EMGroupManager#asyncCreateGroup` 创建群组。创建成功后，当前用户成为群主，回调返回新建的 `EMGroup` 对象。
+调用 `GroupManager#asyncCreateGroup` 创建群组。创建成功后，当前用户成为群主，回调返回新建的 `Group` 对象。
 
-SDK 使用 `EMGroupConfigs` 配置群组类型和入群规则：
+SDK 使用 `GroupConfigs` 配置群组类型和入群规则：
 
 | 参数或字段 | 类型 | 是否必填 | 描述 |
 | :--- | :--- | :--- | :--- |
@@ -53,7 +53,7 @@ SDK 使用 `EMGroupConfigs` 配置群组类型和入群规则：
 | `desc` | String | 否 | 群组描述；不设置时传 `null`。长度不能超过 2048 个字符。|
 | `allMembers` | String[] | 是 | 初始群成员的用户 ID 数组，不包含群主；没有初始成员时传空数组，不能传 `null`。 |
 | `reason` | String | 否 | 邀请初始成员入群的说明；不设置时传 `null`。 |
-| `configs` | EMGroupConfigs | 是 | 群组配置对象，不能为 `null`。 |
+| `configs` | GroupConfigs | 是 | 群组配置对象，不能为 `null`。 |
 | `configs.maxUsers` | Int | 否 | 群组最大成员数，默认值为 `200`。 |
 | `configs.isPublic` | Boolean | 是 | 是否为公开群；`true` 表示公开群，`false` 表示私有群。 |
 | `configs.joinApprovalRequired` | Boolean | 是 | 申请加入公开群时是否需要群主或管理员审批。仅对公开群有意义。 |
@@ -62,7 +62,7 @@ SDK 使用 `EMGroupConfigs` 配置群组类型和入群规则：
 | `configs.extField` | String | 否 | 群组扩展信息，可使用 JSON 字符串。 |
 
 ```java
-EMGroupConfigs configs = new EMGroupConfigs();
+GroupConfigs configs = new GroupConfigs();
 configs.maxUsers = 200;
 configs.isPublic = false;
 configs.joinApprovalRequired = false;
@@ -72,7 +72,7 @@ configs.extField = "{\"source\":\"android\"}";
 
 String[] initialMembers = new String[0];
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncCreateGroup(
                 "group name",
@@ -81,9 +81,9 @@ EMClient.getInstance()
                 initialMembers,
                 null,
                 configs,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                         String groupId = group.getGroupId();
                     }
 
@@ -96,7 +96,7 @@ EMClient.getInstance()
 
 ## 解散群组
 
-仅群主可以调用 `asyncDestroyGroup` 解散群组。群组解散后，其他成员会收到 `EMGroupChangeListener#onGroupDestroyed` 回调并被移出群组。
+仅群主可以调用 `asyncDestroyGroup` 解散群组。群组解散后，其他成员会收到 `GroupChangeListener#onGroupDestroyed` 回调并被移出群组。
 
 :::warning
 解散群组是不可恢复的操作。解散成功后，群组将不再存在，所有群成员均会被移出群组。
@@ -104,9 +104,9 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .asyncDestroyGroup(groupId, new EMCallBack() {
+        .asyncDestroyGroup(groupId, new CallBack() {
             @Override
             public void onSuccess() {
                 // 群组已解散。
@@ -120,7 +120,7 @@ EMClient.getInstance()
 
 #### 本地消息处理
 
-成员因群组解散而退出群组时，本地群组消息的处理取决于各客户端的 `EMOptions#setDeleteMessagesAsExitGroup(boolean delete)` 配置：
+成员因群组解散而退出群组时，本地群组消息的处理取决于各客户端的 `ChatOptions#setDeleteMessagesAsExitGroup(boolean delete)` 配置：
 
 - （默认）`true`：删除本地群组消息。
 - `false`：保留本地群组消息。
@@ -133,14 +133,14 @@ EMClient.getInstance()
 
 ### 邀请用户入群
 
-Android SDK 中，群主和管理员可调用 `asyncAddUsersToGroup` 将用户添加至群组。对于私有群，普通成员是否可以邀请其他用户由 `EMGroupConfigs#allowInvites` 控制：
+Android SDK 中，群主和管理员可调用 `asyncAddUsersToGroup` 将用户添加至群组。对于私有群，普通成员是否可以邀请其他用户由 `GroupConfigs#allowInvites` 控制：
 
 - `allowInvites = false`：普通成员不能邀请其他用户；仅群主和管理员可以添加成员。
 - `allowInvites = true`：普通成员可调用 `asyncInviteUser` 邀请其他用户加入群组。
 
 邀请流程如下：
 
-![](/images/android/goup_member_invite.png)
+![](../image/android/goup_member_invite.png)
 
 群主和群管理员可以调用 `asyncAddUsersToGroup` 添加一个或多个用户；允许邀请的私有群普通成员可以调用 `asyncInviteUser` 发出邀请。
 
@@ -148,12 +148,12 @@ Android SDK 中，群主和管理员可调用 `asyncAddUsersToGroup` 将用户�
 String[] userIds = {"user1", "user2"};
 
 // 群主或群管理员添加用户。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncAddUsersToGroup(
                 groupId,
                 userIds,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 操作成功。
@@ -168,13 +168,13 @@ EMClient.getInstance()
                 });
 
 // 允许邀请的私有群普通成员发出邀请。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncInviteUser(
                 groupId,
                 userIds,
                 "Join our group",
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 邀请已发送。
@@ -189,30 +189,30 @@ EMClient.getInstance()
                 });
 ```
 
-邀请处理流程由创建群组时的 `EMGroupConfigs#inviteNeedConfirm` 和受邀用户客户端的 `EMOptions#setAutoAcceptGroupInvitation` 共同决定：
+邀请处理流程由创建群组时的 `GroupConfigs#inviteNeedConfirm` 和受邀用户客户端的 `ChatOptions#setAutoAcceptGroupInvitation` 共同决定：
 
-- `inviteNeedConfirm = false`：受邀用户无需确认，直接加入群组，并收到 `EMGroupChangeListener#onAutoAcceptInvitationFromGroup` 回调。此时，受邀用户是否开启自动接受群组邀请不影响结果。
+- `inviteNeedConfirm = false`：受邀用户无需确认，直接加入群组，并收到 `GroupChangeListener#onAutoAcceptInvitationFromGroup` 回调。此时，受邀用户是否开启自动接受群组邀请不影响结果。
 - `inviteNeedConfirm = true` 且受邀用户开启自动接受群组邀请：SDK 自动接受邀请，受邀用户收到 `onAutoAcceptInvitationFromGroup` 回调。
 - `inviteNeedConfirm = true` 且受邀用户关闭自动接受群组邀请：受邀用户收到 `onInvitationReceived` 回调，可调用 `asyncAcceptInvitation` 或 `asyncDeclineInvitation` 接受或拒绝邀请。
 
 `setAutoAcceptGroupInvitation` 默认为 `true`。如需由用户手动处理群组邀请，应在 SDK 初始化前将其设置为 `false`：
 
 ```java
-EMOptions options = new EMOptions();
-options.setAppKey("your-org#your-app");
+ChatOptions options = new ChatOptions();
+options.setAppId("your-app-id");
 options.setAutoAcceptGroupInvitation(false);
 
-EMClient.getInstance().init(context, options);
+ChatClient.getInstance().init(context, options);
 ```
 
-自 SDK v5.1.0 起，受邀用户可以通过 `EMGroup#isInviteNeedConfirm()` 查询当前群组是否要求受邀用户确认。为确保配置为最新值，可先调用 `asyncGetGroupFromServer` 从服务器获取群组详情：
+受邀用户可以通过 `Group#isInviteNeedConfirm()` 查询当前群组是否要求受邀用户确认。为确保配置为最新值，可先调用 `asyncGetGroupFromServer` 从服务器获取群组详情：
 
 ```java
-EMClient.getInstance().groupManager().asyncGetGroupFromServer(
+ChatClient.getInstance().groupManager().asyncGetGroupFromServer(
         groupId,
-        new EMValueCallBack<EMGroup>() {
+        new ValueCallBack<Group>() {
             @Override
-            public void onSuccess(EMGroup group) {
+            public void onSuccess(Group group) {
                 boolean inviteNeedConfirm = group.isInviteNeedConfirm();
             }
 
@@ -228,12 +228,12 @@ EMClient.getInstance().groupManager().asyncGetGroupFromServer(
 
 ```java
 // 接受群组邀请。
-EMClient.getInstance().groupManager().asyncAcceptInvitation(
+ChatClient.getInstance().groupManager().asyncAcceptInvitation(
         groupId,
         inviter,
-        new EMValueCallBack<EMGroup>() {
+        new ValueCallBack<Group>() {
             @Override
-            public void onSuccess(EMGroup group) {
+            public void onSuccess(Group group) {
                 // 已接受邀请并加入群组。
             }
 
@@ -245,11 +245,11 @@ EMClient.getInstance().groupManager().asyncAcceptInvitation(
 );
 
 // 拒绝群组邀请。
-EMClient.getInstance().groupManager().asyncDeclineInvitation(
+ChatClient.getInstance().groupManager().asyncDeclineInvitation(
         groupId,
         inviter,
         "No, thanks",
-        new EMCallBack() {
+        new CallBack() {
             @Override
             public void onSuccess() {
                 // 已拒绝邀请。
@@ -269,18 +269,18 @@ EMClient.getInstance().groupManager().asyncDeclineInvitation(
 
 公开群支持用户主动申请加入，私有群不支持用户主动申请加入。
 
-![](/images/android/group_member_apply.png)
+![](../image/android/group_member_apply.png)
 
-具体调用方式由 `EMGroupConfigs#joinApprovalRequired` 决定：
+具体调用方式由 `GroupConfigs#joinApprovalRequired` 决定：
 
 - `false`：调用 `asyncJoinGroup`，直接加入公开群。
 - `true`：调用 `asyncApplyJoinToGroup` 提交入群申请，等待群主或群管理员审批。
 
 ```java
 // 加入无需审批的公开群。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .asyncJoinGroup(groupId, new EMCallBack() {
+        .asyncJoinGroup(groupId, new CallBack() {
             @Override
             public void onSuccess() {
                 // 已加入群组。
@@ -293,12 +293,12 @@ EMClient.getInstance()
         });
 
 // 申请加入需要审批的公开群。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncApplyJoinToGroup(
                 groupId,
                 "Please approve my request",
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 入群申请已提交。
@@ -313,18 +313,18 @@ EMClient.getInstance()
                 });
 ```
 
-需要审批时，群主和群管理员会收到 `EMGroupChangeListener#onRequestToJoinReceived` 回调，并选择同意或拒绝申请：
+需要审批时，群主和群管理员会收到 `GroupChangeListener#onRequestToJoinReceived` 回调，并选择同意或拒绝申请：
 - 申请被同意后，申请人会收到 `onRequestToJoinAccepted` 回调。
 - 申请被拒绝后，申请人会收到 `onRequestToJoinDeclined` 回调。
 
 ```java
 // 群主或群管理员同意入群申请。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncAcceptApplication(
                 applicant,
                 groupId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已同意入群申请。
@@ -339,13 +339,13 @@ EMClient.getInstance()
                 });
 
 // 群主或群管理员拒绝入群申请。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncDeclineApplication(
                 applicant,
                 groupId,
                 "Group is full",
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已拒绝入群申请。
@@ -376,9 +376,9 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .asyncLeaveGroup(groupId, new EMCallBack() {
+        .asyncLeaveGroup(groupId, new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -399,12 +399,12 @@ EMClient.getInstance()
 List<String> members = Arrays.asList("user1", "user2");
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncRemoveUsersFromGroup(
                 groupId,
                 members,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                     }
@@ -417,29 +417,29 @@ EMClient.getInstance()
 
 ## 获取当前用户加入的群组列表
 
-本地数据库打开后，可调用 `EMGroupManager#getAllGroups()` 读取当前用户本地已加入的群组列表，用于优先展示本地数据。该方法优先从内存缓存读取；如群组数据尚未加载到内存，首次调用会从本地数据库加载。
+本地数据库打开后，可调用 `GroupManager#getAllGroups()` 读取当前用户本地已加入的群组列表，用于优先展示本地数据。该方法优先从内存缓存读取；如群组数据尚未加载到内存，首次调用会从本地数据库加载。
 
-为在登录后获取最新的已加入群组数据，可在初始化 SDK 前调用 `EMOptions#setDataSyncType`，并将 `EMDataSyncType.JOINED_GROUPS` 包含在自动同步的数据类型中：
+为在登录后获取最新的已加入群组数据，可在初始化 SDK 前调用 `ChatOptions#setDataSyncType`，并将 `DataSyncType.JOINED_GROUPS` 包含在自动同步的数据类型中：
 
 ```java
-EMOptions options = new EMOptions();
-options.setAppKey("your-org#your-app");
+ChatOptions options = new ChatOptions();
+options.setAppId("your-app-id");
 options.setDataSyncType(EnumSet.of(
-        EMOptions.EMDataSyncType.JOINED_GROUPS));
+        ChatOptions.DataSyncType.JOINED_GROUPS));
 
-EMClient.getInstance().init(getApplicationContext(), options);
+ChatClient.getInstance().init(getApplicationContext(), options);
 ```
 
-用户登录成功后，SDK 会自动同步当前用户已加入的群组数据。通过 `EMConnectionListener#onDataSyncFinish` 监听同步结果；当 `type` 为 `EMDataSyncType.JOINED_GROUPS` 且 `errorCode` 为 `EMError.EM_NO_ERROR` 时，表示同步成功。此时可再次调用 `getAllGroups()` 获取同步后的本地群组列表，并刷新页面。
+用户登录成功后，SDK 会自动同步当前用户已加入的群组数据。通过 `ConnectionListener#onDataSyncFinish` 监听同步结果；当 `type` 为 `DataSyncType.JOINED_GROUPS` 且 `errorCode` 为 `Error.EM_NO_ERROR` 时，表示同步成功。此时可再次调用 `getAllGroups()` 获取同步后的本地群组列表，并刷新页面。
 
 ```java
 @Override
 public void onDataSyncFinish(
-        EMOptions.EMDataSyncType type,
+        ChatOptions.DataSyncType type,
         int errorCode) {
-    if (type == EMOptions.EMDataSyncType.JOINED_GROUPS
-            && errorCode == EMError.EM_NO_ERROR) {
-        List<EMGroup> groups = EMClient.getInstance()
+    if (type == ChatOptions.DataSyncType.JOINED_GROUPS
+            && errorCode == Error.EM_NO_ERROR) {
+        List<Group> groups = ChatClient.getInstance()
                 .groupManager()
                 .getAllGroups();
 
@@ -452,14 +452,14 @@ public void onDataSyncFinish(
 
 调用 `asyncGetJoinedGroupsCountFromServer` 从服务器获取当前用户已加入的群组数量。
 
-单个用户可加入的群组数量上限取决于订阅的即时通讯套餐包，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+单个用户可加入的群组数量上限取决于订阅的Agora Chat套餐包，详见 [Agora Chat 套餐包功能详情](/product/product_package_feature.html)。
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncGetJoinedGroupsCountFromServer(
-                new EMValueCallBack<Integer>() {
+                new ValueCallBack<Integer>() {
                     @Override
                     public void onSuccess(Integer count) {
                     }
@@ -476,15 +476,15 @@ EMClient.getInstance()
 
 ### 屏蔽群消息
 
-调用 `EMGroupManager#asyncBlockGroupMessage` 屏蔽指定群组的消息。群主和群管理员不能屏蔽群消息。
+调用 `GroupManager#asyncBlockGroupMessage` 屏蔽指定群组的消息。群主和群管理员不能屏蔽群消息。
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncBlockGroupMessage(
                 groupId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已屏蔽该群组的消息。
@@ -501,15 +501,15 @@ EMClient.getInstance()
 
 ### 解除屏蔽群消息
 
-调用 `EMGroupManager#asyncUnblockGroupMessage` 解除屏蔽。操作成功后，当前用户可以继续接收该群组的后续消息。
+调用 `GroupManager#asyncUnblockGroupMessage` 解除屏蔽。操作成功后，当前用户可以继续接收该群组的后续消息。
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncUnblockGroupMessage(
                 groupId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已解除屏蔽该群组的消息。
@@ -526,16 +526,16 @@ EMClient.getInstance()
 
 ### 检查当前用户是否已屏蔽群消息
 
-先调用 `asyncGetGroupFromServer` 获取最新群详情，再通过 `EMGroup#isMsgBlocked` 判断当前用户是否已屏蔽指定群组的消息。
+先调用 `asyncGetGroupFromServer` 获取最新群详情，再通过 `Group#isMsgBlocked` 判断当前用户是否已屏蔽指定群组的消息。
 
 ```java
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncGetGroupFromServer(
                 groupId,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                         boolean messageBlocked = group.isMsgBlocked();
                     }
 
@@ -547,12 +547,12 @@ EMClient.getInstance()
 
 ## 监听群组事件
 
-`EMGroupManager` 提供群组事件监听接口。应用可以通过 `addGroupChangeListener` 注册监听器，获取群组中的各类事件并更新相关 UI。不再使用监听器时，需要调用 `removeGroupChangeListener` 移除，避免内存泄漏。
+`GroupManager` 提供群组事件监听接口。应用可以通过 `addGroupChangeListener` 注册监听器，获取群组中的各类事件并更新相关 UI。不再使用监听器时，需要调用 `removeGroupChangeListener` 移除，避免内存泄漏。
 
 ```java
 // 创建群组事件监听器。
 // 以下说明中的当前用户，表示当前登录用户。
-EMGroupChangeListener groupListener = new EMGroupChangeListener() {
+GroupChangeListener groupListener = new GroupChangeListener() {
     // 当前用户收到入群邀请。受邀用户会收到该回调。
     // 例如，用户 B 邀请当前用户入群，则当前用户收到该回调。
     @Override
@@ -676,7 +676,7 @@ EMGroupChangeListener groupListener = new EMGroupChangeListener() {
     // 有成员上传了群共享文件。群组所有成员收到该回调。
     @Override
     public void onSharedFileAdded(String groupId,
-            EMMucSharedFile sharedFile) {
+            MucSharedFile sharedFile) {
     }
 
     // 群共享文件被删除。群组所有成员收到该回调。
@@ -686,12 +686,12 @@ EMGroupChangeListener groupListener = new EMGroupChangeListener() {
 
     // 群组详情变更。群组所有成员收到该回调。
     @Override
-    public void onSpecificationChanged(EMGroup group) {
+    public void onSpecificationChanged(Group group) {
     }
 
     // 群组禁用状态变化。群组所有成员收到该回调。
     @Override
-    public void onStateChanged(EMGroup group, boolean isDisabled) {
+    public void onStateChanged(Group group, boolean isDisabled) {
     }
 
     // 群成员自定义属性变更。群内其他成员收到该回调。
@@ -707,12 +707,12 @@ EMGroupChangeListener groupListener = new EMGroupChangeListener() {
     }
 };
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .addGroupChangeListener(groupListener);
 
 // 页面或组件销毁且不再需要监听时调用。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .removeGroupChangeListener(groupListener);
 ```
@@ -721,18 +721,18 @@ EMClient.getInstance()
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncCreateGroup`](#创建群组) | `EMGroupManager` | 异步创建群组。 |
-| [`asyncDestroyGroup`](#解散群组) | `EMGroupManager` | 解散群组。 |
-| [`asyncAddUsersToGroup`](#邀请用户入群) / [`asyncInviteUser`](#邀请用户入群) | `EMGroupManager` | 添加或邀请用户加入群组。 |
-| [`asyncAcceptInvitation`](#邀请用户入群) / [`asyncDeclineInvitation`](#邀请用户入群) | `EMGroupManager` | 接受或拒绝群组邀请。 |
-| [`asyncJoinGroup`](#用户申请入群) / [`asyncApplyJoinToGroup`](#用户申请入群) | `EMGroupManager` | 直接加入或申请加入公开群。 |
-| [`asyncAcceptApplication`](#用户申请入群) / [`asyncDeclineApplication`](#用户申请入群) | `EMGroupManager` | 同意或拒绝入群申请。 |
-| [`asyncLeaveGroup`](#主动退出) | `EMGroupManager` | 主动退出群组。 |
-| [`asyncRemoveUsersFromGroup`](#移出成员) | `EMGroupManager` | 将一个或多个成员移出群组。 |
-| [`setDataSyncType`](#获取当前用户加入的群组列表) | `EMOptions` | 配置登录后自动同步已加入群组数据。 |
-| [`getAllGroups`](#获取当前用户加入的群组列表) | `EMGroupManager` | 从本地获取当前用户已加入的群组列表。 |
-| [`asyncGetJoinedGroupsCountFromServer`](#查询当前用户已加入的群组数量) | `EMGroupManager` | 从服务器获取当前用户已加入的群组数量。 |
-| [`asyncGetGroupFromServer`](#检查当前用户是否已屏蔽群消息) | `EMGroupManager` | 从服务器获取群组详情。 |
-| [`isInviteNeedConfirm`](#邀请用户入群) | `EMGroup` | 获取群组配置中邀请用户入群是否需要对方确认。 |
-| [`isMsgBlocked`](#检查当前用户是否已屏蔽群消息) | `EMGroup` | 判断当前用户是否已屏蔽指定群组消息。 |
-| [`asyncBlockGroupMessage`](#屏蔽群消息) / [`asyncUnblockGroupMessage`](#解除屏蔽群消息) | `EMGroupManager` | 屏蔽或解除屏蔽群消息。 |
+| [`asyncCreateGroup`](#创建群组) | `GroupManager` | 异步创建群组。 |
+| [`asyncDestroyGroup`](#解散群组) | `GroupManager` | 解散群组。 |
+| [`asyncAddUsersToGroup`](#邀请用户入群) / [`asyncInviteUser`](#邀请用户入群) | `GroupManager` | 添加或邀请用户加入群组。 |
+| [`asyncAcceptInvitation`](#邀请用户入群) / [`asyncDeclineInvitation`](#邀请用户入群) | `GroupManager` | 接受或拒绝群组邀请。 |
+| [`asyncJoinGroup`](#用户申请入群) / [`asyncApplyJoinToGroup`](#用户申请入群) | `GroupManager` | 直接加入或申请加入公开群。 |
+| [`asyncAcceptApplication`](#用户申请入群) / [`asyncDeclineApplication`](#用户申请入群) | `GroupManager` | 同意或拒绝入群申请。 |
+| [`asyncLeaveGroup`](#主动退出) | `GroupManager` | 主动退出群组。 |
+| [`asyncRemoveUsersFromGroup`](#移出成员) | `GroupManager` | 将一个或多个成员移出群组。 |
+| [`setDataSyncType`](#获取当前用户加入的群组列表) | `ChatOptions` | 配置登录后自动同步已加入群组数据。 |
+| [`getAllGroups`](#获取当前用户加入的群组列表) | `GroupManager` | 从本地获取当前用户已加入的群组列表。 |
+| [`asyncGetJoinedGroupsCountFromServer`](#查询当前用户已加入的群组数量) | `GroupManager` | 从服务器获取当前用户已加入的群组数量。 |
+| [`asyncGetGroupFromServer`](#检查当前用户是否已屏蔽群消息) | `GroupManager` | 从服务器获取群组详情。 |
+| [`isInviteNeedConfirm`](#邀请用户入群) | `Group` | 获取群组配置中邀请用户入群是否需要对方确认。 |
+| [`isMsgBlocked`](#检查当前用户是否已屏蔽群消息) | `Group` | 判断当前用户是否已屏蔽指定群组消息。 |
+| [`asyncBlockGroupMessage`](#屏蔽群消息) / [`asyncUnblockGroupMessage`](#解除屏蔽群消息) | `GroupManager` | 屏蔽或解除屏蔽群消息。 |

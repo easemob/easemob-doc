@@ -2,70 +2,70 @@
 
 ## 功能说明
 
-环信即时通讯 IM Android SDK 通过 `EMMessageListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在消息监听回调中识别消息类型，读取对应消息体并根据业务需要展示或处理消息。自 SDK 5.2.1 起，还支持通过完整消息体列表接收和展示 [复合消息](#接收复合消息)。
+Android SDK 通过 `MessageListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在消息监听回调中识别消息类型，读取对应消息体并根据业务需要展示或处理消息。还支持通过完整消息体列表接收和展示 [复合消息](#接收复合消息)。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
 
 ## 监听消息事件
 
-应用通过 `EMChatManager#addMessageListener` 注册 `EMMessageListener`。收到普通消息时触发 `onMessageReceived`；收到透传消息时，还会触发 `onCmdMessageReceived`。
+应用通过 `ChatManager#addMessageListener` 注册 `MessageListener`。收到普通消息时触发 `onMessageReceived`；收到透传消息时，还会触发 `onCmdMessageReceived`。
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
-    public void onMessageReceived(List<EMMessage> messages) {
+    public void onMessageReceived(List<ChatMessage> messages) {
         // 处理文本、附件、位置、自定义及合并消息。
     }
 
     @Override
-    public void onCmdMessageReceived(List<EMMessage> messages) {
+    public void onCmdMessageReceived(List<ChatMessage> messages) {
         // 处理透传消息。
     }
 };
 
-EMClient.getInstance().chatManager().addMessageListener(messageListener);
+ChatClient.getInstance().chatManager().addMessageListener(messageListener);
 // 不再使用时移除监听器。
-EMClient.getInstance().chatManager().removeMessageListener(messageListener);
+ChatClient.getInstance().chatManager().removeMessageListener(messageListener);
 ```
 
 ## 消息通用信息
 
-收到消息后，可通过以下 `EMMessage` 方法读取消息的通用信息：
+收到消息后，可通过以下 `ChatMessage` 方法读取消息的通用信息：
 
 | 字段或属性 | 获取方式 | 说明 |
 | :--- | :--- | :--- |
-| 消息 ID | `EMMessage#getMsgId` | 消息的唯一 ID。 |
-| 发送方 | `EMMessage#getFrom` | 消息发送者的用户 ID。 |
-| 接收方 | `EMMessage#getTo` | 消息目标 ID。 |
-| 会话类型 | `EMMessage#getChatType` | 单聊、群聊或聊天室。 |
-| 消息类型 | `EMMessage#getType` / `getContentType` | 单消息体消息返回其具体类型；复合消息返回 `EMMessage.Type.MULTIBODY`。 |
-| 首个消息体 | `EMMessage#getBody` | 返回第一个消息体。复合消息中仅使用此方法会遗漏后续消息体。 |
-| 完整消息体列表 | `EMMessage#getBodies` | 返回有序、结构只读的消息体列表，适用于单消息体和复合消息。 |
-| 扩展字段 | `EMMessage#getStringAttribute` 等 | 读取发送方通过 `setAttribute` 设置的业务字段。 |
+| 消息 ID | `ChatMessage#getMsgId` | 消息的唯一 ID。 |
+| 发送方 | `ChatMessage#getFrom` | 消息发送者的用户 ID。 |
+| 接收方 | `ChatMessage#getTo` | 消息目标 ID。 |
+| 会话类型 | `ChatMessage#getChatType` | 单聊、群聊或聊天室。 |
+| 消息类型 | `ChatMessage#getType` / `getContentType` | 单消息体消息返回其具体类型；复合消息返回 `ChatMessage.Type.MULTIBODY`。 |
+| 首个消息体 | `ChatMessage#getBody` | 返回第一个消息体。复合消息中仅使用此方法会遗漏后续消息体。 |
+| 完整消息体列表 | `ChatMessage#getBodies` | 返回有序、结构只读的消息体列表，适用于单消息体和复合消息。 |
+| 扩展字段 | `ChatMessage#getStringAttribute` 等 | 读取发送方通过 `setAttribute` 设置的业务字段。 |
 
 ## 接收文本消息
 
-收到 `onMessageReceived` 回调后，遍历消息列表。对于文本消息，将消息体转换为 `EMTextMessageBody`，调用 `getMessage()` 获取文本内容；如需读取业务扩展字段，可调用 `EMMessage#getExt()` 获取扩展字段映射。
+收到 `onMessageReceived` 回调后，遍历消息列表。对于文本消息，将消息体转换为 `TextMessageBody`，调用 `getMessage()` 获取文本内容；如需读取业务扩展字段，可调用 `ChatMessage#getAttributes()` 获取扩展字段映射。
 
 示例代码如下所示：
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
-    public void onMessageReceived(List<EMMessage> messages) {
-        for (EMMessage message : messages) {
-            if (message.getType() != EMMessage.Type.TXT) {
+    public void onMessageReceived(List<ChatMessage> messages) {
+        for (ChatMessage message : messages) {
+            if (message.getType() != ChatMessage.Type.TXT) {
                 continue;
             }
 
             // 获取文本消息内容。
-            EMTextMessageBody textBody =
-                    (EMTextMessageBody) message.getBody();
+            TextMessageBody textBody =
+                    (TextMessageBody) message.getBody();
             String text = textBody.getMessage();
 
             // 按业务字段名读取消息扩展字段。
@@ -84,7 +84,7 @@ EMMessageListener messageListener = new EMMessageListener() {
     // 其他回调方法按需实现。
 };
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .addMessageListener(messageListener);
 ```
@@ -100,7 +100,7 @@ EMClient.getInstance()
 
 #### 附件下载接口与回调
 
-根据所需资源调用以下 `EMChatManager` 下载接口，并通过 `EMCallBack` 获取下载进度和结果。
+根据所需资源调用以下 `ChatManager` 下载接口，并通过 `CallBack` 获取下载进度和结果。
 
 | 接口 | 主要用途 | 进度回调 |
 | :--- | :--- | :--- |
@@ -110,7 +110,7 @@ EMClient.getInstance()
 
 每次下载请求通过 `onSuccess()` 或 `onError(int code, String error)` 返回一次最终结果。下载成功后，从消息体读取对应资源的本地路径和下载状态，更新展示。
 
-自 SDK 5.2.1 起，上述接口也支持传入整条复合消息，无需逐个消息体调用。消息体筛选、消息级进度及整体下载结果的规则请参见 [下载复合消息附件](#下载复合消息附件)。
+上述接口也支持传入整条复合消息，无需逐个消息体调用。消息体筛选、消息级进度及整体下载结果的规则请参见 [下载复合消息附件](#下载复合消息附件)。
 
 ### 接收语音消息
 
@@ -118,7 +118,7 @@ EMClient.getInstance()
 2. 接收方收到 [onMessageReceived 回调](#接收文本消息)，调用 `getRemoteUrl` 或 `getLocalUri` 方法获取语音文件的服务器地址或本地路径，从而获取语音文件。
 
 ```java
-EMVoiceMessageBody voiceBody = (EMVoiceMessageBody) message.getBody();
+VoiceMessageBody voiceBody = (VoiceMessageBody) message.getBody();
 // 获取语音文件在服务器的地址。
 String voiceRemoteUrl = voiceBody.getRemoteUrl();
 // 本地语音文件的资源路径。
@@ -131,7 +131,7 @@ Uri voiceLocalUri = voiceBody.getLocalUri();
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置缩略图的压缩方式和尺寸。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 收到图片消息后，SDK 会根据配置自动下载缩略图。若业务需要显示更清晰的图片，可再按需下载大图或原图。
 
@@ -139,8 +139,8 @@ Uri voiceLocalUri = voiceBody.getLocalUri();
 
 1. 接收图片消息时，SDK 会根据配置决定是否自动下载缩略图：
 
-- 默认自动下载，即 `EMClient.getInstance().getOptions().setAutoDownloadThumbnail(true)`。
-- 如果关闭自动下载，即 `EMClient.getInstance().getOptions().setAutoDownloadThumbnail(false)`，则需要调用 `EMClient.getInstance().chatManager().downloadThumbnail(message, callback)` 手动下载。
+- 默认自动下载，即 `ChatClient.getInstance().getOptions().setAutoDownloadThumbnail(true)`。
+- 如果关闭自动下载，即 `ChatClient.getInstance().getOptions().setAutoDownloadThumbnail(false)`，则需要调用 `ChatClient.getInstance().chatManager().downloadThumbnail(message, callback)` 手动下载。
 
 2. 收到图片消息后，接收方可以在 `onMessageReceived` 回调中处理图片消息，并根据业务需要下载原图或大图。
 
@@ -153,10 +153,10 @@ Uri voiceLocalUri = voiceBody.getLocalUri();
 
 ```java
 @Override
-public void onMessageReceived(List<EMMessage> messages) {
-    for(EMMessage message : messages) {
-        if (message.getType() == EMMessage.Type.IMAGE) {
-            EMCallBack callback = new EMCallBack() {
+public void onMessageReceived(List<ChatMessage> messages) {
+    for(ChatMessage message : messages) {
+        if (message.getType() == ChatMessage.Type.IMAGE) {
+            CallBack callback = new CallBack() {
                @Override
                public void onSuccess() {
                    // 附件下载成功
@@ -173,18 +173,18 @@ public void onMessageReceived(List<EMMessage> messages) {
                }
            };
            // 下载原图
-           EMClient.getInstance().chatManager().downloadAttachment(message, callback);
+           ChatClient.getInstance().chatManager().downloadAttachment(message, callback);
            // 下载大图
-           EMClient.getInstance().chatManager().downloadBigImage(message, callback);
+           ChatClient.getInstance().chatManager().downloadBigImage(message, callback);
         }
     }
 }
 ```
 
-3. 你可以通过 `EMImageMessageBody` 获取原图、大图和缩略图的服务端地址或本地路径：
+3. 你可以通过 `ImageMessageBody` 获取原图、大图和缩略图的服务端地址或本地路径：
 
 ```java
-EMImageMessageBody imgBody = (EMImageMessageBody) message.getBody();
+ImageMessageBody imgBody = (ImageMessageBody) message.getBody();
 // 从服务端获取原图
 String imgRemoteUrl = imgBody.getRemoteUrl();
 // 从服务端获取大图
@@ -212,16 +212,16 @@ GIF 图片缩略图的下载与普通图片消息相同，详见 [接收图片�
 与普通消息相同，接收 GIF 图片消息时，接收方会收到 `onMessageReceived` 回调方法。接收方判断为图片消息后，读取消息体的 `isGif` 属性，若 `isGif()` 返回 `true`，则为 GIF 图片消息；返回 `false` 时为普通图片消息。
 
 ```java
-public void onMessageReceived(List<EMMessage> messages) {
-    for(EMMessage message : messages) {
-        if (message.getType() == EMMessage.Type.IMAGE) {
-            EMImageMessageBody body = (EMImageMessageBody) message.getBody();
+public void onMessageReceived(List<ChatMessage> messages) {
+    for(ChatMessage message : messages) {
+        if (message.getType() == ChatMessage.Type.IMAGE) {
+            ImageMessageBody body = (ImageMessageBody) message.getBody();
             if(body.isGif()) {
                 // 根据业务情况处理gif message, 例如下载展示该消息
             }
         }
     }
-    
+
 }
 ```
 
@@ -238,7 +238,7 @@ public void onMessageReceived(List<EMMessage> messages) {
 2. SDK 会通过 `onMessageReceived` 回调将视频消息传递给接收方。接收方可根据业务需要选择使用缩略图，或进一步下载视频原文件。
 
    - 如果只需要在会话列表或聊天界面展示预览图，可优先使用缩略图。
-   - 如果用户需要播放视频，再调用 `EMClient.getInstance().chatManager().downloadAttachment(message, callback)` 下载视频原文件。
+   - 如果用户需要播放视频，再调用 `ChatClient.getInstance().chatManager().downloadAttachment(message, callback)` 下载视频原文件。
 
 3. 为避免重复下载，建议优先检查本地是否已存在对应的视频文件或缩略图；如果本地已有可用资源，可直接复用。
 
@@ -246,8 +246,8 @@ public void onMessageReceived(List<EMMessage> messages) {
 /**
  * 下载视频文件。
  */
-private void downloadVideo(final EMMessage message) {
-    EMCallBack callback = new EMCallBack() {
+private void downloadVideo(final ChatMessage message) {
+    CallBack callback = new CallBack() {
         @Override
         public void onSuccess() {
         }
@@ -261,15 +261,15 @@ private void downloadVideo(final EMMessage message) {
         }
     };
     // 下载附件
-    EMClient.getInstance().chatManager().downloadAttachment(message, callback);
+    ChatClient.getInstance().chatManager().downloadAttachment(message, callback);
 }
 ```
 
-4. 通过 `EMVideoMessageBody` 获取视频原文件和缩略图的服务端地址或本地路径。其中，缩略图适合用于预览展示，视频原文件适合用于播放或下载保存。
+4. 通过 `VideoMessageBody` 获取视频原文件和缩略图的服务端地址或本地路径。其中，缩略图适合用于预览展示，视频原文件适合用于播放或下载保存。
 
 ```java
-EMVideoMessageBody videoBody =
-        (EMVideoMessageBody) message.getBody();
+VideoMessageBody videoBody =
+        (VideoMessageBody) message.getBody();
 // 从服务器端获取视频文件。
 String videoRemoteUrl = videoBody.getRemoteUrl();
 // 从服务器获取视频缩略图文件。
@@ -290,8 +290,8 @@ Uri localThumbUri = videoBody.getLocalThumbUri();
 /**
  * 下载文件。
  */
-private void downloadFile(final EMMessage message) {
-    EMCallBack callback = new EMCallBack() {
+private void downloadFile(final ChatMessage message) {
+    CallBack callback = new CallBack() {
         @Override
         public void onSuccess() {
         }
@@ -305,14 +305,14 @@ private void downloadFile(final EMMessage message) {
         }
     };
     // 下载附件
-    EMClient.getInstance().chatManager().downloadAttachment(message, callback);
+    ChatClient.getInstance().chatManager().downloadAttachment(message, callback);
 }
 ```
 
 2. 调用以下方法从服务器或本地获取文件附件：
 
 ```java
-EMNormalFileMessageBody fileMessageBody = (EMNormalFileMessageBody) message.getBody();
+NormalFileMessageBody fileMessageBody = (NormalFileMessageBody) message.getBody();
 // 从服务器获取文件。
 String fileRemoteUrl = fileMessageBody.getRemoteUrl();
 // 从本地获取文件。
@@ -325,11 +325,11 @@ Uri fileLocalUri = fileMessageBody.getLocalUri();
 
 接收方接收到位置消息时，需要将该位置的经纬度，借由第三方的地图服务，将位置在地图上显示出来。
 
-将消息体转换为 `EMLocationMessageBody`，通过 `getLatitude()`、`getLongitude()` 和 `getAddress()` 获取位置坐标及地址信息。
+将消息体转换为 `LocationMessageBody`，通过 `getLatitude()`、`getLongitude()` 和 `getAddress()` 获取位置坐标及地址信息。
 
 ```java
-EMLocationMessageBody locationBody =
-        (EMLocationMessageBody) message.getBody();
+LocationMessageBody locationBody =
+        (LocationMessageBody) message.getBody();
 double latitude = locationBody.getLatitude();
 double longitude = locationBody.getLongitude();
 String address = locationBody.getAddress();
@@ -349,19 +349,19 @@ String address = locationBody.getAddress();
 接收方通过 `onMessageReceived` 和 `onCmdMessageReceived` 回调接收透传消息，方便用户进行不同的处理。透传消息通常通过 `onCmdMessageReceived` 接收。
 
 ```java
-EMMessageListener msgListener = new EMMessageListener(){
+MessageListener msgListener = new MessageListener(){
   // 收到消息。
   @Override
-  public void onMessageReceived(List<EMMessage> messages) {
+  public void onMessageReceived(List<ChatMessage> messages) {
   }
   // 收到透传消息。
   @Override
-  public void onCmdMessageReceived(List<EMMessage> messages) {
+  public void onCmdMessageReceived(List<ChatMessage> messages) {
   }
 }
 ```
 
-将消息体转换为 `EMCmdMessageBody`，通过 `action()` 获取命令动作。如需传递结构化参数，应在命令内容中定义业务协议，或改用自定义消息。
+将消息体转换为 `CmdMessageBody`，通过 `action()` 获取命令动作。如需传递结构化参数，应在命令内容中定义业务协议，或改用自定义消息。
 
 ## 接收自定义类型消息
 
@@ -369,32 +369,32 @@ EMMessageListener msgListener = new EMMessageListener(){
 
 接收自定义消息与其他类型消息一致，应用在 `onMessageReceived` 回调中判断消息类型并读取消息体。
 
-将消息体转换为 `EMCustomMessageBody`，通过 `event()` 获取自定义事件，通过 `getParams()` 获取自定义参数。
+将消息体转换为 `CustomMessageBody`，通过 `event()` 获取自定义事件，通过 `getParams()` 获取自定义参数。
 
 ```java
-EMCustomMessageBody customBody =
-        (EMCustomMessageBody) message.getBody();
+CustomMessageBody customBody =
+        (CustomMessageBody) message.getBody();
 String event = customBody.event();
 Map<String, String> params = customBody.getParams();
 ```
 
 ## 接收合并消息
 
-接收合并消息与接收普通消息的操作相同，应用在 `onMessageReceived` 回调中识别 `EMMessage.Type.COMBINE` 消息。
+接收合并消息与接收普通消息的操作相同，应用在 `onMessageReceived` 回调中识别 `ChatMessage.Type.COMBINE` 消息。
 
 - 对于不支持合并消息的 SDK 版本，该类消息会被解析为文本消息，消息内容为 `compatibleText` 携带的内容，其他字段会被忽略。
-- 合并消息实际上是一种附件消息。收到合并消息后，可以调用 `EMChatManager#downloadAndParseCombineMessage` 下载并解析合并消息附件，获取原始消息列表：
+- 合并消息实际上是一种附件消息。收到合并消息后，可以调用 `ChatManager#downloadAndParseCombineMessage` 下载并解析合并消息附件，获取原始消息列表：
 - 首次调用该方法时，SDK 会下载并解析合并消息附件，并通过回调返回其中包含的原始消息列表。
 - 后续调用该方法时：
   - 若合并消息附件已存在，SDK 会直接解析附件并返回原始消息列表。
   - 若合并消息附件不存在，SDK 会先下载附件，再解析并返回原始消息列表。
 
-将消息体转换为 `EMCombineMessageBody` 后，可以读取合并消息的标题、摘要和兼容文本。
+将消息体转换为 `CombineMessageBody` 后，可以读取合并消息的标题、摘要和兼容文本。
 
 ```java
-EMClient.getInstance().chatManager().downloadAndParseCombineMessage(combineMessage, new EMValueCallBack<List<EMMessage>>() {
+ChatClient.getInstance().chatManager().downloadAndParseCombineMessage(combineMessage, new ValueCallBack<List<ChatMessage>>() {
     @Override
-    public void onSuccess(List<EMMessage> value) {
+    public void onSuccess(List<ChatMessage> value) {
         // 处理并展示消息列表
     }
 
@@ -407,27 +407,27 @@ EMClient.getInstance().chatManager().downloadAndParseCombineMessage(combineMessa
 
 ## 接收复合消息
 
-自 SDK 5.2.1 起，复合消息通过 `EMMessageListener#onMessageReceived` 接收，无需注册额外的接收监听器。
+复合消息通过 `MessageListener#onMessageReceived` 接收，无需注册额外的接收监听器。
 
 以下示例定义了一个复合消息处理方法，主要完成以下操作：
 
-1. **判断消息类型**：通过 `message.getContentType()` 判断是否为 `EMMessage.Type.MULTIBODY`，其他消息直接跳过。
+1. **判断消息类型**：通过 `message.getContentType()` 判断是否为 `ChatMessage.Type.MULTIBODY`，其他消息直接跳过。
 2. **按顺序遍历消息体**：遍历 `message.getBodies()`，依次处理其中的文本、图片等内容。
 3. **读取对应字段**：使用 `instanceof` 判断消息体的具体类型，文本消息体调用 `getMessage()` 获取文本，图片消息体调用 `getLocalUri()` 获取本地资源 URI。示例将读取结果打印到日志，实际的附件下载和界面展示逻辑需由业务实现。
 
-将该方法用于已注册监听器返回的每个 `EMMessage`。以下方法应定义在负责处理消息的业务类中：
+将该方法用于已注册监听器返回的每个 `ChatMessage`。以下方法应定义在负责处理消息的业务类中：
 
 ```java
-private void handleCompositeMessage(EMMessage message) {
-    if (message.getContentType() != EMMessage.Type.MULTIBODY) {
+private void handleCompositeMessage(ChatMessage message) {
+    if (message.getContentType() != ChatMessage.Type.MULTIBODY) {
         return;
     }
-    for (EMMessageBody body : message.getBodies()) {
-        if (body instanceof EMTextMessageBody) {
-            String text = ((EMTextMessageBody) body).getMessage();
+    for (MessageBody body : message.getBodies()) {
+        if (body instanceof TextMessageBody) {
+            String text = ((TextMessageBody) body).getMessage();
             android.util.Log.d("CompositeMessage", "文本：" + text);
-        } else if (body instanceof EMImageMessageBody) {
-            EMImageMessageBody imageBody = (EMImageMessageBody) body;
+        } else if (body instanceof ImageMessageBody) {
+            ImageMessageBody imageBody = (ImageMessageBody) body;
             android.util.Log.d("CompositeMessage", "图片：" + imageBody.getLocalUri());
             // 在此处接入图片展示逻辑；附件尚未下载时，按下节下载后刷新。
         } else {
@@ -442,11 +442,11 @@ private void handleCompositeMessage(EMMessage message) {
 以下示例展示如何注册监听器并调用该方法。**如果项目已经注册了消息监听器，将示例中的消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册监听器。**监听器的注册与移除方式详见 [监听消息事件](#监听消息事件)。
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
-    public void onMessageReceived(List<EMMessage> messages) {
-        for (EMMessage message : messages) {
-            if (message.getContentType() == EMMessage.Type.MULTIBODY) {
+    public void onMessageReceived(List<ChatMessage> messages) {
+        for (ChatMessage message : messages) {
+            if (message.getContentType() == ChatMessage.Type.MULTIBODY) {
                 handleCompositeMessage(message);
             } else {
                 // 沿用单消息体消息的处理逻辑。
@@ -454,10 +454,10 @@ EMMessageListener messageListener = new EMMessageListener() {
         }
     }
 };
-EMClient.getInstance().chatManager().addMessageListener(messageListener);
+ChatClient.getInstance().chatManager().addMessageListener(messageListener);
 
 // 不再需要该监听器时，使用注册时的同一个对象移除：
-// EMClient.getInstance().chatManager().removeMessageListener(messageListener);
+// ChatClient.getInstance().chatManager().removeMessageListener(messageListener);
 ```
 
 监听器应随所属页面或业务模块的生命周期管理。如果由当前页面注册，在页面销毁时移除；如果复用应用级监听器，则由应用统一管理，避免误将其移除。消息回调在 SDK 工作线程执行，更新 Android UI 时需切换到主线程。
@@ -466,13 +466,13 @@ EMClient.getInstance().chatManager().addMessageListener(messageListener);
 
 - `message.getContentType()`：整条消息的内容类型，用于判断是否为复合消息。`getType()` 与其行为一致。
 - `message.getBodies()`：完整的有序消息体列表，用于按顺序读取全部内容。
-- 当前 `body` 的实际子类：用于选择 `EMTextMessageBody`、`EMImageMessageBody` 等对应的处理方式；`MULTIBODY` 表示整条消息包含多个消息体，不是列表中各消息体的具体类型。
+- 当前 `body` 的实际子类：用于选择 `TextMessageBody`、`ImageMessageBody` 等对应的处理方式；`MULTIBODY` 表示整条消息包含多个消息体，不是列表中各消息体的具体类型。
 
 `message.getBody()` 仅返回首个消息体。为完整展示复合消息，应遍历 `message.getBodies()`，读取当前循环中 `body` 的字段，并按列表顺序组合文本与附件。其他消息体的字段和处理方式，请参见本文的 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息) 章节。
 
 #### 下载复合消息附件
 
-调用下载接口时传入整条 `EMMessage`，无需逐个消息体发起请求。接口用途与基本回调说明见 [附件下载接口与回调](#附件下载接口与回调)。
+调用下载接口时传入整条 `ChatMessage`，无需逐个消息体发起请求。接口用途与基本回调说明见 [附件下载接口与回调](#附件下载接口与回调)。
 
 SDK 按以下规则筛选复合消息中的消息体：
 
@@ -491,7 +491,7 @@ SDK 按以下规则筛选复合消息中的消息体：
 以下示例下载复合消息中的原始附件：
 
 ```java
-EMCallBack downloadCallback = new EMCallBack() {
+CallBack downloadCallback = new CallBack() {
     @Override
     public void onSuccess() {
         // 本次请求的所有适用附件下载成功；根据消息体中的本地路径更新展示。
@@ -508,7 +508,7 @@ EMCallBack downloadCallback = new EMCallBack() {
         // 使用 downloadThumbnail 时不触发此回调。
     }
 };
-EMClient.getInstance().chatManager().downloadAttachment(message, downloadCallback);
+ChatClient.getInstance().chatManager().downloadAttachment(message, downloadCallback);
 ```
 
 下载完成后，重新遍历 `message.getBodies()`，读取相应附件消息体的 `getLocalUri()` 和下载状态，更新原消息中的附件展示。
@@ -522,7 +522,7 @@ EMClient.getInstance().chatManager().downloadAttachment(message, downloadCallbac
 - **发送端内容准备**：发送方应先创建全部消息体，再按阅读顺序组装消息；接收方按 `getBodies()` 的原始顺序展示。消息体列表的增删或替换应在发送前完成，需要上传的本地附件应在发送完成前保持可读。具体流程见 [发送复合消息](message_send.html#发送复合消息)。
 - **附件复用与重发**：如需复用已上传附件，应按 [转发单条消息](message_forward.html#转发单条消息) 的说明保留其服务端信息，避免重复上传。重发同一条失败消息时使用原消息对象，见 [重新发送失败消息](message_send.html#重新发送失败消息)。
 - **消息体列表与界面更新**：`getBodies()` 返回的列表结构只读，SDK 可能更新其中消息体的附件路径和下载状态。消息接收回调在 SDK 工作线程执行，更新 Android UI 时应切换到主线程；不要在回调中执行耗时的同步操作。
-- **会话摘要**：通过 `EMConversation#getLastMessage()` 获取最后一条消息后，若其类型为 `MULTIBODY`，应结合完整消息体列表生成摘要，避免只展示首个消息体。会话读取方式见 [会话列表](conversation_list.html)。
+- **会话摘要**：通过 `Conversation#getLastMessage()` 获取最后一条消息后，若其类型为 `MULTIBODY`，应结合完整消息体列表生成摘要，避免只展示首个消息体。会话读取方式见 [会话列表](conversation_list.html)。
 - **转发处理**：转发复合消息时保留完整的有序消息体列表，不要只复制 `getBody()`。创建转发消息的方法见 [转发单条消息](message_forward.html#转发单条消息)。
 - **功能限制**：复合消息不支持编辑或翻译，创建和发送规则见 [发送复合消息](message_send.html#发送复合消息)。
 
@@ -530,24 +530,24 @@ EMClient.getInstance().chatManager().downloadAttachment(message, downloadCallbac
 
 ### 消息接收回调返回发送成功的消息
 
-若初始化时开启了 `EMOptions#setIncludeSendMessageInMessageListener` 选项，发送成功的消息也会通过 `onMessageReceived` 事件返回。
+若初始化时开启了 `ChatOptions#setIncludeSendMessageInMessageListener` 选项，发送成功的消息也会通过 `onMessageReceived` 事件返回。
 
 ### 判断消息是否为聊天室广播消息
 
-对于聊天室消息，你可以通过消息的 `EMMessage#isBroadcast` 属性判断该消息是否为 [通过 REST API 发送的聊天室全局广播消息](/document/server-side/broadcast_to_chatrooms.html)。
+对于聊天室消息，你可以通过消息的 `ChatMessage#isBroadcast` 属性判断该消息是否为 [通过 REST API 发送的聊天室全局广播消息](/document/server-side/broadcast_to_chatrooms.html)。
 
 ### 消息附件下载鉴权
 
-环信即时通讯 IM 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需联系环信商务。该功能开通后，用户必须调用 SDK 的 `downloadAttachment(message, callback)` 等下载接口下载消息附件。
+Agora Chat 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需 Contact sales。该功能开通后，用户必须调用 SDK 的 `downloadAttachment(message, callback)` 等下载接口下载消息附件。
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`getContentType`](#接收复合消息) | `EMMessage` | 识别复合消息，返回 `MULTIBODY`。 |
-| [`getBodies`](#接收复合消息) | `EMMessage` | 获取完整有序消息体列表。 |
-| [`downloadThumbnail`](#附件下载接口与回调) | `EMChatManager` | 下载适用的缩略图或语音原文件，不提供进度回调。 |
-| [`downloadBigImage`](#附件下载接口与回调) | `EMChatManager` | 下载大图等适用附件，提供消息级进度。 |
-| [`downloadAttachment`](#附件下载接口与回调) | `EMChatManager` | 下载原始附件，提供消息级进度。 |
-| [`downloadAndParseCombineMessage`](#接收合并消息) | `EMChatManager` | 下载并解析合并消息。 |
-| [`thumbnailLocalUri`](#接收图片消息) | `EMImageMessageBody` | 获取图片缩略图本地 URI。 |
+| [`getContentType`](#接收复合消息) | `ChatMessage` | 识别复合消息，返回 `MULTIBODY`。 |
+| [`getBodies`](#接收复合消息) | `ChatMessage` | 获取完整有序消息体列表。 |
+| [`downloadThumbnail`](#附件下载接口与回调) | `ChatManager` | 下载适用的缩略图或语音原文件，不提供进度回调。 |
+| [`downloadBigImage`](#附件下载接口与回调) | `ChatManager` | 下载大图等适用附件，提供消息级进度。 |
+| [`downloadAttachment`](#附件下载接口与回调) | `ChatManager` | 下载原始附件，提供消息级进度。 |
+| [`downloadAndParseCombineMessage`](#接收合并消息) | `ChatManager` | 下载并解析合并消息。 |
+| [`thumbnailLocalUri`](#接收图片消息) | `ImageMessageBody` | 获取图片缩略图本地 URI。 |

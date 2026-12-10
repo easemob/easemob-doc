@@ -10,35 +10,35 @@
 
 ## 功能开通
 
-使用消息置顶功能前，需要联系环信商务开通。
+使用消息置顶功能前，需要 Contact sales 开通。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并连接到服务器，详见[快速开始](quickstart.html)。
-- 已联系环信商务开通消息置顶功能。
-- 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已 Contact sales 开通消息置顶功能。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
 
 ## 置顶消息
 
-你可以调用 `EMChatManager#asyncPinMessage`，传入非空的消息 ID，在会话中置顶指定消息。置顶成功后，会话中的其他用户会收到 `EMMessageListener#onMessagePinChanged` 回调。多设备登录场景下，当前账号的其他在线设备同步到该状态变化后，也会收到该回调。
+你可以调用 `ChatManager#asyncPinMessage`，传入非空的消息 ID，在会话中置顶指定消息。置顶成功后，会话中的其他用户会收到 `MessageListener#onMessagePinChanged` 回调。多设备登录场景下，当前账号的其他在线设备同步到该状态变化后，也会收到该回调。
 
-同一条消息允许被多个用户重复置顶，但仅保留最近一次置顶操作的信息。因此，通过 `EMMessagePinInfo` 获取的操作者用户 ID 和置顶时间均对应最近一次置顶操作。
+同一条消息允许被多个用户重复置顶，但仅保留最近一次置顶操作的信息。因此，通过 `MessagePinInfo` 获取的操作者用户 ID 和置顶时间均对应最近一次置顶操作。
 
 需要注意的是，只有仍保存在服务端的消息才能置顶。如果消息仅存在于本地，但已因超过保存期限从服务端删除，置顶会失败。
 
-**单个会话默认最多置顶 20 条消息；如需提高上限，可联系环信商务调整，最高支持 100 条。**
+**单个会话默认最多置顶 20 条消息；如需提高上限，可 Contact sales 调整，最高支持 100 条。**
 
 ```java
 String messageId = message.getMsgId();
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncPinMessage(
                 messageId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 消息置顶成功。
@@ -61,19 +61,19 @@ EMClient.getInstance()
 
 ## 取消置顶消息
 
-你可以调用 `EMChatManager#asyncUnPinMessage`，传入非空的消息 ID，取消置顶消息。取消置顶成功后，会话中的其他用户会收到 `EMMessageListener#onMessagePinChanged` 回调。多设备登录场景下，当前账号的其他在线设备同步到该状态变化后，也会收到该回调。
+你可以调用 `ChatManager#asyncUnPinMessage`，传入非空的消息 ID，取消置顶消息。取消置顶成功后，会话中的其他用户会收到 `MessageListener#onMessagePinChanged` 回调。多设备登录场景下，当前账号的其他在线设备同步到该状态变化后，也会收到该回调。
 
-单聊、群聊或聊天室中的所有用户均可取消置顶消息，不论该消息最初由哪个用户置顶。取消成功后，`EMMessage#pinnedInfo` 返回 `null`，从服务端获取的该会话置顶消息列表中也不再包含该消息。
+单聊、群聊或聊天室中的所有用户均可取消置顶消息，不论该消息最初由哪个用户置顶。取消成功后，`ChatMessage#pinnedInfo` 返回 `null`，从服务端获取的该会话置顶消息列表中也不再包含该消息。
 
 ```java
 String messageId = message.getMsgId();
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncUnPinMessage(
                 messageId,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 取消置顶成功。
@@ -96,7 +96,7 @@ EMClient.getInstance()
 
 ## 获取单个会话中的置顶消息
 
-你可以调用 `EMChatManager#asyncGetPinnedMessagesFromServer` 从服务端获取指定会话中的全部置顶消息。SDK 按消息置顶时间倒序返回结果。
+你可以调用 `ChatManager#asyncGetPinnedMessagesFromServer` 从服务端获取指定会话中的全部置顶消息。SDK 按消息置顶时间倒序返回结果。
 
 :::tip
 1. 消息置顶后，如果该消息在服务端过期，或当前用户从服务端单向删除了该消息，则当前用户无法再通过消息漫游获取该消息，但当前用户和其他用户均可以在置顶消息列表中拉取到该消息。
@@ -105,15 +105,15 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncGetPinnedMessagesFromServer(
             // `conversationId` 不能为空：单聊传入对端用户 ID，群聊传入群组 ID，聊天室传入聊天室 ID。
                 conversationId,
-                new EMValueCallBack<List<EMMessage>>() {
+                new ValueCallBack<List<ChatMessage>>() {
                     @Override
                     public void onSuccess(
-                            List<EMMessage> pinnedMessages) {
+                            List<ChatMessage> pinnedMessages) {
                         // pinnedMessages 为该会话的置顶消息列表。
                     }
 
@@ -127,13 +127,13 @@ EMClient.getInstance()
 
 ## 获取单条消息的置顶详情
 
-你可以调用 `EMMessage#pinnedInfo` 获取单条消息的置顶详情：
+你可以调用 `ChatMessage#pinnedInfo` 获取单条消息的置顶详情：
 
-- 若消息已置顶，返回的 `EMMessagePinInfo` 包含最近一次置顶操作的操作者用户 ID 和置顶时间。
+- 若消息已置顶，返回的 `MessagePinInfo` 包含最近一次置顶操作的操作者用户 ID 和置顶时间。
 - 消息不存在或未置顶时，该方法返回 `null`。
 
 ```java
-EMMessagePinInfo pinInfo = message.pinnedInfo();
+MessagePinInfo pinInfo = message.pinnedInfo();
 if (pinInfo != null) {
     // 最近一次置顶操作的时间。
     long pinTime = pinInfo.pinTime();
@@ -147,16 +147,16 @@ if (pinInfo != null) {
 
 ## 监听消息置顶事件
 
-你可以注册 `EMMessageListener`，通过 `onMessagePinChanged` 监听消息置顶状态变化。`pinOperation` 为 `PIN` 时表示消息被置顶，为 `UNPIN` 时表示消息被取消置顶。
+你可以注册 `MessageListener`，通过 `onMessagePinChanged` 监听消息置顶状态变化。`pinOperation` 为 `PIN` 时表示消息被置顶，为 `UNPIN` 时表示消息被取消置顶。
 
 ```java
-EMMessageListener messageListener = new EMMessageListener() {
+MessageListener messageListener = new MessageListener() {
     @Override
     public void onMessagePinChanged(
             String messageId,
             String conversationId,
-            EMMessagePinInfo.PinOperation pinOperation,
-            EMMessagePinInfo pinInfo) {
+            MessagePinInfo.PinOperation pinOperation,
+            MessagePinInfo pinInfo) {
         switch (pinOperation) {
             case PIN:
                 // 消息已置顶，可以根据 pinInfo 刷新置顶信息。
@@ -168,12 +168,12 @@ EMMessageListener messageListener = new EMMessageListener() {
     }
 };
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .addMessageListener(messageListener);
 
 // 不再需要监听时移除监听器。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .removeMessageListener(messageListener);
 ```
@@ -184,9 +184,9 @@ EMClient.getInstance()
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncPinMessage`](#置顶消息) | `EMChatManager` | 置顶指定消息。 |
-| [`asyncUnPinMessage`](#取消置顶消息) | `EMChatManager` | 取消置顶指定消息。 |
-| [`asyncGetPinnedMessagesFromServer`](#获取单个会话中的置顶消息) | `EMChatManager` | 从服务端获取指定会话的置顶消息列表。 |
-| [`pinnedInfo`](#获取单条消息的置顶详情) | `EMMessage` | 获取单条消息的置顶详情；未置顶时返回 `null`。 |
-| [`pinTime`](#获取单条消息的置顶详情) | `EMMessagePinInfo` | 获取最近一次置顶操作的时间。 |
-| [`operatorId`](#获取单条消息的置顶详情) | `EMMessagePinInfo` | 获取最近一次置顶操作的操作者用户 ID。 |
+| [`asyncPinMessage`](#置顶消息) | `ChatManager` | 置顶指定消息。 |
+| [`asyncUnPinMessage`](#取消置顶消息) | `ChatManager` | 取消置顶指定消息。 |
+| [`asyncGetPinnedMessagesFromServer`](#获取单个会话中的置顶消息) | `ChatManager` | 从服务端获取指定会话的置顶消息列表。 |
+| [`pinnedInfo`](#获取单条消息的置顶详情) | `ChatMessage` | 获取单条消息的置顶详情；未置顶时返回 `null`。 |
+| [`pinTime`](#获取单条消息的置顶详情) | `MessagePinInfo` | 获取最近一次置顶操作的时间。 |
+| [`operatorId`](#获取单条消息的置顶详情) | `MessagePinInfo` | 获取最近一次置顶操作的操作者用户 ID。 |

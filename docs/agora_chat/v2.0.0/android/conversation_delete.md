@@ -7,10 +7,10 @@ Android SDK 中，删除好友、退出群组或退出聊天室时，本地会�
 | 删除项     | 默认情况                                                 | 保留本地会话和消息的设置                                     |
 | ---------- | -------------------------------------------------------- | ------------------------------------------------------------ |
 | 删除好友   | 删除该好友对应的本地单聊会话及其中的本地消息。           | 调用同步方法 `deleteContact`，并将 `keepConversation` 设置为 `true`。 |
-| 退出群组   | 保留本地群聊会话并移除其内存缓存；默认删除本地群聊消息。 | 本地群聊会话默认保留。若需保留本地消息，在初始化前调用 `EMOptions#setDeleteMessagesAsExitGroup(false)`。 |
-| 退出聊天室 | 默认删除本地聊天室会话及其中的本地消息。                 | 在初始化前调用 `EMOptions#setDeleteMessagesAsExitChatRoom(false)` |
+| 退出群组   | 保留本地群聊会话并移除其内存缓存；默认删除本地群聊消息。 | 本地群聊会话默认保留。若需保留本地消息，在初始化前调用 `ChatOptions#setDeleteMessagesAsExitGroup(false)`。 |
+| 退出聊天室 | 默认删除本地聊天室会话及其中的本地消息。                 | 在初始化前调用 `ChatOptions#setDeleteMessagesAsExitChatRoom(false)` |
 
-你还可以通过 `EMChatManager` 删除当前用户服务端和本地的指定会话、仅删除本地会话、批量删除本地会话或清空全部会话；通过 `EMConversation` 可删除指定的本地消息。
+你还可以通过 `ChatManager` 删除当前用户服务端和本地的指定会话、仅删除本地会话、批量删除本地会话或清空全部会话；通过 `Conversation` 可删除指定的本地消息。
 
 :::warning
 删除操作可能无法恢复。调用前应明确删除范围。
@@ -21,7 +21,7 @@ Android SDK 中，删除好友、退出群组或退出聊天室时，本地会�
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](/product/limitation.html)。
 
 ## 单向删除服务端会话
 
@@ -36,14 +36,14 @@ Android SDK 中，删除好友、退出群组或退出聊天室时，本地会�
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .deleteConversationFromServer(
                 conversationId,
                 // 会话类型：单聊、群聊和聊天室分别为 Chat、GroupChat 和 ChatRoom。
                 conversationType,
                 isDeleteServerMessages,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 当前用户服务端和本地的指定会话已删除。
@@ -62,13 +62,13 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .deleteConversationFromServer(
                 conversationId,
-                EMConversation.EMConversationType.GroupChat,
+                Conversation.ConversationType.GroupChat,
                 false,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 服务端和本地会话已删除，历史消息保留。
@@ -98,7 +98,7 @@ EMClient.getInstance()
 
 ```java
 // 删除本地会话，同时删除该会话的本地历史消息。
-boolean deleted = EMClient.getInstance()
+boolean deleted = ChatClient.getInstance()
         .chatManager()
         .deleteConversation(conversationId, true);
 
@@ -114,12 +114,12 @@ if (!deleted) {
 List<String> conversationIds =
         Collections.singletonList(conversationId);
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncDeleteConversations(
                 conversationIds,
                 true,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 本地会话及其本地历史消息删除成功。
@@ -149,12 +149,12 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncDeleteConversations(
                 conversationIds,
                 true,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 批量删除成功。
@@ -176,11 +176,11 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatManager()
         .asyncDeleteAllMsgsAndConversations(
                 false,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已清空全部本地会话及消息。
@@ -199,14 +199,14 @@ EMClient.getInstance()
 
 ### 删除会话中的指定本地消息
 
-如需删除某条本地消息，可先获取对应的 `EMConversation`，再调用 `removeMessage`。该接口会从 SDK 的本地数据库和内存缓存中删除该消息。
+如需删除某条本地消息，可先获取对应的 `Conversation`，再调用 `removeMessage`。该接口会从 SDK 的本地数据库和内存缓存中删除该消息。
 
 ```java
-EMConversation conversation = EMClient.getInstance()
+Conversation conversation = ChatClient.getInstance()
         .chatManager()
         .getConversation(
                 conversationId,
-                EMConversation.EMConversationType.Chat,
+                Conversation.ConversationType.Chat,
                 false);
 
 if (conversation != null) {
@@ -222,11 +222,11 @@ if (conversation != null) {
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .contactManager()
         .asyncDeleteContact(
                 "contactUserId",
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 已删除好友，以及对应的本地单聊会话和消息。
@@ -243,11 +243,11 @@ EMClient.getInstance()
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`deleteConversationFromServer`](#单向删除服务端会话) | `EMChatManager` | 删除当前用户服务端和本地的指定会话，并可设置是否同时删除服务端历史消息。 |
-| [`deleteConversation`](#删除本地会话) | `EMChatManager` | 删除指定的本地会话，并可设置是否同时删除本地历史消息。 |
-| [`asyncDeleteConversations`](#批量删除本地会话) | `EMChatManager` | 异步批量删除本地会话，并可设置是否同时删除本地消息。 |
-| [`asyncDeleteAllMsgsAndConversations`](#删除全部会话及消息) | `EMChatManager` | 异步清空全部本地会话和消息，并可选择是否同时清空当前用户的服务端数据。 |
-| [`getConversation`](#删除会话中的指定本地消息) | `EMChatManager` | 获取指定的本地会话。 |
-| [`removeMessage`](#删除会话中的指定本地消息) | `EMConversation` | 删除会话中的指定本地消息。 |
-| [`asyncDeleteContact`](#删除好友时处理会话) | `EMContactManager` | 异步删除好友，以及对应的本地单聊会话和消息。 |
-| [`deleteContact`](#删除好友时处理会话) | `EMContactManager` | 删除好友，并通过 `keepConversation` 参数设置是否保留对应的本地会话和消息。 |
+| [`deleteConversationFromServer`](#单向删除服务端会话) | `ChatManager` | 删除当前用户服务端和本地的指定会话，并可设置是否同时删除服务端历史消息。 |
+| [`deleteConversation`](#删除本地会话) | `ChatManager` | 删除指定的本地会话，并可设置是否同时删除本地历史消息。 |
+| [`asyncDeleteConversations`](#批量删除本地会话) | `ChatManager` | 异步批量删除本地会话，并可设置是否同时删除本地消息。 |
+| [`asyncDeleteAllMsgsAndConversations`](#删除全部会话及消息) | `ChatManager` | 异步清空全部本地会话和消息，并可选择是否同时清空当前用户的服务端数据。 |
+| [`getConversation`](#删除会话中的指定本地消息) | `ChatManager` | 获取指定的本地会话。 |
+| [`removeMessage`](#删除会话中的指定本地消息) | `Conversation` | 删除会话中的指定本地消息。 |
+| [`asyncDeleteContact`](#删除好友时处理会话) | `ContactManager` | 异步删除好友，以及对应的本地单聊会话和消息。 |
+| [`deleteContact`](#删除好友时处理会话) | `ContactManager` | 删除好友，并通过 `keepConversation` 参数设置是否保留对应的本地会话和消息。 |

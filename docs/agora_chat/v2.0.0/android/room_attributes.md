@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-聊天室是支持多人沟通的即时通讯系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
+聊天室是支持多人沟通的 Agora Chat 系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)；
-- 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)；
-- 了解聊天室的数量限制，详见 [套餐包详情](https://www.easemob.com/pricing/im)。
+- 了解 Agora Chat 的 [使用限制](/product/limitation.html)；
+- 了解聊天室的数量限制，详见 [套餐包详情](https://www.easemob.com/pricing/Agora Chat)。
 
 ## 管理聊天室基本属性
 
@@ -22,13 +22,13 @@
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .chatroomManager()
         .asyncFetchChatRoomFromServer(
                 chatRoomId,
-                new EMValueCallBack<EMChatRoom>() {
+                new ValueCallBack<ChatRoom>() {
                     @Override
-                    public void onSuccess(EMChatRoom chatRoom) {
+                    public void onSuccess(ChatRoom chatRoom) {
                         // 获取聊天室详情成功。
                     }
 
@@ -49,9 +49,9 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncFetchChatRoomAnnouncement(
+ChatClient.getInstance().chatroomManager().asyncFetchChatRoomAnnouncement(
         chatRoomId,
-        new EMValueCallBack<String>() {
+        new ValueCallBack<String>() {
             @Override
             public void onSuccess(String announcement) {
             }
@@ -70,10 +70,10 @@ EMClient.getInstance().chatroomManager().asyncFetchChatRoomAnnouncement(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncUpdateChatRoomAnnouncement(
+ChatClient.getInstance().chatroomManager().asyncUpdateChatRoomAnnouncement(
         chatRoomId,
         announcement,
-        new EMCallBack() {
+        new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -96,12 +96,12 @@ EMClient.getInstance().chatroomManager().asyncUpdateChatRoomAnnouncement(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncChangeChatRoomSubject(
+ChatClient.getInstance().chatroomManager().asyncChangeChatRoomSubject(
         chatRoomId,
         newSubject,
-        new EMValueCallBack<EMChatRoom>() {
+        new ValueCallBack<ChatRoom>() {
             @Override
-            public void onSuccess(EMChatRoom chatRoom) {
+            public void onSuccess(ChatRoom chatRoom) {
             }
 
             @Override
@@ -118,12 +118,12 @@ EMClient.getInstance().chatroomManager().asyncChangeChatRoomSubject(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncChangeChatroomDescription(
+ChatClient.getInstance().chatroomManager().asyncChangeChatroomDescription(
         chatRoomId,
         newDescription,
-        new EMValueCallBack<EMChatRoom>() {
+        new ValueCallBack<ChatRoom>() {
             @Override
-            public void onSuccess(EMChatRoom chatRoom) {
+            public void onSuccess(ChatRoom chatRoom) {
             }
 
             @Override
@@ -136,10 +136,10 @@ EMClient.getInstance().chatroomManager().asyncChangeChatroomDescription(
 
 聊天室自定义属性以字符串键值对形式存储。每个聊天室最多可有 100 个自定义属性；每个 key 最多包含 128 个字符，仅支持大小写英文字母、数字以及 `_`、`-`、`.`；每个 value 最多包含 4096 个字符。批量设置时，每次最多可传入 10 个键值对。
 
-`EMChatRoomManager#asyncSetChatroomAttributes` 和 `EMChatRoomManager#asyncRemoveChatRoomAttributesFromServer` 均通过 `EMResultCallBack<Map<String, Integer>>` 返回操作结果：
+`ChatRoomManager#asyncSetChatroomAttributes` 和 `ChatRoomManager#asyncRemoveChatRoomAttributesFromServer` 均通过 `ResultCallBack<Map<String, Integer>>` 返回操作结果：
 
-- `code` 为 `EMError.EM_NO_ERROR` 时，表示全部属性操作成功。
-- `code` 为 `EMError.PARTIAL_SUCCESS` 时，表示部分属性操作成功；回调返回的 `Map<String, Integer>` 中包含操作失败的属性 key 及对应错误码。
+- `code` 为 `Error.EM_NO_ERROR` 时，表示全部属性操作成功。
+- `code` 为 `Error.PARTIAL_SUCCESS` 时，表示部分属性操作成功；回调返回的 `Map<String, Integer>` 中包含操作失败的属性 key 及对应错误码。
 
 ### 获取聊天室指定自定义属性
 
@@ -150,10 +150,10 @@ EMClient.getInstance().chatroomManager().asyncChangeChatroomDescription(
 ```java
 // 异步方法。
 // `keyList` 表示要获取的 Key 列表；传 `null` 获取全部属性。
-EMClient.getInstance().chatroomManager().asyncFetchChatroomAttributesFromServer(
-    conversationId, 
-    keyList, 
-    new EMValueCallBack<Map<String, String>>() {
+ChatClient.getInstance().chatroomManager().asyncFetchChatroomAttributesFromServer(
+    conversationId,
+    keyList,
+    new ValueCallBack<Map<String, String>>() {
         @Override
         public void onSuccess(Map<String, String> value) {
 
@@ -174,9 +174,9 @@ EMClient.getInstance().chatroomManager().asyncFetchChatroomAttributesFromServer(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncFetchChatRoomAllAttributesFromServer(
-    conversationId, 
-    new EMValueCallBack<Map<String, String>>() {
+ChatClient.getInstance().chatroomManager().asyncFetchChatRoomAllAttributesFromServer(
+    conversationId,
+    new ValueCallBack<Map<String, String>>() {
         @Override
         public void onSuccess(Map<String, String> value) {
 
@@ -197,13 +197,13 @@ EMClient.getInstance().chatroomManager().asyncFetchChatRoomAllAttributesFromServ
 
 ```java
 // 异步方法。
-// `autoDelete` 表示退出时是否自动删除，默认 `true`。 
-EMClient.getInstance().chatroomManager().asyncSetChatroomAttribute(
+// `autoDelete` 表示退出时是否自动删除，默认 `true`。
+ChatClient.getInstance().chatroomManager().asyncSetChatroomAttribute(
     conversationId,
     attributeKey,
     attributeValue,
-    autoDelete, 
-    new EMCallBack() {
+    autoDelete,
+    new CallBack() {
         @Override
         public void onSuccess() {
 
@@ -224,13 +224,13 @@ EMClient.getInstance().chatroomManager().asyncSetChatroomAttribute(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncSetChatroomAttributeForced(
+ChatClient.getInstance().chatroomManager().asyncSetChatroomAttributeForced(
     conversationId,
     attributeKey,
     attributeValue,
     // 退出时是否自动删除，默认 `true`。
-    autoDelete, 
-    new EMCallBack() {
+    autoDelete,
+    new CallBack() {
         @Override
         public void onSuccess() {
 
@@ -251,18 +251,18 @@ EMClient.getInstance().chatroomManager().asyncSetChatroomAttributeForced(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncSetChatroomAttributes(
-    conversationId, 
+ChatClient.getInstance().chatroomManager().asyncSetChatroomAttributes(
+    conversationId,
     // 属性键值对。`Map<String,String>` 类型。
-    attributeMap, 
+    attributeMap,
     // 退出时是否自动删除，默认 `true`。
-    autoDelete, 
-    new EMResultCallBack<Map<String, Integer>>() {
+    autoDelete,
+    new ResultCallBack<Map<String, Integer>>() {
         @Override
         public void onResult(int code, Map<String, Integer> value) {
-            if (code == EMError.EM_NO_ERROR) { // onResult 返回值 code 为 EMError.EM_NO_ERROR，表明自定义属性成功添加。
+            if (code == Error.EM_NO_ERROR) { // onResult 返回值 code 为 Error.EM_NO_ERROR，表明自定义属性成功添加。
 
-            }else { // onResult 返回值不为 EMError.EM_NO_ERROR，表明一些自定义属性因长度超限等原因添加失败。
+            }else { // onResult 返回值不为 Error.EM_NO_ERROR，表明一些自定义属性因长度超限等原因添加失败。
 
             }
         }
@@ -278,16 +278,16 @@ EMClient.getInstance().chatroomManager().asyncSetChatroomAttributes(
 ```java
 // 异步方法。
 // `autoDelete` 表示退出时是否自动删除，默认 `true`。
-EMClient.getInstance().chatroomManager().asyncSetChatroomAttributesForced(
-    conversationId, 
-    attributeMap, 
-    autoDelete, 
-    new EMResultCallBack<Map<String, Integer>>() {
+ChatClient.getInstance().chatroomManager().asyncSetChatroomAttributesForced(
+    conversationId,
+    attributeMap,
+    autoDelete,
+    new ResultCallBack<Map<String, Integer>>() {
         @Override
         public void onResult(int code, Map<String, Integer> value) {
-            if (code == EMError.EM_NO_ERROR) { // onResult 返回值 code 为 EMError.EM_NO_ERROR，表明自定义属性成功添加。
+            if (code == Error.EM_NO_ERROR) { // onResult 返回值 code 为 Error.EM_NO_ERROR，表明自定义属性成功添加。
 
-            }else { // onResult 返回值不为 EMError.EM_NO_ERROR，表明一些自定义属性因长度超限等原因添加失败。
+            }else { // onResult 返回值不为 Error.EM_NO_ERROR，表明一些自定义属性因长度超限等原因添加失败。
 
             }
         }
@@ -302,10 +302,10 @@ EMClient.getInstance().chatroomManager().asyncSetChatroomAttributesForced(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServer(
+ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServer(
     conversationId,
-    key, 
-    new EMCallBack() {
+    key,
+    new CallBack() {
         @Override
         public void onSuccess() {
         }
@@ -324,10 +324,10 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServer(
 
 ```java
 // 异步方法。
-EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServerForced(
+ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServerForced(
     conversationId,
-    key, 
-    new EMCallBack() {
+    key,
+    new CallBack() {
         @Override
         public void onSuccess() {
         }
@@ -347,13 +347,13 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributeFromServerF
 ```java
 // 异步方法。
 // `keyList` 表示要删除的属性 Key 列表，不能为空。该列表为 `List<String>` 类型。
-EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServer(
+ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServer(
     conversationId,
     keyList,
-    new EMResultCallBack<Map<String, Integer>>() {
+    new ResultCallBack<Map<String, Integer>>() {
         @Override
         public void onResult(int code, Map<String, Integer> value) {
-            // code 为 EMError.EM_NO_ERROR 时，全部属性删除成功；
+            // code 为 Error.EM_NO_ERROR 时，全部属性删除成功；
             // value 包含未成功删除的属性键及对应错误码。
         }
     });
@@ -368,10 +368,10 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServer
 ```java
 // 异步方法。
 // `keyList` 表示要删除的属性 Key 列表，不能为空。该列表为 `List<String>` 类型。
-EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServerForced(
+ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServerForced(
     conversationId,
-    keyList, 
-    new EMResultCallBack<Map<String, Integer>>() {
+    keyList,
+    new ResultCallBack<Map<String, Integer>>() {
         @Override
         public void onResult(int code,Map<String, Integer> value) {
 
@@ -387,17 +387,17 @@ EMClient.getInstance().chatroomManager().asyncRemoveChatRoomAttributesFromServer
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncFetchChatRoomFromServer`](#获取聊天室详情) | `EMChatRoomManager` | 异步从服务器获取聊天室详情。 |
-| [`asyncFetchChatRoomAnnouncement`](#获取聊天室公告) | `EMChatRoomManager` | 异步获取聊天室公告。 |
-| [`asyncUpdateChatRoomAnnouncement`](#更新聊天室公告) | `EMChatRoomManager` | 异步更新聊天室公告。 |
-| [`asyncChangeChatRoomSubject`](#修改聊天室名称) | `EMChatRoomManager` | 异步修改聊天室名称。 |
-| [`asyncChangeChatroomDescription`](#修改聊天室描述) | `EMChatRoomManager` | 异步修改聊天室描述。 |
-| [`asyncFetchChatroomAttributesFromServer`](#获取聊天室指定自定义属性) | `EMChatRoomManager` | 获取指定自定义属性。 |
-| [`asyncFetchChatRoomAllAttributesFromServer`](#获取聊天室所有自定义属性) | `EMChatRoomManager` | 获取全部自定义属性。 |
-| [`asyncSetChatroomAttribute`](#设置单个聊天室属性) | `EMChatRoomManager` | 设置或更新单个自定义属性。 |
-| [`asyncSetChatroomAttributes`](#设置多个聊天室自定义属性) | `EMChatRoomManager` | 设置或更新多个自定义属性。 |
-| [`asyncRemoveChatRoomAttributeFromServer`](#删除单个聊天室自定义属性) | `EMChatRoomManager` | 删除单个自定义属性。 |
-| [`asyncRemoveChatRoomAttributesFromServer`](#删除多个聊天室自定义属性) | `EMChatRoomManager` | 删除多个自定义属性。 |
+| [`asyncFetchChatRoomFromServer`](#获取聊天室详情) | `ChatRoomManager` | 异步从服务器获取聊天室详情。 |
+| [`asyncFetchChatRoomAnnouncement`](#获取聊天室公告) | `ChatRoomManager` | 异步获取聊天室公告。 |
+| [`asyncUpdateChatRoomAnnouncement`](#更新聊天室公告) | `ChatRoomManager` | 异步更新聊天室公告。 |
+| [`asyncChangeChatRoomSubject`](#修改聊天室名称) | `ChatRoomManager` | 异步修改聊天室名称。 |
+| [`asyncChangeChatroomDescription`](#修改聊天室描述) | `ChatRoomManager` | 异步修改聊天室描述。 |
+| [`asyncFetchChatroomAttributesFromServer`](#获取聊天室指定自定义属性) | `ChatRoomManager` | 获取指定自定义属性。 |
+| [`asyncFetchChatRoomAllAttributesFromServer`](#获取聊天室所有自定义属性) | `ChatRoomManager` | 获取全部自定义属性。 |
+| [`asyncSetChatroomAttribute`](#设置单个聊天室属性) | `ChatRoomManager` | 设置或更新单个自定义属性。 |
+| [`asyncSetChatroomAttributes`](#设置多个聊天室自定义属性) | `ChatRoomManager` | 设置或更新多个自定义属性。 |
+| [`asyncRemoveChatRoomAttributeFromServer`](#删除单个聊天室自定义属性) | `ChatRoomManager` | 删除单个自定义属性。 |
+| [`asyncRemoveChatRoomAttributesFromServer`](#删除多个聊天室自定义属性) | `ChatRoomManager` | 删除多个自定义属性。 |
 
 
 

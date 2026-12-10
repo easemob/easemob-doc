@@ -11,7 +11,7 @@
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
 
 ## 使用限制
 
@@ -26,16 +26,16 @@
 你可以调用 `updateOwnInfo` 一次设置或更新当前用户的多个或全部属性。
 
 ```java
-EMUserInfo userInfo = new EMUserInfo();
-userInfo.setUserId(EMClient.getInstance().getCurrentUser());
-userInfo.setNickname("easemob");
-userInfo.setAvatarUrl("https://www.easemob.com");
+UserInfo userInfo = new UserInfo();
+userInfo.setUserId(ChatClient.getInstance().getCurrentUser());
+userInfo.setNickname("chat-user");
+userInfo.setAvatarUrl("https://example.com/avatar.png");
 userInfo.setBirth("2000.10.10");
 userInfo.setSignature("hello world");
 userInfo.setPhoneNumber("13333333333");
 userInfo.setEmail("123456@qq.com");
 userInfo.setGender(1);
-EMClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new EMValueCallBack<String>() {
+ChatClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new ValueCallBack<String>() {
     @Override
     public void onSuccess(String value) {
     }
@@ -48,7 +48,7 @@ EMClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new EMValueCall
 
 客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除用户属性](/document/server-side/user_attribute_delete.html) 时，若希望客户端可正常读取，请保持键名一致。
 
-下表列出用户属性在服务端存储时使用的键名。Android SDK 通过 `EMUserInfo` 的 getter/setter 方法读取和设置这些属性。例如，`getNickname()`/`setNickname()` 对应 `nickname`，`getAvatarUrl()`/`setAvatarUrl()` 对应 `avatarurl`。
+下表列出用户属性在服务端存储时使用的键名。Android SDK 通过 `UserInfo` 的 getter/setter 方法读取和设置这些属性。例如，`getNickname()`/`setNickname()` 对应 `nickname`，`getAvatarUrl()`/`setAvatarUrl()` 对应 `avatarurl`。
 
 | 字段        | 类型   | 描述                                                                                              |
 | :---------- | :----- | :------------------------------------------------------------------------------------------------ |
@@ -62,7 +62,7 @@ EMClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new EMValueCall
 | `ext`       | String | 扩展字段。                                                                                        |
 
 :::tip
-更新请求中未包含的属性保留原值。需要注意，调用 `EMUserInfoManager#updateOwnInfo()` 时，SDK 始终提交 `gender`；如果传入的 `EMUserInfo` 未设置性别，该值为 `0`，可能覆盖原有性别。若只需修改单个属性，可调用 `EMUserInfoManager#updateOwnInfoByAttribute()`。
+更新请求中未包含的属性保留原值。需要注意，调用 `UserInfoManager#updateOwnInfo()` 时，SDK 始终提交 `gender`；如果传入的 `UserInfo` 未设置性别，该值为 `0`，可能覆盖原有性别。若只需修改单个属性，可调用 `UserInfoManager#updateOwnInfoByAttribute()`。
 :::
 
 ### 设置当前用户的单个属性
@@ -71,7 +71,7 @@ EMClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new EMValueCall
 
 ```java
 String url = "https://download-sdk.oss-cn-beijing.aliyuncs.com/downloads/IMDemo/avatar/Image1.png";
-EMClient.getInstance().userInfoManager().updateOwnInfoByAttribute(EMUserInfoType.AVATAR_URL, url, new EMValueCallBack<String>() {
+ChatClient.getInstance().userInfoManager().updateOwnInfoByAttribute(UserInfoType.AVATAR_URL, url, new ValueCallBack<String>() {
     @Override
     public void onSuccess(String value) {
     }
@@ -90,20 +90,20 @@ EMClient.getInstance().userInfoManager().updateOwnInfoByAttribute(EMUserInfoType
 
 获取成功并不一定触发用户属性更新事件。SDK 会比较服务端返回的用户属性更新时间与本地缓存：
 
-- 其他用户的属性解析成功，且服务端更新时间晚于本地缓存时，触发 `EMUserInfoManagerListener#onUserInfoUpdate`。
-- 当前登录用户自己的属性满足上述更新条件时，触发 `EMUserInfoManagerListener#onSelfUserInfoUpdate`。
+- 其他用户的属性解析成功，且服务端更新时间晚于本地缓存时，触发 `UserInfoManagerListener#onUserInfoUpdate`。
+- 当前登录用户自己的属性满足上述更新条件时，触发 `UserInfoManagerListener#onSelfUserInfoUpdate`。
 - 服务端更新时间不晚于本地缓存，或未返回有效的用户属性更新时间时，不会因本次查询触发更新事件。
 
-上述主动查询及其更新事件不要求开启 `EMOptions#setEnableUserInfo(true)`。业务侧可直接使用成功回调中的属性刷新界面，无需等待更新事件。监听方式详见 [监听用户属性变更](#监听用户属性变更)。
+上述主动查询及其更新事件不要求开启 `ChatOptions#setEnableUserInfo(true)`。业务侧可直接使用成功回调中的属性刷新界面，无需等待更新事件。监听方式详见 [监听用户属性变更](#监听用户属性变更)。
 
 ```java
 // 每次传入的用户 ID 数量不超过 100 个。
 String[] userId = new String[1];
 // username 指用户 ID。
 userId[0] = username;
-EMClient.getInstance().userInfoManager().fetchUserInfoByUserId(userId, new EMValueCallBack<Map<String, EMUserInfo>>() {
+ChatClient.getInstance().userInfoManager().fetchUserInfoByUserId(userId, new ValueCallBack<Map<String, UserInfo>>() {
             @Override
-            public void onSuccess(Map<String, EMUserInfo> userInfoMap) {
+            public void onSuccess(Map<String, UserInfo> userInfoMap) {
             }
 
             @Override
@@ -118,14 +118,14 @@ EMClient.getInstance().userInfoManager().fetchUserInfoByUserId(userId, new EMVal
 
 ```java
 String[] userId = new String[1];
-userId[0] = EMClient.getInstance().getCurrentUser();
-EMUserInfo.EMUserInfoType[] userInfoTypes = new EMUserInfo.EMUserInfoType[2];
-userInfoTypes[0] = EMUserInfo.EMUserInfoType.NICKNAME;
-userInfoTypes[1] = EMUserInfo.EMUserInfoType.AVATAR_URL;
-EMClient.getInstance().userInfoManager().fetchUserInfoByAttribute(userId, userInfoTypes,
-    new EMValueCallBack<Map<String, EMUserInfo>>() {
+userId[0] = ChatClient.getInstance().getCurrentUser();
+UserInfo.UserInfoType[] userInfoTypes = new UserInfo.UserInfoType[2];
+userInfoTypes[0] = UserInfo.UserInfoType.NICKNAME;
+userInfoTypes[1] = UserInfo.UserInfoType.AVATAR_URL;
+ChatClient.getInstance().userInfoManager().fetchUserInfoByAttribute(userId, userInfoTypes,
+    new ValueCallBack<Map<String, UserInfo>>() {
             @Override
-            public void onSuccess(Map<String, EMUserInfo> userInfoMap) {
+            public void onSuccess(Map<String, UserInfo> userInfoMap) {
             }
 
             @Override
@@ -138,23 +138,23 @@ EMClient.getInstance().userInfoManager().fetchUserInfoByAttribute(userId, userIn
 
 SDK 提供以下两种本地用户属性读取方式，均不会发起网络请求：
 
-- 调用 `EMUserInfoManager#getUserInfoWithUserIds` 从本地内存批量读取多个用户的属性，并通过回调返回用户 ID 与 `EMUserInfo` 的映射。本地内存中不存在的用户不会包含在返回结果中。
-- 调用 `EMUserInfoManager#getUserInfoWithUserId` 读取单个用户的属性。本地内存中不存在该用户时，该方法返回 `null`；调用失败时会抛出 `HyphenateException`。
+- 调用 `UserInfoManager#getUserInfoWithUserIds` 从本地内存批量读取多个用户的属性，并通过回调返回用户 ID 与 `UserInfo` 的映射。本地内存中不存在的用户不会包含在返回结果中。
+- 调用 `UserInfoManager#getUserInfoWithUserId` 读取单个用户的属性。本地内存中不存在该用户时，该方法返回 `null`；调用失败时会抛出 `ChatException`。
 
 ```java
 String[] userIds = {"userId1", "userId2"};
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .userInfoManager()
         .getUserInfoWithUserIds(
                 userIds,
-                new EMValueCallBack<Map<String, EMUserInfo>>() {
+                new ValueCallBack<Map<String, UserInfo>>() {
                     @Override
                     public void onSuccess(
-                            Map<String, EMUserInfo> userInfoMap) {
-                        for (Map.Entry<String, EMUserInfo> entry
+                            Map<String, UserInfo> userInfoMap) {
+                        for (Map.Entry<String, UserInfo> entry
                                 : userInfoMap.entrySet()) {
-                            EMUserInfo userInfo = entry.getValue();
+                            UserInfo userInfo = entry.getValue();
                             EMLog.d(
                                     "UserInfo",
                                     "用户属性 - userId:"
@@ -178,11 +178,11 @@ EMClient.getInstance()
                                         + errorMessage);
                     }
                 });
-```   
+```
 
 开启[用户信息自动管理功能](userinfo_provider.html)后，接收方收到携带发送方用户信息的消息时，如果消息中的用户属性更新时间晚于本地缓存，SDK 会自动从服务端获取最新用户属性并更新本地缓存，该机制不受双方好友关系影响。
 
-若需要 SDK 在登录成功后自动同步好友列表及好友信息，需在初始化 SDK 前通过 `EMOptions#setDataSyncType` 配置 `EMOptions#EMDataSyncType.CONTACTS`。同步完成后，可调用 `EMClient.getInstance().contactManager().getContactsFromLocal()` 读取本地好友列表，并调用 `fetchContactFromLocal` 获取本地好友信息。关于登录成功后自动同步数据，详见 [初始化文档](initialization.html)。
+若需要 SDK 在登录成功后自动同步好友列表及好友信息，需在初始化 SDK 前通过 `ChatOptions#setDataSyncType` 配置 `ChatOptions#DataSyncType.CONTACTS`。同步完成后，可调用 `ChatClient.getInstance().contactManager().getContactsFromLocal()` 读取本地好友列表，并调用 `fetchContactFromLocal` 获取本地好友信息。关于登录成功后自动同步数据，详见 [初始化文档](initialization.html)。
 
 ## 订阅非好友用户的属性变更
 
@@ -195,21 +195,21 @@ SDK 支持订阅非好友用户的属性变更。订阅后，指定非好友用�
 - 群成员展示等场景中，需要维护指定非好友用户的最新用户属性。
 
 :::tip
-使用非好友用户属性变更订阅功能前，你需要联系环信商务开通该功能。
+使用非好友用户属性变更订阅功能前，你需要 Contact sales 开通该功能。
 
 该订阅功能只适用于非好友用户。当前用户、非好友用户和好友的属性变更通知方式不同，详见 [监听用户属性变更](#监听用户属性变更)。
 :::
 
 ### 订阅非好友用户属性变更事件
 
-你可以调用 `subscribeUsersInfo` 订阅非好友用户属性变更事件。订阅成功后，当这些用户的属性发生变更时，SDK 会触发 [EMUserInfoManagerListener#onUserInfoUpdate](#监听用户属性变更) 事件。
+你可以调用 `subscribeUsersInfo` 订阅非好友用户属性变更事件。订阅成功后，当这些用户的属性发生变更时，SDK 会触发 [UserInfoManagerListener#onUserInfoUpdate](#监听用户属性变更) 事件。
 
 ```java
 String[] userIds = new String[2];
 userIds[0] = "user1";
 userIds[1] = "user2";
 
-EMClient.getInstance().userInfoManager().subscribeUsersInfo(userIds, new EMCallBack() {
+ChatClient.getInstance().userInfoManager().subscribeUsersInfo(userIds, new CallBack() {
     @Override
     public void onSuccess() {
     }
@@ -225,7 +225,7 @@ EMClient.getInstance().userInfoManager().subscribeUsersInfo(userIds, new EMCallB
 你可以调用 `unsubscribeUsersInfo` 取消订阅非好友用户的属性变更事件。
 
 ```java
-EMClient.getInstance().userInfoManager().unsubscribeUsersInfo(userIds, new EMCallBack() {
+ChatClient.getInstance().userInfoManager().unsubscribeUsersInfo(userIds, new CallBack() {
     @Override
     public void onSuccess() {
     }
@@ -241,9 +241,9 @@ EMClient.getInstance().userInfoManager().unsubscribeUsersInfo(userIds, new EMCal
 你可以调用 `fetchSubscribedUsers` 获取已被订阅用户属性变更事件的用户列表。该用户列表中包含被订阅的非好友用户的用户 ID 及其用户属性。
 
 ```java
-EMClient.getInstance().userInfoManager().fetchSubscribedUsers(new EMValueCallBack<List<EMUserInfo>>() {
+ChatClient.getInstance().userInfoManager().fetchSubscribedUsers(new ValueCallBack<List<UserInfo>>() {
     @Override
-    public void onSuccess(List<EMUserInfo> value) {
+    public void onSuccess(List<UserInfo> value) {
     }
 
     @Override
@@ -258,43 +258,43 @@ EMClient.getInstance().userInfoManager().fetchSubscribedUsers(new EMValueCallBac
 
 ## 监听用户属性变更
 
-Android SDK 通过 `EMUserInfoManagerListener` 提供以下用户属性事件：
+Android SDK 通过 `UserInfoManagerListener` 提供以下用户属性事件：
 - `onSelfUserInfoUpdate`：当前登录用户的属性同步或更新后触发。
 - `onUserInfoUpdate`：其他用户的属性更新并写入本地数据后触发。
 
 其他用户的属性更新可能由以下场景触发：
 
-1. **主动获取用户属性**：调用 [`EMUserInfoManager#fetchUserInfoByUserId`](#从服务端获取用户的所有属性) 时，若其他用户的属性解析成功，且服务端更新时间晚于本地缓存，则触发 `onUserInfoUpdate`。该主动查询不要求开启用户信息自动管理。
-2. **获取群成员信息时补拉用户属性**：调用 [`EMGroupManager#asyncFetchGroupMembersInfo`](group_members.html#分页获取群成员信息) 时，只有开启用户信息自动管理，且本地没有成员属性缓存或昵称、头像都为空，SDK 才补拉用户属性。补拉结果满足上述更新条件时，触发 `onUserInfoUpdate`；已有昵称或头像时直接使用缓存，不会检查服务端属性是否有更新。
+1. **主动获取用户属性**：调用 [`UserInfoManager#fetchUserInfoByUserId`](#从服务端获取用户的所有属性) 时，若其他用户的属性解析成功，且服务端更新时间晚于本地缓存，则触发 `onUserInfoUpdate`。该主动查询不要求开启用户信息自动管理。
+2. **获取群成员信息时补拉用户属性**：调用 [`GroupManager#asyncFetchGroupMembersInfo`](group_members.html#分页获取群成员信息) 时，只有开启用户信息自动管理，且本地没有成员属性缓存或昵称、头像都为空，SDK 才补拉用户属性。补拉结果满足上述更新条件时，触发 `onUserInfoUpdate`；已有昵称或头像时直接使用缓存，不会检查服务端属性是否有更新。
 3. **消息携带更新**：若启用了 [用户信息自动管理功能](userinfo_provider.html#开启用户信息自动管理)，当收到消息且消息中携带的发送方用户属性更新时间晚于本地缓存时，SDK 会重新拉取该用户属性并触发该事件。此机制对好友与非好友发送方均生效。
 4. **订阅用户变更（仅限非好友）**：若已订阅非好友用户的属性变更事件，则当这些被订阅的非好友用户属性发生变更时，SDK 也会触发该事件。
 
 **特殊说明**
 
-- **当前用户**：当前用户的属性变更，通过 `EMUserInfoManagerListener#onSelfUserInfoUpdate` 事件单独回调，不适用上述 `onUserInfoUpdate` 逻辑。
-- **好友用户**：若启用了 [登录后自动同步好友列表功能](user_relationship.html#登录后自动同步好友列表)，SDK 会在登录完成后自动拉取并更新本地好友数据。好友属性变更时，会触发 `EMContactListener#onContactInfoUpdate(EMContact contact)` 事件（此事件为好友关系特有，与 `onUserInfoUpdate` 区分）。
-- 对于好友的用户属性变更事件，以及已订阅的非好友用户属性变更，你需要联系环信商务开通该功能后方可使用。
+- **当前用户**：当前用户的属性变更，通过 `UserInfoManagerListener#onSelfUserInfoUpdate` 事件单独回调，不适用上述 `onUserInfoUpdate` 逻辑。
+- **好友用户**：若启用了 [登录后自动同步好友列表功能](user_relationship.html#登录后自动同步好友列表)，SDK 会在登录完成后自动拉取并更新本地好友数据。好友属性变更时，会触发 `ContactListener#onContactInfoUpdate(Contact contact)` 事件（此事件为好友关系特有，与 `onUserInfoUpdate` 区分）。
+- 对于好友的用户属性变更事件，以及已订阅的非好友用户属性变更，你需要 Contact sales 开通该功能后方可使用。
 
 通过 `addUserInfoManagerListener` 注册监听器，不再需要监听时通过 `removeUserInfoManagerListener` 移除：
 
 ```java
-EMUserInfoManagerListener userInfoListener = new EMUserInfoManagerListener() {
+UserInfoManagerListener userInfoListener = new UserInfoManagerListener() {
     @Override
-    public void onSelfUserInfoUpdate(EMUserInfo userInfo) {
+    public void onSelfUserInfoUpdate(UserInfo userInfo) {
         // 当前用户的属性已更新。
     }
 
     @Override
-    public void onUserInfoUpdate(List<EMUserInfo> userInfoList) {
+    public void onUserInfoUpdate(List<UserInfo> userInfoList) {
         // 其他用户的属性已更新。
     }
 };
 
-EMClient.getInstance().userInfoManager()
+ChatClient.getInstance().userInfoManager()
         .addUserInfoManagerListener(userInfoListener);
 
 // 不再需要监听时移除。
-EMClient.getInstance().userInfoManager()
+ChatClient.getInstance().userInfoManager()
         .removeUserInfoManagerListener(userInfoListener);
 ```
 
@@ -330,8 +330,8 @@ EMClient.getInstance().userInfoManager()
 
 ```java
 // 设置自定义消息的 event 为 "userCard"，并在 `params` 中添加展示名片所需的用户 ID、昵称和头像等字段。
-EMMessage message = EMMessage.createSendMessage(EMMessage.Type.CUSTOM);
-EMCustomMessageBody body = new EMCustomMessageBody("userCard");
+ChatMessage message = ChatMessage.createSendMessage(ChatMessage.Type.CUSTOM);
+CustomMessageBody body = new CustomMessageBody("userCard");
 Map<String, String> params = new HashMap<>();
 params.put("userId", userId);
 params.put("nickname", user.getNickname());
@@ -339,15 +339,12 @@ params.put("avatarUrl", user.getAvatarUrl());
 body.setParams(params);
 message.setBody(body);
 message.setTo(toUser);
-EMClient.getInstance().chatManager().sendMessage(message);
+ChatClient.getInstance().chatManager().sendMessage(message);
 ```
 
 如果需要展示更多名片信息，可以继续在自定义消息体的 `params` 中扩展字段。
 
-可参考 [GitHub](https://github.com/easemob/easemob-uikit-android) 或 [Gitee](https://gitee.com/easemob-code/easemob-uikit-android) 示例项目中的以下类：
-
-- `EaseChatAttachmentController#selectContact`
-- `EaseChatRowUserCard`
+名片消息的展示与点击行为可由应用 UI 根据自定义消息体的字段实现。
 
 ### 用户属性与用户信息
 
@@ -357,12 +354,12 @@ EMClient.getInstance().chatManager().sendMessage(message);
 
 | API 名称                                                     | 所属模块/类         | 说明                                   |
 | ------------------------------------------------------------ | ------------------- | -------------------------------------- |
-| [`updateOwnInfo`](#设置当前用户的所有属性)                   | `EMUserInfoManager` | 设置或更新当前用户的多个属性。         |
-| [`updateOwnInfoByAttribute`](#设置当前用户的单个属性)        | `EMUserInfoManager` | 设置或更新当前用户的单个属性。         |
-| [`fetchUserInfoByUserId`](#从服务端获取用户的所有属性)       | `EMUserInfoManager` | 获取一个或多个用户的全部属性。         |
-| [`fetchUserInfoByAttribute`](#从服务端获取用户的指定属性)    | `EMUserInfoManager` | 获取指定用户的指定属性。               |
-| [`getUserInfoWithUserId`](#从本地内存读取用户属性)          | `EMUserInfoManager` | 从本地内存读取单个用户的属性。         |
-| [`subscribeUsersInfo`](#订阅非好友用户属性变更事件)          | `EMUserInfoManager` | 订阅非好友用户的属性变更事件。         |
-| [`unsubscribeUsersInfo`](#取消订阅非好友用户属性变更事件)    | `EMUserInfoManager` | 取消订阅非好友用户的属性变更事件。     |
-| [`fetchSubscribedUsers`](#获取已被订阅用户属性变更事件的用户列表) | `EMUserInfoManager` | 获取已订阅用户属性变更事件的用户列表。 |
+| [`updateOwnInfo`](#设置当前用户的所有属性)                   | `UserInfoManager` | 设置或更新当前用户的多个属性。         |
+| [`updateOwnInfoByAttribute`](#设置当前用户的单个属性)        | `UserInfoManager` | 设置或更新当前用户的单个属性。         |
+| [`fetchUserInfoByUserId`](#从服务端获取用户的所有属性)       | `UserInfoManager` | 获取一个或多个用户的全部属性。         |
+| [`fetchUserInfoByAttribute`](#从服务端获取用户的指定属性)    | `UserInfoManager` | 获取指定用户的指定属性。               |
+| [`getUserInfoWithUserId`](#从本地内存读取用户属性)          | `UserInfoManager` | 从本地内存读取单个用户的属性。         |
+| [`subscribeUsersInfo`](#订阅非好友用户属性变更事件)          | `UserInfoManager` | 订阅非好友用户的属性变更事件。         |
+| [`unsubscribeUsersInfo`](#取消订阅非好友用户属性变更事件)    | `UserInfoManager` | 取消订阅非好友用户的属性变更事件。     |
+| [`fetchSubscribedUsers`](#获取已被订阅用户属性变更事件的用户列表) | `UserInfoManager` | 获取已订阅用户属性变更事件的用户列表。 |
 

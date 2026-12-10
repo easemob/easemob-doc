@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用 Android SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
+群组是支持多人实时沟通的 Chat 场景。本文介绍如何使用 Android SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
 
 ## 前提条件
 
@@ -18,36 +18,36 @@
 
 - 分页获取群成员信息：通过 `asyncFetchGroupMembersInfo` 从服务器分页获取成员详情。
 - 分页获取群成员 ID：通过 `asyncFetchGroupMembers` 从服务器分页获取成员 ID。
-- 从本地群组对象获取成员 ID：通过 `EMGroup#getUsers` 读取已获取的 `EMGroup` 对象中的成员 ID。
+- 从本地群组对象获取成员 ID：通过 `Group#getUsers` 读取已获取的 `Group` 对象中的成员 ID。
 
 ### 分页获取群成员信息
 
-调用 `EMGroupManager#asyncFetchGroupMembersInfo` 分页获取群成员信息，返回的成员信息包括群成员的用户 ID、角色、入群时间、群名片、昵称和头像。
+调用 `GroupManager#asyncFetchGroupMembersInfo` 分页获取群成员信息，返回的成员信息包括群成员的用户 ID、角色、入群时间、群名片、昵称和头像。
 
-开启用户信息自动管理（`EMOptions#setEnableUserInfo(true)`）后，SDK 会优先使用本地缓存中的昵称和头像；本地没有对应缓存，或昵称和头像都为空时，会按需从服务端补拉用户属性。该接口不会主动刷新本地已有的昵称或头像。补拉时可能触发用户属性更新事件，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+开启用户信息自动管理（`ChatOptions#setEnableUserInfo(true)`）后，SDK 会优先使用本地缓存中的昵称和头像；本地没有对应缓存，或昵称和头像都为空时，会按需从服务端补拉用户属性。该接口不会主动刷新本地已有的昵称或头像。补拉时可能触发用户属性更新事件，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 ```java
 // 异步方法。
 // cursor：首次请求时将 `cursor` 传入 `null` 或空字符串；后续请求传入上一次结果中的游标。当返回的游标为空时，表示已到最后一页。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        // pageSize：每页期望返回的群成员数量，上限取决于服务端，详见 https://doc.easemob.com/document/server-side/group_member_list_obtain.html#请求-url。
+        // pageSize：每页期望返回的群成员数量，上限取决于服务端配置。
         .asyncFetchGroupMembersInfo(
                 groupId,
                 null,
                 50,
-                new EMValueCallBack<
-                        EMCursorResult<EMGroupMemberInfo>>() {
+                new ValueCallBack<
+                        CursorResult<GroupMemberInfo>>() {
                     @Override
                     public void onSuccess(
-                            EMCursorResult<EMGroupMemberInfo> result) {
-                        List<EMGroupMemberInfo> members = result.getData();
+                            CursorResult<GroupMemberInfo> result) {
+                        List<GroupMemberInfo> members = result.getData();
                         String nextCursor = result.getCursor();
 
-                        for (EMGroupMemberInfo member : members) {
+                        for (GroupMemberInfo member : members) {
                             String userId = member.getUserId();
                             long joinedAt = member.getJoinTime();
-                            EMGroup.EMGroupPermissionType role =
+                            Group.GroupPermissionType role =
                                     member.getRole();
                             String namecard = member.getNamecard();
                             String nickname = member.getNickname();
@@ -63,13 +63,13 @@ EMClient.getInstance()
                 });
 ```
 
-`EMGroupMemberInfo` 的主要接口如下：
+`GroupMemberInfo` 的主要接口如下：
 
 | API | 返回值 | 描述 |
 | :--- | :--- | :--- |
 | `getUserId()` | `String` | 获取群成员的用户 ID。 |
 | `getJoinTime()` | `long` | 获取入群时间，Unix 时间戳，单位为毫秒。 |
-| `getRole()` | `EMGroupPermissionType` | 获取成员角色：`owner`、`admin`、`member` 或 `none`。 |
+| `getRole()` | `GroupPermissionType` | 获取成员角色：`owner`、`admin`、`member` 或 `none`。 |
 | `getNamecard()` | `String` | 获取群成员名片。 |
 | `getNickname()` | `String` | 获取群成员昵称。 |
 | `getAvatarUrl()` | `String` | 获取群成员头像 URL。 |
@@ -80,16 +80,16 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncFetchGroupMembers(
                 groupId,
                 null,
                 50,
-                new EMValueCallBack<EMCursorResult<String>>() {
+                new ValueCallBack<CursorResult<String>>() {
                     @Override
                     public void onSuccess(
-                            EMCursorResult<String> result) {
+                            CursorResult<String> result) {
                         List<String> userIds = result.getData();
                         String nextCursor = result.getCursor();
                     }
@@ -104,7 +104,7 @@ EMClient.getInstance()
 
 ### 从本地群组对象获取成员 ID
 
-如已获取 `EMGroup` 对象，可调用 `EMGroup#getUsers()` 获取该对象中包含的全部成员用户 ID，包括群主、管理员和普通成员：
+如已获取 `Group` 对象，可调用 `Group#getUsers()` 获取该对象中包含的全部成员用户 ID，包括群主、管理员和普通成员：
 
 ```java
 List<String> userIds = group.getUsers();
@@ -120,7 +120,7 @@ List<String> userIds = group.getUsers();
 
 ### 设置群成员的自定义属性
 
-调用 `asyncSetGroupMemberAttributes` 设置指定成员的属性。将某个 key 对应的 value 设置为空字符串表示删除该属性。设置成功后，群内其他成员会收到 `EMGroupChangeListener#onGroupMemberAttributeChanged` 回调。
+调用 `asyncSetGroupMemberAttributes` 设置指定成员的属性。将某个 key 对应的 value 设置为空字符串表示删除该属性。设置成功后，群内其他成员会收到 `GroupChangeListener#onGroupMemberAttributeChanged` 回调。
 
 ```java
 Map<String, String> attributes = new HashMap<>();
@@ -128,13 +128,13 @@ attributes.put("department", "product");
 attributes.put("roleTag", "speaker");
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncSetGroupMemberAttributes(
                 groupId,
                 userId,
                 attributes,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                     }
@@ -155,12 +155,12 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncFetchGroupMemberAllAttributes(
                 groupId,
                 userId,
-                new EMValueCallBack<
+                new ValueCallBack<
                         Map<String, Map<String, String>>>() {
                     @Override
                     public void onSuccess(
@@ -189,14 +189,14 @@ List<String> userIds = Arrays.asList("user1", "user2");
 List<String> keyList = Arrays.asList("department", "roleTag");
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncFetchGroupMembersAttributes(
                 groupId,
                 userIds,
                 // keyList：要获取自定义属性的 key 的数组。若 keyList 为空数组或不传则获取这些成员的所有自定义属性。
                 keyList,
-                new EMValueCallBack<
+                new ValueCallBack<
                         Map<String, Map<String, String>>>() {
                     @Override
                     public void onSuccess(
@@ -219,14 +219,14 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncChangeOwner(
                 groupId,
                 newOwner,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -245,14 +245,14 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncAddGroupAdmin(
                 groupId,
                 userId,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -271,14 +271,14 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncRemoveGroupAdmin(
                 groupId,
                 userId,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -291,7 +291,7 @@ EMClient.getInstance()
 
 ### 获取群管理员列表
 
-通过 `EMGroup#getAdminList` 获取群组管理员列表。若需要最新数据，应先调用 [获取群组详情的方法 `asyncGetGroupFromServer`](group_attributes.html#获取群组详情) 刷新群详情。
+通过 `Group#getAdminList` 获取群组管理员列表。若需要最新数据，应先调用 [获取群组详情的方法 `asyncGetGroupFromServer`](group_attributes.html#获取群组详情) 刷新群详情。
 
 ```java
 // 获取内存中管理员列表。
@@ -315,9 +315,9 @@ List<String> adminList = group.getAdminList();
 List<String> members = Arrays.asList("user1", "user2");
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .addToGroupWhiteList(groupId, members, new EMCallBack() {
+        .addToGroupWhiteList(groupId, members, new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -334,9 +334,9 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .removeFromGroupWhiteList(groupId, members, new EMCallBack() {
+        .removeFromGroupWhiteList(groupId, members, new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -353,11 +353,11 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .checkIfInGroupWhiteList(
                 groupId,
-                new EMValueCallBack<Boolean>() {
+                new ValueCallBack<Boolean>() {
                     @Override
                     public void onSuccess(Boolean inWhiteList) {
                     }
@@ -376,11 +376,11 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .fetchGroupWhiteList(
                 groupId,
-                new EMValueCallBack<List<String>>() {
+                new ValueCallBack<List<String>>() {
                     @Override
                     public void onSuccess(List<String> members) {
                     }
@@ -399,7 +399,7 @@ EMClient.getInstance()
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可以调用 `asyncBlockUsers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请联系商务开通。
+仅群主或群管理员可以调用 `asyncBlockUsers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact sales 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 
@@ -407,9 +407,9 @@ EMClient.getInstance()
 List<String> members = Arrays.asList("user1", "user2");
 
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .asyncBlockUsers(groupId, members, new EMCallBack() {
+        .asyncBlockUsers(groupId, members, new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -426,9 +426,9 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
-        .asyncUnblockUsers(groupId, members, new EMCallBack() {
+        .asyncUnblockUsers(groupId, members, new CallBack() {
             @Override
             public void onSuccess() {
             }
@@ -446,13 +446,13 @@ EMClient.getInstance()
 ```java
 // 异步方法。
 // `pageNum` 从 `1` 开始。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncFetchGroupBlackList(
                 groupId,
                 1,
                 20,
-                new EMValueCallBack<List<String>>() {
+                new ValueCallBack<List<String>>() {
                     @Override
                     public void onSuccess(List<String> members) {
                     }
@@ -481,15 +481,15 @@ List<String> members = Arrays.asList("user1", "user2");
 // `duration` 的单位为毫秒，传入 `-1` 表示永久禁言。
 long duration = 60 * 60 * 1000L;
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncMuteGroupMembers(
                 groupId,
                 members,
                 duration,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -506,14 +506,14 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncUnMuteGroupMembers(
                 groupId,
                 members,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -530,11 +530,11 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncCheckIfInMuteList(
                 groupId,
-                new EMValueCallBack<Boolean>() {
+                new ValueCallBack<Boolean>() {
                     @Override
                     public void onSuccess(Boolean muted) {
                     }
@@ -554,13 +554,13 @@ EMClient.getInstance()
 ```java
 // 异步方法。
 // `pageNum` 从 `1` 开始。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .asyncFetchGroupMuteList(
                 groupId,
                 1,
                 20,
-                new EMValueCallBack<Map<String, Long>>() {
+                new ValueCallBack<Map<String, Long>>() {
                     @Override
                     public void onSuccess(
                             Map<String, Long> muteList) {
@@ -582,13 +582,13 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .muteAllMembers(
                 groupId,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -605,13 +605,13 @@ EMClient.getInstance()
 
 ```java
 // 异步方法。
-EMClient.getInstance()
+ChatClient.getInstance()
         .groupManager()
         .unmuteAllMembers(
                 groupId,
-                new EMValueCallBack<EMGroup>() {
+                new ValueCallBack<Group>() {
                     @Override
-                    public void onSuccess(EMGroup group) {
+                    public void onSuccess(Group group) {
                     }
 
                     @Override
@@ -624,7 +624,7 @@ EMClient.getInstance()
 
 ## 监听群组成员事件
 
-群组成员相关操作成功后，SDK 会触发对应的 `EMGroupChangeListener` 回调。监听器的注册、移除及完整事件说明详见 [监听群组事件](group_manage.html#监听群组事件)。
+群组成员相关操作成功后，SDK 会触发对应的 `GroupChangeListener` 回调。监听器的注册、移除及完整事件说明详见 [监听群组事件](group_manage.html#监听群组事件)。
 
 ## 注意事项
 
@@ -638,20 +638,20 @@ EMClient.getInstance()
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncFetchGroupMembersInfo`](#分页获取群成员信息) | `EMGroupManager` | 分页获取包含角色、入群时间和资料的群成员信息。 |
-| [`asyncFetchGroupMembers`](#分页获取群成员-id) | `EMGroupManager` | 分页获取群成员用户 ID。 |
-| [`getUsers`](#从本地群组对象获取成员-id) | `EMGroup` | 获取群组对象中包含的群主、管理员和普通成员的用户 ID 列表。 |
-| [`asyncSetGroupMemberAttributes`](#设置群成员的自定义属性) | `EMGroupManager` | 设置群成员自定义属性。 |
-| [`asyncFetchGroupMemberAllAttributes`](#获取单个群成员的自定义属性) | `EMGroupManager` | 获取单个群成员的全部自定义属性。 |
-| [`asyncFetchGroupMembersAttributes`](#根据属性-key-获取群成员自定义属性) | `EMGroupManager` | 获取多个群成员的指定或全部自定义属性。 |
-| [`asyncChangeOwner`](#变更群主) | `EMGroupManager` | 转让群主权限。 |
-| [`asyncAddGroupAdmin`](#添加群管理员) / [`asyncRemoveGroupAdmin`](#移除群管理员) | `EMGroupManager` | 添加或移除群管理员。 |
-| [`asyncGetGroupFromServer`](#获取群管理员列表) | `EMGroupManager` | 从服务器获取最新群详情。 |
-| [`getAdminList`](#获取群管理员列表) | `EMGroup` | 获取群管理员列表。 |
-| [`addToGroupWhiteList`](#添加成员到白名单) / [`removeFromGroupWhiteList`](#从白名单移除成员) | `EMGroupManager` | 添加或移除群白名单成员。 |
-| [`checkIfInGroupWhiteList`](#查询当前用户是否在白名单中) / [`fetchGroupWhiteList`](#获取白名单列表) | `EMGroupManager` | 查询当前用户是否在白名单中或获取白名单。 |
-| [`asyncBlockUsers`](#添加成员到黑名单) / [`asyncUnblockUsers`](#从黑名单移除成员) | `EMGroupManager` | 添加或移除群黑名单成员。 |
-| [`asyncFetchGroupBlackList`](#获取黑名单列表) | `EMGroupManager` | 分页获取群黑名单。 |
-| [`asyncMuteGroupMembers`](#禁言指定成员) / [`asyncUnMuteGroupMembers`](#解除指定成员禁言) | `EMGroupManager` | 禁言或解除禁言指定成员。 |
-| [`asyncCheckIfInMuteList`](#查询当前用户是否被禁言) / [`asyncFetchGroupMuteList`](#获取禁言列表) | `EMGroupManager` | 查询当前用户是否被禁言或分页获取禁言列表。 |
-| [`muteAllMembers`](#开启全员禁言) / [`unmuteAllMembers`](#关闭全员禁言) | `EMGroupManager` | 开启或关闭全员禁言。 |
+| [`asyncFetchGroupMembersInfo`](#分页获取群成员信息) | `GroupManager` | 分页获取包含角色、入群时间和资料的群成员信息。 |
+| [`asyncFetchGroupMembers`](#分页获取群成员-id) | `GroupManager` | 分页获取群成员用户 ID。 |
+| [`getUsers`](#从本地群组对象获取成员-id) | `Group` | 获取群组对象中包含的群主、管理员和普通成员的用户 ID 列表。 |
+| [`asyncSetGroupMemberAttributes`](#设置群成员的自定义属性) | `GroupManager` | 设置群成员自定义属性。 |
+| [`asyncFetchGroupMemberAllAttributes`](#获取单个群成员的自定义属性) | `GroupManager` | 获取单个群成员的全部自定义属性。 |
+| [`asyncFetchGroupMembersAttributes`](#根据属性-key-获取群成员自定义属性) | `GroupManager` | 获取多个群成员的指定或全部自定义属性。 |
+| [`asyncChangeOwner`](#变更群主) | `GroupManager` | 转让群主权限。 |
+| [`asyncAddGroupAdmin`](#添加群管理员) / [`asyncRemoveGroupAdmin`](#移除群管理员) | `GroupManager` | 添加或移除群管理员。 |
+| [`asyncGetGroupFromServer`](#获取群管理员列表) | `GroupManager` | 从服务器获取最新群详情。 |
+| [`getAdminList`](#获取群管理员列表) | `Group` | 获取群管理员列表。 |
+| [`addToGroupWhiteList`](#添加成员到白名单) / [`removeFromGroupWhiteList`](#从白名单移除成员) | `GroupManager` | 添加或移除群白名单成员。 |
+| [`checkIfInGroupWhiteList`](#查询当前用户是否在白名单中) / [`fetchGroupWhiteList`](#获取白名单列表) | `GroupManager` | 查询当前用户是否在白名单中或获取白名单。 |
+| [`asyncBlockUsers`](#添加成员到黑名单) / [`asyncUnblockUsers`](#从黑名单移除成员) | `GroupManager` | 添加或移除群黑名单成员。 |
+| [`asyncFetchGroupBlackList`](#获取黑名单列表) | `GroupManager` | 分页获取群黑名单。 |
+| [`asyncMuteGroupMembers`](#禁言指定成员) / [`asyncUnMuteGroupMembers`](#解除指定成员禁言) | `GroupManager` | 禁言或解除禁言指定成员。 |
+| [`asyncCheckIfInMuteList`](#查询当前用户是否被禁言) / [`asyncFetchGroupMuteList`](#获取禁言列表) | `GroupManager` | 查询当前用户是否被禁言或分页获取禁言列表。 |
+| [`muteAllMembers`](#开启全员禁言) / [`unmuteAllMembers`](#关闭全员禁言) | `GroupManager` | 开启或关闭全员禁言。 |

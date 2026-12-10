@@ -3,28 +3,28 @@
 SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
 - 好友管理：添加好友、处理好友申请、删除好友、设置好友备注、获取好友列表，以及在登录成功后自动同步好友列表和好友信息。
-- 黑名单管理：获取黑名单列表、以及添加和移除黑名单用户。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 黑名单管理：获取黑名单列表、以及添加和移除黑名单用户。使用该功能前，你需要在 [Agora Console](https://console.agora.io/) 开通该服务。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通黑名单功能。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已在 [Agora Console](https://console.agora.io/) 开通黑名单功能。
 
 ## 好友管理
 
 ### 监听好友关系和好友信息变更
 
-通过 `EMContactListener` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。
+通过 `ContactListener` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。
 
 :::tip
-如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，你需要先联系环信商务开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，请 Contact sales 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 :::
 
 ```java
-EMContactListener contactListener = new EMContactListener() {
+ContactListener contactListener = new ContactListener() {
     // 对方接受了好友请求。用户 A 向用户 B 发送好友请求，用户 B 收到好友请求后，同意加好友，则用户 A 收到该事件。
     @Override
     public void onFriendRequestAccepted(String username) { }
@@ -47,15 +47,15 @@ EMContactListener contactListener = new EMContactListener() {
 
     // 好友信息发生变更，可通过 contact 获取更新后的好友信息。
     @Override
-    public void onContactInfoUpdate(EMContact contact) { }
-    
+    public void onContactInfoUpdate(Contact contact) { }
+
 };
 
 // 注册好友关系和好友信息变更监听器。
-EMClient.getInstance().contactManager().setContactListener(contactListener);
+ChatClient.getInstance().contactManager().setContactListener(contactListener);
 
 // 不再需要监听时，移除监听器。
-EMClient.getInstance().contactManager().removeContactListener(contactListener);
+ChatClient.getInstance().contactManager().removeContactListener(contactListener);
 ```
 
 ### 添加好友
@@ -72,7 +72,7 @@ EMClient.getInstance().contactManager().removeContactListener(contactListener);
 
 ```java
 // 异步方法。
-EMClient.getInstance().contactManager().asyncAddContact(toAddUsername, reason, new EMCallBack() {
+ChatClient.getInstance().contactManager().asyncAddContact(toAddUsername, reason, new CallBack() {
     @Override
     public void onSuccess() {
     }
@@ -90,7 +90,7 @@ EMClient.getInstance().contactManager().asyncAddContact(toAddUsername, reason, n
 
 ```java
 // 异步方法。
-EMClient.getInstance().contactManager().asyncAcceptInvitation(username, new EMCallBack() {
+ChatClient.getInstance().contactManager().asyncAcceptInvitation(username, new CallBack() {
     @Override
     public void onSuccess() {
     }
@@ -103,7 +103,7 @@ EMClient.getInstance().contactManager().asyncAcceptInvitation(username, new EMCa
 
 ```java
 // 异步方法。
-EMClient.getInstance().contactManager().asyncDeclineInvitation(username, new EMCallBack() {
+ChatClient.getInstance().contactManager().asyncDeclineInvitation(username, new CallBack() {
     @Override
     public void onSuccess() {
     }
@@ -126,11 +126,11 @@ EMClient.getInstance().contactManager().asyncDeclineInvitation(username, new EMC
 ```java
 String username = "userId";
 
-EMClient.getInstance()
+ChatClient.getInstance()
         .contactManager()
         .asyncDeleteContact(
                 username,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 好友删除成功。
@@ -150,10 +150,10 @@ EMClient.getInstance()
 
 ```java
 try {
-    EMClient.getInstance()
+    ChatClient.getInstance()
             .contactManager()
             .deleteContact(username, true);
-} catch (HyphenateException e) {
+} catch (ChatException e) {
     // 根据异常信息进行处理。
 }
 ```
@@ -164,15 +164,15 @@ try {
 
 ```java
 // 好友备注长度不能超过 100 个字符。传入空字符串清空好友备注。
-EMClient.getInstance().contactManager().asyncSetContactRemark(userId, remark, new EMCallBack() {
+ChatClient.getInstance().contactManager().asyncSetContactRemark(userId, remark, new CallBack() {
     @Override
     public void onSuccess() {
-        
+
     }
 
     @Override
     public void onError(int code, String error) {
-        
+
     }
 });
 ```
@@ -181,57 +181,57 @@ EMClient.getInstance().contactManager().asyncSetContactRemark(userId, remark, ne
 
 #### 登录后自动同步好友列表
 
-SDK 通过自动同步获取最新好友数据。你需要在初始化 SDK 前配置 `EMDataSyncType.CONTACTS`。用户登录成功后，SDK 会自动从服务器同步好友列表及好友信息并写入本地。当 `onDataSyncFinish` 回调中的 `type` 为 `EMDataSyncType.CONTACTS` 且 `errorCode` 为 `EMError.EM_NO_ERROR` 时，表示好友数据同步成功，此时可以通过本地接口读取好友列表和好友信息。
+SDK 通过自动同步获取最新好友数据。你需要在初始化 SDK 前配置 `DataSyncType.CONTACTS`。用户登录成功后，SDK 会自动从服务器同步好友列表及好友信息并写入本地。当 `onDataSyncFinish` 回调中的 `type` 为 `DataSyncType.CONTACTS` 且 `errorCode` 为 `Error.EM_NO_ERROR` 时，表示好友数据同步成功，此时可以通过本地接口读取好友列表和好友信息。
 
 **开启好友数据自动同步**
 
-在调用 `EMClient#init` 初始化 SDK 前，通过 `EMOptions#setDataSyncType` 配置 `EMDataSyncType.CONTACTS`。用户登录成功后，SDK 会自动同步好友列表及好友信息并写入本地。
+在调用 `ChatClient#init` 初始化 SDK 前，通过 `ChatOptions#setDataSyncType` 配置 `DataSyncType.CONTACTS`。用户登录成功后，SDK 会自动同步好友列表及好友信息并写入本地。
 
 ```java
-EMOptions options = new EMOptions();
-options.setAppKey("your-org#your-app");
+ChatOptions options = new ChatOptions();
+options.setAppId("your-app-id");
 options.setDataSyncType(EnumSet.of(
-        EMOptions.EMDataSyncType.CONTACTS
+        ChatOptions.DataSyncType.CONTACTS
 ));
 
-EMClient.getInstance().init(getApplicationContext(), options);
+ChatClient.getInstance().init(getApplicationContext(), options);
 ```
 
 **监听好友数据同步状态**
 
-开启自动同步后，通过 `EMConnectionListener` 监听好友数据同步的开始和完成。
+开启自动同步后，通过 `ConnectionListener` 监听好友数据同步的开始和完成。
 
-- `onDataSyncStart(EMDataSyncType type)`：某类数据开始同步时触发；`type` 为 `CONTACTS` 时表示好友数据开始同步。
-- `onDataSyncFinish(EMDataSyncType type, int errorCode)`：某类数据同步完成时触发；`type` 为 `CONTACTS` 时表示好友数据同步结束，`errorCode == EMError.EM_NO_ERROR` 表示成功。
-- 好友关系及好友信息变更由 `EMContactListener` 监听，详见 [监听好友关系和好友信息变更](#监听好友关系和好友信息变更)。
+- `onDataSyncStart(DataSyncType type)`：某类数据开始同步时触发；`type` 为 `CONTACTS` 时表示好友数据开始同步。
+- `onDataSyncFinish(DataSyncType type, int errorCode)`：某类数据同步完成时触发；`type` 为 `CONTACTS` 时表示好友数据同步结束，`errorCode == Error.EM_NO_ERROR` 表示成功。
+- 好友关系及好友信息变更由 `ContactListener` 监听，详见 [监听好友关系和好友信息变更](#监听好友关系和好友信息变更)。
 - 关于不同场景下好友的用户属性变更通知机制，详见[监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 ```java
-EMConnectionListener connectionListener = new EMConnectionListener() {
+ConnectionListener connectionListener = new ConnectionListener() {
     @Override
     public void onConnected() {
-        // SDK 已成功连接到 IM 服务器。
+        // SDK 已成功连接到 Chat 服务器。
     }
 
     @Override
     public void onDisconnected(int errorCode) {
-        // SDK 与 IM 服务器断开连接，可根据 errorCode 判断断开原因。
+        // SDK 与 Chat 服务器断开连接，可根据 errorCode 判断断开原因。
     }
 
     @Override
-    public void onDataSyncStart(EMOptions.EMDataSyncType type) {
-        if (type == EMOptions.EMDataSyncType.CONTACTS) {
+    public void onDataSyncStart(ChatOptions.DataSyncType type) {
+        if (type == ChatOptions.DataSyncType.CONTACTS) {
             // 好友数据开始同步。
         }
     }
 
     @Override
-    public void onDataSyncFinish(EMOptions.EMDataSyncType type, int errorCode) {
-        if (type != EMOptions.EMDataSyncType.CONTACTS) {
+    public void onDataSyncFinish(ChatOptions.DataSyncType type, int errorCode) {
+        if (type != ChatOptions.DataSyncType.CONTACTS) {
             return;
         }
 
-        if (errorCode == EMError.EM_NO_ERROR) {
+        if (errorCode == Error.EM_NO_ERROR) {
             // 好友数据同步成功，可以从本地读取好友列表和好友信息。
         } else {
             // 好友数据同步失败，根据 errorCode 处理错误。
@@ -240,10 +240,10 @@ EMConnectionListener connectionListener = new EMConnectionListener() {
 };
 
 // 注册连接及数据同步状态监听器。
-EMClient.getInstance().addConnectionListener(connectionListener);
+ChatClient.getInstance().addConnectionListener(connectionListener);
 
 // 不再需要监听时，移除监听器。
-EMClient.getInstance().removeConnectionListener(connectionListener);
+ChatClient.getInstance().removeConnectionListener(connectionListener);
 ```
 
 #### 从本地读取好友列表
@@ -257,12 +257,12 @@ EMClient.getInstance().removeConnectionListener(connectionListener);
 异步获取本地全部好友对象：
 
 ```java
-EMClient.getInstance()
+ChatClient.getInstance()
         .contactManager()
         .asyncFetchAllContactsFromLocal(
-                new EMValueCallBack<List<EMContact>>() {
+                new ValueCallBack<List<Contact>>() {
                     @Override
-                    public void onSuccess(List<EMContact> contacts) {
+                    public void onSuccess(List<Contact> contacts) {
                         // contacts 为本地好友对象列表。
                     }
 
@@ -278,22 +278,22 @@ EMClient.getInstance()
 
 ```java
 try {
-    EMContact contact = EMClient.getInstance()
+    Contact contact = ChatClient.getInstance()
             .contactManager()
             .fetchContactFromLocal(userId);
 
     if (contact != null) {
         String username = contact.getUsername();
         String remark = contact.getRemark();
-        EMUserInfo userInfo = contact.getUserInfo();
+        UserInfo userInfo = contact.getUserInfo();
         long addTimestamp = contact.getAddTimestamp();
     }
-} catch (HyphenateException e) {
+} catch (ChatException e) {
     Log.e("Contact", "获取本地好友信息失败", e);
 }
 ```
 
-`EMContact` 提供以下好友信息：
+`Contact` 提供以下好友信息：
 
 - `getUsername()`：获取好友用户 ID。
 - `getRemark()`：获取好友备注。
@@ -304,23 +304,23 @@ try {
 
 ```java
 try {
-    List<String> userIds = EMClient.getInstance()
+    List<String> userIds = ChatClient.getInstance()
             .contactManager()
             .getContactsFromLocal();
-} catch (HyphenateException e) {
+} catch (ChatException e) {
     Log.e("Contact", "获取本地好友列表失败", e);
 }
 ```
 
 #### 从本地内存获取单个用户属性
 
-如果需要直接从本地内存读取指定用户的属性，可以调用 `EMUserInfoManager#getUserInfoWithUserId(String)`。关于该接口的说明，详见 [从本地内存读取用户属性](userinfo_provider.html#从本地内存读取用户属性)。
+如果需要直接从本地内存读取指定用户的属性，可以调用 `UserInfoManager#getUserInfoWithUserId(String)`。关于该接口的说明，详见 [从本地内存读取用户属性](userinfo_provider.html#从本地内存读取用户属性)。
 
-该接口返回的是单个用户的 `EMUserInfo`，不是 `EMContact`。它不会发起网络请求，可作为好友列表读取之外的补充资料读取方式。
+该接口返回的是单个用户的 `UserInfo`，不是 `Contact`。它不会发起网络请求，可作为好友列表读取之外的补充资料读取方式。
 
 ### 设置仅给好友发消息
 
-环信即时通讯 IM 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [环信控制台](https://console.easemob.com/user/login) [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
+Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [Agora Console](https://console.agora.io/) 开启好友关系检查。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
 
 ## 黑名单管理
 
@@ -332,32 +332,35 @@ try {
 
 若被加入黑名单的是好友，其好友关系仍会保留在你的好友列表中。
 
-你可以调用 `addUserToBlackList` 将用户加入黑名单：
+通过服务器读取当前黑名单、加入用户并保存名单，可以保留已有黑名单成员：
 
 ```java
-// 异步方法。同步方法为 addUserToBlackList，会阻塞当前线程
-// 第二个参数已废弃，不再具有业务语义。
-EMClient.getInstance()
-        .contactManager()
-        .asyncAddUserToBlackList(
-                username,
-                false,
-                new EMCallBack() {
-                    @Override
-                    public void onSuccess() {
-                        // 用户加入黑名单成功。
-                    }
+ContactManager contactManager = ChatClient.getInstance().contactManager();
+contactManager.asyncGetBlackListFromServer(new ValueCallBack<List<String>>() {
+    @Override
+    public void onSuccess(List<String> currentUsers) {
+        List<String> updatedUsers = new ArrayList<>(currentUsers);
+        if (!updatedUsers.contains(username)) {
+            updatedUsers.add(username);
+        }
+        contactManager.asyncSaveBlackList(updatedUsers, new CallBack() {
+            @Override
+            public void onSuccess() {
+                // 黑名单更新成功。
+            }
 
-                    @Override
-                    public void onError(
-                            int errorCode,
-                            String errorMessage) {
-                        Log.e(
-                                "Contact",
-                                "加入黑名单失败：" + errorCode
-                                        + ", " + errorMessage);
-                    }
-                });
+            @Override
+            public void onError(int code, String description) {
+                // 根据错误码和描述处理失败。
+            }
+        });
+    }
+
+    @Override
+    public void onError(int code, String description) {
+        // 根据错误码和描述处理读取失败。
+    }
+});
 ```
 
 ### 将用户从黑名单移除
@@ -367,11 +370,11 @@ EMClient.getInstance()
 ```java
 // 异步方法。
 // 同步方法为 removeUserFromBlackList，会阻塞当前线程。
-EMClient.getInstance()
+ChatClient.getInstance()
         .contactManager()
         .asyncRemoveUserFromBlackList(
                 username,
-                new EMCallBack() {
+                new CallBack() {
                     @Override
                     public void onSuccess() {
                         // 用户移出黑名单成功。
@@ -396,10 +399,10 @@ EMClient.getInstance()
 ```java
 // 异步方法。
 // 同步方法为 getBlackListFromServer，会阻塞当前线程。
-EMClient.getInstance()
+ChatClient.getInstance()
         .contactManager()
         .asyncGetBlackListFromServer(
-                new EMValueCallBack<List<String>>() {
+                new ValueCallBack<List<String>>() {
                     @Override
                     public void onSuccess(
                             List<String> blockedUserIds) {
@@ -423,23 +426,23 @@ EMClient.getInstance()
 `getBlackListUsernames` 用于读取本地数据库中的黑名单列表。若需要确保数据为服务端最新状态，可先调用 `getBlackListFromServer` 更新本地数据，再进行读取。
 
 ```java
-EMClient.getInstance().contactManager().getBlackListUsernames();
+ChatClient.getInstance().contactManager().getBlackListUsernames();
 ```
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`asyncAddContact`](#添加好友) | `EMContactManager` | 异步发起好友申请。 |
-| [`asyncAcceptInvitation`](#添加好友) / [`asyncDeclineInvitation`](#添加好友) | `EMContactManager` | 异步接受或拒绝好友申请。 |
-| [`asyncDeleteContact`](#删除好友) / [`deleteContact`](#删除好友) | `EMContactManager` | 异步或同步删除好友；仅同步双参数方法可设置是否保留本地会话和消息。 |
-| [`asyncSetContactRemark`](#设置好友备注) | `EMContactManager` | 设置好友备注。 |
-| [`setDataSyncType`](#登录后自动同步好友列表) | `EMOptions` | 设置登录后自动同步的数据类型。 |
-| [`asyncFetchAllContactsFromLocal`](#从本地读取好友列表) | `EMContactManager` | 异步获取本地全部好友对象。 |
-| [`fetchContactFromLocal`](#从本地读取好友列表) / [`getContactsFromLocal`](#从本地读取好友列表) | `EMContactManager` | 同步读取本地好友信息或用户 ID 列表。 |
-| [`getUserInfoWithUserId`](#从本地内存获取单个用户属性) | `EMUserInfoManager` | 从本地内存读取单个用户属性。 |
-| [`asyncAddUserToBlackList`](#添加用户到黑名单) / [`addUserToBlackList`](#添加用户到黑名单) | `EMContactManager` | 异步或同步将用户加入黑名单。 |
-| [`asyncRemoveUserFromBlackList`](#将用户从黑名单移除) / [`removeUserFromBlackList`](#将用户从黑名单移除) | `EMContactManager` | 异步或同步将用户移出黑名单。 |
-| [`asyncGetBlackListFromServer`](#从服务器获取黑名单列表) / [`getBlackListFromServer`](#从服务器获取黑名单列表) | `EMContactManager` | 异步或同步从服务器获取黑名单列表。 |
-| [`getBlackListUsernames`](#从本地数据库获取黑名单列表) | `EMContactManager` | 从本地数据库读取黑名单列表。 |
-| [`getDataSyncType`](#登录后自动同步好友列表) | `EMOptions` | 获取当前配置的自动同步数据类型。 |
+| [`asyncAddContact`](#添加好友) | `ContactManager` | 异步发起好友申请。 |
+| [`asyncAcceptInvitation`](#添加好友) / [`asyncDeclineInvitation`](#添加好友) | `ContactManager` | 异步接受或拒绝好友申请。 |
+| [`asyncDeleteContact`](#删除好友) / [`deleteContact`](#删除好友) | `ContactManager` | 异步或同步删除好友；仅同步双参数方法可设置是否保留本地会话和消息。 |
+| [`asyncSetContactRemark`](#设置好友备注) | `ContactManager` | 设置好友备注。 |
+| [`setDataSyncType`](#登录后自动同步好友列表) | `ChatOptions` | 设置登录后自动同步的数据类型。 |
+| [`asyncFetchAllContactsFromLocal`](#从本地读取好友列表) | `ContactManager` | 异步获取本地全部好友对象。 |
+| [`fetchContactFromLocal`](#从本地读取好友列表) / [`getContactsFromLocal`](#从本地读取好友列表) | `ContactManager` | 同步读取本地好友信息或用户 ID 列表。 |
+| [`getUserInfoWithUserId`](#从本地内存获取单个用户属性) | `UserInfoManager` | 从本地内存读取单个用户属性。 |
+| [`asyncSaveBlackList`](#添加用户到黑名单) | `ContactManager` | 保存更新后的黑名单列表。 |
+| [`asyncRemoveUserFromBlackList`](#将用户从黑名单移除) / [`removeUserFromBlackList`](#将用户从黑名单移除) | `ContactManager` | 异步或同步将用户移出黑名单。 |
+| [`asyncGetBlackListFromServer`](#从服务器获取黑名单列表) / [`getBlackListFromServer`](#从服务器获取黑名单列表) | `ContactManager` | 异步或同步从服务器获取黑名单列表。 |
+| [`getBlackListUsernames`](#从本地数据库获取黑名单列表) | `ContactManager` | 从本地数据库读取黑名单列表。 |
+| [`getDataSyncType`](#登录后自动同步好友列表) | `ChatOptions` | 获取当前配置的自动同步数据类型。 |
