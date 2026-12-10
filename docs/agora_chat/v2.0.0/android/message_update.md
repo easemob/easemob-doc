@@ -11,7 +11,7 @@ Agora Chat Android SDK 支持更新当前设备本地内存和数据库中已有
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并确保当前用户的 [本地数据库已打开](login.html#登录完成前使用本地数据库)，详见 [快速开始](quickstart.html)。
-- 了解 Agora Chat API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 更新消息到本地数据库
 

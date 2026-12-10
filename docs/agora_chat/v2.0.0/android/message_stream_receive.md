@@ -31,7 +31,7 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 
 开始前，请确保满足以下条件：
 - 已完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 已了解 Agora Chat 的 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的 [使用限制](limitation.html)。
 
 ## 技术原理
 
@@ -235,7 +235,7 @@ UI 使用建议如下：
 | [发送前回调](/document/server-side/callback_presending.html) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
 | [发送后回调](/document/server-side/callback_postsending.html)  | 不支持 | 消息发送后触发服务端回调，可用于 app 后台实现必要的数据同步。 |
 | 消息发送成功后在发送方多客户端同步 | 不支持 | 消息发送成功后同步到发送方其他设备。 |
-| [发送方和接收方的本地数据库存储](/product/limitation.html#消息存储) | 支持 | 在发送方和接收方本地数据库中存储消息。 |
+| [发送方和接收方的本地数据库存储](limitation.html#消息存储) | 支持 | 在发送方和接收方本地数据库中存储消息。 |
 
 ## 常见问题
 

@@ -33,7 +33,7 @@ Android SDK 提供用户信息自动管理功能。开启该功能后，SDK 可�
 开始接入前，请确保满足以下条件：
 
 - 已完成 SDK 初始化。详见[快速开始](quickstart.html)。
-- 已了解 Agora Chat 的相关使用限制。详见[使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的相关使用限制。详见[使用限制](limitation.html)。
 
 ## 开启用户信息自动管理
 

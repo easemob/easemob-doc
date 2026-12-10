@@ -11,7 +11,7 @@ SDK 默认在 [登录成功后自动同步服务端会话数据并写入本地](
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。
-- 已了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 - 如需使用服务端会话列表、会话置顶或会话标记等增值功能，已在 Agora Console 开通相应功能。
 
 ## 会话模型

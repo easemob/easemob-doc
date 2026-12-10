@@ -37,7 +37,7 @@ Agora Chat 提供消息编辑功能。用户可以修改已发送成功的消息
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html) 及 [初始化](initialization.html) 文档。
-- 了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 - Contact sales 开通消息编辑功能。
 
 ## 编辑消息

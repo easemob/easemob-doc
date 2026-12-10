@@ -23,7 +23,7 @@
 
 - 已完成 [初始化 SDK](initialization.html#初始化-sdk) 并成功登录。
 
-- 已 [开通消息翻译服务](#功能开通) ，并了解 Agora Chat API 的 [使用限制](/product/limitation.html) 。
+- 已 [开通消息翻译服务](#功能开通) ，并了解 Agora Chat API 的 [使用限制](limitation.html) 。
 - 目标语言使用服务支持的语言编码，语言范围参见 [翻译语言支持](https://learn.microsoft.com/zh-cn/azure/ai-services/translator/language-support) 。
 
 ## 获取翻译服务支持的语言

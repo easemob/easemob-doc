@@ -6,14 +6,13 @@ Agora Chat Android SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManage
 
 - 对于单聊，Agora Chat 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [Agora Console](https://console.agora.io/) 开启好友关系检查。
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
-- 关于消息发送控制，详见 [单聊](/product/message_single_chat.html#单聊消息发送控制)、[群组聊天](/product/message_group.html#群组消息发送控制) 和 [聊天室](/product/message_chatroom.html#聊天室消息发送控制) 的 相关文档。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 发送消息统一流程
 
@@ -156,7 +155,7 @@ ChatClient.getInstance()
 
 #### 资源处理说明
 
-默认情况下，调用 `ChatManager#sendMessage` 后，SDK 会自动将本地附件上传至 Chat 服务器；接收方也可由 SDK 自动下载附件。你可以通过 `ChatOptions#setAutoTransferMessageAttachments` 控制附件是否由 SDK 自动传输。消息附件大小和存储限制，详见 [消息附件限制说明](/product/limitation.html#消息存储)。
+默认情况下，调用 `ChatManager#sendMessage` 后，SDK 会自动将本地附件上传至 Chat 服务器；接收方也可由 SDK 自动下载附件。你可以通过 `ChatOptions#setAutoTransferMessageAttachments` 控制附件是否由 SDK 自动传输。消息附件大小和存储限制，详见 [消息附件限制说明](limitation.html#消息存储)。
 
 由 SDK 自动传输附件时，请确保本地文件或 URI 在通过 `ChatMessage.setMessageStatusCallback` 设置的 `CallBack` 的 `onSuccess` 或 `onError` 回调返回前持续可读，不要提前删除源文件或撤销 URI 读取权限。对于相册、系统文件选择器或临时目录返回的资源，如无法保证读取权限和文件生命周期，建议先复制到应用私有目录，再使用复制后的本地文件发送。
 
@@ -900,7 +899,7 @@ ChatClient.getInstance().chatManager().sendMessage(message);
 
 #### 消息大小和存储限制
 
-各类消息的大小和存储限制，详见 [消息限制说明](/product/limitation.html#消息大小)。
+各类消息的大小和存储限制，详见 [消息限制说明](limitation.html#消息大小)。
 
 #### 发消息时设置回调路由
 

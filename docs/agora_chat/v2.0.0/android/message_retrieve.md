@@ -13,7 +13,7 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并连接到服务器，详见 [快速开始](quickstart.html)。
-- 了解 Agora Chat API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 从服务器获取指定会话的消息
 
@@ -22,7 +22,7 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 :::tip
 1. **默认可获取单聊和群组聊天的历史消息。若要获取聊天室的历史消息，需 Contact sales。**
 2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需 Contact sales 开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
-3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [Agora Chat 套餐包功能详情](/product/product_package_feature.html)。
+3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::
 
 ```java

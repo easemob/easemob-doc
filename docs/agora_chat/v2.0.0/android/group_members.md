@@ -10,7 +10,7 @@
 
 - 已完成 [SDK 初始化](initialization.html) 并 [登录成功](login.html)。
 - 已了解群成员角色及其权限，详见 [群组概述](group_overview.html)。
-- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见[使用限制](/product/limitation.html)。
+- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见 [使用限制](limitation.html)。
 
 ## 获取群成员列表
 

@@ -23,7 +23,7 @@ Reaction 场景示例如下，分别展示如何添加 Reaction，群聊中 Reac
 开始前，请确保满足以下条件：
 
 1. 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-2. 了解 Agora Chat API 的 [使用限制](/product/limitation.html)。
+2. 了解 Agora Chat API 的 [使用限制](limitation.html)。
 3. 已在 [Agora Console](https://console.agora.io/) 开通 Reaction 功能。
 
 ## 在消息上添加 Reaction

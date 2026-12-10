@@ -14,7 +14,7 @@
 
 - 已完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - 已获取有效的用户 ID 和用户 Token。
-- 已了解 Agora Chat API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 连接生命周期
 

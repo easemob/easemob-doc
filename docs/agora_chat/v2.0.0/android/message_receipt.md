@@ -68,7 +68,7 @@ Android SDK 使用 `ChatManager#asyncSendMessageReadReceipts` 统一发送单聊
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 - 使用群消息已读回执前，已在 [Agora Console](https://console.agora.io/) 开通该功能。
 
 ## 单聊消息送达回执
@@ -114,7 +114,7 @@ ChatClient.getInstance()
 
 ## 单聊和群聊消息已读回执
 
-单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前调用 `ChatMessage#setIsNeedReadReceipt(true)`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [Agora Chat 套餐包功能详情](/product/product_package_feature.html)。
+单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前调用 `ChatMessage#setIsNeedReadReceipt(true)`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 群消息已读回执功能存在以下使用限制：
 

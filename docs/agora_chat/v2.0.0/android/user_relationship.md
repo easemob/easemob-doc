@@ -10,7 +10,7 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html)。
-- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 - 已在 [Agora Console](https://console.agora.io/) 开通黑名单功能。
 
 ## 好友管理

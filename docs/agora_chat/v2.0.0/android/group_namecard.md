@@ -27,7 +27,7 @@ Android SDK 支持群成员名片的设置、本地查询、服务端获取和�
 开始接入前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解 Chat 的相关使用限制。详见[使用限制](/product/limitation.html)。
+- 已了解 Chat 的相关使用限制。详见[使用限制](limitation.html)。
 
 ## 监听群成员名片更新
 
@@ -170,7 +170,7 @@ ChatClient.getInstance().init(context, options);
 
 - [用户信息自动管理](userinfo_provider.html)
 - [管理用户属性](userprofile.html)
-- [使用限制](/product/limitation.html)
+- [使用限制](limitation.html)
 
 ## 接口列表
 

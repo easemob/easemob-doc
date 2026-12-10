@@ -16,7 +16,7 @@ Agora Chat 支持只将消息投递给在线用户。若接收方不在线，则
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解 Agora Chat 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 仅向在线用户投递消息
 

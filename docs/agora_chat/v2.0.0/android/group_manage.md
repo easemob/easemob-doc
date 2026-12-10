@@ -38,7 +38,7 @@ Android SDK 使用 `GroupConfigs` 的多个字段定义群组类型：
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](/product/limitation.html)。
+- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](limitation.html)。
 
 ## 创建群组
 
@@ -452,7 +452,7 @@ public void onDataSyncFinish(
 
 调用 `asyncGetJoinedGroupsCountFromServer` 从服务器获取当前用户已加入的群组数量。
 
-单个用户可加入的群组数量上限取决于订阅的Agora Chat套餐包，详见 [Agora Chat 套餐包功能详情](/product/product_package_feature.html)。
+单个用户可加入的群组数量上限取决于订阅的Agora Chat套餐包，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ```java
 // 异步方法。

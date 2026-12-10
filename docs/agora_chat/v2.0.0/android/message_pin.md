@@ -18,7 +18,7 @@
 
 - 完成 SDK 初始化并连接到服务器，详见[快速开始](quickstart.html)。
 - 已 Contact sales 开通消息置顶功能。
-- 了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 置顶消息
 

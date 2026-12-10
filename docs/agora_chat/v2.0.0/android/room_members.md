@@ -11,7 +11,7 @@
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解 Agora Chat 的 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的 [使用限制](limitation.html)。
 - 了解 Agora Chat 聊天室相关限制，详见 [Agora Chat 价格](https://www.easemob.com/pricing/Agora Chat)。
 
 ## 获取聊天室成员列表

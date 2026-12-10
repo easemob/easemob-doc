@@ -14,7 +14,7 @@
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。
 - 已在 [Agora Console](https://console.agora.io/) 开通服务端会话列表功能。
-- 已了解 Agora Chat API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 设置或取消置顶会话
 
