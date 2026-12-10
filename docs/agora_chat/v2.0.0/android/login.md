@@ -1,23 +1,14 @@
 # 登录
 
-初始化 Android SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 Chat 服务器后，才能调用需要访问服务器的Agora Chat功能。
+初始化 Android SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 Chat 服务器后，才能调用需要访问服务器的 Agora Chat 功能。
 
 ## 用户注册
 
-登录 SDK 前，你需要先创建 Agora Chat 用户。创建用户前，需先在 [Agora Console](https://console.agora.io/) 的 **Agora Chat > 基础功能** > **用户** 页面设置用户注册模式。
-
-用户注册模式分为以下两种：
-
-- **授权注册**：通过 Agora Chat 提供的 REST API 注册用户。该方式适用于正式生产环境，注册成功后，你可以将用户账号保存到你的应用服务器或返回给客户端。
-- **开放注册**：允许客户端或 REST API 直接注册用户。该方式一般用于体验 Demo 和测试环境，正式环境不推荐使用。
-
-设置注册模式后，你可以通过以下方式创建用户：
+登录 SDK 前，你可以通过以下方式创建 Agora Chat 用户。
 
 1. **调用 REST API 创建用户**
 
-   - 授权注册：调用 [授权注册单个用户](/document/server-side/account_register_authorized_single.html) 或 [批量授权注册用户](/document/server-side/account_register_authorized_batch.html) 接口创建用户。
-   - 开放注册：开启开放注册后，可通过客户端或 [REST API 开放注册用户](/document/server-side/account_register_open.html) 创建用户。
-
+调用 [注册单个用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Freference%2Fpricing-plan-details#registering-a-user) 或 [批量注册用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Freference%2Fpricing-plan-details#registering-multiple-users) 接口创建用户。
 2. **通过 Agora Console 创建用户**
 
    你可以在 [Agora Console](https://console.agora.io/) 创建正式环境或测试环境下的用户。
@@ -28,7 +19,7 @@ SDK 通过用户 ID 和 Agora Chat Token 登录。调用 `loginWithToken` 时，
 
 测试环境下，用户在 [Agora Console](https://console.agora.io/) 创建后，Chat 服务器会自动分配用户 Token。
 
-生产环境中，建议在你的应用服务器集成 [获取 App Token API](/document/server-side/easemob_app_token.html) 和 [获取用户 Token API](/document/server-side/easemob_user_token.html)，由客户端从你的应用服务器获取用户 Token 后再登录 SDK。
+生产环境中，建议在你的应用服务器集成 [Token 鉴权文档](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端从你的应用服务器获取用户 Token 后再登录 SDK。
 
 ```java
 ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {

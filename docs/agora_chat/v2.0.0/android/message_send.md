@@ -887,23 +887,9 @@ ChatClient.getInstance().chatManager().sendMessage(message);
 文本、位置、透传和自定义消息通常不涉及附件上传，`onProgress` 一般不会被触发。SDK 回调不保证在主线程执行，更新 Android UI 时需要切换到主线程。
 :::
 
-#### 发送消息前的内容审核
-
-- 内容审核关注消息 body
-
-[内容审核服务会关注消息 body 中指定字段的内容，不同类型的消息审核不同的字段](/value-added/moderation/moderation_mechanism.html)，若创建消息时在这些字段中传入了很多业务信息，可能会影响审核效果。因此，创建消息时需要注意内容审核的字段不涉及业务信息，建议业务信息放在扩展字段中。
-
-- 设置发送方收到内容审核替换后的内容
-
-默认情况下，内容审核替换后的内容仅下发至接收方。发送方如需同步接收替换内容，需 **Contact sales 开通权限**，并在初始化 SDK 时将 `ChatOptions#setUseReplacedMessageContents` 参数设为 `true`。开启后，发送方将在消息被审核替换时收到新内容；若开关关闭（默认状态），则发送方仍保留原始发送内容，不会感知替换结果。
-
-#### 消息大小和存储限制
-
-各类消息的大小和存储限制，详见 [消息限制说明](limitation.html#消息大小)。
-
 #### 发消息时设置回调路由
 
-回调路由允许你在同一个 App ID 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），Chat 服务器收到消息后，根据该字段匹配 [Agora Console](https://console.agora.io/) 中配置的回调路由规则，并将当前消息回调至对应的 [发送前回调](/document/server-side/callback_presending.html) 或 [发送后回调](/document/server-side/callback_postsending.html) 地址。
+回调路由允许你在同一个 App ID 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），Chat 服务器收到消息后，根据该字段匹配 [Agora Console](https://console.agora.io/) 中配置的回调路由规则，并将当前消息回调至对应的 [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) 或 [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) 地址。
 
 :::tip
 目前，该功能仅面向国内 1 区和国内 2 区开放。
@@ -922,8 +908,8 @@ ChatClient.getInstance().chatManager().sendMessage(message);
 
 | 回调类型    | 生效范围       | 说明      |
 | :------------- | :------- | :---------------- |
-| [发送前回调](/document/server-side/callback_presending.html) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
-| [发送后回调](/document/server-side/callback_postsending.html) | 对 **SDK 和 REST API 发送的消息** 均生效。  | 消息成功发送后，通知你的服务器。   |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) | 对 **SDK 和 REST API 发送的消息** 均生效。  | 消息成功发送后，通知你的服务器。   |
 
 **工作流程**
 

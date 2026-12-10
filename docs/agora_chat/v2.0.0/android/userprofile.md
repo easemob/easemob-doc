@@ -46,7 +46,7 @@ ChatClient.getInstance().userInfoManager().updateOwnInfo(userInfo, new ValueCall
 });
 ```
 
-客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除用户属性](/document/server-side/user_attribute_delete.html) 时，若希望客户端可正常读取，请保持键名一致。
+客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，若希望客户端可正常读取，请保持键名一致。
 
 下表列出用户属性在服务端存储时使用的键名。Android SDK 通过 `UserInfo` 的 getter/setter 方法读取和设置这些属性。例如，`getNickname()`/`setNickname()` 对应 `nickname`，`getAvatarUrl()`/`setAvatarUrl()` 对应 `avatarurl`。
 
@@ -305,9 +305,9 @@ ChatClient.getInstance().userInfoManager()
 如果你已通过客户端或 RESTful API 设置用户昵称，但后续未能正确获取，通常需要检查以下两点：
 
 - 调用 RESTful 接口设置用户昵称时，请求中必须使用 `nickname` 键名，否则客户端无法正确读取该属性。
-- RESTful API [获取用户详情](/document/server-side/account_detail_obtain_single.html) 和 [删除用户账户](/document/server-side/account_delete_single.html) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。不过，建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
+- RESTful API [获取用户详情](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#querying-a-user) 和 [删除用户账户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-a-user) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。不过，建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
 
-例如，Android 侧可调用 [updatePushNickname](/document/android/push/push_display_attribute.html#设置推送通知的显示属性) 更新推送昵称；RESTful API 可参考 [离线推送通知的显示属性配置](/document/server-side/push_nickname_set_single.html)。
+例如，Android 侧可调用 [updatePushNickname](/document/android/push/push_display_attribute.html#设置推送通知的显示属性) 更新推送昵称；RESTful API 可参考 [离线推送通知的显示属性配置](https://docs.agora.io/en/api-reference/api-ref/im/offline-push/offline-push-configuration/android?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#set-the-display-name-in-push-notifications)。
 
 ### 为什么会返回错误码 4？
 

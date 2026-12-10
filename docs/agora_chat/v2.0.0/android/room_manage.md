@@ -25,15 +25,15 @@
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat 的 [使用限制](limitation.html)。
 - 了解 Agora Chat 不同版本的聊天室相关数量限制，详见 [Agora Chat 价格](https://www.easemob.com/pricing/Agora Chat)。
-- 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](/document/server-side/chatroom_superadmin_add.html)。
+- 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatroom-admins?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#adding-a-chat-room-super-admin)。
 
 ## 创建聊天室
 
-创建聊天室需调用服务端 REST API [从服务端创建聊天室](/document/server-side/chatroom_create.html)。创建成功后，客户端可以 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](room_attributes.html#获取聊天室详情)。
+创建聊天室需调用服务端 REST API [从服务端创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room)。创建成功后，客户端可以 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](room_attributes.html#获取聊天室详情)。
 
 ## 解散聊天室
 
-解散聊天室需调用服务端 REST API [解散聊天室](/document/server-side/chatroom_delete.html)。聊天室解散后，聊天室内其他在线成员会收到 `onChatRoomDestroyed` 事件，并被移出该聊天室。
+解散聊天室需调用服务端 REST API [解散聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-the-specified-chat-room)。聊天室解散后，聊天室内其他在线成员会收到 `onChatRoomDestroyed` 事件，并被移出该聊天室。
 
 ## 加入聊天室
 
@@ -179,7 +179,7 @@ ChatClient.getInstance().chatroomManager().asyncRemoveChatRoomMembers(
 以下两类成员即使离线也不会退出聊天室：
 
 - 聊天室白名单中的成员（聊天室所有者和管理员默认加入白名单）。
-- [调用 RESTful API 创建聊天室](/document/server-side/chatroom_create.html) 时拉入的用户从未登录过。
+- [调用 RESTful API 创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room) 时拉入的用户从未登录过。
 
 若开启了聊天室多端多设备功能，聊天室白名单中的成员在一台设备上离线重连后，无法收到聊天室的消息。若使该设备收到收到聊天室的消息，需要登录后手动调用 API 加入聊天室。
 

@@ -534,7 +534,7 @@ ChatClient.getInstance().chatManager().downloadAttachment(message, downloadCallb
 
 ### 判断消息是否为聊天室广播消息
 
-对于聊天室消息，你可以通过消息的 `ChatMessage#isBroadcast` 属性判断该消息是否为 [通过 REST API 发送的聊天室全局广播消息](/document/server-side/broadcast_to_chatrooms.html)。
+对于聊天室消息，你可以通过消息的 `ChatMessage#isBroadcast` 属性判断该消息是否为 [通过 REST API 发送的聊天室全局广播消息](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#send-a-broadcast-message-to-all-chat-rooms-under-an-app)。
 
 ### 消息附件下载鉴权
 

@@ -40,14 +40,14 @@ ChatClient.getInstance()
 ```
 
 :::tip
-`ChatOptions#setRegardImportedMsgAsRead` 不用于设置通过 `ChatManager#importMessages` 导入的本地消息是否已读。该配置适用于通过[服务端消息导入接口](/document/server-side/message_import_single.html)导入、之后由客户端从服务器拉取的历史消息。
+`ChatOptions#setRegardImportedMsgAsRead` 不用于设置通过 `ChatManager#importMessages` 导入的本地消息是否已读。该配置适用于通过[服务端消息导入接口](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#import-a-one-to-one-chat-message)导入、之后由客户端从服务器拉取的历史消息。
 :::
 
 ## 插入消息
 
 如果需要在本地会话中加入一条无需发送、仅用于本地展示的消息，例如“XXX 撤回一条消息”“XXX 入群”或“对方正在输入”等，可以使用以下两种方式：
 
-- 调用 `Conversation#insertMessage`，将消息插入指定的已有会话。消息会按照其中的 Unix 时间戳插入本地数据库，SDK 同时更新会话的 `latestMessage` 等属性。调用前应确保消息的会话 ID 与目标会话 ID 一致。
+- 调用 `Conversation#insertMessage`，将消息插入指定的已有会话。消息会按照其中的 Unix 时 间戳插入本地数据库，SDK 同时更新会话的 `latestMessage` 等属性。调用前应确保消息的会话 ID 与目标会话 ID 一致。
 - 调用 `ChatManager#saveMessage`，将消息保存到内存和本地数据库。SDK 会根据消息的会话类型和收发方向确定会话；若对应会话不存在，SDK 会自动创建会话。透传消息（命令消息）不会保存到本地。
 
 以上两个接口仅更新当前设备的本地数据，不会将消息发送到服务器或会话对端，也不会同步到当前账号的其他设备。

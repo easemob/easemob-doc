@@ -69,10 +69,6 @@ ChatClient.getInstance().contactManager().asyncGetSelfIdsOnOtherPlatform(new Val
 - `userId`：当前用户的用户 ID。
 - `resource`：已登录设备对应的资源标识，用于区分该用户的具体登录设备。
 
-其中，`resource` 与服务端 [单设备下线接口](/document/server-side/account_offline_device_single.html)中的 `resourceId` 参数，以及服务端[获取指定账号在线设备列表](/document/server-side/account_online_device_obtain.html)返回的 `res` 字段，在语义上是一致的，均用于标识用户的某个登录设备。
-
-Android 客户端接口返回完整的 `userId/resource` 登录 ID；服务端相关接口通常只需要 `/` 后面的 `resource`。因此，若业务需要调用服务端单设备下线接口，应先从登录 ID 中提取 `resource`，再将其作为 `resourceId` 传入。
-
 ## 获取指定账号的在线登录设备列表
 
 调用 `ChatClient#fetchLoggedInDevicesFromServerWithToken` 可通过用户 ID 和用户 Token，从服务器异步获取指定账号的在线登录设备列表。

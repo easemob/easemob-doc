@@ -131,7 +131,7 @@ ChatClient.getInstance()
 消息编辑后，消息接收方以及当前账号的其他在线设备会收到 `MessageListener#onMessageContentChanged` 回调。该回调携带编辑后的消息、最后一次编辑消息的用户 ID 以及最新编辑时间。对于群组和聊天室会话，除执行编辑操作的用户外，群组或聊天室内的其他成员均会收到该回调。
 
 :::tip
-若 [通过 RESTful API 编辑自定义消息](/document/server-side/message_modify.html)，消息接收方也通过 `MessageListener#onMessageContentChanged` 回调接收编辑后的自定义消息。
+若 [通过 RESTful API 编辑自定义消息](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#modify-a-text-or-custom-message)，消息接收方也通过 `MessageListener#onMessageContentChanged` 回调接收编辑后的自定义消息。
 :::
 
 ```java

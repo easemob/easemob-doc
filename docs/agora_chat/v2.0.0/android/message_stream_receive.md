@@ -4,7 +4,7 @@
 
 Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是一种边生成、边发送、边接收的实时消息传输机制，适用于长文本逐段输出的场景，例如 AI 对话、实时协作写作和分段生成内容展示等。
 
-流式消息由业务服务端生成并通过 [RESTful API](/document/server-side/message_stream_send_single.html) 发送，Android SDK 负责接收、排序、合并和回调，不提供客户端主动发送流式消息的能力。
+流式消息由业务服务端生成并通过 [RESTful API](message_stream_send_single.html) 发送，Android SDK 负责接收、排序、合并和回调，不提供客户端主动发送流式消息的能力。
 
 ## 核心概念
 
@@ -22,10 +22,10 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 
 - 会话类型：仅支持单聊和群聊，不支持聊天室。
 - 消息类型：仅支持文本类型的流式消息。
-- 发送方式：仅支持通过 [服务端 RESTful API](/document/server-side/message_stream_send_single.html) 发送。
+- 发送方式：仅支持通过 [服务端 RESTful API](message_stream_send_single.html) 发送。
 - 客户端能力：Android SDK 仅支持接收，不支持发送。
 - 消息标识：`msgId` 标识整条流式消息。
-- 消息限制：消息总长度、分片发送间隔、总传输时长等限制以 [服务端 API 文档](/document/server-side/message_stream_send_single.html#支持范围与限制) 为准。
+- 消息限制：消息总长度、分片发送间隔、总传输时长等限制以 [服务端 API 文档](message_stream_send_single.html#支持范围与限制) 为准。
 
 ## 前提条件
 
@@ -214,7 +214,7 @@ UI 使用建议如下：
 
 | 功能 | 是否支持 | 基本说明 |
 | :--- | :--- | :--- |
-| [发送消息](/document/server-side/message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
+| [发送消息](message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
 | [接收消息](message_stream_receive.html) | 支持 | 客户端接收通过服务端接口发送的流式消息。 |
 | [消息漫游](message_retrieve.html#从服务器获取指定会话的消息) | 支持 | 从服务端获取历史消息。 |
 | [消息扩展](message_extension.html)  | 支持 | 为消息携带自定义扩展字段。 |
@@ -232,8 +232,8 @@ UI 使用建议如下：
 | [离线推送](/document/android/push/push_overview.html) | 支持 | 用户离线时进行消息推送提醒。 |
 | [内容审核](/value-added/moderation/moderation_overview.html) | 不支持 | 对消息内容进行审核拦截。 |
 | [消息翻译](/value-added/translation/message_translation_android.html) | 支持 | 对消息内容进行翻译。 |
-| [发送前回调](/document/server-side/callback_presending.html) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
-| [发送后回调](/document/server-side/callback_postsending.html)  | 不支持 | 消息发送后触发服务端回调，可用于 app 后台实现必要的数据同步。 |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks)  | 不支持 | 消息发送后触发服务端回调，可用于 app 后台实现必要的数据同步。 |
 | 消息发送成功后在发送方多客户端同步 | 不支持 | 消息发送成功后同步到发送方其他设备。 |
 | [发送方和接收方的本地数据库存储](limitation.html#消息存储) | 支持 | 在发送方和接收方本地数据库中存储消息。 |
 
@@ -241,7 +241,7 @@ UI 使用建议如下：
 
 #### 1. SDK 能否主动发送流式消息？
 
-不支持。流式消息 [仅支持通过服务端 RESTful API 发送](/document/server-side/message_stream_send_single.html)，Android SDK 只负责接收。
+不支持。流式消息 [仅支持通过服务端 RESTful API 发送](message_stream_send_single.html)，Android SDK 只负责接收。
 
 #### 2. `getText()` 和 `getMessage()` 有何区别？
 
