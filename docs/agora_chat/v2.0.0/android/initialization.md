@@ -10,7 +10,7 @@
 
 ## 前提条件
 
-已注册有效的 Agora Chat 开发者账号并创建应用，获取应用的 App ID。详见 [Agora Console](https://console.agora.io/)。
+已注册有效的 Agora Chat 开发者账号并创建项目，获取项目的 App ID。详见 [Agora Console](https://console.agora.io/)。
 
 ## 初始化 SDK
 
