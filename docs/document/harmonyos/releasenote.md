@@ -1,5 +1,29 @@
 # HarmonyOS IM SDK 更新日志
 
+## v5.2.0 Dev 2026-12-10（开发版）
+
+#### 新增特性
+
+- **[支持复合消息](message_send.html#发送复合消息)**：单条消息可携带多个消息体，最多支持 20 个，便于组合发送和展示多种内容。`ChatMessage#createSendMessage(to, bodyOrBodies, chatType)` 的第二个参数扩展为支持单个消息体或消息体数组；新增 `getBodies()`、`setBodies(...)` 和 `appendBody(...)`，用于读取、设置和追加消息体；新增 `ContentType.MULTIBODY`，用于识别复合消息。
+- **[支持查询完整连接状态](connection.html#获取连接状态)**：可区分已断开、连接中和已连接三种状态，便于应用展示连接进度、判断当前连接状态。新增 `ChatClient#getConnectionState()`，返回 `ConnectionState` 中的 `DISCONNECTED`、`CONNECTING` 或 `CONNECTED`。 `ChatClient#isConnected()` 标记为废弃，现有调用的行为保持不变，建议改用 `getConnectionState()`。
+- **[支持配置断开通知宽限时间](connection.html#配置断线通知宽限期)**：发生网络异常等可恢复断开时，SDK 可暂缓通知应用，减少短暂网络波动引起的断线提示。新增 `ChatOptions#setDisconnectNotifyThreshold(seconds: number)` 和 `getDisconnectNotifyThreshold()`，用于设置和查询宽限时间，默认为 10 秒。
+- **[支持配置后台消息接收策略](push/push_overview.html#配置后台消息接收策略)**：应用可选择在进入后台后断开 IM 长连接，通过离线推送接收消息通知。新增 `ChatOptions#setUsePushInBackground(usePushInBackground: boolean)` 和 `isUsePushInBackground()`，用于设置和查询后台推送开关。开启且已绑定推送 Token 时，SDK 会在应用切入后台约 10 秒后主动断开长连接，回到前台后自动重连。
+
+#### 优化
+
+- **[调整流式消息扩展字段的更新逻辑](message_stream_receive.html#扩展字段)**：收到后续分片时，使用最新处理分片中的扩展字段覆盖本地原有扩展字段，并同步写入本地数据库，避免消息内容已更新而扩展字段仍保留旧值。
+- **[优化复合消息的附件下载进度和结果通知](message_receive.html#下载复合消息附件)**：按消息体逐个判断是否适用于当前下载请求，并自动跳过不适用的消息体；下载进度按文件大小加权，汇总为消息级 0–100 总进度。每次下载请求仅返回一次最终结果，缩略图下载不提供进度回调。
+
+#### 修复
+
+- 修复自动重连在遍历完服务器地址列表后无法继续恢复连接的问题，提升网络异常场景下的连接恢复能力。
+- 修复退出聊天室后重新加入时，旧退出请求可能导致当前聊天室加入状态异常的问题。
+- 修复多设备禁言事件中缺少设备标识字段，可能影响事件向其他设备同步的问题。
+- 修复群成员名片长度超限时返回的错误码映射不准确的问题。
+- 修复发送和重发消息时对消息体及附件校验不完整的问题。消息体为空、数量超过 20 个或附件无效时，SDK 会拒绝发送，并返回 `ChatError.MESSAGE_INVALID`（500）或 `ChatError.FILE_INVALID`（401）。
+- 恢复 `ChatManager#downloadBigImage(...)` 的大图下载进度回调；缩略图下载仍不提供进度回调。
+
+
 ## v5.1.0 Dev 2026-11-25（开发版）
 
 #### 重大变更

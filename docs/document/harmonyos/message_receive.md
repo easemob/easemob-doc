@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM HarmonyOS SDK 通过 `ChatMessageListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在消息监听回调中识别消息类型，读取对应消息体并根据业务需要展示或处理消息。
+环信即时通讯 IM HarmonyOS SDK 通过 `ChatMessageListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义、合并和复合等类型的消息。应用在消息监听回调中识别消息类型，读取对应消息体并根据业务需要展示或处理消息。
 
 ## 前提条件
 
@@ -18,7 +18,7 @@
 ```typescript
 let messageListener: ChatMessageListener = {
   onMessageReceived: (messages: Array<ChatMessage>): void => {
-    // 处理文本、附件、位置、自定义及合并消息。
+    // 处理文本、附件、位置、自定义、合并及复合消息。
   },
   onCmdMessageReceived: (messages: Array<ChatMessage>): void => {
     // 处理透传消息。
@@ -43,8 +43,9 @@ chatManager?.removeMessageListener(messageListener);
 | 接收方 | `ChatMessage#getTo` | 消息目标 ID。 |
 | 会话 ID | `ChatMessage#getConversationId` | 消息所属会话的 ID。 |
 | 会话类型 | `ChatMessage#getChatType` | 单聊、群聊或聊天室。 |
-| 消息类型 | `ChatMessage#getType` | 文本、图片、语音、视频、文件等类型。 |
-| 消息体 | `ChatMessage#getBody` | 获取对应的 `ChatMessageBody` 子类；消息体不存在时返回 `undefined`。 |
+| 消息类型 | `ChatMessage#getType` | 整条消息的类型；自 5.2.0 起，多个消息体返回 `ContentType.MULTIBODY`。 |
+| 首个消息体 | `ChatMessage#getBody` | 获取首个消息体；不存在时返回 `undefined`。复合消息不能仅处理此字段。 |
+| 消息体列表 | `ChatMessage#getBodies` | 自 5.2.0 起返回完整有序消息体数组，见 [接收复合消息](#接收复合消息)。 |
 | 扩展字段 | `ChatMessage#ext` | 获取发送方通过 `setExt` 设置的业务扩展字段，返回 `Map<string, MessageExtType>`。 |
 | 发送方信息 | `ChatMessage#getSenderInfo` | 开启用户信息自动管理后，可获取发送方昵称、头像、群名片和好友备注等信息；消息未携带时返回 `undefined`。 |
 
@@ -91,7 +92,15 @@ ChatClient.getInstance()
 1. 接收附件消息。默认情况下，SDK 自动下载语音附件，并根据配置自动下载图片和视频的缩略图。原始图片附件、大图、视频和文件需要按业务需要调用对应下载接口。
 2. 从消息体读取附件的服务器地址、本地路径及下载状态。
 
-`ChatManager#downloadAttachment`、`downloadThumbnail` 和 `downloadBigImage` 均返回 `Promise<void>`，并支持可选的下载进度回调。进度值范围为 `0-100`。
+#### 附件下载接口与回调
+
+| 接口 | 用途 | 下载进度 |
+| :--- | :--- | :--- |
+| `downloadAttachment(message, onProgress?)` | 下载图片附件、语音、视频或文件等原始附件。 | 可通过回调获取 0–100 消息级总进度。 |
+| `downloadBigImage(message, onProgress?)` | 下载图片大图。自 5.2.0 起恢复大图下载进度回调。 | 可通过回调获取 0–100 消息级总进度。 |
+| `downloadThumbnail(message, onProgress?)` | 下载图片或视频缩略图。 | 参数保留兼容，实际不提供缩略图下载进度回调。 |
+
+三个接口均返回 `Promise<void>`，下载成功时 resolve，失败时 reject 并返回 `ChatError`。调用后应等待 Promise 完成，再读取消息体的最新本地路径和下载状态、刷新展示。复合消息传入整条消息，适用消息体和聚合进度规则见 [下载复合消息附件](#下载复合消息附件)。
 
 ### 接收语音消息
 
@@ -428,6 +437,140 @@ if (message.getType() === ContentType.COMBINE) {
 }
 ```
 
+## 接收复合消息
+
+自 SDK 5.2.0 起，复合消息通过 `ChatMessageListener#onMessageReceived` 接收，无需注册额外的接收监听器。
+
+以下示例定义了一个复合消息处理函数，主要完成以下操作：
+
+1. **判断消息类型**：通过 `message.getType()` 判断是否为 `ContentType.MULTIBODY`，其他消息直接跳过。
+2. **按顺序遍历消息体**：遍历 `message.getBodies()`，依次处理其中的文本、图片等内容。
+3. **读取对应字段**：根据当前 `body.type()` 选择消息体类型，文本调用 `getContent()`，图片调用 `getLocalPath()`。示例将结果打印到日志，实际附件下载和界面展示需由业务实现。
+
+将该函数用于已注册监听器返回的每个 `ChatMessage`：
+
+```typescript
+function handleCompositeMessage(message: ChatMessage): void {
+  if (message.getType() !== ContentType.MULTIBODY) {
+    return;
+  }
+  for (const body of message.getBodies()) {
+    switch (body.type()) {
+      case ContentType.TXT:
+        console.info('文本：' + (body as TextMessageBody).getContent());
+        break;
+      case ContentType.IMAGE:
+        console.info('图片：' + (body as ImageMessageBody).getLocalPath());
+        // 在此接入图片展示；附件尚未下载时，按下节下载后刷新。
+        break;
+      default:
+        // 按当前消息体类型处理视频、语音、文件、位置或自定义内容。
+        break;
+    }
+  }
+}
+```
+
+在 `onMessageReceived` 回调中，遍历收到的消息列表，根据每条消息的 `getType()` 分别处理：复合消息交给上述 `handleCompositeMessage` 解析，单消息体消息沿用原有处理逻辑。
+
+以下示例展示如何注册监听器并调用该函数。**如果项目已注册消息监听器，将消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册监听器。**注册与移除方式详见 [监听消息事件](#监听消息事件)。
+
+```typescript
+const messageListener: ChatMessageListener = {
+  onMessageReceived: (messages: ChatMessage[]): void => {
+    for (const message of messages) {
+      if (message.getType() === ContentType.MULTIBODY) {
+        handleCompositeMessage(message);
+      } else {
+        // 沿用单消息体消息的处理逻辑。
+      }
+    }
+  }
+};
+const manager: ChatManager | undefined = ChatClient.getInstance().chatManager();
+manager?.addMessageListener(messageListener);
+
+// 不再需要该监听器时，移除注册时的同一个对象：
+// manager?.removeMessageListener(messageListener);
+```
+
+监听器应随所属页面或业务模块的生命周期管理。页面自行注册的监听器应在页面释放时移除；复用应用级监听器时，由应用统一管理，避免误移除。更新 UI 时遵循 HarmonyOS 线程要求，不要在接收回调中执行耗时的同步操作。
+
+处理复合消息时，请区分以下信息：
+
+- `message.getType()`：整条消息的类型，用于判断是否为复合消息。
+- `message.getBodies()`：完整有序消息体数组，用于按顺序读取全部内容。
+- `body.type()`：当前循环中消息体的具体类型，用于选择文本、图片等处理方式。
+
+`message.getBody()` 仅返回首个消息体，`message.getBody()?.type()` 也仅表示首个消息体的类型。为完整展示复合消息，应遍历 `getBodies()` 并读取当前 `body` 的字段，按数组顺序组合文本与附件。其他消息体的字段见本文的 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息) 章节。
+
+#### 下载复合消息附件
+
+调用下载接口时传入整条 `ChatMessage`，无需逐个消息体发起请求。接口用途与基本回调见 [附件下载接口与回调](#附件下载接口与回调)。SDK 按以下规则筛选复合消息中的消息体：
+
+| 消息体类型 | 原文件下载 | 大图下载 | 缩略图下载 |
+| :--- | :--- | :--- | :--- |
+| 图片 | 原图/图片附件 | 大图 | 图片缩略图 |
+| 视频 | 原始视频 | 跳过 | 视频缩略图 |
+| 语音 | 语音原文件 | 语音原文件 | 语音原文件 |
+| 文件 | 原文件 | 跳过 | 跳过 |
+| 文本、位置、自定义 | 跳过 | 跳过 | 跳过 |
+
+不适用的消息体自动跳过，不计为失败，也不参与进度计算。整条复合消息中没有适用消息体时，Promise 成功完成，但不下载任何内容；这不表示适用附件缺失或下载失败时也返回成功。
+
+原文件和大图下载通过 `onProgress(progress)` 上报按各附件原始文件大小加权的消息级总进度，范围为 0–100，不逐个上报附件进度；缩略图下载不触发进度回调。每次请求只返回一次最终结果：所有适用附件成功后 Promise resolve；任一适用附件失败时终止剩余下载，并 reject 返回 `ChatError`。
+
+以下示例下载复合消息中的原始附件：
+
+```typescript
+async function downloadCompositeAttachments(message: ChatMessage): Promise<void> {
+  const manager: ChatManager | undefined = ChatClient.getInstance().chatManager();
+  if (!manager) {
+    return;
+  }
+  try {
+    await manager.downloadAttachment(message, (progress: number): void => {
+      // 整条消息的下载总进度，范围为 0–100。
+    });
+    // 下载完成后按消息体类型读取最新本地路径，并刷新对应附件。
+    for (const body of message.getBodies()) {
+      switch (body.type()) {
+        case ContentType.IMAGE:
+          console.info('图片：' + (body as ImageMessageBody).getLocalPath());
+          break;
+        case ContentType.VIDEO:
+          console.info('视频：' + (body as VideoMessageBody).getLocalPath());
+          break;
+        case ContentType.VOICE:
+          console.info('语音：' + (body as VoiceMessageBody).getLocalPath());
+          break;
+        case ContentType.FILE:
+          console.info('文件：' + (body as FileMessageBody).getLocalPath());
+          break;
+        default:
+          break;
+      }
+    }
+  } catch (error) {
+    const chatError: ChatError = error as ChatError;
+    // 本次请求失败，按 chatError.errorCode 和 description 处理。
+  }
+}
+```
+
+:::tip
+上述适用性筛选仅用于复合消息。单消息体保持历史行为：例如单视频消息调用 `downloadBigImage` 时下载原始视频；不支持的资源或下载类型会返回失败，不会按“无适用消息体”成功完成。仍建议按实际资源选择下载接口。
+:::
+
+#### 注意事项
+
+- **发送端内容准备**：发送方先创建全部消息体，再按阅读顺序组装；接收方按 `getBodies()` 的顺序展示。列表修改应在发送前完成，本地附件应在发送完成前保持可读，见 [发送复合消息](message_send.html#发送复合消息)。
+- **附件复用与重发**：复用已上传附件时保留其服务端信息，见 [转发单条消息](message_forward.html#转发单条消息)；重发同一条失败消息时沿用原对象，见 [重新发送失败消息](message_send.html#重新发送失败消息)。
+- **消息体列表与界面更新**：`getBodies()` 返回一个有序数组，直接修改该数组不会替换消息中的列表；应在发送前使用 `setBodies` 或 `appendBody`。SDK 可能更新消息体中的附件路径和下载状态，下载后需重新读取并刷新界面。
+- **会话摘要**：读取会话最后一条消息后，若其类型为 `MULTIBODY`，应结合完整消息体列表生成摘要，见 [展示最后一条消息摘要](conversation_list.html#展示最后一条消息摘要)。
+- **转发处理**：转发时保留完整有序消息体列表，不要仅复制 `getBody()`，见 [转发单条消息](message_forward.html#转发单条消息)。
+- **功能限制**：复合消息不支持编辑或翻译，创建与发送规则见 [发送复合消息](message_send.html#发送复合消息)。
+
 ## 更多
 
 ### 消息接收回调返回发送成功的消息
@@ -454,6 +597,8 @@ if (message.getType() === ContentType.COMBINE) {
 | [`downloadBigImage`](#接收图片消息) | `ChatManager` | 下载图片大图。 |
 | [`downloadAttachment`](#接收附件消息) | `ChatManager` | 下载图片附件、语音、视频或文件附件。 |
 | [`downloadAndParseCombineMessage`](#接收合并消息) | `ChatManager` | 下载并解析合并消息。 |
+| [`getBodies`](#接收复合消息) | `ChatMessage` | 获取完整有序消息体列表。 |
+| [`getType`](#接收复合消息) | `ChatMessage` | 判断整条消息是否为 `ContentType.MULTIBODY`。 |
 | [`getThumbnailLocalPath`](#接收图片消息) | `ImageMessageBody` | 获取图片缩略图的本地路径。 |
 | [`getBigImageLocalPath`](#接收图片消息) | `ImageMessageBody` | 获取图片大图的本地路径。 |
 

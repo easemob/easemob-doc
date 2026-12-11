@@ -42,7 +42,7 @@ try {
 ```
 
 :::tip
-1. 应用可以通过 `ChatClient#isConnected` 判断服务器连接状态，但不能依赖 SDK 自动发起登录。
+1. 自 SDK 5.2.0 起，应用可以通过 `ChatClient#getConnectionState` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
 2. 应用应结合登录、登出的调用结果与连接回调管理登录状态。
 :::
 
@@ -58,7 +58,7 @@ const connectionListener: ChatConnectEventListener = {
     // 已成功连接到 IM 服务器，可以调用需要联网的接口
   },
   onDisconnected(errorCode?: number): void {
-    // SDK 与 IM 服务器断开连接，可根据 errorCode 处理
+    // 收到断开通知；可恢复断开可能延迟，按 errorCode 处理
   },
   onDatabaseOpened(username: string, errorCode: number): void {
     if (errorCode !== 0) {
@@ -154,14 +154,14 @@ try {
 
 ## 获取登录状态
 
-调用 `ChatClient#isConnected` 判断 SDK 是否已连接到 IM 服务器。登录状态与连接状态含义不同，例如，网络断开时，用户可能仍处于登录状态，但当前未连接到服务器。
+自 SDK 5.2.0 起，调用 `ChatClient#getConnectionState` 区分 SDK 已断开、连接中和已连接三种状态，详见 [获取连接状态](connection.html#获取连接状态)。登录状态与连接状态含义不同，例如，网络断开时，用户可能仍处于登录状态，但当前未连接到服务器。
 
 要查询登录状态，应用应结合 `ChatClient#loginWithToken`、`ChatClient#logout` 的调用结果，以及 `ChatConnectEventListener#onDisconnected` 的断开原因和 `onTokenDidExpire` 回调管理登录状态，不要仅根据连接状态或缓存的用户 ID 判断用户是否已登录。
 
 ```typescript
 try {
   // 查询当前是否已连接到 IM 服务器
-  const connected = await ChatClient.getInstance().isConnected();
+  const state = await ChatClient.getInstance().getConnectionState();
 } catch (error: unknown) {
   console.error('获取连接状态失败：', error);
 }
@@ -341,7 +341,7 @@ try {
 | [`getAllConversations`](#登录完成前使用本地数据库) | `ChatManager` | 获取本地会话列表。 |
 | [`renewToken`](#token-续期) | `ChatClient` | 更新当前登录使用的 Token。 |
 | [`getCurrentUsername`](#获取当前登录的用户) | `ChatClient` | 获取当前登录用户的用户 ID。 |
-| [`isConnected`](#获取登录状态) | `ChatClient` | 判断 SDK 是否已连接到 IM 服务器。 |
+| [`getConnectionState`](#获取登录状态) | `ChatClient` | 查询当前连接状态，不能替代登录状态。 |
 | [`logout`](#退出登录) | `ChatClient` | 退出当前账号，并按参数决定是否解绑设备推送 Token。 |
 | [`withAppKey`](#多设备登录) | `ChatOptions` | 使用 App Key 和指定配置创建初始化选项。 |
 | [`customOSType`](#多设备登录) | `ChatOptions` | 登录设备的自定义平台编号。 |

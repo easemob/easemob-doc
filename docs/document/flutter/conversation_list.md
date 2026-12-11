@@ -196,6 +196,58 @@ final String? conversationName = conversation.name;
 final String? conversationAvatar = conversation.avatar;
 ```
 
+## 展示最后一条消息摘要
+
+会话列表通常展示最后一条消息的简短摘要。SDK 提供消息数据，应用根据消息类型生成文案，并按界面需要截断。下表是展示建议，不是 SDK 的固定返回值。
+
+| 消息类型 | 建议的摘要内容 |
+| :--- | :--- |
+| 文本 | 文本内容。 |
+| 图片（含 GIF） | “[图片]”；需要区分 GIF 时由应用调整文案。 |
+| 语音 | “[语音]”，可附加时长。 |
+| 视频 | “[视频]”。 |
+| 文件 | “[文件]”，可附加文件名。 |
+| 位置 | “[位置]”，可附加地点或地址。 |
+| 自定义 | 根据事件和业务参数生成文案，无法识别时使用兜底文案。 |
+| 合并 | 优先使用消息体的摘要或标题，也可展示“[聊天记录]”。 |
+| 复合 | “[复合消息]”，或按 `bodies` 顺序组合文本和类型标签，例如“你好 [图片]”。 |
+
+透传消息是业务指令，不作为普通会话摘要展示。自 SDK 5.2.0 起，用 `contentType` 判断整条消息的类型，不能仅用 `body.type` 将复合消息误判为首个消息体的类型。
+
+以下示例读取最后一条消息，处理空会话，并优先使用合并消息自带的摘要：
+
+```dart
+Future<String> conversationSummary(ChatConversation conversation) async {
+  try {
+    final ChatMessage? message = await conversation.latestMessage();
+    if (message == null || message.bodies.isEmpty) return '';
+    switch (message.contentType) {
+      case MessageType.TXT:
+        return (message.body as ChatTextMessageBody).content;
+      case MessageType.IMAGE: return '[图片]';
+      case MessageType.VOICE: return '[语音]';
+      case MessageType.VIDEO: return '[视频]';
+      case MessageType.FILE: return '[文件]';
+      case MessageType.LOCATION: return '[位置]';
+      case MessageType.CUSTOM: return '[自定义消息]';
+      case MessageType.COMBINE:
+        final String? summary = (message.body as CombineMessageBody).summary;
+        return summary == null || summary.isEmpty ? '[聊天记录]' : summary;
+      case MessageType.MULTIBODY: return '[复合消息]';
+      case MessageType.CMD: return '';
+      default: return '[消息]';
+    }
+  } on ChatError catch (error) {
+    debugPrint('读取会话摘要失败：${error.code}，${error.description}');
+    return '';
+  }
+}
+```
+
+如需展示复合消息各段摘要，先识别 `MessageType.MULTIBODY`，再按完整 `bodies` 的顺序读取各段。`body` 只返回首个消息体，具体字段见 [接收复合消息](message_receive.html#接收复合消息)。
+
+会话列表更新后，应重新读取最后一条消息并生成摘要，监听方式见 [监听会话列表更新](#监听会话列表更新)。
+
 ## 会话列表数据更新场景
 
 | 场景 | 是否影响服务端数据 | 是否影响本地会话列表 |

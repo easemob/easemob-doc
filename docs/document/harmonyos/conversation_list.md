@@ -216,6 +216,58 @@ let isPinned: boolean = conversation.isPinned();
 let marks: Set<MarkType> = conversation.marks();
 ```
 
+## 展示最后一条消息摘要
+
+会话列表通常展示最后一条消息的简短摘要。SDK 提供消息数据，应用需根据消息类型生成文案，并按界面需要截断文本。下表文案仅为示例，不是 SDK 固定返回值。
+
+| 消息类型 | 建议的摘要内容 |
+| :--- | :--- |
+| 文本 | 展示文本内容。 |
+| 图片（含 GIF） | 展示“[图片]”；如需区分 GIF，可由应用调整。 |
+| 语音 | 展示“[语音]”，可附加时长。 |
+| 视频 | 展示“[视频]”。 |
+| 文件 | 展示“[文件]”，可附加文件名。 |
+| 位置 | 展示“[位置]”，可附加地点名称或地址。 |
+| 自定义 | 根据事件和业务参数生成摘要，无法识别时使用兜底文案。 |
+| 合并 | 使用消息体的标题或摘要，也可展示“[聊天记录]”。 |
+| 复合 | 展示“[复合消息]”，或按消息体顺序组合文本与类型标签，例如“你好 [图片]”。 |
+
+透传消息用于业务指令，不作为普通会话摘要展示。
+
+调用 `Conversation#getLatestMessage()` 获取最后一条消息，通过 `getType()` 判断整条消息类型。没有最后一条消息或消息体为空时，可将摘要设为空字符串。以下示例使用固定标签展示非文本消息，并优先使用合并消息自带的摘要：
+
+```typescript
+function conversationSummary(conversation: Conversation): string {
+  const message: ChatMessage | undefined = conversation.getLatestMessage();
+  if (!message || message.getBodies().length === 0) {
+    return '';
+  }
+  switch (message.getType()) {
+    case ContentType.TXT:
+      return (message.getBody() as TextMessageBody).getContent();
+    case ContentType.IMAGE: return '[图片]';
+    case ContentType.VOICE: return '[语音]';
+    case ContentType.VIDEO: return '[视频]';
+    case ContentType.FILE: return '[文件]';
+    case ContentType.LOCATION: return '[位置]';
+    case ContentType.CUSTOM: return '[自定义消息]';
+    case ContentType.COMBINE: {
+      const summary: string = (message.getBody() as CombineMessageBody).getSummary();
+      return summary ? summary : '[聊天记录]';
+    }
+    case ContentType.MULTIBODY: return '[复合消息]';
+    case ContentType.CMD: return '';
+    default: return '[消息]';
+  }
+}
+```
+
+:::tip
+示例使用的 `getBodies()` 和 `ContentType.MULTIBODY` 自 SDK 5.2.0 起提供。复合消息需要先判断整条消息类型，再通过 `getBodies()` 按顺序读取完整内容。`getBody()` 仅返回首个消息体，不能据此判断整条消息的类型或获取全部内容，见 [接收复合消息](message_receive.html#接收复合消息)。
+:::
+
+会话列表更新后，应重新读取最后一条消息并生成摘要，监听方式见 [监听会话列表更新](#监听会话列表更新)。
+
 ## 会话列表数据更新场景
 
 | 场景 | 是否影响服务端数据 | 是否影响本地会话列表 |
@@ -286,7 +338,7 @@ ChatClient.getInstance()
 | [`getConversation`](#获取指定会话) | `ChatManager` | 根据会话 ID 和类型获取或创建指定会话。 |
 | [`getAllConversationsBySort`](#一次性获取本地所有会话) | `ChatManager` | 获取排序后的本地会话数组。自动全量加载关闭时，只返回当前已加载的会话。 |
 | [`getConversationName`](#获取会话名称和头像) / [`getConversationAvatar`](#获取会话名称和头像) | `Conversation` | 获取单聊或群聊会话的显示名称和头像。 |
-| [`getLatestMessage`](#获取会话名称和头像) / [`getUnreadMsgCount`](#获取会话名称和头像) | `Conversation` | 获取会话的最后一条消息或未读消息数。 |
+| [`getLatestMessage`](#展示最后一条消息摘要) / [`getUnreadMsgCount`](#获取会话名称和头像) | `Conversation` | 获取会话的最后一条消息或未读消息数。 |
 | [`isPinned`](#获取会话名称和头像) / [`marks`](#获取会话名称和头像) | `Conversation` | 获取会话的置顶状态或会话标记。 |
 | [`pinConversation`](#会话列表数据更新场景) | `ChatManager` | 设置或取消会话置顶。 |
 | [`addConversationMark`](#会话列表数据更新场景) / [`removeConversationMark`](#会话列表数据更新场景) | `ChatManager` | 添加或移除会话标记。 |

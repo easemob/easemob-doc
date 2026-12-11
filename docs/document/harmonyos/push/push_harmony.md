@@ -65,9 +65,13 @@ const options = new ChatOptions({
 
 // 传入与推送证书名称及 module.json5 中 client_id 一致的 Client ID。
 options.setAppIDForPush('your-client-id');
-// 初始化即时通讯 IM SDK。
+// 自 5.2.0 起，可按需开启后台断连走推送，默认 false。
+options.setUsePushInBackground(false);
+// 在主线程初始化即时通讯 IM SDK，由 SDK 监听应用前后台变化。
 ChatClient.getInstance().init(context, options);
 ```
+
+自 SDK 5.2.0 起，后台消息接收策略通过 `setUsePushInBackground` 配置。开启且已绑定 Token、已登录并已连接时，切入后台约 10 秒后主动断开长连接；回到前台后自动恢复连接。该开关不替代推送 Token 绑定，完整条件见 [配置后台消息接收策略](push_overview.html#配置后台消息接收策略)。
 
 ## 步骤五 监听 Push Token 上传结果
 
