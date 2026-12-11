@@ -20,7 +20,7 @@
 
 ### 业务形态与常见变体
 
-![img](/images/solution/chatroom_solution/business_form_variant.png)
+![语聊房业务形态与常见变体](/images/solution/chatroom_solution/business_form_variant.png)
 
 :::tip
 本文以 **交友语聊房（1 个房主麦 + 8 个嘉宾麦 + 观众席）** 为主要场景。情感电台、游戏开黑房和相亲房可根据业务需求选用 [开发与集成](#开发与集成) 中的模块；K 歌房的合唱评分与直播推流不在本文范围内。
@@ -80,7 +80,7 @@
 
 ### 用户旅程
 
-![img](/images/solution/chatroom_solution/user_journey.png)
+![语聊房用户旅程：建房、进房、收听、上麦、互动、下麦与散场](/images/solution/chatroom_solution/user_journey.png)
 
 ### 技术架构
 
@@ -96,7 +96,7 @@
 - **状态同步使用 KV**：麦位分布、房间模式和公告版本等当前状态以聊天室自定义属性为准。客户端进房时全量获取属性，随后通过属性变更回调增量刷新；断线重连后重新获取属性，以恢复状态一致性。
 - **动作请求使用消息**：申请上麦、邀请和抱麦等一次性动作通过透传消息（CMD）发送给房主或服务端，由服务端将处理结果写入 KV 并广播。动作消息丢失会影响对应操作，KV 状态不一致则会影响全房间的麦位显示与管理。
 
-![img](/images/solution/chatroom_solution/architecture.png)
+![语聊房技术架构：客户端、业务服务端、IM 聊天室与 RTC 音频频道](/images/solution/chatroom_solution/architecture.png)
 
 :::tip
 **数据分工：** 聊天室自定义属性 KV 存储并同步房间状态；透传消息（CMD）传递需要指定接收方处理的动作请求；RTC 频道传输实时音频。全房间的状态显示以 KV 为准。
@@ -760,7 +760,7 @@ ChatClient.getInstance().chatManager()?.addMessageListener(msgListener);
 
 ### 集成顺序
 
-![img](/images/solution/chatroom_solution/integration_sequence.png)
+![语聊房集成顺序：账号鉴权、IM 接入、聊天线、语聊线与麦位线](/images/solution/chatroom_solution/integration_sequence.png)
 
 接入顺序：**IM 登录 → 同步麦位 KV → 占麦成功 → 切换为主播并发布音频**。未经过 KV 仲裁直接发布音频，可能导致多个用户占用同一麦位。
 
@@ -1323,7 +1323,7 @@ rtcEngine.enableAudioVolumeIndication(200, 3, true);   // 官方建议 >100ms
 
 申请上麦成功与 RTC 发布失败回滚的流程如下。释放麦位的回滚请求必须携带与本次占麦请求关联的 `reqId`。其中，A 为本次占麦用户。服务端执行 CAS 校验，确认 `seat_n.uid == A` 且 `reqId` 匹配后，才删除对应 KV，以避免误删已分配给其他用户的麦位：
 
-![img](/images/solution/chatroom_solution/mic_application.png)
+![申请上麦时序：服务端仲裁、写入 KV、发布音频、成功确认、失败回滚与异常回收](/images/solution/chatroom_solution/mic_application.png)
 
 官方参考：`setClientRole` 的回调行为见 [频道相关](https://docs.shengwang.cn/api-reference/rtc/android/channel)——本地切角色成功触发 `onClientRoleChanged`，失败触发 `onClientRoleChangeFailed`；音频发布状态见 [发布和订阅](https://docs.shengwang.cn/api-reference/rtc/android/publishnsubscribe)。各端回调名以对应平台的 API 概览为准。
 
@@ -2073,7 +2073,7 @@ Android、iOS、Web 和 HarmonyOS的方法名不同，混用是最常见的编�
 
 麦位包含以下五种状态。麦位状态变更必须由服务端驱动；`invited` 为被邀请者客户端的临时状态，不写入 KV。
 
-![img](/images/solution/chatroom_solution/mic_seat.png)
+![麦位状态转换：free、invited、on_mic、muted 与 locked](/images/solution/chatroom_solution/mic_seat.png)
 
 | 状态 | 含义 | 可迁移到 |
 | --- | --- | --- |
