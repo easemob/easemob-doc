@@ -11,6 +11,7 @@ const chatroomPlatformList = getSubDirectories(CHATROOM_DOC_PATH);
 
 const chatUikitSidebar = [
   { text: "入门指引", link: "beginner_guide.html" },
+  { text: "体验 Demo", link: "demo.html", only: ["android", "ios", "flutter", "react-native"] },
   { text: "使用 MCP 集成", link: "easemob_mcp_server.html", only: ["ios"]},
   { text: "产品概述", link: "chatuikit_overview.html", only: ["ios"] },
   {

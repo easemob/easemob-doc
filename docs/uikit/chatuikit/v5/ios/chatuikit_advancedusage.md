@@ -6,7 +6,9 @@
 
 ## 初始化
 
-你可以通过 `ChatOptions` 配置 SDK 中是否打印日志以及是否默认使用用户属性等选项，初始化方式参见 [快速开始](chatuikit_quickstart.html#第三步-初始化)，更多配置示例详见 [Demo 文档](https://github.com/easemob/easemob-demo-ios/blob/main/EaseChatDemo/EaseChatDemo/AppDelegate.swift)。
+你可以通过 `ChatOptions` 配置 SDK 中是否打印日志以及是否默认使用用户属性等选项，初始化方式参见 [快速开始](chatuikit_quickstart.html#第三步-初始化)，更多配置示例详见 [Demo 源码](https://github.com/easemob/easemob-demo-ios/blob/main/EaseChatDemo/EaseChatDemo/AppDelegate.swift)。
+
+Demo 的体验与运行说明详见 [体验 Demo](demo.html)。
 
 ```swift
 let error = ChatUIKitClient.shared.setup(option: ChatOptions(appKey: appKey))

@@ -2,6 +2,8 @@
 
 环信单群聊 UIKit 是基于环信即时通讯 IM SDK 开发的一款即时通讯 UI 组件库。本文提供从零开始接入单群聊 UIKit 的完整指南。
 
+开始集成前，可先阅读 [体验 Demo](demo.html)，了解 Demo 的体验和运行方式。
+
 ## 集成流程
 
 <div style="text-align: center">
