@@ -1,7 +1,3 @@
----
-headerDepth: 2
----
-
 # 使用 ChatroomUIKit 构建互动界面
 
 ChatroomUIKit 提供聊天室消息、弹幕、礼物和成员交互界面。本页将组件接入放到完整的语聊房流程中说明；麦位区、RTC 音频、房间服务和麦位仲裁仍由应用实现。HarmonyOS 按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 集成。
@@ -16,9 +12,11 @@ ChatroomUIKit 提供聊天室消息、弹幕、礼物和成员交互界面。本
 4. 分别处理消息发送、KV 更新与 RTC 发布结果。
 5. 退房时释放麦位、音频和监听资源，按业务需要保留 IM 登录。
 
-## 1. 初始化与登录
+## 接入步骤
 
-不要另外初始化第二个 IM SDK 实例或以同一账号重复登录。组件与麦位监听应使用同一连接，客户端也不应从安装包中读取 App Secret。
+### 1. 初始化与登录
+
+不应额外初始化第二个 IM SDK 实例或以同一账号重复登录。组件与麦位监听应使用同一连接，客户端也不应从安装包中读取 App Secret。
 
 ::: tabs#code
 
@@ -86,9 +84,9 @@ export default function RoomApp({ appKey, ...roomProps }) {
 
 :::
 
-## 2. 加载界面并接入语音
+### 2. 加载界面并接入语音
 
-### 创建房间互动视图
+#### 创建房间互动视图
 
 Android 在登录成功后创建 `ComposeChatroom`，传入聊天室 ID 与房主信息：
 
@@ -109,9 +107,9 @@ let roomView = ChatroomUIKitClient.shared.launchRoomView(
 view.addSubview(roomView)
 ~~~
 
-Web 使用上面的 `Chatroom` 组件。麦位图和上麦按钮由业务界面实现；不要把组件的消息发送成功当作麦位分配成功，也不要把 SDK 成员事件当作 RTC 发流事件。
+Web 使用上面的 `Chatroom` 组件。麦位图和上麦按钮由业务界面实现；不应将组件的消息发送成功视为麦位分配成功，也不应将 SDK 成员事件视为 RTC 发流事件。
 
-### RTC 角色与上下麦
+#### RTC 角色与上下麦
 
 全房间共用一个频道，频道名由服务端生成并下发（如 `room_{chatroomId}`）。角色只有两种：
 
@@ -345,7 +343,7 @@ rtcEngine.adjustRecordingSignalVolume(0);
 
 </details>
 
-## 3. 处理互动与上麦结果
+### 3. 处理互动与上麦结果
 
 分别处理三个结果，避免一个成功回调覆盖其他链路的失败：
 
@@ -353,11 +351,11 @@ rtcEngine.adjustRecordingSignalVolume(0);
 | --- | --- | --- |
 | 消息发送 | 组件或 IM SDK 的发送结果 | 更新消息发送状态；失败可重试 |
 | 麦位分配 | 服务端结果与最新 KV 中的 `uid + reqId` | 显示等待、拒绝或已分配 |
-| 音频就绪 | RTC 发布回调，Web 则检查 `publish` 结果 | 真正成功后显示发言状态；失败停止采集并释放占用 |
+| 音频就绪 | RTC 发布回调，Web 则检查 `publish` 结果 | 发布成功后显示发言状态；失败停止采集并释放占用 |
 
 组件不提供本方案的上麦状态机；处理方式与 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html) 相同。礼物消息只驱动展示，余额和记账以服务端结果为准。
 
-### 主播端工作台
+#### 主播端工作台
 
 主播端工作台是同一客户端以房主或管理员身份登录后提供的管理界面，与观众端共用 IM 连接和 RTC 频道。工作台支持开播发布音频，以及查看和处理麦位操作。界面通常包含麦位区、待处理申请列表和麦位菜单（踢麦、锁麦、抱麦）。
 
@@ -373,7 +371,7 @@ rtcEngine.adjustRecordingSignalVolume(0);
 主播端工作台的基本操作流程如下：
 
 1. **开播前**：确认建房时已设置 `seat_0` 与 `seat_mode`（详见 [建房流程](/solution/chatroom/setup_and_access.html#建房流程)）；若尚未设置，应先写入这些属性，再开播。
-2. **进房后**：全量获取 `seat_*` 并渲染麦位，随后通过 KV 变更回调刷新界面（详见 [客户端读写 KV](/solution/chatroom/implement_im_signaling.html#客户端读写-kv)）。不要通过轮询更新界面，也不要另行维护独立于 KV 的本地麦位状态。
+2. **进房后**：全量获取 `seat_*` 并渲染麦位，随后通过 KV 变更回调刷新界面（详见 [客户端读写 KV](/solution/chatroom/implement_im_signaling.html#客户端读写-kv)）。不应通过轮询更新界面，也不应另行维护独立于 KV 的本地麦位状态。
 3. **运行中**：CMD 仅更新新申请、邀请超时等待处理事项；麦位显示在收到 KV 变更回调后更新。
 4. **每次操作后**：以 KV 回调确认麦位状态变更成功。请求发出后，若 3 秒内 KV 未变化，则提示失败并允许重试；对账与冲突处理详见 [并发冲突与仲裁规则](/solution/chatroom/seat_protocol.html#结束与竞争处理) 和 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/offline_and_recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦)。
 
@@ -381,12 +379,12 @@ rtcEngine.adjustRecordingSignalVolume(0);
 **全房间禁麦与本地静音：** 主播端调用 `muteRemoteAudioStream` 仅停止本机播放对应用户的音频，其他观众仍可收听。若需让全房间停止收听某个麦位的音频，应由服务端将该麦位的 `state` 改为 `muted`，占麦客户端收到 KV 变更后调用 `muteLocalAudioStream(true)` 停止发布本地音频。隐藏管理按钮仅属于界面限制；服务端仍须逐项校验操作发起者是否具有房主或管理员权限。
 :::
 
-## 4. 处理异常与资源释放
+### 4. 处理异常与资源释放
 
 - IM 连接恢复后重新确认房间成员身份并获取 KV，不沿用断网前的麦位快照。
 - 组件收到被踢、房间解散等事件后，应同步停止 RTC，而不仅移除聊天界面。
 - 退房时先停止发布音频并释放麦位，再退出 RTC 和聊天室；解除组件与业务添加的监听，取消计时器。
-- 多个界面共享 IM 登录时，卸载单个视图不等于业务退出登录；不要误关其他页面仍在使用的连接。
+- 多个界面共享 IM 登录时，卸载单个视图不等于业务退出登录；不得关闭其他页面仍在使用的连接。
 - 资源释放示例见 [结束与资源释放](/solution/chatroom/implement_im_signaling.html#_7-结束与资源释放)，离线通知见 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。
 
 ## 检查集成结果

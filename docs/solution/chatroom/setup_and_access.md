@@ -1,19 +1,17 @@
----
-headerDepth: 2
----
-
 # 接入准备
 
 本页按接入方式、环境、服务开通、账号凭证和服务端职责说明集成前的准备工作。完成后再进入快速开始，避免把凭证配置问题与消息、麦位或音频问题混在一起排查。
 
-## 1. 确认接入方式
+## 接入步骤
+
+### 1. 确认接入方式
 
 - 需要复用弹幕、礼物和成员交互界面：选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html)，自行接入 RTC 和麦位管理。
 - 需要自定义界面、信令，或需要 HarmonyOS：选择 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)。
 
 两种方式使用同一套房间与麦位服务。
 
-选型对比详见 [方案选型：为什么是聊天室 + KV 麦位 + RTC](/solution/chatroom_solution.html#方案选型-为什么是聊天室-kv-麦位-rtc)。本方案的主流程为：**服务端建房（聊天室 + 频道名）→ 客户端加入聊天室 → 以观众角色进入 RTC 频道 → 上麦时切换为主播角色**。采用本方案需同时满足以下四项条件：
+选型对比详见 [聊天室、KV 麦位与 RTC 的选型依据](/solution/chatroom/overview.html#方案选型-为什么是聊天室-kv-麦位-rtc)。本方案的主流程为：**服务端建房（聊天室 + 频道名）→ 客户端加入聊天室 → 以观众角色进入 RTC 频道 → 上麦时切换为主播角色**。采用本方案需同时满足以下四项条件：
 
 - 具有观众角色，观众仅收听音频，不发布音频。
 - 麦位数固定，需要锁麦/禁麦/换麦/抱麦。
@@ -24,7 +22,7 @@ headerDepth: 2
 **适用范围：** 对于所有用户均可平等发言、没有观众角色和麦位的业务，可使用 IM 群组 + RTC 频道，无需引入麦位状态机。采用本文方案时，不应额外维护一套群组成员状态，以免同一房间出现两个发言状态来源。
 :::
 
-## 2. 准备开发环境与测试设备
+### 2. 准备开发环境与测试设备
 
 准备两个可独立登录的客户端，使用不同的 IM 用户 ID 和 RTC UID。语音互测建议佩戴耳机，避免同一空间内的扬声器回采。
 
@@ -37,7 +35,7 @@ headerDepth: 2
 
 各端最低版本、浏览器要求与 API 差异见 [平台支持](/solution/chatroom/supported_platforms.html)。
 
-## 3. 创建项目并开通服务
+### 3. 创建项目并开通服务
 
 - 一个环信即时通讯 IM 应用：控制台创建应用后获取 **App Key**、`Client ID`、`Client Secret`。
 - **RTC 服务**：在环信控制台开通 **实时音视频** （应用 → 管理 → **服务开通 > 增值服务 > 实时音视频**，点击“立即开通”）。
@@ -50,9 +48,9 @@ headerDepth: 2
 **凭证边界：** `Client Secret`、`App Token`、RTC Token 鉴权密钥（App Certificate）只能保存在服务端，绝不能下发到客户端；客户端仅接收 **用户 ID + User Token + RTC App ID** （以及按需的 RTC Token）。
 :::
 
-## 4. 准备测试账号与凭证
+### 4. 准备测试账号与凭证
 
-### 业务账号与 IM User Token
+#### 业务账号与 IM User Token
 
 IM 账号与业务账号使用相同的用户 ID：`userId` 直接使用业务系统中的用户 ID，以避免二次映射。登录流程如下：
 
@@ -62,7 +60,7 @@ IM 账号与业务账号使用相同的用户 ID：`userId` 直接使用业务�
 
 Token 失效后，必须由 **服务端换发新 Token，再由客户端 SDK 重新连接并登录**。客户端不得自行生成 App Token，也不得在安装包中包含 `Client Secret`。
 
-### RTC Token 与 UID
+#### RTC Token 与 UID
 
 RTC 身份必须能够与 IM 身份对应。建议将 IM 用户 ID 稳定映射为数字类型的 `uid`，例如使用用户 ID 的哈希或业务自增 ID，并将映射关系持久化保存，用于 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/offline_and_recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦)。
 
@@ -244,7 +242,7 @@ public class AuthController {
 
 </details>
 
-### 生产环境要求
+#### 生产环境要求
 
 | 示例实现方式 | 生产要求 |
 | --- | --- |
@@ -256,11 +254,11 @@ public class AuthController {
 
 示例中的 `/api/rtc/credentials` 是业务自定义接口。示例控制器只展示 IM 凭证换发，不是完整登录服务；生产实现应先验证业务登录态，校验请求身份，并按需补充 RTC 凭证与房间访问授权。
 
-## 5. 了解服务端职责
+### 5. 了解服务端职责
 
 业务服务端负责用户授权、房间创建、频道映射、麦位串行仲裁、Token 换发和业务记录。带 App Token 的环信 REST 请求只能从服务端发出。
 
-### 建房流程
+#### 建房流程
 
 房间应按以下顺序创建一次，以保证聊天室与 RTC 频道映射完整：
 
@@ -318,7 +316,7 @@ curl -X PUT 'https://a1.easemob.com/your_org/your_app/metadata/chatroom/ROOM_ID/
 
 </details>
 
-### 房间列表与大厅
+#### 房间列表与大厅
 
 大厅列表应使用业务系统的房间表，以提供封面、热度和标签等业务字段。从 IM 获取公开聊天室列表时，各客户端平台使用以下接口：
 
@@ -331,7 +329,7 @@ curl -X PUT 'https://a1.easemob.com/your_org/your_app/metadata/chatroom/ROOM_ID/
 
 IM 房间列表不包含封面、热度和榜单等业务字段，不能直接作为完整的业务大厅列表。
 
-### 麦位与房间的业务接口
+#### 麦位与房间的业务接口
 
 本方案中的 `POST /seat/assign`、`POST /seat/release` 及房间查询、心跳接口均由业务服务端实现，不是环信预置 API。接口必须根据已验证的业务身份校验房主、管理员或占麦者权限，不能相信请求体中自行声明的角色。
 
@@ -372,12 +370,12 @@ IM 房间列表不包含封面、热度和榜单等业务字段，不能直接�
 
 </details>
 
-## 6. 开始集成
+### 6. 开始集成
 
 ![语聊房集成顺序：账号鉴权、IM 接入、聊天线、语聊线与麦位线](/images/solution/chatroom_solution/integration_sequence.png)
 
 接入顺序：**IM 登录 → 同步麦位 KV → 占麦成功 → 切换为主播并发布音频**。未经过 KV 仲裁直接发布音频，可能导致多个用户占用同一麦位。
 
-1. 按 [跑通第一个语聊房](/solution/chatroom/quick_start.html) 验证 IM、KV 和 RTC 的基本连接。
+1. 按 [实现首个语聊房](/solution/chatroom/quick_start.html) 验证 IM、KV 和 RTC 的基本连接。
 2. 选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)，完成界面与上下麦流程。
 3. 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)、[异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [业务记录](/solution/chatroom/room_records.html)。

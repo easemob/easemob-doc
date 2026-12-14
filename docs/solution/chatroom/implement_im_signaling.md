@@ -1,7 +1,3 @@
----
-headerDepth: 2
----
-
 # 自定义 IM 信令接入
 
 当需要自行实现语聊房界面、麦位交互或支持 HarmonyOS 时，使用 IM SDK 传递麦位动作并同步 KV，通过 RTC SDK 传输音频。本页按完整实现顺序组织；字段、幂等和错误约定见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
@@ -30,11 +26,13 @@ KV 表示当前房间状态，CMD 传递一次性动作。两者都不替代业�
 
 使用 `action` 区分动作，业务参数放入消息扩展字段。所有端必须使用相同的 `chatroomId`、`uid`、`seat`、`reqId` 与 `ver` 含义。协议定义及业务 ACK 规则见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
 
-## 1. 安装 SDK 并配置权限
+## 实现步骤
+
+### 1. 安装 SDK 并配置权限
 
 先按 [下载](/solution/chatroom/downloads.html) 与 [平台支持](/solution/chatroom/supported_platforms.html) 安装对应 SDK，并按 [快速开始](/solution/chatroom/quick_start.html#_2-安装依赖并配置权限) 配置系统权限。麦克风授权失败时应保持观众身份，不预占麦位。
 
-### 初始化并登录 IM
+#### 初始化并登录 IM
 
 各客户端平台的初始化与登录接口不同，**应使用对应平台的代码**：Android 使用 `EMClient`，iOS 使用 `EMClient.shared()`，Web 使用 `WebIM.connection`，HarmonyOS 使用 `ChatClient`。
 
@@ -99,7 +97,7 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 **登录后的操作：** Android 需调用 `loadAllConversations()` 与 `loadAllGroups()`，否则主页面可能显示空会话列表。登录后的 SDK 业务操作必须在登录成功后发起。
 :::
 
-## 2. 初始化 RTC 与房间界面
+### 2. 初始化 RTC 与房间界面
 
 按 [快速开始](/solution/chatroom/quick_start.html#_3-初始化、登录并进入房间) 初始化 RTC、加入聊天室并全量读取属性。观众默认仅订阅；Web 需要在加入前注册远端发布事件并订阅、播放音轨。
 
@@ -107,9 +105,9 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 
 各端 RTC 角色切换及完整音频代码见 [RTC 角色与上下麦](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦)，这部分也适用于完全自定义界面的应用。
 
-## 3. 发送并接收上麦请求
+### 3. 发送并接收上麦请求
 
-### 信令表
+#### 信令表
 
 麦位动作使用透传消息（CMD），通过 `action` 区分动作类型；处理结果由服务端写入 KV 并广播。CMD 应使用 **定向消息**，仅发送给需要处理该请求的接收方，每条消息最多 20 个接收人，不应向全房间广播动作请求。`action` 仅保存动作名称，`seat`、`uid`、`reqId`、`targetUid` 等业务字段保存到消息扩展字段中（Android `setAttribute`、iOS `ext`、Web `ext`、HarmonyOS `setExt`）。
 
@@ -238,13 +236,13 @@ onMessageReceived(messages: ChatMessage[]): void {
 **CMD 的适用性：** 麦位动作信令仅需由接收方执行一次，不展示给用户，无需补拉，也不应撤回。透传消息不保存到本地数据库，发送后不可撤回，符合上述要求。用户可见的礼物卡片仍使用自定义消息，详见 [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片)。
 :::
 
-## 4. 批准、拒绝或取消
+### 4. 批准、拒绝或取消
 
 房主批准申请或用户接受邀请后，客户端调用业务服务端的分配接口。服务端在房间维度串行校验权限、锁麦状态、请求有效期与版本，成功后写 KV；拒绝、取消或过期不创建麦位。
 
 迟到的批准结果不能覆盖用户已经取消的申请。客户端只接受与当前 `reqId` 相符的结果，并重新获取 KV 校验归属。邀请记录属于业务状态，等待接受的 `invited` 不写成已占用麦位。
 
-### 客户端读写 KV
+#### 客户端读写 KV
 
 以下代码展示 SDK 的属性调用方式。生产主流程应由业务服务端仲裁后写入，或在明确授权后由占麦者写入自己的属性；直接调用写属性接口不代表完成了并发仲裁。
 
@@ -336,7 +334,7 @@ ChatClient.getInstance().chatroomManager()?.fetchChatroomAttributes(roomId)
 
 :::
 
-## 5. 加入 RTC 并发布音频
+### 5. 加入 RTC 并发布音频
 
 进房时已经以观众身份加入 RTC，获批上麦后只需切换角色并发布，无需重复进频道。执行前再次确认当前 KV 的占用者与请求号属于自己；收到旧请求的回调时不发布音频。
 
@@ -361,11 +359,11 @@ ChatClient.getInstance().chatroomManager()?.fetchChatroomAttributes(roomId)
 
 发布成功后向业务服务端确认音频就绪，用于超时回收和 [在麦时长](/solution/chatroom/room_records.html) 记录。发布失败则停止采集、回退观众角色，并仅释放本次 `uid + reqId` 对应的麦位。
 
-## 6. 维护状态与 Token
+### 6. 维护状态与 Token
 
 IM Token 失效后向业务服务端换发；RTC Token 到期前通过对应 SDK 的续期回调刷新。刷新成功不代表原麦位仍有效，重连后仍需校验房间、成员身份和最新 KV。
 
-### 成员与属性事件
+#### 成员与属性事件
 
 房间由服务端创建与销毁，客户端负责加入、退出和处理相关事件。**普通成员离线超过 2 分钟会自动退出聊天室**；房主与管理员默认在聊天室白名单中，不受此限制。因此，判断用户是否仍在房间内，应依据成员事件与 KV 状态，不能仅依赖客户端本地成员列表。
 
@@ -466,11 +464,11 @@ ChatClient.getInstance().chatroomManager()?.leaveChatroom(roomId);
 **HarmonyOS 属性回调验证：** 官方 `room_attributes` 与 `room_manage` 文档对 `onAttributesUpdate`/`onAttributesRemoved` 所属监听列表的说明不同，实际行为可能随 SDK 版本变化。上线前必须在真机验证。若无法收到回调，应使用“CMD/自定义消息通知 → 收到通知后全量获取 KV”，并每 30 秒对账，避免仅依赖属性回调。
 :::
 
-断线恢复、事件重复或乱序、RTC 与 KV 对账的完整处理见 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。不要用本地缓存中的“在麦”标识直接恢复音频发布。
+断线恢复、事件重复或乱序、RTC 与 KV 对账的完整处理见 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。不得依据本地缓存中的“在麦”标识直接恢复音频发布。
 
-## 7. 结束与资源释放
+### 7. 结束与资源释放
 
-主动下麦时，先停止发布并回到观众角色，再由服务端校验 `uid + reqId` 后释放 KV。退出房间时，还需分别离开 RTC 和 IM 聊天室，移除监听并取消心跳。应用仍需使用全局 IM 连接时，不要误退出整个账号。
+主动下麦时，先停止发布并回到观众角色，再由服务端校验 `uid + reqId` 后释放 KV。退出房间时，还需分别离开 RTC 和 IM 聊天室，移除监听并取消心跳。应用仍需使用全局 IM 连接时，不应退出仍在使用的全局账号。
 
 聊天室与 RTC 使用独立连接，退房时需要分别退出聊天室和 RTC 频道。RTC 端先退出频道，再销毁引擎；销毁后的引擎实例不可复用：
 

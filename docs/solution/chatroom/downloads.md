@@ -1,10 +1,6 @@
----
-headerDepth: 2
----
-
 # 下载
 
-从官方入口获取与项目环境匹配的 SDK 和示例。ChatroomUIKit 提供消息互动界面，不是包含房间服务、麦位仲裁和 RTC 的完整语聊房交付工程。
+从官方文档入口获取与项目环境匹配的 SDK 和示例。ChatroomUIKit 提供消息互动界面，不是包含房间服务、麦位仲裁和 RTC 的完整语聊房交付工程。
 
 ## 获取 ChatroomUIKit
 

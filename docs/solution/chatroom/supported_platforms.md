@@ -1,7 +1,3 @@
----
-headerDepth: 2
----
-
 # 平台支持
 
 本方案的 SDK 自定义接入覆盖 Android、iOS、Web 和 HarmonyOS。使用 ChatroomUIKit 时还需同时满足对应 UI 组件的环境要求，不能直接用 IM SDK 的最低系统版本代替 UI 组件或 RTC SDK 的要求。
@@ -21,7 +17,7 @@ headerDepth: 2
 **平台差异：** Android、iOS、Web 和 HarmonyOS 使用相同的架构，差异主要在 SDK 类名、事件名和系统权限申请。RTC SDK 分为纯音频版和全量音视频版，语聊房可使用纯音频版。HarmonyOS 的 IM 能力与其他三个平台一致，支持麦位 KV 和消息接口。
 :::
 
-上述环境为原方案示例的基线。实际最低系统版本取 IM SDK、RTC SDK、UI 组件三者要求的交集，并以采用版本的集成文档为准。例如 iOS ChatroomUIKit 当前快速开始要求 iOS 13+，高于上表 IM SDK 基线；不要据此宣称所有组合都支持 iOS 10。
+上述环境为原方案示例的基线。实际最低系统版本取 IM SDK、RTC SDK、UI 组件三者要求的交集，并以采用版本的集成文档为准。例如 iOS ChatroomUIKit 当前快速开始要求 iOS 13+，高于上表 IM SDK 基线；不能据此认定所有组件组合均支持 iOS 10。
 
 本组文档为 Android、iOS、Web 提供 ChatroomUIKit 接入说明，HarmonyOS 使用 SDK 自定义接入。Flutter、React Native 等组件资料可从 [下载](/solution/chatroom/downloads.html) 进入，本文未提供这些平台完整的麦位与 RTC 集成代码。
 

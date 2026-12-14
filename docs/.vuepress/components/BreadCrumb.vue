@@ -109,23 +109,23 @@ const withCurrentPage = (
 const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   const current = makeCurrentItem()
 
-  if (path === '/solution/1v1_video_solution') {
-    return [
-      home,
-      { title: '解决方案' },
-      { ...current, title: '1v1 视频社交解决方案' },
-    ]
-  }
-
-  if (path === '/solution/customer_service_scenario_solution') {
-    return [home, { title: '解决方案' }, current]
-  }
-
-  if (path === '/solution/chatroom_solution' || path.startsWith('/solution/chatroom/')) {
+  const solutions = [
+    { landing: '/solution/1v1_video/overview', root: '/solution/1v1_video/', title: '1v1 视频社交' },
+    { landing: '/solution/customer_service/overview', root: '/solution/customer_service/', title: 'AI/人工客服' },
+  ]
+  const solution = solutions.find(({ landing, root }) => path === landing || path.startsWith(root))
+  if (solution) {
     const items = [home, { title: '解决方案' }]
-    return path === '/solution/chatroom_solution'
+    return path === solution.landing
+      ? [...items, current]
+      : [...items, { title: solution.title, path: `${solution.landing}.html` }, current]
+  }
+
+  if (path === '/solution/chatroom/overview' || path.startsWith('/solution/chatroom/')) {
+    const items = [home, { title: '解决方案' }]
+    return path === '/solution/chatroom/overview'
       ? [...items, { ...current, title: '语聊房概览' }]
-      : [...items, { title: '语聊房', path: '/solution/chatroom_solution.html' }, current]
+      : [...items, { title: '语聊房', path: '/solution/chatroom/overview.html' }, current]
   }
 
   if (path === '/product/') {

@@ -1,10 +1,10 @@
 export const CHATROOM_SOLUTION_SIDEBAR = [
-  { text: "概览", link: "/solution/chatroom_solution.html" },
+  { text: "概览", link: "/solution/chatroom/overview.html" },
   {
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "跑通第一个语聊房", link: "/solution/chatroom/quick_start.html" },
+      { text: "实现首个语聊房", link: "/solution/chatroom/quick_start.html" },
     ],
   },
   {

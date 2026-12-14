@@ -17,6 +17,8 @@ const PARALLEL_TREE_PREFIXES = [
   '/value-added/search/',
   '/value-added/translation/',
   '/solution/chatroom',
+  '/solution/1v1_video',
+  '/solution/customer_service',
 ]
 
 const isLandingPath = (path: string): boolean =>
