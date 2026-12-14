@@ -40,7 +40,7 @@
 
 支持好友列表自动同步和同步状态通知。好友对象除用户 ID、备注外，还提供用户属性和好友添加时间。
 
-支持订阅非好友用户的属性变化，使用前需开通相应服务：
+支持订阅非好友用户的属性变化，使用前需 Contact [support@agora.io](mailto:support@agora.io)：
 
 - `UserInfoManager#subscribeUsersInfo(...)`：订阅。
 - `UserInfoManager#unsubscribeUsersInfo(...)`：取消订阅。

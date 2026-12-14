@@ -131,7 +131,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 610 | `GROUP_MEMBER_ATTRIBUTES_UPDATE_FAILED` | 设置群成员自定义属性失败。 | 需要结合调用的 API 以及日志进一步分析。 |
 | 611 | `GROUP_MEMBER_ATTRIBUTES_KEY_REACH_LIMIT` | 设置的群成员自定义属性 key 长度（不能超过 16 字节）超限。 | 检查调用的 API 查看设置的群成员属性的 key 是否超过限制。 |
 | 612 | `GROUP_MEMBER_ATTRIBUTES_VALUE_REACH_LIMIT` | 设置的群成员自定义属性 value 长度（不能超过 512 字节）超限。 | 检查调用的 API 查看设置的群成员属性的 value 是否超过限制。 |
-| 613 | `GROUP_USER_IN_BLOCKLIST` | 该用户在群组黑名单中。群组黑名单中的用户进行某些操作时，例如，加入群组，会提示该错误。 | 可在 UI 上进行提示，或在 Agora Console 上检查用户是否在群组黑名单中。 |
+| 613 | `GROUP_USER_IN_BLOCKLIST` | 该用户在群组黑名单中。群组黑名单中的用户进行某些操作时，例如，加入群组，会提示该错误。 | 可在 UI 上进行提示，或检查用户是否在群组黑名单中。 |
 
 ## 聊天室
 
@@ -144,7 +144,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 704 | `CHATROOM_MEMBERS_FULL` | 聊天室已满：聊天室成员数量已达到创建聊天室时设置的最大人数。 | 检查创建聊天室时指定的最大人数。 |
 | 705 | `CHATROOM_NOT_EXIST` | 聊天室不存在：尝试对不存在的聊天室进行操作时提示该错误。 | 检查调用的 API 中传入的聊天室 ID 是否正确，或传入了已解散或之前加入失败的聊天室 ID。 |
 | 706 | `CHATROOM_OWNER_NOT_ALLOW_LEAVE` | 聊天室所有者不允许离开聊天室。若初始化时，`ChatOptions#allowChatroomOwnerLeave` 参数设置为 `false`，聊天室所有者调用 `ChatRoomManager#leaveChatRoom` 方法离开聊天室时会提示该错误。 | 检查 SDK 初始化时 `ChatOptions#allowChatroomOwnerLeave` 设置的值。 |
-| 707 | `CHATROOM_USER_IN_BLOCKLIST` | 该用户在聊天室黑名单中。聊天室黑名单中的用户进行某些操作时，例如，加入聊天室，会提示该错误。 | 在 Agora Console 上检查用户是否在聊天室的黑名单中。 |
+| 707 | `CHATROOM_USER_IN_BLOCKLIST` | 该用户在聊天室黑名单中。聊天室黑名单中的用户进行某些操作时，例如，加入聊天室，会提示该错误。 | 检查用户是否在聊天室的黑名单中。 |
 
 ## 用户属性
 
@@ -165,7 +165,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 
 | 错误码 | 错误信息 | 描述和可能原因 | 解决方法 |
 | :--- | :--- | :--- | :--- |
-| 1100 | `PRESENCE_PARAM_LENGTH_EXCEED` | - 用户在线状态订阅功能 Presence 未开通。<br/> - 参数长度超出限制：调用 Presence 相关方法时参数长度超出限制。 | <br/>使用 Presence 功能前需要在 Agora Console 开通。 <br/> - 调用[发布自定义在线状态 API](presence.html#发布自定义在线状态) 时设置的在线状态详细信息的长度不能超过 64 字节。 |
+| 1100 | `PRESENCE_PARAM_LENGTH_EXCEED` | - 用户在线状态订阅功能 Presence 未开通。<br/> - 参数长度超出限制：调用 Presence 相关方法时参数长度超出限制。 | <br/>Presence 功能默认在 Agora Console 已开通。若你之前已关闭该功能，使用前请在 Agora Console 开通。<br/> - 调用[发布自定义在线状态 API](presence.html#发布自定义在线状态) 时设置的在线状态详细信息的长度不能超过 64 字节。 |
 | 1101 | `PRESENCE_CANNOT_SUBSCRIBE_YOURSELF` | 不能订阅你自己的状态。 | 检查调用 API 时传入的订阅用户 ID 是否是自己的用户 ID。 |
 
 ## 翻译

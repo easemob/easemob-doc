@@ -23,7 +23,7 @@
 
 需要注意的是，只有仍保存在服务端的消息才能置顶。如果消息仅存在于本地，但已因超过保存期限从服务端删除，置顶会失败。
 
-**单个会话默认最多置顶 20 条消息；如需提高上限，可Contact [support@agora.io](mailto:support@agora.io) 调整，最高支持 100 条。**
+**单个会话默认最多置顶 20 条消息；如需提高上限，可 Contact [support@agora.io](mailto:support@agora.io) 调整，最高支持 100 条。**
 
 ```java
 String messageId = message.getMsgId();
@@ -173,7 +173,7 @@ ChatClient.getInstance()
         .removeMessageListener(messageListener);
 ```
 
-置顶失败时应检查功能是否开通、消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
+置顶失败时应检查消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
 
 ## 接口列表
 

@@ -28,7 +28,6 @@
 
 - 完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat API 的 [使用限制](limitation.html)。
-- 已在 [Agora Console](https://console.agora.io/) 开通在线状态订阅功能。
 
 :::tip
 The presence feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/). 

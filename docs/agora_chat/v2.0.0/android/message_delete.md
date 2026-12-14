@@ -59,7 +59,7 @@ SDK 还支持清除本地指定会话的全部消息，以及删除本地指定�
 
 :::tip
 1. 调用 `removeMessagesFromServer` 成功后，SDK 会从当前设备的会话内存缓存中移除对应消息。该接口的核心作用是单向删除当前用户在服务端保存的历史消息；应用应在成功回调中刷新消息列表，避免继续展示旧数据。
-2. 聊天室漫游消息默认关闭，若要使用该功能需 Contact [support@agora.io](mailto:support@agora.io) 开通。
+2. 聊天室漫游消息默认关闭. To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Features Overview**, and enable **Chatroom Messsage History Retrieval**.
 :::
 
 示例代码如下：

@@ -20,10 +20,9 @@ Reaction 场景示例如下，分别展示如何添加 Reaction，群聊中 Reac
 
 1. 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 2. 了解 Agora Chat API 的 [使用限制](limitation.html)。
-3. 已在 [Agora Console](https://console.agora.io/) 开通 Reaction 功能。
 
 :::tip
-The presence feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/). 
+The Reaction feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/). 
 :::
 
 ## 在消息上添加 Reaction

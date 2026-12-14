@@ -13,7 +13,6 @@
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat API 的 [使用限制](limitation.html)。
 - 了解消息话题和消息话题成员数量限制，详见 [使用限制](limitation.html)。
-- 已在 [Agora Console](https://console.agora.io/) 开通消息话题功能。
 
 :::tip
 The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/). 

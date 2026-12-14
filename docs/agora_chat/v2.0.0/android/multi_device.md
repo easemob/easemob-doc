@@ -25,7 +25,6 @@ In cases of multiple device login, all logged-in devices synchronize the followi
 ## 前提条件
 
 - 开始前，确保将 SDK 初始化，连接到服务器。详见 [快速开始](quickstart.html)。
-- 已在 [Agora Console](https://console.agora.io/) 开通多端多设备功能。
 - 设置登录设备的自定义名称和平台需在 SDK 初始化时中完成。
 
 ## 获取当前用户的其他登录设备的登录 ID 列表

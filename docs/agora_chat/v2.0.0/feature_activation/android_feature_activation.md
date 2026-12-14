@@ -10,7 +10,7 @@
 
 | 文档中的说法 | 涉及功能或场景 | 判断 |
 | :--- | :--- | :--- |
-| `Contact [support@agora.io](mailto:support@agora.io)` | 好友关系检查、群聊消息已读回执、漫游能力扩展、用户属性变更通知等 | 明确要求联系该邮箱开通，或调整服务端配置。 |
+| `Contact [support@agora.io](mailto:support@agora.io)` | 好友关系检查、群聊消息已读回执、漫游能力扩展、用户属性变更通知、开通 RESTful 接口发送的消息写入会话列表的功能 | 明确要求联系该邮箱开通，或调整服务端配置。 |
 | 在 Agora Console 开通 | 服务端会话列表、用户黑名单、多设备、Presence、Reaction、消息话题等 | 不能统一改写为联系支持邮箱；其中部分又有默认启用的说明，详见待核实项。 |
 | 订阅 Pro 或 Enterprise 套餐后在 Agora Console 启用 | 消息翻译 | 套餐条件与控制台启用是首次开通要求；联系支持邮箱用于后续续订或增加用量。 |
 | `is enabled by default once you have enabled Chat` | Presence、消息话题 | 写明启用 Chat 后默认启用，同时仍保留“已在 Console 开通”的前提条件。 |
@@ -99,7 +99,7 @@
 | 单聊消息送达回执 | 接收方初始化前设置 `ChatOptions#setRequireDeliveryAck(true)`，默认 `false`。 | SDK 本地开关；不等同于 A07 的服务端历史消息状态。[message_receipt.md](../android/message_receipt.md) 第 30、78 行。 |
 | 单聊消息已读回执 | 功能无需额外开通，发送方仍需设置 `ChatMessage#setIsNeedReadReceipt(true)`。 | 消息级配置；群聊回执另外要求开通。[message_receipt.md](../android/message_receipt.md) 第 117、131、133 行。 |
 | 用户头像文件存储 | “开通第三方文件存储服务”，再上传文件并将 URL 写入用户属性。 | 第三方服务接入；未指定 Agora Console 或支持邮箱。[userprofile.md](../android/userprofile.md) 第 322 行。 |
-| 消息置顶功能本身 | 故障排查中要求“检查功能是否开通”，但前提条件未说明开通渠道。 | 仅凭当前文档无法确认是否必须额外申请，不能用 C07 的数量扩容渠道代替首次开通渠道。[message_pin.md](../android/message_pin.md) 第 11、176 行。 |
+| 消息置顶功能本身 | “监听消息置顶事件”一节的示例代码后写有“置顶失败时应检查功能是否开通”，但前提条件未说明开通渠道。 | 仅凭当前文档无法确认是否必须额外申请，不能用 C07 的数量扩容渠道代替首次开通渠道。[message_pin.md](../android/message_pin.md#监听消息置顶事件) 第 11、176 行。 |
 
 ## 需要核实的说法
 
@@ -109,7 +109,7 @@
 4. **Reaction 的默认状态提示疑似复制错误。** `reaction.md` 中英文提示的主语是 presence，需要确认并校正文案；本清单不把它当作 Reaction 默认启用的证据。
 5. **多设备登录的默认状态与前提条件需解释。** 功能说明写默认支持多设备，前提仍要求在 Console 开通；应区分基础支持、功能开通及数量调整。
 6. **服务端会话列表、用户黑名单缺少具体开通入口。** 现有说法是 Console 开通，不能推断为联系支持。
-7. **消息置顶缺少首次开通方式。** 原文仅在排障中提及开通；增加数量上限是另一项配置。
+7. **消息置顶缺少首次开通方式。** [message_pin.md 的“监听消息置顶事件”一节](../android/message_pin.md#监听消息置顶事件)在示例代码后（第 176 行）写有：“置顶失败时应检查功能是否开通、消息是否仍在服务端、会话置顶数量及参数是否正确。”原文没有独立的“排障”章节，也未说明首次开通渠道；增加数量上限是另一项配置。
 8. **有一处泛称“联系技术支持”。** [message_translation.md](../android/message_translation.md) 第 136 行，错误码 `1113` 的处理建议未写邮箱；这是排障文案，不是新增开通渠道。
 
 本次仅新增此清单，未修改 Android 原文。已按当前文档记录渠道、条件和冲突；未向外部渠道申请开通，也未验证任何项目的实际开通状态。
