@@ -188,7 +188,7 @@ const res2 = await conn.voiceFileToText(file, {
 
 :::
 
-### 即时推送（增值服务）
+### 即时推送
 
 用于 IM 之外的通知触达：排队超时、工单状态、服务到期等。与 [推送与离线触达](/solution/customer_service/offline_and_recovery.html#推送与离线触达) 的 IM 离线推送不同，它不进入会话，也不能替代 IM 消息通道；首版可暂不开通，在需要站外通知时再接入。
 
