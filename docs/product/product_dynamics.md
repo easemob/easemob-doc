@@ -34,6 +34,12 @@ containerClass: product-dynamics-page
 | :----- | :------- | :------- | :------- |
 | iOS CallKit 5.0.0 发布 | - 适配 IM iOS SDK 5.0.0，移除自动登录，应用需使用用户 ID 和 Token 登录 IM 后收发通话信令。<br/> - 新增 Swift Package Manager（SPM）集成支持。<br/> - 修复 iOS 27 下的导航界面适配问题。 | 2026-8-12 | - [iOS CallKit 5.0.0 更新日志](/callkit/v5/ios/releasenote.html#v5-0-0)<br/> - [iOS CallKit 集成指南](/callkit/v5/ios/integration.html) |
 
+#### 解决方案
+
+| 动态名称 | 动态描述 | 发布时间 | 相关文档 |
+| :----- | :------- | :------- | :------- |
+| 新增语聊房解决方案 | 介绍如何结合环信 IM 聊天室与 RTC 构建多人语聊房，覆盖建房与进房、麦位管理、房间互动、音频发布与订阅、异常恢复及房间记录。提供 ChatroomUIKit 和自定义 IM 信令两种接入方式，以及 Android、iOS、Web 和 HarmonyOS 的接入说明与示例代码。 | 2026-12 | [语聊房解决方案](/solution/chatroom/overview.html) |
+
 ## 2026-11
 
 #### UIKit
