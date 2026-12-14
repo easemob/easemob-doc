@@ -70,9 +70,9 @@ ChatroomUIKit 的消息发送与界面事件可以驱动互动展示，不能直
 | Web | `publish` / `unpublish` 结果、远端音轨事件、连接状态、Token 续期 |
 | HarmonyOS | 角色变化、音频发布状态、连接状态与 Token 续期回调 |
 
-以所选 SDK 版本的官方事件名为准，接口入口见 [下载](/solution/chatroom/reference/downloads.html)。为每次异步操作绑定当前 `reqId`；忽略已经结束的请求回调。
+以所选 SDK 版本的官方事件名为准，接口入口见 [下载](/solution/chatroom/downloads.html)。为每次异步操作绑定当前 `reqId`；忽略已经结束的请求回调。
 
-续期成功不新增上麦记录。短暂断线后，在原占用仍有效且媒体恢复的情况下继续同一记录；若麦位已被回收，则结束旧记录，重新上麦使用新的请求 ID。如何判定并清理失联状态见 [异常处理](/solution/chatroom/build/offline-and-recovery.html)。
+续期成功不新增上麦记录。短暂断线后，在原占用仍有效且媒体恢复的情况下继续同一记录；若麦位已被回收，则结束旧记录，重新上麦使用新的请求 ID。如何判定并清理失联状态见 [异常处理](/solution/chatroom/offline_and_recovery.html)。
 
 ## 房间中的互动结果
 

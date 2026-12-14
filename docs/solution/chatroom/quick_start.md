@@ -4,9 +4,9 @@ headerDepth: 2
 
 # 跑通第一个语聊房
 
-在两台设备或两个独立浏览器会话中，使用房主与观众两个账号验证“进房 → 收听 → 文字互动 → 上麦 → 退房”。本文使用 IM SDK 与 RTC SDK；希望复用互动界面时，可在主流程验证后接入 [ChatroomUIKit](/solution/chatroom/build/integrate-chatroomuikit.html)。
+在两台设备或两个独立浏览器会话中，使用房主与观众两个账号验证“进房 → 收听 → 文字互动 → 上麦 → 退房”。本文使用 IM SDK 与 RTC SDK；希望复用互动界面时，可在主流程验证后接入 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html)。
 
-示例中的 `enterHall`、`fetchAllSeats`、`renderSeats`、`rtcHandler`、`rtcDelegate` 和提示函数由应用实现，不是 SDK 内置方法。先按 [接入准备](/solution/chatroom/build/setup-and-access.html) 准备凭证和服务端，并从 [下载](/solution/chatroom/reference/downloads.html) 获取对应平台 SDK。
+示例中的 `enterHall`、`fetchAllSeats`、`renderSeats`、`rtcHandler`、`rtcDelegate` 和提示函数由应用实现，不是 SDK 内置方法。先按 [接入准备](/solution/chatroom/setup_and_access.html) 准备凭证和服务端，并从 [下载](/solution/chatroom/downloads.html) 获取对应平台 SDK。
 
 ## 1. 准备两个测试账号
 
@@ -24,7 +24,7 @@ headerDepth: 2
 }
 ~~~
 
-这段 JSON 是业务接口返回示例，不是环信 REST 的直接返回值。观众使用不同的 `userId`、`rtcUid` 及匹配的 Token，但两端必须使用相同的 `chatroomId` 和 `channelName`。建房请求与麦位初始化见 [服务端职责](/solution/chatroom/build/setup-and-access.html#_5-了解服务端职责)。
+这段 JSON 是业务接口返回示例，不是环信 REST 的直接返回值。观众使用不同的 `userId`、`rtcUid` 及匹配的 Token，但两端必须使用相同的 `chatroomId` 和 `channelName`。建房请求与麦位初始化见 [服务端职责](/solution/chatroom/setup_and_access.html#_5-了解服务端职责)。
 
 ## 2. 安装依赖并配置权限
 
@@ -35,7 +35,7 @@ headerDepth: 2
 | Web | 安装 IM Web SDK 与 RTC Web SDK | 使用 HTTPS 或本机开发环境；用户点击上麦后再请求麦克风权限 |
 | HarmonyOS | 集成 IM HAR 与 RTC 音频 HAR | 声明并申请 `ohos.permission.MICROPHONE` |
 
-SDK 入口与推荐环境见 [下载](/solution/chatroom/reference/downloads.html) 和 [平台支持](/solution/chatroom/reference/supported-platforms.html)。观众不发布音频；仅收听时不要提前创建麦克风轨道。
+SDK 入口与推荐环境见 [下载](/solution/chatroom/downloads.html) 和 [平台支持](/solution/chatroom/supported_platforms.html)。观众不发布音频；仅收听时不要提前创建麦克风轨道。
 
 ## 3. 初始化、登录并进入房间
 
@@ -106,7 +106,7 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 
 ### 加入聊天室并获取麦位
 
-先注册属性与成员事件监听，再加入聊天室并全量获取 KV。`fetchAllSeats` 的各端实现见 [客户端读写 KV](/solution/chatroom/build/implement-im-signaling.html#客户端读写-kv)。
+先注册属性与成员事件监听，再加入聊天室并全量获取 KV。`fetchAllSeats` 的各端实现见 [客户端读写 KV](/solution/chatroom/implement_im_signaling.html#客户端读写-kv)。
 
 ::: tabs#code
 
@@ -245,7 +245,7 @@ Web 示例在加入频道前注册远端发布事件，并订阅和播放音轨�
 
 ### 房主开播
 
-先确认服务端已为房主写入 `seat_0`，且系统麦克风权限获批，再调用以下代码发布音频。观众保持收听角色；观众申请上麦需走 [麦位协议](/solution/chatroom/build/seat-protocol.html)，不能直接复制房主的权限路径。
+先确认服务端已为房主写入 `seat_0`，且系统麦克风权限获批，再调用以下代码发布音频。观众保持收听角色；观众申请上麦需走 [麦位协议](/solution/chatroom/seat_protocol.html)，不能直接复制房主的权限路径。
 
 ::: tabs#code
 
@@ -290,15 +290,15 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 
 :::
 
-房主也可以在加入 RTC 时直接使用 `broadcaster` 角色加入 RTC 频道，以省略后续角色切换。房主开播成功后，客户端根据服务端预先写入的 `seat_0` KV 渲染麦位，无需额外发送消息。观众申请上麦、审批与失败回滚流程详见 [上下麦流程与失败处理](/solution/chatroom/build/implement-im-signaling.html#_5-加入-rtc-并发布音频) 和 [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)；主播端的界面与操作要求详见 [主播端工作台](/solution/chatroom/build/integrate-chatroomuikit.html#主播端工作台)。
+房主也可以在加入 RTC 时直接使用 `broadcaster` 角色加入 RTC 频道，以省略后续角色切换。房主开播成功后，客户端根据服务端预先写入的 `seat_0` KV 渲染麦位，无需额外发送消息。观众申请上麦、审批与失败回滚流程详见 [上下麦流程与失败处理](/solution/chatroom/implement_im_signaling.html#_5-加入-rtc-并发布音频) 和 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)；主播端的界面与操作要求详见 [主播端工作台](/solution/chatroom/integrate_chatroomuikit.html#主播端工作台)。
 
 ### 发送文字消息
 
-按照 [实现聊天室消息收发](/solution/chatroom/build/implement-room-chat.html#_2-接入消息收发) 为消息显式设置聊天室类型，发送一句测试文字。预期另一台设备收到消息，观众能听见房主发言，麦位图显示房主占用 0 号麦。
+按照 [实现聊天室消息收发](/solution/chatroom/implement_room_chat.html#_2-接入消息收发) 为消息显式设置聊天室类型，发送一句测试文字。预期另一台设备收到消息，观众能听见房主发言，麦位图显示房主占用 0 号麦。
 
 ### 下麦与退房
 
-先停止发布音频并释放本次占用的麦位，再退出 RTC 频道，最后退出 IM 聊天室。具体资源释放示例见 [结束与资源释放](/solution/chatroom/build/implement-im-signaling.html#_7-结束与资源释放)。仅静音不会释放麦位。
+先停止发布音频并释放本次占用的麦位，再退出 RTC 频道，最后退出 IM 聊天室。具体资源释放示例见 [结束与资源释放](/solution/chatroom/implement_im_signaling.html#_7-结束与资源释放)。仅静音不会释放麦位。
 
 ## 排查首次进房失败
 
@@ -311,11 +311,11 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 | 麦位空白或显示错人 | 是否进房后全量获取 KV、监听是否注册、属性设置者是否正确 |
 | 聊天室消息收不到 | 是否显式指定 `chatRoom`、发送方是否被禁言 |
 
-继续排查见 [离线召回与异常处理](/solution/chatroom/build/offline-and-recovery.html)。
+继续排查见 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。
 
 ## 下一步
 
-完成以下检查后，再继续 [开发与集成](/solution/chatroom/build/setup-and-access.html#_6-开始集成)。
+完成以下检查后，再继续 [开发与集成](/solution/chatroom/setup_and_access.html#_6-开始集成)。
 
 - 服务端能够稳定返回 `userId` 和 `userToken`，已缓存 App Token，并能在收到 HTTP 401 后重新获取 App Token。
 - 客户端登录成功后能看到聊天室列表或直接进入指定房间。
@@ -324,5 +324,5 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 - 观众入会后没有回声（说明没有意外开启音频采集）。
 - 终止 App 进程后重新进入房间，麦位图与房间状态与退出前一致，状态由 KV 恢复，未使用残留的本地状态。
 
-- 使用 [ChatroomUIKit](/solution/chatroom/build/integrate-chatroomuikit.html) 接入互动界面，或按 [自定义 IM 信令接入](/solution/chatroom/build/implement-im-signaling.html) 完善麦位流程。
-- 接入 [聊天室消息](/solution/chatroom/build/implement-room-chat.html)，再验证 [异常恢复](/solution/chatroom/build/offline-and-recovery.html) 和 [房间记录](/solution/chatroom/build/room-records.html)。
+- 使用 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 接入互动界面，或按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 完善麦位流程。
+- 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)，再验证 [异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [房间记录](/solution/chatroom/room_records.html)。

@@ -16,6 +16,7 @@ const PARALLEL_TREE_PREFIXES = [
   '/uikit/chatuikit/v5/uniapp/',
   '/value-added/search/',
   '/value-added/translation/',
+  '/solution/chatroom',
 ]
 
 const isLandingPath = (path: string): boolean =>

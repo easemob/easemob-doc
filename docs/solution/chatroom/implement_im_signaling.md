@@ -4,7 +4,7 @@ headerDepth: 2
 
 # 自定义 IM 信令接入
 
-当需要自行实现语聊房界面、麦位交互或支持 HarmonyOS 时，使用 IM SDK 传递麦位动作并同步 KV，通过 RTC SDK 传输音频。本页按完整实现顺序组织；字段、幂等和错误约定见 [参考麦位协议](/solution/chatroom/build/seat-protocol.html)。
+当需要自行实现语聊房界面、麦位交互或支持 HarmonyOS 时，使用 IM SDK 传递麦位动作并同步 KV，通过 RTC SDK 传输音频。本页按完整实现顺序组织；字段、幂等和错误约定见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
 
 代码示例用于说明各平台 SDK 的调用位置，`enqueueApply`、`renderSeats`、`refreshAllSeats`、`retryWithBackoff` 及业务接口均需自行实现。
 
@@ -28,11 +28,11 @@ KV 表示当前房间状态，CMD 传递一次性动作。两者都不替代业�
 
 ## 信令消息约定
 
-使用 `action` 区分动作，业务参数放入消息扩展字段。所有端必须使用相同的 `chatroomId`、`uid`、`seat`、`reqId` 与 `ver` 含义。协议定义及业务 ACK 规则见 [参考麦位协议](/solution/chatroom/build/seat-protocol.html)。
+使用 `action` 区分动作，业务参数放入消息扩展字段。所有端必须使用相同的 `chatroomId`、`uid`、`seat`、`reqId` 与 `ver` 含义。协议定义及业务 ACK 规则见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
 
 ## 1. 安装 SDK 并配置权限
 
-先按 [下载](/solution/chatroom/reference/downloads.html) 与 [平台支持](/solution/chatroom/reference/supported-platforms.html) 安装对应 SDK，并按 [快速开始](/solution/chatroom/get-started/quick-start.html#_2-安装依赖并配置权限) 配置系统权限。麦克风授权失败时应保持观众身份，不预占麦位。
+先按 [下载](/solution/chatroom/downloads.html) 与 [平台支持](/solution/chatroom/supported_platforms.html) 安装对应 SDK，并按 [快速开始](/solution/chatroom/quick_start.html#_2-安装依赖并配置权限) 配置系统权限。麦克风授权失败时应保持观众身份，不预占麦位。
 
 ### 初始化并登录 IM
 
@@ -101,11 +101,11 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 
 ## 2. 初始化 RTC 与房间界面
 
-按 [快速开始](/solution/chatroom/get-started/quick-start.html#_3-初始化、登录并进入房间) 初始化 RTC、加入聊天室并全量读取属性。观众默认仅订阅；Web 需要在加入前注册远端发布事件并订阅、播放音轨。
+按 [快速开始](/solution/chatroom/quick_start.html#_3-初始化、登录并进入房间) 初始化 RTC、加入聊天室并全量读取属性。观众默认仅订阅；Web 需要在加入前注册远端发布事件并订阅、播放音轨。
 
 房间界面至少包含麦位图、消息区、申请入口和退出入口。`seat_0` 对应房主麦，`seat_1` 到 `seat_8` 对应嘉宾麦；空麦、锁麦和静音分别渲染，不能只用“有人/无人”区分。
 
-各端 RTC 角色切换及完整音频代码见 [RTC 角色与上下麦](/solution/chatroom/build/integrate-chatroomuikit.html#rtc-角色与上下麦)，这部分也适用于完全自定义界面的应用。
+各端 RTC 角色切换及完整音频代码见 [RTC 角色与上下麦](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦)，这部分也适用于完全自定义界面的应用。
 
 ## 3. 发送并接收上麦请求
 
@@ -235,7 +235,7 @@ onMessageReceived(messages: ChatMessage[]): void {
 
 :::tip
 **抱麦时的属性归属：** 房主将用户 A 移入麦位时，服务端必须以 **用户 A 的 `username`** 写入 `seat_n`，并调用强制覆盖接口 `PUT /metadata/chatroom/{chatroom_id}/user/{A}/forced`。如果使用房主身份设置该属性，房主退出聊天室时会触发该麦位属性的自动删除。<br/>
-**CMD 的适用性：** 麦位动作信令仅需由接收方执行一次，不展示给用户，无需补拉，也不应撤回。透传消息不保存到本地数据库，发送后不可撤回，符合上述要求。用户可见的礼物卡片仍使用自定义消息，详见 [消息类型与礼物卡片](/solution/chatroom/build/implement-room-chat.html#消息类型与礼物卡片)。
+**CMD 的适用性：** 麦位动作信令仅需由接收方执行一次，不展示给用户，无需补拉，也不应撤回。透传消息不保存到本地数据库，发送后不可撤回，符合上述要求。用户可见的礼物卡片仍使用自定义消息，详见 [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片)。
 :::
 
 ## 4. 批准、拒绝或取消
@@ -359,7 +359,7 @@ ChatClient.getInstance().chatroomManager()?.fetchChatroomAttributes(roomId)
 
 官方参考：`setClientRole` 的回调行为见 [频道相关](https://docs.shengwang.cn/api-reference/rtc/android/channel)——本地切角色成功触发 `onClientRoleChanged`，失败触发 `onClientRoleChangeFailed`；音频发布状态见 [发布和订阅](https://docs.shengwang.cn/api-reference/rtc/android/publishnsubscribe)。各端回调名以对应平台的 API 概览为准。
 
-发布成功后向业务服务端确认音频就绪，用于超时回收和 [在麦时长](/solution/chatroom/build/room-records.html) 记录。发布失败则停止采集、回退观众角色，并仅释放本次 `uid + reqId` 对应的麦位。
+发布成功后向业务服务端确认音频就绪，用于超时回收和 [在麦时长](/solution/chatroom/room_records.html) 记录。发布失败则停止采集、回退观众角色，并仅释放本次 `uid + reqId` 对应的麦位。
 
 ## 6. 维护状态与 Token
 
@@ -466,7 +466,7 @@ ChatClient.getInstance().chatroomManager()?.leaveChatroom(roomId);
 **HarmonyOS 属性回调验证：** 官方 `room_attributes` 与 `room_manage` 文档对 `onAttributesUpdate`/`onAttributesRemoved` 所属监听列表的说明不同，实际行为可能随 SDK 版本变化。上线前必须在真机验证。若无法收到回调，应使用“CMD/自定义消息通知 → 收到通知后全量获取 KV”，并每 30 秒对账，避免仅依赖属性回调。
 :::
 
-断线恢复、事件重复或乱序、RTC 与 KV 对账的完整处理见 [离线召回与异常处理](/solution/chatroom/build/offline-and-recovery.html)。不要用本地缓存中的“在麦”标识直接恢复音频发布。
+断线恢复、事件重复或乱序、RTC 与 KV 对账的完整处理见 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。不要用本地缓存中的“在麦”标识直接恢复音频发布。
 
 ## 7. 结束与资源释放
 
@@ -511,7 +511,7 @@ RtcEngine.destroy();
 
 :::
 
-IM 退房使用对应端的聊天室退出接口。退出音频和聊天室失败时，应记录清理任务并由服务端兜底回收，而不是仅删除本地界面。房间记录与资源回收规则见 [房间记录与在麦时长](/solution/chatroom/build/room-records.html)。
+IM 退房使用对应端的聊天室退出接口。退出音频和聊天室失败时，应记录清理任务并由服务端兜底回收，而不是仅删除本地界面。房间记录与资源回收规则见 [房间记录与在麦时长](/solution/chatroom/room_records.html)。
 
 ## 检查集成结果
 

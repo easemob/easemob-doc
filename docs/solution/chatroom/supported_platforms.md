@@ -23,7 +23,7 @@ headerDepth: 2
 
 上述环境为原方案示例的基线。实际最低系统版本取 IM SDK、RTC SDK、UI 组件三者要求的交集，并以采用版本的集成文档为准。例如 iOS ChatroomUIKit 当前快速开始要求 iOS 13+，高于上表 IM SDK 基线；不要据此宣称所有组合都支持 iOS 10。
 
-本组文档为 Android、iOS、Web 提供 ChatroomUIKit 接入说明，HarmonyOS 使用 SDK 自定义接入。Flutter、React Native 等组件资料可从 [下载](/solution/chatroom/reference/downloads.html) 进入，本文未提供这些平台完整的麦位与 RTC 集成代码。
+本组文档为 Android、iOS、Web 提供 ChatroomUIKit 接入说明，HarmonyOS 使用 SDK 自定义接入。Flutter、React Native 等组件资料可从 [下载](/solution/chatroom/downloads.html) 进入，本文未提供这些平台完整的麦位与 RTC 集成代码。
 
 ## 浏览器要求
 

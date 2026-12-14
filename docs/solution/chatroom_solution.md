@@ -12,19 +12,19 @@ headerDepth: 2
 
 ### 快速开始
 
-在两个客户端登录不同账号，完成进房、收听、文字互动和房主上麦。阅读 [跑通第一个语聊房](/solution/chatroom/get-started/quick-start.html)。
+在两个客户端登录不同账号，完成进房、收听、文字互动和房主上麦。阅读 [跑通第一个语聊房](/solution/chatroom/quick_start.html)。
 
 ### 接入准备
 
-准备 IM 应用、RTC 服务、测试账号、凭证及业务服务端。阅读 [接入准备](/solution/chatroom/build/setup-and-access.html)。
+准备 IM 应用、RTC 服务、测试账号、凭证及业务服务端。阅读 [接入准备](/solution/chatroom/setup_and_access.html)。
 
 ### 离线召回与异常处理
 
-处理开播提醒、邀请过期、断线重连和麦位状态不一致。阅读 [离线召回与异常处理](/solution/chatroom/build/offline-and-recovery.html)。
+处理开播提醒、邀请过期、断线重连和麦位状态不一致。阅读 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html)。
 
 ### 房间记录与在麦时长
 
-区分申请通过、真正发流和退出的时间，保存一致的房间记录。阅读 [房间记录与在麦时长](/solution/chatroom/build/room-records.html)。
+区分申请通过、真正发流和退出的时间，保存一致的房间记录。阅读 [房间记录与在麦时长](/solution/chatroom/room_records.html)。
 
 ## 核心概念
 
@@ -91,11 +91,11 @@ headerDepth: 2
 
 ### ChatroomUIKit
 
-使用组件提供的弹幕、礼物和成员交互界面，再叠加自己的麦位区与 RTC 音频能力。适合复用现有界面的 Android、iOS、Web 项目。阅读 [使用 ChatroomUIKit 构建互动界面](/solution/chatroom/build/integrate-chatroomuikit.html)。
+使用组件提供的弹幕、礼物和成员交互界面，再叠加自己的麦位区与 RTC 音频能力。适合复用现有界面的 Android、iOS、Web 项目。阅读 [使用 ChatroomUIKit 构建互动界面](/solution/chatroom/integrate_chatroomuikit.html)。
 
 ### 自定义 IM 信令
 
-使用 IM SDK 收发消息、监听 KV 并实现麦位动作，界面和完整业务流程由应用实现。本方案提供 Android、iOS、Web、HarmonyOS 示例。阅读 [自定义 IM 信令接入](/solution/chatroom/build/implement-im-signaling.html)。
+使用 IM SDK 收发消息、监听 KV 并实现麦位动作，界面和完整业务流程由应用实现。本方案提供 Android、iOS、Web、HarmonyOS 示例。阅读 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html)。
 
 ### 接入方式对比
 
@@ -121,7 +121,7 @@ headerDepth: 2
 ![语聊房业务形态与常见变体](/images/solution/chatroom_solution/business_form_variant.png)
 
 :::tip
-本文以 **交友语聊房（1 个房主麦 + 8 个嘉宾麦 + 观众席）** 为主要场景。情感电台、游戏开黑房和相亲房可根据业务需求选用 [开发与集成](/solution/chatroom/build/setup-and-access.html#_6-开始集成) 中的模块；K 歌房的合唱评分与直播推流不在本文范围内。
+本文以 **交友语聊房（1 个房主麦 + 8 个嘉宾麦 + 观众席）** 为主要场景。情感电台、游戏开黑房和相亲房可根据业务需求选用 [开发与集成](/solution/chatroom/setup_and_access.html#_6-开始集成) 中的模块；K 歌房的合唱评分与直播推流不在本文范围内。
 :::
 
 <a id="场景拆解-三条主线"></a>
@@ -148,20 +148,20 @@ headerDepth: 2
 
 | 细分场景 | 所属主线 | 用户诉求 | 关键能力 | 对应小节 |
 | --- | --- | --- | --- | --- |
-| 建房与房间浏览 | 服务端 | 创建房间并在大厅浏览房间 | REST 建房、房间列表、频道映射 | [房间管理与服务端](/solution/chatroom/build/setup-and-access.html#_5-了解服务端职责) |
-| 进房与状态同步 | 结合 | 进房后立即显示麦位图与公告 | 加入聊天室、拉取属性 KV、加入 RTC 频道 | [客户端 IM 集成](/solution/chatroom/build/implement-im-signaling.html#初始化并登录-im)、[房间生命周期与成员事件](/solution/chatroom/build/implement-im-signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/build/integrate-chatroomuikit.html#rtc-角色与上下麦) |
-| 弹幕与表情互动 | 聊天线 | 展示文字发言并支持实时互动 | 聊天室文本/表情消息 | [消息类型与礼物卡片](/solution/chatroom/build/implement-room-chat.html#消息类型与礼物卡片) |
-| 礼物打赏 | 聊天线 | 展示礼物动效并更新榜单 | 自定义消息、服务端记账 | [消息类型与礼物卡片](/solution/chatroom/build/implement-room-chat.html#消息类型与礼物卡片) |
-| 申请上麦 | 麦位线 | 提交申请，经房主批准后发言 | 透传消息（CMD）信令 + 服务端写 KV | [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表) |
-| 邀请与抱麦 | 麦位线 | 房主邀请用户参与语音互动 | 邀请信令、强制占麦 | [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表) |
-| 麦位管控 | 麦位线 | 支持禁麦、锁麦和踢麦管理 | KV 状态机、角色校验、REST 兜底 | [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)、[并发冲突与仲裁规则](/solution/chatroom/build/seat-protocol.html#结束与竞争处理) |
-| 背景音乐与音效 | 语聊线 | 播放背景音乐和鼓掌音效 | RTC 混音、音效播放 | [背景音乐、音效与音频路由](/solution/chatroom/build/integrate-chatroomuikit.html#背景音乐、音效与音频路由) |
-| 房间秩序 | 聊天线 | 限制广告刷屏和违规发言 | 禁言、踢出、黑名单、内容审核 | [房间秩序：禁言、踢出、黑名单](/solution/chatroom/build/implement-room-chat.html#房间秩序-禁言、踢出、黑名单)、[内容审核](/solution/chatroom/build/implement-room-chat.html#内容审核) |
-| 跨语言房间 | 聊天线 | 海外用户弹幕互通 | 消息翻译 | [消息翻译](/solution/chatroom/build/implement-room-chat.html#消息翻译) |
-| 离线召回 | 服务端 | 关注的主播开播能收到提醒 | 即时推送、通知路由 | [推送与离线召回](/solution/chatroom/build/offline-and-recovery.html#推送与离线召回) |
+| 建房与房间浏览 | 服务端 | 创建房间并在大厅浏览房间 | REST 建房、房间列表、频道映射 | [房间管理与服务端](/solution/chatroom/setup_and_access.html#_5-了解服务端职责) |
+| 进房与状态同步 | 结合 | 进房后立即显示麦位图与公告 | 加入聊天室、拉取属性 KV、加入 RTC 频道 | [客户端 IM 集成](/solution/chatroom/implement_im_signaling.html#初始化并登录-im)、[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦) |
+| 弹幕与表情互动 | 聊天线 | 展示文字发言并支持实时互动 | 聊天室文本/表情消息 | [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片) |
+| 礼物打赏 | 聊天线 | 展示礼物动效并更新榜单 | 自定义消息、服务端记账 | [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片) |
+| 申请上麦 | 麦位线 | 提交申请，经房主批准后发言 | 透传消息（CMD）信令 + 服务端写 KV | [信令表](/solution/chatroom/implement_im_signaling.html#信令表) |
+| 邀请与抱麦 | 麦位线 | 房主邀请用户参与语音互动 | 邀请信令、强制占麦 | [信令表](/solution/chatroom/implement_im_signaling.html#信令表) |
+| 麦位管控 | 麦位线 | 支持禁麦、锁麦和踢麦管理 | KV 状态机、角色校验、REST 兜底 | [信令表](/solution/chatroom/implement_im_signaling.html#信令表)、[并发冲突与仲裁规则](/solution/chatroom/seat_protocol.html#结束与竞争处理) |
+| 背景音乐与音效 | 语聊线 | 播放背景音乐和鼓掌音效 | RTC 混音、音效播放 | [背景音乐、音效与音频路由](/solution/chatroom/integrate_chatroomuikit.html#背景音乐、音效与音频路由) |
+| 房间秩序 | 聊天线 | 限制广告刷屏和违规发言 | 禁言、踢出、黑名单、内容审核 | [房间秩序：禁言、踢出、黑名单](/solution/chatroom/implement_room_chat.html#房间秩序-禁言、踢出、黑名单)、[内容审核](/solution/chatroom/implement_room_chat.html#内容审核) |
+| 跨语言房间 | 聊天线 | 海外用户弹幕互通 | 消息翻译 | [消息翻译](/solution/chatroom/implement_room_chat.html#消息翻译) |
+| 离线召回 | 服务端 | 关注的主播开播能收到提醒 | 即时推送、通知路由 | [推送与离线召回](/solution/chatroom/offline_and_recovery.html#推送与离线召回) |
 
 :::tip
-**实施建议：** 优先完成“进房 → 收听 → 弹幕互动”的基本流程（[房间生命周期与成员事件](/solution/chatroom/build/implement-im-signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/build/integrate-chatroomuikit.html#rtc-角色与上下麦)、[消息类型与礼物卡片](/solution/chatroom/build/implement-room-chat.html#消息类型与礼物卡片)），再集成 [麦位线：KV 状态与信令](/solution/chatroom/build/implement-im-signaling.html)，最后集成礼物、背景音乐和推送能力。各子场景可独立验收，并应分阶段联调。
+**实施建议：** 优先完成“进房 → 收听 → 弹幕互动”的基本流程（[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦)、[消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片)），再集成 [麦位线：KV 状态与信令](/solution/chatroom/implement_im_signaling.html)，最后集成礼物、背景音乐和推送能力。各子场景可独立验收，并应分阶段联调。
 :::
 
 <a id="能力清单"></a>
@@ -197,7 +197,7 @@ headerDepth: 2
 | 麦位状态 | 无存储，需自建并处理断线残留 | 无存储，需另建表并自行全量广播 | 聊天室自定义属性 KV：服务端写入即全房间广播，`autoDelete` 在设置者离房时释放 |
 | 单房间规模 | 受 RTC 频道规格约束，大厅在线人数另行统计 | 受群成员上限约束，万人房需要拆分为多个群组 | 聊天室单房间万人级在线（上限以 [使用限制](/product/limitation.html) 为准） |
 | 互动消息 | 无，需另接 IM | 群消息，没有“仅向在线用户投递”的弹幕语义 | 聊天室消息：弹幕、公告、禁言、优先级原生支持 |
-| 主要成本 | 房态、麦位、弹幕全部自建 | 观众与麦位语义缺失，仍要补 IM 能力 | 需要实现业务麦位状态机（[麦位线：KV 状态与信令](/solution/chatroom/build/implement-im-signaling.html) 提供完整方案） |
+| 主要成本 | 房态、麦位、弹幕全部自建 | 观众与麦位语义缺失，仍要补 IM 能力 | 需要实现业务麦位状态机（[麦位线：KV 状态与信令](/solution/chatroom/implement_im_signaling.html) 提供完整方案） |
 
 选型时应依次评估以下三项要求：
 
@@ -213,6 +213,6 @@ headerDepth: 2
 
 ## 下一步
 
-1. 阅读 [接入准备](/solution/chatroom/build/setup-and-access.html)，完成服务开通、凭证和房间服务。
-2. 按 [快速开始](/solution/chatroom/get-started/quick-start.html) 完成双端验证，再选择 [ChatroomUIKit](/solution/chatroom/build/integrate-chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/build/implement-im-signaling.html) 完善应用。
-3. 阅读 [参考麦位协议](/solution/chatroom/build/seat-protocol.html)、[离线召回与异常处理](/solution/chatroom/build/offline-and-recovery.html) 和 [房间记录与在麦时长](/solution/chatroom/build/room-records.html)，补齐服务端一致性与上线能力。
+1. 阅读 [接入准备](/solution/chatroom/setup_and_access.html)，完成服务开通、凭证和房间服务。
+2. 按 [快速开始](/solution/chatroom/quick_start.html) 完成双端验证，再选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html) 完善应用。
+3. 阅读 [参考麦位协议](/solution/chatroom/seat_protocol.html)、[离线召回与异常处理](/solution/chatroom/offline_and_recovery.html) 和 [房间记录与在麦时长](/solution/chatroom/room_records.html)，补齐服务端一致性与上线能力。

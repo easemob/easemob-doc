@@ -80,7 +80,7 @@ headerDepth: 2
 }
 ~~~
 
-以上是业务字段示意，实际 SDK 的 `to`、`chatType`、`receiverList` 等字段见 [信令发送示例](/solution/chatroom/build/implement-im-signaling.html#信令表)。服务端重复收到同一个 `reqId` 时返回已保存的结果，不能再次分配。
+以上是业务字段示意，实际 SDK 的 `to`、`chatType`、`receiverList` 等字段见 [信令发送示例](/solution/chatroom/implement_im_signaling.html#信令表)。服务端重复收到同一个 `reqId` 时返回已保存的结果，不能再次分配。
 
 ## 查询与接受邀请
 
@@ -98,7 +98,7 @@ headerDepth: 2
 - 客户端可按业务设计每 30 秒发送会话心跳，携带当前房间、`uid`、`reqId` 和版本。
 - 服务端维护心跳租约；租约过期先标记疑似离线，再结合 RTC 状态和宽限时间处置。
 - RTC 与 KV 对账可从单房间每 10 秒巡检开始，按规模调整分片与频率；这是业务建议，不是 SDK 保证。
-- 重连后先确认房间与麦位仍有效，再恢复发布。音频就绪和续期事件见 [房间记录与在麦时长](/solution/chatroom/build/room-records.html)。
+- 重连后先确认房间与麦位仍有效，再恢复发布。音频就绪和续期事件见 [房间记录与在麦时长](/solution/chatroom/room_records.html)。
 
 ## 结束与竞争处理
 
@@ -146,7 +146,7 @@ delete(seat_n)
 
 ## IM 事件、ACK 与恢复
 
-动作列表与各端代码见 [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)。各条链路的确认含义不同：
+动作列表与各端代码见 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)。各条链路的确认含义不同：
 
 | 确认 | 表示什么 | 不代表什么 |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ delete(seat_n)
 
 需要业务 ACK 时，自行约定 `eventId`、`reqId`、`ver`、服务端时间和处理结果；ACK 不是本方案声称的 SDK 内置能力。业务事件需幂等处理，重复 ACK 不重复触发动作。
 
-CMD 不作为持久状态，也不能用来补齐离线期间的完整变化。超时或事件缺失时，客户端查询业务请求结果并全量获取 KV；发现版本跳跃或乱序时以服务端和最新快照恢复，不重放过期动作。重连与对账流程见 [异常处理](/solution/chatroom/build/offline-and-recovery.html)。
+CMD 不作为持久状态，也不能用来补齐离线期间的完整变化。超时或事件缺失时，客户端查询业务请求结果并全量获取 KV；发现版本跳跃或乱序时以服务端和最新快照恢复，不重放过期动作。重连与对账流程见 [异常处理](/solution/chatroom/offline_and_recovery.html)。
 
 ## 业务错误
 
@@ -174,6 +174,6 @@ CMD 不作为持久状态，也不能用来补齐离线期间的完整变化。�
 
 ## 下一步
 
-- 按 [自定义 IM 信令接入](/solution/chatroom/build/implement-im-signaling.html) 实现消息、KV 与 RTC 的协作。
-- 按 [离线召回与异常处理](/solution/chatroom/build/offline-and-recovery.html) 验证失联、重连和状态对账。
-- 按 [房间记录与在麦时长](/solution/chatroom/build/room-records.html) 保存完整的操作与音频记录。
+- 按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 实现消息、KV 与 RTC 的协作。
+- 按 [离线召回与异常处理](/solution/chatroom/offline_and_recovery.html) 验证失联、重连和状态对账。
+- 按 [房间记录与在麦时长](/solution/chatroom/room_records.html) 保存完整的操作与音频记录。

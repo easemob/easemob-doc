@@ -8,8 +8,8 @@ headerDepth: 2
 
 ## 1. 确认接入方式
 
-- 需要复用弹幕、礼物和成员交互界面：选择 [ChatroomUIKit](/solution/chatroom/build/integrate-chatroomuikit.html)，自行接入 RTC 和麦位管理。
-- 需要自定义界面、信令，或需要 HarmonyOS：选择 [自定义 IM 信令](/solution/chatroom/build/implement-im-signaling.html)。
+- 需要复用弹幕、礼物和成员交互界面：选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html)，自行接入 RTC 和麦位管理。
+- 需要自定义界面、信令，或需要 HarmonyOS：选择 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)。
 
 两种方式使用同一套房间与麦位服务。
 
@@ -35,7 +35,7 @@ headerDepth: 2
 | 服务端 | JDK 17+ 可运行本文 HTTP 示例；业务服务可使用其他语言实现 |
 | 网络 | 能访问 IM、RTC 及业务服务；Web 音频采集需要安全上下文 |
 
-各端最低版本、浏览器要求与 API 差异见 [平台支持](/solution/chatroom/reference/supported-platforms.html)。
+各端最低版本、浏览器要求与 API 差异见 [平台支持](/solution/chatroom/supported_platforms.html)。
 
 ## 3. 创建项目并开通服务
 
@@ -64,7 +64,7 @@ Token 失效后，必须由 **服务端换发新 Token，再由客户端 SDK 重
 
 ### RTC Token 与 UID
 
-RTC 身份必须能够与 IM 身份对应。建议将 IM 用户 ID 稳定映射为数字类型的 `uid`，例如使用用户 ID 的哈希或业务自增 ID，并将映射关系持久化保存，用于 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/build/offline-and-recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦)。
+RTC 身份必须能够与 IM 身份对应。建议将 IM 用户 ID 稳定映射为数字类型的 `uid`，例如使用用户 ID 的哈希或业务自增 ID，并将映射关系持久化保存，用于 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/offline_and_recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦)。
 
 :::tip
 RTC Token 生成器的函数签名以声网官方 SDK 文档与示例工程为准。实现要求为：**RTC Token 仅在服务端签发；频道名与 `uid` 由服务端确定，客户端原样使用；Token 有效期应覆盖单次会话**。
@@ -105,7 +105,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/token' \
 **注册请求要求：** 请求体必须为 **数组**，且仅接受 `username` 与 `password` 字段；使用对象作为请求体或添加 `nickname` 字段会导致请求被拒绝。昵称和头像应通过用户属性设置。
 :::
 
-以下服务端示例包含 App Token 进程内缓存、收到 HTTP 401 后重新获取 App Token、授权注册（数组报文）和换发 User Token。示例不依赖第三方库，仅展示基本实现流程；用于生产环境前，需按 [生产环境要求](/solution/chatroom/build/setup-and-access.html#生产环境要求) 完善相关能力。
+以下服务端示例包含 App Token 进程内缓存、收到 HTTP 401 后重新获取 App Token、授权注册（数组报文）和换发 User Token。示例不依赖第三方库，仅展示基本实现流程；用于生产环境前，需按 [生产环境要求](/solution/chatroom/setup_and_access.html#生产环境要求) 完善相关能力。
 
 ```java
 import java.net.URI;
@@ -314,7 +314,7 @@ curl -X PUT 'https://a1.easemob.com/your_org/your_app/metadata/chatroom/ROOM_ID/
   }'
 ```
 
-8 个嘉宾麦的空位不写 key（空麦即无属性），初始化只需 `seat_0` 与 `seat_mode` 两个 key，远低于单次 10 个 key 的上限；完整字段与批量初始化规则见 [建房流程](/solution/chatroom/build/setup-and-access.html#建房流程)。`autoDelete=DELETE` 表示房主退房时自动释放 `seat_0`；抱麦写他人麦位时必须用 `/forced` 接口、以占麦者账号写入（见 [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)）。
+8 个嘉宾麦的空位不写 key（空麦即无属性），初始化只需 `seat_0` 与 `seat_mode` 两个 key，远低于单次 10 个 key 的上限；完整字段与批量初始化规则见 [建房流程](/solution/chatroom/setup_and_access.html#建房流程)。`autoDelete=DELETE` 表示房主退房时自动释放 `seat_0`；抱麦写他人麦位时必须用 `/forced` 接口、以占麦者账号写入（见 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)）。
 
 </details>
 
@@ -335,7 +335,7 @@ IM 房间列表不包含封面、热度和榜单等业务字段，不能直接�
 
 本方案中的 `POST /seat/assign`、`POST /seat/release` 及房间查询、心跳接口均由业务服务端实现，不是环信预置 API。接口必须根据已验证的业务身份校验房主、管理员或占麦者权限，不能相信请求体中自行声明的角色。
 
-接口字段及并发规则见 [参考麦位协议](/solution/chatroom/build/seat-protocol.html)。散场后按 [房间记录与在麦时长](/solution/chatroom/build/room-records.html) 保存记录并回收房间。
+接口字段及并发规则见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。散场后按 [房间记录与在麦时长](/solution/chatroom/room_records.html) 保存记录并回收房间。
 
 <details id="服务端-rest-速查">
 <summary>服务端 REST 速查</summary>
@@ -378,6 +378,6 @@ IM 房间列表不包含封面、热度和榜单等业务字段，不能直接�
 
 接入顺序：**IM 登录 → 同步麦位 KV → 占麦成功 → 切换为主播并发布音频**。未经过 KV 仲裁直接发布音频，可能导致多个用户占用同一麦位。
 
-1. 按 [跑通第一个语聊房](/solution/chatroom/get-started/quick-start.html) 验证 IM、KV 和 RTC 的基本连接。
-2. 选择 [ChatroomUIKit](/solution/chatroom/build/integrate-chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/build/implement-im-signaling.html)，完成界面与上下麦流程。
-3. 接入 [聊天室消息](/solution/chatroom/build/implement-room-chat.html)、[异常恢复](/solution/chatroom/build/offline-and-recovery.html) 和 [业务记录](/solution/chatroom/build/room-records.html)。
+1. 按 [跑通第一个语聊房](/solution/chatroom/quick_start.html) 验证 IM、KV 和 RTC 的基本连接。
+2. 选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)，完成界面与上下麦流程。
+3. 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)、[异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [业务记录](/solution/chatroom/room_records.html)。

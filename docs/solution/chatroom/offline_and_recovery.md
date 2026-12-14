@@ -22,7 +22,7 @@ Android 配置业务所用厂商通道，iOS 配置 APNs。Web 页面关闭后�
 
 **开通**：控制台 → **应用管理** → 管理 → 左侧导航栏 **消息推送** → **即时推送** 页签 → 立即订阅。不同版本控制台把该入口归在“增值服务”或“增值功能”下，以实际菜单为准。
 
-**接口**：单用户推送 `POST /push/sync/{target}`、批量 `POST /push/single`、异步 `POST /push/async/{target}`，报文见 [推送与离线召回](/solution/chatroom/build/offline-and-recovery.html#推送与离线召回)、频率见 [服务端 REST 速查](/solution/chatroom/build/setup-and-access.html#服务端-rest-速查)；本节只讲运营配置与验收。
+**接口**：单用户推送 `POST /push/sync/{target}`、批量 `POST /push/single`、异步 `POST /push/async/{target}`，报文见 [推送与离线召回](/solution/chatroom/offline_and_recovery.html#推送与离线召回)、频率见 [服务端 REST 速查](/solution/chatroom/setup_and_access.html#服务端-rest-速查)；本节只讲运营配置与验收。
 
 | 项 | 取值/限制 | 语聊房建议 |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/push/sync/user_a' \
 | iOS | 通知点击后恢复房间，处理音频会话与麦克风权限 |
 | Web | 页面恢复后确认连接，重新获取房间状态，按浏览器规则恢复音频播放 |
 
-回到房间时，不直接渲染缓存的“在麦”状态；组件连接成功后还需重新获取 KV 并确认 RTC 角色。初始化与退出边界见 [ChatroomUIKit 集成](/solution/chatroom/build/integrate-chatroomuikit.html)。
+回到房间时，不直接渲染缓存的“在麦”状态；组件连接成功后还需重新获取 KV 并确认 RTC 角色。初始化与退出边界见 [ChatroomUIKit 集成](/solution/chatroom/integrate_chatroomuikit.html)。
 
 ## 自定义 IM 信令
 
@@ -115,7 +115,7 @@ curl -X POST 'https://a1.easemob.com/your_org/your_app/push/sync/user_a' \
 - 通过 `reqId` 去重，通过 `ver` 丢弃旧状态；收到版本跳跃时获取全量快照。
 - 重要结果由业务服务端幂等保存；业务 ACK 不等于音频已发布。
 - 请求取消、过期或房间已结束后，迟到邀请不能再次触发发流。
-- 详细的并发仲裁与 ACK 约定见 [参考麦位协议](/solution/chatroom/build/seat-protocol.html)。
+- 详细的并发仲裁与 ACK 约定见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
 
 ## RTC 网络异常与媒体问题
 
@@ -165,7 +165,7 @@ for (Long uid : onRtc) {
 | 听不到声音 | 发言端是否误设为 `audience`、是否 `muteLocalAudioStream` | 音频路由、系统静音、权限 |
 | 回声 | 是否意外开启音频采集、是否外放 | 两个客户端同时作为主播、耳机回采 |
 | 卡顿、断续 | 上下行丢包、码率 | 弱网对抗开关、服务端就近接入 |
-| 无声但有麦位 | 比较 KV 麦位状态与 RTC 主播列表 | 见 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/build/offline-and-recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦) 对账 |
+| 无声但有麦位 | 比较 KV 麦位状态与 RTC 主播列表 | 见 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/offline_and_recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦) 对账 |
 | 背景音乐音量失真 | 采集音量与播放音量叠加 | 混音参数、单声道/立体声设置 |
 
 运营监控应关注 **上麦成功率、平均在麦时长、音频卡顿率和麦位状态异常数**。前两项用于评估用户体验，后两项用于评估状态机的可靠性。
@@ -181,7 +181,7 @@ for (Long uid : onRtc) {
 <a id="q2-麦位显示用户在麦-但无音频时如何处理"></a>
 
 **Q2：麦位显示用户在麦，但无音频时如何处理？**
-先按 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/build/offline-and-recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦) 核对状态：KV 显示在麦但 RTC 中不存在对应用户，属于僵尸麦；RTC 中存在对应音频流但 KV 无记录，属于鬼麦。应先核对这两类状态不一致，再排查网络。
+先按 [与 RTC 在线状态对账：处理僵尸麦与鬼麦](/solution/chatroom/offline_and_recovery.html#与-rtc-在线状态对账-处理僵尸麦与鬼麦) 核对状态：KV 显示在麦但 RTC 中不存在对应用户，属于僵尸麦；RTC 中存在对应音频流但 KV 无记录，属于鬼麦。应先核对这两类状态不一致，再排查网络。
 
 <a id="q6-用户断网-3-分钟后重新连接-是否保留麦位"></a>
 

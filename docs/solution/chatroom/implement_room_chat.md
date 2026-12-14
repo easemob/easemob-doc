@@ -142,7 +142,7 @@ ChatClient.getInstance().chatManager()?.addMessageListener(msgListener);
 
 ### 消息类型与礼物卡片
 
-弹幕使用文本消息，礼物及其他互动功能使用 **自定义消息**，其中 `event` 标识动作，`params` 携带业务字段。**消息用于展示互动结果，资金记账与余额处理仅由服务端执行**。麦位动作使用 **透传消息（CMD）** 通知接收方执行操作，不展示给用户，也不保存到本地数据库；字段详见 [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)。
+弹幕使用文本消息，礼物及其他互动功能使用 **自定义消息**，其中 `event` 标识动作，`params` 携带业务字段。**消息用于展示互动结果，资金记账与余额处理仅由服务端执行**。麦位动作使用 **透传消息（CMD）** 通知接收方执行操作，不展示给用户，也不保存到本地数据库；字段详见 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)。
 
 | 用途 | 消息类型 | 关键字段 | 说明 |
 | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ ChatClient.getInstance().chatManager()?.addMessageListener(msgListener);
 | 表情、贴纸 | 文本/图片 | `ext.stickerId` | 建议用 `ext` 传表情 ID，不传输图片数据 |
 | 礼物动效 | 自定义 | `customEvent="gift"`、`customExts{giftId,num,sender}` | 客户端收到消息后播放动画，服务端单独记账 |
 | 系统提示 | 自定义 | `customEvent="room_notice"` | 上下麦、成员管理操作、房间变更 |
-| 麦位信令 | 透传（CMD） | `action="seat_apply"` 等 | 见 [信令表](/solution/chatroom/build/implement-im-signaling.html#信令表)，不保存到本地数据库、不支持撤回，仅点对点/房主处理 |
+| 麦位信令 | 透传（CMD） | `action="seat_apply"` 等 | 见 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)，不保存到本地数据库、不支持撤回，仅点对点/房主处理 |
 
 ::: tabs#code
 
