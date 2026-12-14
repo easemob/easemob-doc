@@ -1,5 +1,5 @@
 ---
-headerDepth: 0
+headerDepth: 2
 ---
 
 # 实现聊天室消息收发

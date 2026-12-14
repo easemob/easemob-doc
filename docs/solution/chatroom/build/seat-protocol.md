@@ -1,5 +1,5 @@
 ---
-headerDepth: 0
+headerDepth: 2
 ---
 
 # 参考麦位协议

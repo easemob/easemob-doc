@@ -2,14 +2,16 @@ export const CHATROOM_SOLUTION_SIDEBAR = [
   { text: "概览", link: "/solution/chatroom_solution.html" },
   {
     text: "快速开始",
-    collapsible: false,
+    prefix: "/solution/chatroom/get-started/",
+    collapsible: true,
     children: [
       { text: "跑通第一个语聊房", link: "/solution/chatroom/get-started/quick-start.html" },
     ],
   },
   {
     text: "开发与集成",
-    collapsible: false,
+    prefix: "/solution/chatroom/build/",
+    collapsible: true,
     children: [
       { text: "接入准备", link: "/solution/chatroom/build/setup-and-access.html" },
       { text: "使用 ChatroomUIKit 构建互动界面", link: "/solution/chatroom/build/integrate-chatroomuikit.html" },
@@ -22,7 +24,8 @@ export const CHATROOM_SOLUTION_SIDEBAR = [
   },
   {
     text: "参考",
-    collapsible: false,
+    prefix: "/solution/chatroom/reference/",
+    collapsible: true,
     children: [
       { text: "平台支持", link: "/solution/chatroom/reference/supported-platforms.html" },
       { text: "下载", link: "/solution/chatroom/reference/downloads.html" },

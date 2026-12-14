@@ -1,5 +1,5 @@
 ---
-headerDepth: 0
+headerDepth: 2
 ---
 
 # 使用 ChatroomUIKit 构建互动界面
