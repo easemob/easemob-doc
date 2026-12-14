@@ -9,6 +9,8 @@ import { MODERATION_SIDEBAR } from "./moderation";
 import { TRANSLATION_SIDEBAR } from "./translation";
 import { STT_SIDEBAR } from "./stt";
 import { SEARCH_SIDEBAR } from "./search";
+import { CHATROOM_SOLUTION_SIDEBAR } from "./chatroom-solution";
+import { VIDEO_SOLUTION_SIDEBAR, CUSTOMER_SERVICE_SOLUTION_SIDEBAR } from "./scenario_solutions";
 
 const prefixSidebarLinks = (items, prefix) => items.map((item) => {
   if (Array.isArray(item.children)) {
@@ -28,6 +30,12 @@ const VALUE_ADDED_FALLBACK_SIDEBAR = prefixSidebarLinks(
 )
 
 export const zhSidebar = sidebar({
+  "/solution/1v1_video/overview.html": VIDEO_SOLUTION_SIDEBAR,
+  "/solution/1v1_video/": VIDEO_SOLUTION_SIDEBAR,
+  "/solution/customer_service/overview.html": CUSTOMER_SERVICE_SOLUTION_SIDEBAR,
+  "/solution/customer_service/": CUSTOMER_SERVICE_SOLUTION_SIDEBAR,
+  "/solution/chatroom/overview.html": CHATROOM_SOLUTION_SIDEBAR,
+  "/solution/chatroom/": CHATROOM_SOLUTION_SIDEBAR,
   "/breadcrumb/menu.html": [
     { text: "菜单", link: "/breadcrumb/menu.html" },
   ],
