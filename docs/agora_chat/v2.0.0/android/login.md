@@ -11,13 +11,13 @@
 调用 [注册单个用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Freference%2Fpricing-plan-details#registering-a-user) 或 [批量注册用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Freference%2Fpricing-plan-details#registering-multiple-users) 接口创建用户。
 2. **通过 Agora Console 创建用户**
 
-   你可以在 [Agora Console](https://console.agora.io/) 创建正式环境或测试环境下的用户。
+   你可以在 [Agora Console](https://console.agora.io/) 创建正式环境或测试环境下的用户。For details, see [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) in the [Enable Chat document](https://docs.agora.io/en/realtime-media/im/get-started/enable).
 
 ## 登录
 
 SDK 通过用户 ID 和 Agora Chat Token 登录。调用 `loginWithToken` 时，需传入 `userId` 和 `token`。登录成功后，SDK 会建立到消息服务的长连接。
 
-测试环境下，用户在 [Agora Console](https://console.agora.io/) 创建后，Chat 服务器会自动分配用户 Token。
+In test environments, you can generate an app token and user tokens on the Agora Console. For details, see the [Generate an app token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-an-app-token) and [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token) in the [Enable Chat document](https://docs.agora.io/en/realtime-media/im/get-started/enable).
 
 生产环境中，建议在你的应用服务器集成 [Token 鉴权文档](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端从你的应用服务器获取用户 Token 后再登录 SDK。
 

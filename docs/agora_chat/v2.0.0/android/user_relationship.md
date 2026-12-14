@@ -11,7 +11,6 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
-- 已在 [Agora Console](https://console.agora.io/) 开通黑名单功能。
 
 ## 好友管理
 
@@ -20,7 +19,7 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 通过 `ContactListener` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。
 
 :::tip
-如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，请 Contact sales 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，请 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 :::
 
 ```java
@@ -320,7 +319,7 @@ try {
 
 ### 设置仅给好友发消息
 
-Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [Agora Console](https://console.agora.io/) 开启好友关系检查。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
+Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io)开通好友关系检查。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
 
 ## 黑名单管理
 

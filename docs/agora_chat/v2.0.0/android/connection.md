@@ -259,7 +259,7 @@ Android SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调。�
 | 用户修改密码后被踢下线 | `Error.USER_KICKED_BY_CHANGE_PASSWORD`（216） | 重新获取 Token 后登录。 |
 | 用户被其他设备、API 或 Agora Console 强制退出 | `Error.USER_KICKED_BY_OTHER_DEVICE`（217） | 提示用户，并按业务策略重新登录。 |
 | 登录设备发生变化 | `Error.USER_DEVICE_CHANGED`（220） | 根据设备策略处理后重新登录。 |
-| DAU 或 MAU 达到上限 | `Error.APP_ACTIVE_NUMBER_REACH_LIMITATION`（8） | 检查应用配额或 Contact sales。 |
+| DAU 或 MAU 达到上限 | `Error.APP_ACTIVE_NUMBER_REACH_LIMITATION`（8） | 检查应用配额或 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 服务被限制 | `Error.SERVER_SERVICE_RESTRICTED`（305） | 检查服务开通和配额状态。 |
 
 当 `onLogout` 的错误码为 `USER_LOGIN_ANOTHER_DEVICE` 时，`LoginExtensionInfo` 可提供将当前设备踢下线的新设备扩展信息和设备名称，应用可用于展示更明确的提示。

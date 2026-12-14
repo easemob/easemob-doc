@@ -15,7 +15,7 @@
 - 单聊会话支持消息送达回执和消息已读回执。
 - 群聊会话支持消息已读回执，不支持消息送达回执。
 - 聊天室暂不支持消息送达回执和消息已读回执。
-- **群聊消息已读回执需要先在 [Agora Console](https://console.agora.io/) 开通。**
+- **群聊消息已读回执需要先 Contact [support@agora.io](mailto:support@agora.io) 开通。**
 
 ## 技术原理
 
@@ -69,7 +69,7 @@ Android SDK 使用 `ChatManager#asyncSendMessageReadReceipts` 统一发送单聊
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
 - 已了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
-- 使用群消息已读回执前，已在 [Agora Console](https://console.agora.io/) 开通该功能。
+- 使用群消息已读回执前，已 Contact [support@agora.io](mailto:support@agora.io)开通该功能。
 
 ## 单聊消息送达回执
 
@@ -120,17 +120,17 @@ ChatClient.getInstance()
 
 | 使用限制       | 默认设置   | 说明                                                         |
 | :--------- | :----- | :------- |
-| 功能开通       | 关闭       | 使用前需在 [Agora Console](https://console.agora.io/) 的 **Agora Chat** > **基础功能** > **消息与会话** 页面开通 **群聊消息已读回执**。|
-| 使用权限       | 所有群成员 | 默认情况下，所有群成员发送消息时均可要求已读回执。若只允许群主和群管理员要求已读回执，请 Contact sales 调整配置。 |
+| 功能开通       | 关闭       | 使用前需 Contact [support@agora.io](mailto:support@agora.io)开通 **群聊消息已读回执**。|
+| 使用权限       | 所有群成员 | 默认情况下，所有群成员发送消息时均可要求已读回执。若只允许群主和群管理员要求已读回执，请 Contact [support@agora.io](mailto:support@agora.io) 调整配置。 |
 | 已读回执有效期 | 3 天       | 群消息已读回执的有效期为 3 天。消息发送时间超过 3 天后，服务器不再记录阅读该消息的群成员，也不会再发送该消息的已读回执。 |
 | 群规模         | 200 人     | 该功能最多支持 200 人的群组。群成员数量超过 200 后，群消息不会返回已读回执，该上限目前无法提升。 |
-| 查看已读人数   | 消息发送方 | 默认仅消息发送方可以查看群消息的已读人数。如需允许所有群成员查看，请 Contact sales 开通。 |
+| 查看已读人数   | 消息发送方 | 默认仅消息发送方可以查看群消息的已读人数。如需允许所有群成员查看，请 Contact [support@agora.io](mailto:support@agora.io) 开通。 |
 
 #### 步骤 1：设置消息需要已读回执
 
 发送单聊或群聊消息前，调用 `ChatMessage#setIsNeedReadReceipt(true)` 设置需要消息已读回执。该属性对单聊和群聊均有效。
 
-单聊消息已读回执无需额外开通。群聊消息已读回执需先在 Agora Console 开通功能，再设置该属性。
+单聊消息已读回执无需额外开通。群聊消息已读回执需先 Contact [support@agora.io](mailto:support@agora.io)开通功能，再设置该属性。
 
 ```java
 ChatMessage message = ChatMessage.createTextSendMessage(content, conversationId);
@@ -311,7 +311,7 @@ ChatClient.getInstance()
 - 单聊和群聊消息在发送前都需要调用 `ChatMessage#setIsNeedReadReceipt(true)`。
 - `asyncSendMessageReadReceipts` 单次最多传入 50 条消息。所有消息必须属于同一会话，且其 `isNeedReadReceipt()` 必须为 `true`。
 - 调用 `asyncSendMessageReadReceipts` 的客户端不会通过 `onMessageReadReceipts` 收到自己发送的回执；该回调由原消息发送方收到。
-- 群消息已读回执功能需要在 Agora Console 开通，并受有效期、群规模和查看权限等服务端配置限制。
+- 群消息已读回执功能需要 Contact [support@agora.io](mailto:support@agora.io)开通，并受有效期、群规模和查看权限等服务端配置限制。
 
 ## 接口列表
 

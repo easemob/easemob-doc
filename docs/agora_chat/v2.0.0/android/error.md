@@ -36,7 +36,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 2 | `NETWORK_ERROR` | 网络错误：无网络服务时会回调此错误，表示 SDK 与服务器的连接已断开。 | 群组/聊天室操作时，如果无网络，可能返回该错误，可以在网络恢复后，重复操作。 |
 | 3 | `DATABASE_ERROR` | 数据库操作失败：打开本地数据库失败。 | 需要根据调用的 API 结合日志分析，如果使用 `Conversation#updateMessage` 方法更新一条本地不存在的消息，可能返回该错误；在数据库未打开时，调用其他本地数据库操作，也可能返回该错误。 |
 | 4 | `EXCEED_SERVICE_LIMIT` | 超过服务限制：超过当前服务版本的数量限制，例如，创建的用户 ID 数量超过购买服务的限制时提示该错误；设置和获取用户属性的接口，包括 [设置当前用户的属性](userprofile.html#设置当前用户的所有属性)、[获取用户的所有属性](userprofile.html#从服务端获取用户的所有属性) 和 [获取用户的指定属性](userprofile.html#从服务端获取用户的指定属性)，超过调用频率限制时，会上报该错误。 | 检查调用的 API，若传入 `limit` 参数，可将该参数控制在限制内，如果是限流导致，可以在延后一段时间重新调用。 |
-| 8 | `APP_ACTIVE_NUMBER_REACH_LIMITATION` | 应用程序的日活跃用户数量（DAU）或月活跃用户数量（MAU）达到上限。 | 在 [Agora Console](https://console.agora.io/) 检查应用配额；如需调整，请 Contact sales。 |
+| 8 | `APP_ACTIVE_NUMBER_REACH_LIMITATION` | 应用程序的日活跃用户数量（DAU）或月活跃用户数量（MAU）达到上限。 | 在 [Agora Console](https://console.agora.io/) 检查应用配额；如需调整，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 302 | `SERVER_BUSY` | 服务器忙碌：服务器当前忙碌会返回该错误，建议稍后再尝试请求。 | 检查调用的 API 是否重复调用。如果在上次调用后，结果未返回时重复调用 API，可能返回该错误码。 |
 | 303 | `SERVER_UNKNOWN_ERROR` | 服务请求的通用错误码：当请求服务器未成功时的默认错误，该错误发生情况较多，需要根据日志进一步排查。 | 提供日志以及调用的 API，进一步排查。 |
 
@@ -44,7 +44,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 
 | 错误码 | 错误信息 | 描述和可能原因 | 解决方法 |
 | :--- | :--- | :--- | :--- |
-| 100 | `INVALID_APP_KEY` | App ID 不合法：用户的 App ID 格式不正确。可在 [Agora Console](https://console.agora.io/) 的 **应用列表** 查看 App ID。 | 使用正确的 App ID 进行初始化。 |
+| 100 | `INVALID_APP_KEY` | App ID 不合法：用户的 App ID 格式不正确。可在 [Agora Console](https://console.agora.io/) 选择对应项目，按 [获取 App ID](https://docs.agora.io/en/introduction/account#get-the-app-id-and-app-certificate) 中的说明查看 App ID。 | 使用正确的 App ID 进行初始化。 |
 | 101 | `INVALID_USER_NAME` | 用户 ID 不正确：一般情况下，用户 ID 为空时提示该错误，例如，邀请好友时 username 参数为空字符。 | 检查报错的 API 中传入的用户 ID 参数是否为空。 |
 | 102 | `INVALID_PASSWORD` | 用户密码不正确：登录时提供的密码为空或不正确。 | 检查调用的 API 中传入的密码参数是否正确。 |
 | 103 | `INVALID_URL` | URL 不正确。 | 检查调用 API 时传入的参数是否正确。 |
@@ -78,11 +78,11 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 218 | `USER_ALREADY_LOGIN_ANOTHER` | 其他用户已登录：用户在同一台设备上退出登录前又使用另一账户登录。 | 如果在已登录情况下，要登录另一个账号，需要先调用 `ChatClient#logout` 退出账号。 |
 | 219 | `USER_MUTED_BY_ADMIN` | 用户被禁言：用户被全局禁言后发送消息时提示该错误。 | 在群组/聊天室开启全员禁言的情况下，不能发送消息，可在 UI 上限制。 |
 | 220 | `USER_DEVICE_CHANGED` | 用户的登录设备与上次不一致。| 登录失败的设备会收到 `ConnectionListener#onLogout` 事件。收到该事件时，需调用 `ChatClient#logout` 方法，并回到登录页面。 |
-| 221 | `USER_NOT_ON_ROSTER` | 非好友禁止发消息：开通非好友禁止发消息后，非好友间发消息提示此错误。你可以在 [Agora Console](https://console.agora.io/) 的 **功能配置 > 基础功能 > 用户** 页面开启好友关系检查功能。 | 需要先调用 `ContactManager#addContact` 方法添加好友。对方同意好友请求后，才能发送消息。 |
-| 300 | `SERVER_NOT_REACHABLE` | 服务器不可达：例如，发送或撤回消息时，如果 SDK 与消息服务器未保持连接，会返回该错误；操作群组、好友等请求时因网络不稳定导致失败，也会返回该错误。 | 调用登录 API 返回该错误码，可能是由于网络受限，或域名被封禁，可尝试切换设备网络。如果用户在沙特/菲律宾等地区，需要 Contact sales 开启 DNSConfig 中 TLS 加密。其他操作返回该错误码，一般是网络问题，可在切换网络或延迟一段时间后重新调用。 |
+| 221 | `USER_NOT_ON_ROSTER` | 非好友禁止发消息：开通非好友禁止发消息后，非好友间发消息提示此错误。可 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查功能。 | 需要先调用 `ContactManager#addContact` 方法添加好友。对方同意好友请求后，才能发送消息。 |
+| 300 | `SERVER_NOT_REACHABLE` | 服务器不可达：例如，发送或撤回消息时，如果 SDK 与消息服务器未保持连接，会返回该错误；操作群组、好友等请求时因网络不稳定导致失败，也会返回该错误。 | 调用登录 API 返回该错误码，可能是由于网络受限，或域名被封禁，可尝试切换设备网络。如果用户在沙特/菲律宾等地区，需要 Contact [support@agora.io](mailto:support@agora.io) 开启 DNSConfig 中 TLS 加密。其他操作返回该错误码，一般是网络问题，可在切换网络或延迟一段时间后重新调用。 |
 | 301 | `SERVER_TIMEOUT` | 请求服务超时：如果调用 API 在特定时间内服务器未响应则返回该错误，一般为 30 秒或 60 秒。 | 一般是网络问题，可在切换网络或延迟一段时间后重新调用 API。 |
 | 304 | `SERVER_GET_DNSLIST_FAILED` | 获取服务器配置信息错误：SDK 获取当前应用的服务器配置时失败。 | 如果设置了 `ChatOptions#enableDNSConfig` 为 `false`，可能是没设置访问的 Agora Chat/REST 服务器导致，否则一般为登录时的网络问题，导致请求 dnsConfig 失败。 |
-| 305 | `SERVER_SERVICE_RESTRICTED` | 当前 app 被禁用：若在 app 被禁用时调用 API 会返回该错误。 | app 或账号的 Agora Chat 功能被禁用。可在 Agora Console 检查功能状态；如需协助，请 Contact sales。 |
+| 305 | `SERVER_SERVICE_RESTRICTED` | 当前 app 被禁用：若在 app 被禁用时调用 API 会返回该错误。 | app 或账号的 Agora Chat 功能被禁用。可在 Agora Console 检查功能状态；如需协助，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 350 | `CONNECTION_TIMEOUT` | 连接服务器超时。 | 请先检查设备网络状态。若网络连通正常，建议稍等片刻后重新尝试登录。 |
 | 351 | `CONNECTION_DNS_ERROR` | 连接服务器时发生 DNS 错误。 | 请先检查设备网络状态。若网络连通正常，建议稍等片刻后重新尝试登录。 |
 | 352 | `CONNECTION_IO_ERROR` | 连接服务器时发生 IO 错误。 | 请先检查设备网络状态。若网络连通正常，建议稍等片刻后重新尝试登录。 |
@@ -98,17 +98,17 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 402 | `FILE_UPLOAD_FAILED` | 上传文件错误：例如，上传消息附件失败时提示该错误。 | 需要结合调用的 API 和日志进一步分析。 |
 | 403 | `FILE_DOWNLOAD_FAILED` | 下载文件错误：例如，下载消息附件失败时提示该错误。 | 可能是网络原因，或消息已过期，需要结合日志进一步查看。 |
 | 404 | `FILE_DELETE_FAILED` | 删除日志文件错误：通过 API 获取日志文件时会将旧的日志文件删除，然后生成新的日志文件。如果删除旧日志文件失败会提示该错误。 | 检查是否有权限删除 app 的日志文件或聊天记录。 |
-| 405 | `FILE_TOO_LARGE` | 文件太大：例如，消息附件或群共享文件超过文件大小限制时提示该错误。 | 消息附件或群组共享文件等默认不能超过 10 MB。重新选择符合要求的文件，或请 Contact sales 提高文件大小上限。 |
+| 405 | `FILE_TOO_LARGE` | 文件太大：例如，消息附件或群共享文件超过文件大小限制时提示该错误。 | 消息附件或群组共享文件等默认不能超过 200 MB。重新选择符合要求的文件，或请 Contact [support@agora.io](mailto:support@agora.io) 提高文件大小上限。 |
 | 406 | `FILE_CONTENT_IMPROPER` | 文件内容不合规：例如，消息附件或群共享文件内容不合规时提示该错误。 | 重新选择符合要求的文件，发送或上传。 |
-| 407 | `FILE_IS_EXPIRED` | 文件已过期：例如，用户下载过期的消息附件或群共享文件时提示该错误。消息附件和群共享文件默认可存储 7 天。 | 如需调整文件存储时间上限，请 Contact sales。 |
+| 407 | `FILE_IS_EXPIRED` | 文件已过期：例如，用户下载过期的消息附件或群共享文件时提示该错误。消息附件和群共享文件默认可存储 7 天。 | 如需调整文件存储时间上限，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 500 | `MESSAGE_INVALID` | 消息异常：例如，发送消息时，若消息对象或消息 ID 为空或者消息的发送方 ID 与当前登录 ID 不同则会提示该错误。 | 需要开发者检查消息的构造过程，消息 ID、发送方和消息 body 的设置是否符合要求。 |
 | 501 | `MESSAGE_INCLUDE_ILLEGAL_CONTENT` | 消息含有非法内容：如果消息被过滤系统识别为非法消息时返回该错误。 | 发送消息被敏感词拦截系统或反垃圾系统拦截，可在 Agora Console 上查看拦截记录。 |
-| 504 | `MESSAGE_RECALL_TIME_LIMIT` | 消息撤回超时错误：消息撤回超过时间限制时会提示该错误。 | 可在 UI 上进行错误提示，或通过 [Agora Console](https://console.agora.io/) 调整消息撤回时长，最长可设置为 7 天。 |
+| 504 | `MESSAGE_RECALL_TIME_LIMIT` | 消息撤回超时错误：消息撤回超过时间限制时会提示该错误。 | 可在 UI 上进行错误提示. Alternatively, you can extend it to up to 7 days in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Message Recall**, then edit **Client of message recall**.|
 | 505 | `SERVICE_NOT_ENABLED` | 服务未开启：尝试使用某些未开通的功能时提示该错误。 | 需要结合使用的 API 和日志分析，在 Agora Console 开通相应功能。 |
-| 506 | `MESSAGE_EXPIRED` | 消息已过期：发送群组消息的已读回执时若超过时间限制 (默认 3 天) 会提示该错误。 | 可在 UI 上进行错误提示，或请 Contact sales 延长发送群组回执的有效时间。 |
+| 506 | `MESSAGE_EXPIRED` | 消息已过期：发送群组消息的已读回执时若超过时间限制 (默认 3 天) 会提示该错误。 | 可在 UI 上进行错误提示，或请 Contact [support@agora.io](mailto:support@agora.io) 延长发送群组回执的有效时间。 |
 | 507 | `MESSAGE_ILLEGAL_WHITELIST` | 用户未在白名单中：如果群组聊天室开启全员禁言，且用户未在白名单中发送消息时提示该错误。 | 可在 UI 上进行错误提示，或者检查是否已开启群组全员禁言。 |
 | 508 | `MESSAGE_EXTERNAL_LOGIC_BLOCKED` | 发送前回调拦截：发送的消息被用户自己的服务器定义的规则拦截掉时提示该错误。 | 可在 UI 上做提示，或检查发送前回调记录。 |
-| 509 | `MESSAGE_CURRENT_LIMITING` | 单个用户 ID 发送消息超出频率限制。默认情况下，SDK 对单个用户 ID 发送群消息未做频率限制。如果 Contact sales 已为应用设置该限制，一旦在单聊、群聊或聊天室中单个用户的消息发送频率超过设定的上限，则会提示该错误。 | 可在 UI 上进行提示，或检查消息发送频率设置。 |
+| 509 | `MESSAGE_CURRENT_LIMITING` | 单个用户 ID 发送消息超出频率限制。默认情况下，SDK 对单个用户 ID 发送群消息未做频率限制。如果 Contact [support@agora.io](mailto:support@agora.io) 已为应用设置该限制，一旦在单聊、群聊或聊天室中单个用户的消息发送频率超过设定的上限，则会提示该错误。 | 可在 UI 上进行提示，或检查消息发送频率设置。 |
 | 510 | `MESSAGE_SIZE_LIMIT` | 发送消息时消息体大小超过上限。 | 可在 UI 上进行提示，或减小消息体长度（默认不超过 5 KB）。 |
 | 511 | `MESSAGE_EDIT_FAILED` | 消息编辑失败。 | 需结合日志进一步分析。 |
 | 512 | `MESSAGE_STREAM_INTERVAL_TIMEOUT` | 流式消息的相邻消息分片的发送间隔超时：该间隔不能超过 30 秒，超时则返回该错误并终止流式消息。 | 可在 UI 上进行提示，或检查消息分片发送间隔。 |
@@ -174,7 +174,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | :--- | :--- | :--- | :--- |
 | 1110 | `TRANSLATE_PARAM_INVALID` | 翻译参数错误。 | 需结合 Debug 日志，分析翻译方法传入的参数错误原因。 |
 | 1111 | `TRANSLATE_SERVICE_NOT_ENABLE` | 翻译服务未启用。使用翻译服务前，应在 [Agora Console](https://console.agora.io/) 开启该服务。 | 在 [Agora Console](https://console.agora.io/) 开启翻译服务。 |
-| 1112 | `TRANSLATE_USAGE_LIMIT` | 翻译用量达到上限。 | 请 Contact sales 续订翻译用量。 |
+| 1112 | `TRANSLATE_USAGE_LIMIT` | 翻译用量达到上限。 | 请 Contact [support@agora.io](mailto:support@agora.io) 续订翻译用量。 |
 | 1113 | `TRANSLATE_MESSAGE_FAIL` | 消息翻译失败。 | 需结合 Debug 日志分析翻译失败的原因。 |
 
 ## 内容审核
@@ -188,7 +188,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 
 | 错误码 | 错误信息 | 描述和可能原因 | 解决方法 |
 | :--- | :--- | :--- | :--- |
-| 1300 | `REACTION_REACH_LIMIT` | 该消息的 Reaction 数量已达到限制。 | 可以在 UI 上进行提示，或 Contact sales 增加消息支持的 Reaction 数量上限。 |
+| 1300 | `REACTION_REACH_LIMIT` | 该消息的 Reaction 数量已达到限制。 | 可以在 UI 上进行提示，或 Contact [support@agora.io](mailto:support@agora.io) 增加消息支持的 Reaction 数量上限。 |
 | 1301 | `REACTION_HAS_BEEN_OPERATED` | 用户已添加该 Reaction，不能重复添加。 | 可以按照添加 Reaction 成功的情况处理。 |
 | 1302 | `REACTION_OPERATION_IS_ILLEGAL` | 用户对该 Reaction 没有操作权限。例如，未添加过该 Reaction 的用户进行删除操作，或者既非单聊消息的发送方也非接收方的用户对消息添加 Reaction。 | 结合日志分析，检查调用的 API 中传入的参数是否正确。 |
 
@@ -203,6 +203,6 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 
 | 错误码 | 错误信息 | 描述和可能原因 | 解决方法 |
 | :--- | :--- | :--- | :--- |
-| 1500 | `PUSH_NOT_SUPPORT` | 第三方推送不支持：如果用户配置的第三方推送在当前设备上不支持，会提示该错误。 | 查看 [离线推送概述](/document/android/push/push_overview.html) 文档，检查遗漏配置设备厂商，如果是 SDK 不支持当前设备，请 Contact sales。 |
+| 1500 | `PUSH_NOT_SUPPORT` | 第三方推送不支持：如果用户配置的第三方推送在当前设备上不支持，会提示该错误。 | 查看 [离线推送概述](/document/android/push/push_overview.html) 文档，检查遗漏配置设备厂商，如果是 SDK 不支持当前设备，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 1501 | `PUSH_BIND_FAILED` | 绑定第三方推送 token 失败：如果将第三方推送 token 上传到服务器失败会返回该错误。 | 绑定失败时会返回该错误。请先检查网络和厂商推送配置；确认无误后，可调用 `PushManager#bindDeviceToken` 重新绑定推送 token。 |
 | 1502 | `PUSH_UNBIND_FAILED` | 解绑第三方推送 token 失败：如果解绑第三方推送 token 失败会提示该错误。 | 解绑失败时会返回该错误。可以再次调用 `ChatClient#logout`；如需确保退出登录，可将 `unbindToken` 设置为 `false`，暂不解绑推送 token。 |

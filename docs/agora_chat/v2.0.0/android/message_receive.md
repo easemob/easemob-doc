@@ -538,7 +538,7 @@ ChatClient.getInstance().chatManager().downloadAttachment(message, downloadCallb
 
 ### 消息附件下载鉴权
 
-Agora Chat 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需 Contact sales。该功能开通后，用户必须调用 SDK 的 `downloadAttachment(message, callback)` 等下载接口下载消息附件。
+Agora Chat 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需 Contact [support@agora.io](mailto:support@agora.io)。该功能开通后，用户必须调用 SDK 的 `downloadAttachment(message, callback)` 等下载接口下载消息附件。
 
 ## 接口列表
 

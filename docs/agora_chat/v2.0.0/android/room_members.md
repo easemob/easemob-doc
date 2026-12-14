@@ -46,7 +46,7 @@ ChatClient.getInstance().chatroomManager().asyncFetchChatRoomMembers(
 
 仅聊天室所有者和管理员可调用 `ChatRoomManager#asyncBlockChatroomMembers` 方法将指定成员添加至黑名单。
 
-被加入黑名单后，该成员收到 `ChatRoomChangeListener#onRemovedFromChatRoom` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请 Contact sales 开通。
+被加入黑名单后，该成员收到 `ChatRoomChangeListener#onRemovedFromChatRoom` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 被加入黑名单后，该成员无法再收发聊天室消息并被移出聊天室，黑名单中的成员如想再次加入聊天室，聊天室所有者或管理员必须先将其移出黑名单列表。
 

@@ -16,8 +16,8 @@
 
 **时效限制**
 
-- 默认情况下，消息发送方可撤回发送后 2 分钟内的消息。
-- 你也可以在 [Agora Console](https://console.agora.io/) 的 **Agora Chat > 基础功能 > 消息与会话** 页面调整消息撤回时长，最长不超过 7 天。
+-对于客户端消息，消息发送方默认可撤回发送后 2 分钟内的消息。对于通过 RESTful API 发送的消息，消息发送方可撤回发送后 7 天内的消息。
+- You can extend it to up to 7 days in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Message Recall**, then edit **Client of message recall**.
 
 **撤回结果**
 

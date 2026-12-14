@@ -17,10 +17,6 @@ markMapping.put(Conversation.EMMarkType.MARK_2, "customer");
 会话标记只用于会话分类和筛选，不会影响会话未读数、消息收发、置顶状态或消息已读状态。
 :::
 
-## 功能开通
-
-会话标记属于服务端会话列表功能的一部分。使用前，需要在 [Agora Console](https://console.agora.io/) 开通服务端会话列表功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：

@@ -2,23 +2,14 @@
 
 ## 功能说明
 
-Agora Chat 支持同一账号在多个设备上登录。使用该功能前，需要在 [Agora Console](https://console.agora.io/) 开通多端多设备服务。
+By default, Agora Chat supports logging in to the same account from up to 4 mobile devices, 4 web devices, and 4 desktop devices at the same time. You can increase the limit for each device type to up to 10 in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Multi-Device**, select the limits for **Mobile devices**, **Web devices**, and **Desktop devices**, then click **Save**.
 
-Android SDK 在登录时会为当前设备生成登录资源标识，并将设备相关信息同步到服务器。服务器根据多端多设备策略维护当前账号的在线设备状态。当同一账号在其他设备上执行好友、群组、消息话题、会话或单向删除服务端历史消息等操作时，当前设备可以通过 `ChatClient#addMultiDeviceListener` 注册的 `MultiDeviceListener` 接收相应的多设备事件。
+In cases of multiple device login, all logged-in devices synchronize the following information and operations:
 
-多端多设备登录场景下，Android SDK 支持以下功能：
-
-- 接收当前账号其他设备触发的多设备事件；
-- 同步好友、群组、消息话题、会话以及单向删除服务端历史消息等操作；
-- 获取当前用户的其他已登录设备的登录 ID 列表；
-- 获取指定账号的在线登录设备列表；
-- 设置登录设备的名称；
-- 设置登录设备的平台；
-- 强制指定账号从单个设备下线；
-- 强制指定账号从所有设备下线；
-- 获取其他设备的好友或者群组操作。
-
-多端登录时，Agora Chat 每端默认最多支持 4 个设备同时在线。如需增加支持的设备数量，可以 Contact sales。你可以在 Agora Console 的 **功能配置 > 基础功能** > **用户** 页面，在弹出的对话框中设置各端设备的数量：
+- Messages, including online messages, offline messages, push notifications (if the third-party push service is enabled, the offline device receives it), the corresponding receipts and read status, and so on;
+- Friends and group-related operations;
+- Message-thread-related operations;
+- Conversation-related operations.
 
 ![img](/images/common/multidevice_device_count.png)
 
@@ -29,7 +20,7 @@ Android SDK 在登录时会为当前设备生成登录资源标识，并将设�
 | 单端/多端登录 | 互踢策略 |
 | :---: | :--- |
 | **单端登录** | 新登录的设备会将当前在线设备踢下线。 |
-| **多端登录** | 若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。<br><br>Agora Chat 仅支持同端互踢，不支持各端之间互踢。 |
+| **多端登录** | 若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。<br/>Agora Chat 仅支持同端互踢，不支持各端之间互踢。 |
 
 ## 前提条件
 
@@ -127,30 +118,6 @@ Agora Chat 支持自定义设置设备名称，这样在多设备场景下，若
                // info.getDeviceInfo() 表示将当前设备踢下线的设备名称。
             }
         });
-```
-
-## 设置登录设备的平台
-
-Agora Chat 支持自定义设置登录设备的平台，例如将 Android 手机和 Android 系统的平板电脑设置为两个单独的平台，方便用户精细化控制同一平台的登录设备数量及平台间互踢等行为。
-
-你可以按照以下步骤设置登录设备所属的平台：
-
-1. 在 Agora Console 的 **Agora Chat** > **基础功能** > **用户** 页面，在**多端多设备** 区域，点击 **设置**。在弹出的对话框中点击 **新增自定义平台**，在 **添加自定义平台** 对话框中设置 **设备平台** 和 **设备数量**。
-
-**设备平台**的取值范围为 [1,100]，**设备数量**的取值范围为 [0,4]。
-
-![img](/images/common/multidevice_device_platform.png)
-
-2. 初始化 SDK 时，调用 `ChatOptions#setCustomOSPlatform` 方法自定义设置登录设备的平台。确保该方法中的 `platform` 参数的值与 Agora Console 的 **添加自定义平台** 对话框中设置的 **设备平台** 的值相同。
-
-:::tip
-登录成功后才会将该设置发送到服务器。
-:::
-
-```java
-    ChatOptions options=new ChatOptions();
-    options.setCustomOSPlatform(1);
-    ChatClient.getInstance().init(context,options);
 ```
 
 ## 设置登录设备的扩展信息

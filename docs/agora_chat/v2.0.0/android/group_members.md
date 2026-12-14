@@ -399,7 +399,7 @@ ChatClient.getInstance()
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可以调用 `asyncBlockUsers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact sales 开通。
+仅群主或群管理员可以调用 `asyncBlockUsers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 

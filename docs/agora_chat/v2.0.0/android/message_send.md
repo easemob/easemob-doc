@@ -4,7 +4,7 @@
 
 Agora Chat Android SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义和合并消息，可用于单聊、群聊和聊天室。还支持在一条 [复合消息](#发送复合消息) 中按顺序组合多个消息体。
 
-- 对于单聊，Agora Chat 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [Agora Console](https://console.agora.io/) 开启好友关系检查。
+- 对于单聊，Agora Chat 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
 
 ## 前提条件
@@ -42,7 +42,7 @@ Android SDK 通过 `ChatMessage` 的不同静态方法创建各类消息。不�
 
 ## 接口频率限制
 
-默认情况下，SDK 不限制单个用户发送消息的频率。如果 Contact sales 已为应用配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`（`MESSAGE_CURRENT_LIMITING`）。
+默认情况下，SDK 不限制单个用户发送消息的频率。如果 Contact [support@agora.io](mailto:support@agora.io) 已为应用配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`（`MESSAGE_CURRENT_LIMITING`）。
 
 ## 发送文本消息
 
@@ -913,7 +913,7 @@ ChatClient.getInstance().chatManager().sendMessage(message);
 
 **工作流程**
 
-1. 在 [Agora Console](https://console.agora.io/) 配置发送前回调或发送后回调路由。
+1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card. In the Chat Console sidebar, click **Callback**. Add a callback rule for pre-delivery or post-delivery callbacks.
 2. 客户端发送消息时，设置回调环境值。
 3. Chat 服务器收到消息后，根据消息中的回调环境值匹配当前阶段的回调地址。
 4. 命中有效路由后，服务器将回调请求发送到对应地址。

@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-消息话题中的消息消息类型属于群聊消息类型，与普通群组消息的区别是需要添加 `isChatThreadMessage` 标记。使用消息话题中的消息功能前，你需要 Contact sales 开通。
+消息话题中的消息消息类型属于群聊消息类型，与普通群组消息的区别是需要添加 `isChatThreadMessage` 标记。
 
 本文介绍 Android SDK 如何发送、接收以及撤回消息话题中的消息。
 
@@ -16,17 +16,17 @@
 
 ![img](../image/android/threads.png)
 
-## 功能开通
-
-使用消息话题功能前，你需要 Contact sales 开通该功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并登录成功，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
-- 已 Contact sales 开通消息话题功能。
+- 已在 [Agora Console](https://console.agora.io/) 开通消息话题功能。
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/). 
+:::
 
 ## 发送消息话题中的消息
 
