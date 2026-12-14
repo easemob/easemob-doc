@@ -6,6 +6,8 @@
 
 对于 React Native UIKit/ Demo 的源码，你可以查看 [GitHub](https://github.com/easemob/easemob-uikit-reactnative) 或 [Gitee 地址](https://gitee.com/easemob-code/react-native-chat-library)。
 
+Demo 的体验与运行说明详见 [体验 Demo](demo.html)。
+
 ## UIKit 基本项目结构
 
 环信即时通讯 `Chat UIKit SDK` 是基于 `Chat SDK`，增加相关的 UI 页面和组件，提供主题、国际化等常用工具的产品。

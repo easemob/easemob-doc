@@ -61,6 +61,7 @@ export const zhSidebar = sidebar({
   "/product/": [
     { text: "产品动态", link: "product_dynamics.html" },
     { text: "产品简介", link: "introduction.html" },
+    { text: "体验 Demo", link: "demo.html" },
     { type: "separator" } as any,
     { text: "购买指南", 
       collapsible: true,

@@ -9,6 +9,8 @@
 - UIKit 源码：可查看 [GitHub](https://github.com/easemob/easemob-uikit-android) 或 [Gitee](https://gitee.com/easemob-code/easemob-uikit-android) 源码地址。
 - Android Demo：可查看 [GitHub](https://github.com/easemob/easemob-demo-android) 或 [Gitee](https://gitee.com/easemob-code/easemob-demo-android) 源码地址。
 
+Demo 的体验与运行说明详见 [体验 Demo](demo.html)。
+
 ## UIKit 基本项目结构
 
 ```
