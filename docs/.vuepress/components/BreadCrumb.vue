@@ -121,6 +121,13 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
     return [home, { title: '解决方案' }, current]
   }
 
+  if (path === '/solution/chatroom_solution' || path.startsWith('/solution/chatroom/')) {
+    const items = [home, { title: '解决方案' }]
+    return path === '/solution/chatroom_solution'
+      ? [...items, { ...current, title: '语聊房概览' }]
+      : [...items, { title: '语聊房', path: '/solution/chatroom_solution.html' }, current]
+  }
+
   if (path === '/product/') {
     return [home, { title: '产品简介', path: '/product/' }]
   }

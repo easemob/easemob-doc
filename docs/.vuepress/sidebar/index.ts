@@ -9,6 +9,7 @@ import { MODERATION_SIDEBAR } from "./moderation";
 import { TRANSLATION_SIDEBAR } from "./translation";
 import { STT_SIDEBAR } from "./stt";
 import { SEARCH_SIDEBAR } from "./search";
+import { CHATROOM_SOLUTION_SIDEBAR } from "./chatroom-solution";
 
 const prefixSidebarLinks = (items, prefix) => items.map((item) => {
   if (Array.isArray(item.children)) {
@@ -28,6 +29,8 @@ const VALUE_ADDED_FALLBACK_SIDEBAR = prefixSidebarLinks(
 )
 
 export const zhSidebar = sidebar({
+  "/solution/chatroom_solution.html": CHATROOM_SOLUTION_SIDEBAR,
+  "/solution/chatroom/": CHATROOM_SOLUTION_SIDEBAR,
   "/breadcrumb/menu.html": [
     { text: "菜单", link: "/breadcrumb/menu.html" },
   ],

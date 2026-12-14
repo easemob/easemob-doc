@@ -91,6 +91,7 @@
     else if(menuRoot.indexOf('/callkit/') == 0) title.value = 'CallKit'
     else if(isServerMenu) title.value = ''
     else if(pagePath.indexOf('/sdk/') == 0) title.value = 'SDK'
+    else if(pagePath.indexOf('/solution/chatroom/') == 0 || pagePath.indexOf('/solution/chatroom_solution') == 0) title.value = '语聊房'
     else if(pagePath.indexOf('/product/') == 0) title.value = ''
     else if(pagePath.indexOf('/uikit/') == 0) title.value = 'UIKit'
     else if(pagePath.indexOf('/callkit/') == 0) title.value = 'CallKit'
