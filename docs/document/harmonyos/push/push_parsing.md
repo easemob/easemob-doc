@@ -27,7 +27,7 @@
 
 ## 解析 HarmonyOS 推送字段
 
-HarmonyOS IM SDK V5.x 的 `PushListener` 用于 [监听 Push Token 上传结果](push_harmony.html#步骤五-监听-push-token-上传结果)。用户点击通知后，应用需要在目标 `UIAbility` 的以下回调中读取 `want.parameters`：
+SDK 的 `PushListener` 用于 [监听 Push Token 上传结果](push_harmony.html#步骤五-监听-push-token-上传结果)。用户点击通知后，应用需要在目标 `UIAbility` 的以下回调中读取 `want.parameters`：
 
 - 系统新建 `UIAbility` 实例时，调用 `onCreate`。
 - 系统复用已有的 `UIAbility` 实例时，调用 `onNewWant`。
