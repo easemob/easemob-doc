@@ -6,6 +6,7 @@ import ThemeBreadCrumb from '@theme-hope-original/components/BreadCrumb'
 import {
   getLandingSidebarRoot,
   getPlatformSidebarRoot,
+  getSolutionSidebarRoot,
   getValueAddedSidebarRoot,
 } from './breadcrumbSidebarContext'
 import { useSidebarBreadcrumb } from './useSidebarBreadcrumb'
@@ -73,6 +74,7 @@ const home: BreadcrumbItem = { title: '首页', path: '/' }
 const sdkHome: BreadcrumbItem = { title: 'SDK', path: '/sdk/' }
 const uikitHome: BreadcrumbItem = { title: 'UIKit', path: '/uikit/' }
 const callKitHome: BreadcrumbItem = { title: 'CallKit', path: '/callkit/' }
+const solutionsHome: BreadcrumbItem = { title: '解决方案', path: '/solution/' }
 
 const serverLandingBreadcrumbs: Record<string, BreadcrumbItem> = {
   'rest-api': { title: 'REST API', path: '/document/server-side/rest-api.html' },
@@ -109,20 +111,22 @@ const withCurrentPage = (
 const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   const current = makeCurrentItem()
 
+  if (path === '/solution/') return [home, solutionsHome]
+
   const solutions = [
     { landing: '/solution/1v1_video/overview', root: '/solution/1v1_video/', title: '1v1 视频社交' },
     { landing: '/solution/customer_service/overview', root: '/solution/customer_service/', title: 'AI/人工客服' },
   ]
   const solution = solutions.find(({ landing, root }) => path === landing || path.startsWith(root))
   if (solution) {
-    const items = [home, { title: '解决方案' }]
+    const items = [home, solutionsHome]
     return path === solution.landing
       ? [...items, current]
       : [...items, { title: solution.title, path: `${solution.landing}.html` }, current]
   }
 
   if (path === '/solution/chatroom/overview' || path.startsWith('/solution/chatroom/')) {
-    const items = [home, { title: '解决方案' }]
+    const items = [home, solutionsHome]
     return path === '/solution/chatroom/overview'
       ? [...items, { ...current, title: '语聊房概览' }]
       : [...items, { title: '语聊房', path: '/solution/chatroom/overview.html' }, current]
@@ -374,6 +378,7 @@ const customBreadcrumb = computed(() => {
 
   const origin = getPlatformSidebarRoot(route.path) ??
     getValueAddedSidebarRoot(route.path) ??
+    getSolutionSidebarRoot(route.path) ??
     getLandingSidebarRoot(route.path, route.query.sidebar)
 
   const last = items.pop()

@@ -24,6 +24,11 @@ const valueAddedRoots = [
   '/value-added/search',
   '/value-added/stt',
 ]
+const solutionRoots = [
+  '/solution/1v1_video/',
+  '/solution/chatroom/',
+  '/solution/customer_service/',
+]
 
 const landingSidebars: Record<string, { fallback: string; allowed: string[] }> = {
   '/sdk/': { fallback: sdkV5Roots[0], allowed: [...sdkV5Roots, ...sdkV4Roots] },
@@ -49,6 +54,7 @@ const landingSidebars: Record<string, { fallback: string; allowed: string[] }> =
   '/callkit/v4/': { fallback: callV4Roots[0], allowed: callV4Roots },
   '/callkit/v2.html': { fallback: '/callkit/v4/web/', allowed: ['/callkit/v4/web/'] },
   '/value-added/': { fallback: valueAddedRoots[0], allowed: valueAddedRoots },
+  '/solution/': { fallback: solutionRoots[0], allowed: solutionRoots },
 }
 
 const allPlatformRoots = new Set([
@@ -67,6 +73,9 @@ export const getValueAddedSidebarRoot = (path: string): string | null => {
   const root = `/value-added/${match[1]}`
   return valueAddedRoots.includes(root) ? root : null
 }
+
+export const getSolutionSidebarRoot = (path: string): string | null =>
+  solutionRoots.find((root) => path.startsWith(root)) ?? null
 
 export const getLandingSidebarRoot = (path: string, candidate?: unknown): string | null => {
   const config = landingSidebars[path]
