@@ -2,13 +2,10 @@
 
 ## 开始构建
 
-#### 1. [实现客服消息与访客端接入](/solution/customer_service/quick_start.html)
-
-#### 2. [接入准备](/solution/customer_service/setup_and_access.html)
-
-#### 3. [离线触达与异常处理](/solution/customer_service/offline_and_recovery.html)
-
-#### 4. [会话收尾与满意度](/solution/customer_service/session_lifecycle.html)
+1. [实现客服消息与访客端接入](/solution/customer_service/quick_start.html)
+2. [接入准备](/solution/customer_service/setup_and_access.html)
+3. [离线触达与异常处理](/solution/customer_service/offline_and_recovery.html)
+4. [会话收尾与满意度](/solution/customer_service/session_lifecycle.html)
 
 ## 核心概念
 
