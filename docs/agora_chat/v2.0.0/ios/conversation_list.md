@@ -25,6 +25,13 @@
 
 `EMOptions#dataSyncType` 的默认值为 `.conversations`。用户登录成功后，SDK 会自动同步服务端会话数据并写入本地。
 
+对于每个终端用户，服务器默认保存最新的 100 条会话。超过此数量限制时，新创建的会话将自动覆盖最早的旧会话。当某个会话中的所有消息记录过期后，该会话即被视为 [空会话](conversation_overview.html#会话列表与空会话)。默认情况下，从服务端拉取会话列表时不包含空会话。如需要拉取空会话，需在 SDK 初始化时在 `EMOptions#loadEmptyConversations` 设置为 `true`。注意，空会话将占用会话拉取名额。若希望拉取会话时不包含空会话，同时避免其占用会话名额，请 Contact [support@agora.io](mailto:support@agora.io)。
+
+:::tip
+通过 RESTful 接口发送的消息默认不创建或写入会话。若会话中的最新一条消息通过 RESTful 接口发送，获取会话列表时，该会话中的最新一条消息显示为通过非 RESTful 接口发送的最新消息。若要开通 RESTful 接口发送的消息写入会话列表的功能，需 Contact [support@agora.io](mailto:support@agora.io)。
+:::
+
+
 ```swift
 let options = EMOptions(appkey: "your-org#your-app")
 options.dataSyncType = [.conversations]
