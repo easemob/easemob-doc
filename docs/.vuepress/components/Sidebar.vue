@@ -94,6 +94,7 @@
     else if(pagePath.indexOf('/solution/chatroom/') == 0) title.value = '语聊房'
     else if(pagePath.indexOf('/solution/1v1_video') == 0) title.value = '1v1 视频社交'
     else if(pagePath.indexOf('/solution/customer_service') == 0) title.value = 'AI/人工客服'
+    else if(pagePath === '/solution/') title.value = '解决方案'
     else if(pagePath.indexOf('/product/') == 0) title.value = ''
     else if(pagePath.indexOf('/uikit/') == 0) title.value = 'UIKit'
     else if(pagePath.indexOf('/callkit/') == 0) title.value = 'CallKit'
