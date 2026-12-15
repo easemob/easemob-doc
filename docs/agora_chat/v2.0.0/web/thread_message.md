@@ -4,23 +4,19 @@
 
 消息话题（Thread）是群组消息的子会话。消息话题中的消息属于群聊消息，发送消息时需要在消息创建参数中设置 `isChatThread: true`，并使用消息话题 ID 作为会话 ID。
 
-环信即时通讯 IM SDK 支持通过 `ChatManager` 管理消息话题中的消息，包括发送、接收、撤回和从服务器获取历史消息。消息话题本身的创建、加入、退出和成员管理等能力由 `ChatThreadManager` 提供。
+Agora Chat SDK 支持通过 `ChatManager` 管理消息话题中的消息，包括发送、接收、撤回和从服务器获取历史消息。消息话题本身的创建、加入、退出和成员管理等能力由 `ChatThreadManager` 提供。
 
 ## 消息收发流程
 
 消息收发流程如下：
 
-客户端 A 在消息话题中发送消息。消息发送至即时通讯 IM 服务器后，服务器将消息投递给该消息话题内的其他成员。客户端 B 收到消息后，SDK 触发消息事件。客户端 B 监听该事件并获取消息内容。对于消息话题中的消息，消息对象中 `isChatThread` 为 `true`，并可能携带 `chatThread` 上下文；父群消息如果携带消息话题概览信息，则会通过 `chatThreadOverview` 返回。
+客户端 A 在消息话题中发送消息。消息发送至 Chat server 后，服务器将消息投递给该消息话题内的其他成员。客户端 B 收到消息后，SDK 触发消息事件。客户端 B 监听该事件并获取消息内容。对于消息话题中的消息，消息对象中 `isChatThread` 为 `true`，并可能携带 `chatThread` 上下文；父群消息如果携带消息话题概览信息，则会通过 `chatThreadOverview` 返回。
 
 消息话题创建和查看如下图：
 
-![img](/images/web/web_group_chat_chreat_new_thread_step_01.png)
+![img](../image/web/web_group_chat_chreat_new_thread_step_01.png)
 
-![img](/images/web/web_group_chat_new_thread_created.png)
-
-## 功能开通
-
-使用消息话题功能前，你需要联系商务开通该功能。
+![img](../image/web/web_group_chat_new_thread_created.png)
 
 ## 前提条件
 
@@ -28,8 +24,11 @@
 
 - 完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)；
 - 已注册 `ChatManager`。如需创建或管理消息话题，还需注册 `ChatThreadManager`；
-- 了解消息话题和消息话题成员数量限制，详见 [使用限制](/product/limitation.html)；
-- 已联系商务开通消息话题功能。
+- 了解消息话题和消息话题成员数量限制，详见 [使用限制](limitation.html)；
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 发送消息话题中的消息
 

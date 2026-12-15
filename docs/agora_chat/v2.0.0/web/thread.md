@@ -4,11 +4,7 @@
 
 消息话题（Thread）是群组内围绕某条父消息展开的独立讨论空间。开启该功能后，群成员可以基于指定群消息创建话题，并在该话题内进行集中回复和管理。
 
-本文介绍如何使用环信即时通讯 IM Web SDK 在项目中创建和管理消息话题，并实现消息话题相关功能。
-
-## 功能开通
-
-使用消息话题功能前，你需要在联系商务开通。
+本文介绍如何使用 Agora Chat Web SDK 在项目中创建和管理消息话题，并实现消息话题相关功能。
 
 ## 前提条件
 
@@ -16,8 +12,11 @@
 
 - 已完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)。
 - SDK 初始化时，已注册 `ChatThreadManager`。
-- 已了解消息话题及其成员数量等限制，详见[使用限制](/product/limitation.html)。
-- 已联系商务开通了消息话题功能。
+- 已了解消息话题及其成员数量等限制，详见[使用限制](limitation.html)。
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 创建消息话题
 

@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用 SDK 管理群组成员，包括入群、邀请、退出、移除成员、查询成员列表、成员属性、群主与管理员、白名单、黑名单和禁言等能力。
+群组是支持多人实时沟通的 Chat 场景。本文介绍如何使用 SDK 管理群组成员，包括入群、邀请、退出、移除成员、查询成员列表、成员属性、群主与管理员、白名单、黑名单和禁言等能力。
 
 ## 接口使用方式
 
@@ -18,7 +18,7 @@ SDK 提供 `GroupManager` 管理器和 `Group` 单群对象用于管理群组成
 - 已完成 [SDK 初始化](initialization.html) 并 [登录成功](login.html)。
 - 初始化 SDK 时已注册 `GroupManager`，能够通过 `client.groupManager` 调用群组相关接口。
 - 当前登录用户已具备执行目标操作所需的群组角色或权限。例如，群主可转让群主、添加或移除管理员；群主和管理员通常可移除成员、管理白名单、黑名单和禁言列表。
-- 已了解群组数量、群成员数量、接口调用频率和群成员属性大小等服务限制。详见 [使用限制](/product/limitation.html)。
+- 已了解群组数量、群成员数量、接口调用频率和群成员属性大小等服务限制。详见 [使用限制](limitation.html)。
 
 ## 获取群成员列表
 
@@ -32,7 +32,7 @@ const group = client.groupManager.getGroup('groupId');
 const result = await group.getMembers({
   // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
   cursor: '',
-  // 每页期望返回的群成员数量，上限取决于服务端，详见 https://doc.easemob.com/document/server-side/group_member_list_obtain.html#请求-url。
+  // 每页期望返回的群成员数量，上限以服务端限制为准。
   pageSize: 50,
 });
 
@@ -230,7 +230,7 @@ console.log(allowlist);
 群主或管理员可调用 `blockMembers` 将指定成员加入群组黑名单。
 
 - 被加入黑名单后，该成员会收到 `onUserRemoved` 事件。
-- 默认情况下，其他群成员不会收到该事件通知；如需此类事件通知，请联系商务支持。
+- 默认情况下，其他群成员不会收到该事件通知；如需此类事件通知，请 Contact [support@agora.io](mailto:support@agora.io)。
 - 被加入黑名单的成员会被移出群组，无法继续收发群消息。只有先从黑名单中移除，才可再次申请或被邀请加入群组。
 
 ```typescript

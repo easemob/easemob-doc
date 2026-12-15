@@ -6,7 +6,7 @@
 
 例如，在企业群组中，成员可将在群组中的名片设置为“部门-姓名”或“岗位-姓名”的格式，便于群内成员快速识别和沟通。
 
-环信即时通讯 IM SDK 提供群成员名片管理功能，支持群成员名片的设置、服务端获取和变更监听。开启用户信息自动管理功能后，SDK 还支持通过消息自动同步群成员名片更新。
+Agora Chat SDK 提供群成员名片管理功能，支持群成员名片的设置、服务端获取和变更监听。开启用户信息自动管理功能后，SDK 还支持通过消息自动同步群成员名片更新。
 
 ## 技术原理
 
@@ -19,7 +19,7 @@
 
 缓存更新流程如下图所示：
 
-![img](/images/web/memory_update_groupcard.png)
+![img](../image/web/memory_update_groupcard.png)
 
 ## 前提条件
 
@@ -28,7 +28,7 @@
 - 已完成 SDK 初始化。详见[快速开始](quickstart.html)。
 - 初始化 SDK 时已注册 `GroupManager` 和 `UserInfoManager`。
 - 若需要通过消息自动同步群成员名片，还需注册 `UserInfoManager` 并开启 `enableUserInfoSync: true`。
-- 已了解群成员属性数量、key 长度、value 长度和总大小等服务限制。详见[使用限制](/product/limitation.html)。
+- 已了解群成员属性数量、key 长度、value 长度和总大小等服务限制。详见[使用限制](limitation.html)。
 
 ## 监听群成员名片更新
 
@@ -83,7 +83,7 @@ console.log('设置群成员名片成功');
 设置成功后，其他在线群成员会收到 `onGroupMemberAttributeChanged` 和 `onUserGroupNamecardUpdated` 事件。
 如果当前用户还有其他在线设备，这些设备会收到多设备群组事件 `onMultiDeviceGroup`，`operation` 为 `GROUP_MEMBER_METADATA_CHANGED`。
 
-:::tip 
+:::tip
 SDK 兼容 `group_namecard`、`group_name_card`、`namecard` 和 `nameCard` 作为群成员名片字段，但为了避免业务侧多字段混用，建议统一使用 `groupNamecard`。
 :::
 
@@ -126,7 +126,7 @@ Object.entries(result.items).forEach(([userId, attributes]) => {
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'your_appkey',
+  appId: 'your-app-id',
   enableUserInfoSync: true,
   managers: [GroupManager, UserInfoManager],
 });
@@ -176,7 +176,7 @@ SDK 中 消息对象的 `message.sender` 当前主要提供发送方基础用户
 - [用户信息自动管理](userinfo_provider.html)
 - [管理用户属性](userprofile.html)
 - [群组管理](group_manage.html)
-- [使用限制](/product/limitation.html)
+- [使用限制](limitation.html)
 
 ## 接口列表
 

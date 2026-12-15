@@ -2,19 +2,15 @@
 
 ## 功能说明
 
-环信即时通讯 IM 提供消息表情回复功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
+Agora Chat 提供消息表情回复功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
 
 - 添加 Reaction：
 
-![](/images/web/web_chat_reaction_add_reaction.png)
+![](../image/web/web_chat_reaction_add_reaction.png)
 
 - 查看 Reaction：
 
-![](/images/web/web_group_chat_reaction_detail_another_version.png)
-
-## 功能开通
-
-要使用 Reaction 功能，需在 [环信控制台](https://console.easemob.com/user/login) 开通。具体操作步骤详见 [环信控制台文档](/product/console/basic_message.html#消息表情回复)。
+![](../image/web/web_group_chat_reaction_detail_another_version.png)
 
 ## 使用限制
 
@@ -28,8 +24,11 @@
 
 1. 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 2. SDK 初始化时，已注册 `ChatManager`。
-3. 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
-4. 已在 [环信控制台](https://console.easemob.com/user/login) 开通 Reaction 功能。
+3. 了解 Agora Chat API 的 [使用限制](limitation.html)。
+
+:::tip
+The Reaction feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 在消息上添加 Reaction
 

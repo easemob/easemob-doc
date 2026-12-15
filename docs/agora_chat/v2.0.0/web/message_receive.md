@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM SDK 支持接收文本、图片、语音、视频、文件及复合消息等类型的消息。
+Agora Chat SDK 支持接收文本、图片、语音、视频、文件及复合消息等类型的消息。
 
 ## 前提条件
 
@@ -10,7 +10,7 @@
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
 - 初始化 SDK 时已注册 `ChatManager`，能够通过 `client.chatManager` 调用会话与消息相关接口。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 监听消息事件
 
@@ -87,7 +87,7 @@ client.chatManager.addEventHandler('message-listener', {
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 #### 接收流程
 
@@ -555,7 +555,7 @@ const subMessages = await client.chatManager.downloadAndParseCombineMessage({
 
 ## 接收复合消息
 
-自 SDK 5.2.0 起，复合消息通过 `ChatManager` 的 `onMessage` 事件接收，无需注册额外的接收监听器。
+复合消息通过 `ChatManager` 的 `onMessage` 事件接收，无需注册额外的接收监听器。
 
 以下示例定义了一个复合消息处理函数，主要完成以下操作：
 
@@ -566,7 +566,7 @@ const subMessages = await client.chatManager.downloadAndParseCombineMessage({
 将该函数用于已注册监听器返回的每个 `Message`：
 
 ```typescript
-import type { Message } from 'easemob-websdk';
+import type { Message } from 'agora-chat';
 
 function handleCompositeMessage(message: Message): void {
   if (message.type !== 'multi_body' || !Array.isArray(message.body)) return;

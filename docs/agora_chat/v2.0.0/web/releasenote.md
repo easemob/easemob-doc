@@ -1,10 +1,8 @@
-# AgoraChat Web SDK 2.0.0 更新汇总
+# Agora Chat Web SDK 2.0.0 更新汇总
 
-2.0.0 是一次重要的架构升级。本文重点说明功能和行为变化，具体的接口删除、重命名及替代方式请参见 [AgoraChat Web SDK 1.x 到 2.0.0 迁移指南](AgoraChat-Migration-Guide.md)。
+2.0.0 是一次重要的架构升级。本文重点说明功能和行为变化，具体的接口删除、重命名及替代方式请参见 [Agora Chat Web SDK 1.x 到 2.0.0 迁移指南](migration_guide.html)。
 
-## 不兼容变更
-
-> 从 1.x 升级前请重点阅读本节。以下变更会直接影响现有代码，详细的接口对应关系见迁移指南。
+## 核心用法
 
 ### 初始化与功能模块
 
@@ -35,7 +33,7 @@
 
 ### 登录与 Token 续期
 
-登录参数为 `{ userId, token }`，客户端不再提供用户名/密码登录。Token 即将过期时触发 `onTokenWillExpire`，业务侧取得新 Token 后调用 `client.renewToken(newToken)`。Token 已过期时触发 `onTokenExpired`，需要重新登录。
+登录参数为 `{ userId, token }`，客户端使用用户 ID 和 Token 登录。Token 即将过期时触发 `onTokenWillExpire`，业务侧取得新 Token 后调用 `client.renewToken(newToken)`。Token 已过期时触发 `onTokenExpired`，需要重新登录。
 
 ### 事件分发
 
@@ -45,7 +43,7 @@
 
 ### 异常处理
 
-全局 `onError` 已移除。异步方法直接返回业务对象，调用失败时 Promise 被拒绝。请用 `try...catch` 接收，再按 `ValidationError`、`ConnectionError`、`AuthenticationError`、`SDKError`、`MessageSendError` 分类处理。
+异步方法直接返回业务对象，调用失败时 Promise 被拒绝。请用 `try...catch` 接收，再按 `ValidationError`、`ConnectionError`、`AuthenticationError`、`SDKError`、`MessageSendError` 分类处理。
 
 ## 新增功能
 
@@ -90,7 +88,7 @@
 - `userInfo`：好友用户属性。
 - `addTs`：好友添加时间。
 
-支持订阅非好友用户的属性变化，使用前需开通相应服务：
+支持订阅非好友用户的属性变化，使用前需 Contact [support@agora.io](mailto:support@agora.io)：
 
 - `userInfoManager.subscribeUsersInfo({ userIds })`：订阅。
 - `userInfoManager.unsubscribeUsersInfo({ userIds })`：取消订阅。

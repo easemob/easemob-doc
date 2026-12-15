@@ -1,6 +1,6 @@
 # 导入 SDK
 
-本文介绍如何将环信即时通讯 IM Web SDK 集成到你的 Web 项目。
+本文介绍如何将 Agora Chat Web SDK 集成到你的 Web 项目。
 
 ## 开发环境要求
 
@@ -17,7 +17,7 @@ SDK 支持 Web 和 H5。
 ### 步骤 1：使用 npm 安装 SDK
 
 ```bash
-npm install easemob-websdk
+npm install agora-chat
 ```
 
 ### 步骤 2：引入 SDK
@@ -43,10 +43,10 @@ SDK 采用模块化设计。你可以通过 `ChatClient` 创建 SDK 实例，并
 
 ```bash
 # npm
-npm install easemob-websdk
+npm install agora-chat
 
 # yarn
-yarn add easemob-websdk
+yarn add agora-chat
 ```
 
 ##### 2. 引入 SDK 和所需模块
@@ -59,16 +59,16 @@ import {
   ChatManager,
   ContactManager,
   GroupManager,
-} from "easemob-websdk";
+} from "agora-chat";
 ```
 
 如果项目希望进一步控制打包入口，也可以从 Manager 子路径导入对应模块：
 
 ```typescript
-import { ChatClient } from "easemob-websdk";
-import { ChatManager } from "easemob-websdk/managers/chat";
-import { ContactManager } from "easemob-websdk/managers/contact";
-import { GroupManager } from "easemob-websdk/managers/group";
+import { ChatClient } from "agora-chat";
+import { ChatManager } from "agora-chat/managers/chat";
+import { ContactManager } from "agora-chat/managers/contact";
+import { GroupManager } from "agora-chat/managers/group";
 ```
 
 ##### 3. 注册模块到 SDK 实例
@@ -78,7 +78,7 @@ import { GroupManager } from "easemob-websdk/managers/group";
 ```typescript
 // 方式一：初始化时注册。
 const client = ChatClient.init({
-  appKey: "your appKey",
+  appId: "your-app-id",
   managers: [ChatManager, ContactManager, GroupManager],
 });
 ```
@@ -86,7 +86,7 @@ const client = ChatClient.init({
 ```typescript
 // 方式二：通过链式 use 方法注册。
 const client = ChatClient.init({
-  appKey: "your appKey",
+  appId: "your-app-id",
 })
   .use(ChatManager)
   .use(ContactManager)
@@ -115,21 +115,21 @@ const contacts = await client.contactManager.getContacts();
 
 | 功能 | 导入文件 | 使用方式 |
 | :--- | :--- | :--- |
-| SDK 初始化与连接管理 | `import { ChatClient } from "easemob-websdk";` | `ChatClient.init({ appKey: "your appKey" });` |
-| 消息和会话管理 | `import { ChatManager } from "easemob-websdk";` 或 `import { ChatManager } from "easemob-websdk/managers/chat";` | 通过 `managers` 参数或 `.use(ChatManager)` 注册后，调用 `client.chatManager`。 |
-| 好友管理 | `import { ContactManager } from "easemob-websdk";` 或 `import { ContactManager } from "easemob-websdk/managers/contact";` | 通过 `managers` 参数或 `.use(ContactManager)` 注册后，调用 `client.contactManager`。 |
-| 群组管理 | `import { GroupManager } from "easemob-websdk";` 或 `import { GroupManager } from "easemob-websdk/managers/group";` | 通过 `managers` 参数或 `.use(GroupManager)` 注册后，调用 `client.groupManager`。 |
-| 聊天室管理 | `import { ChatRoomManager } from "easemob-websdk";` 或 `import { ChatRoomManager } from "easemob-websdk/managers/chatroom";` | 通过 `managers` 参数或 `.use(ChatRoomManager)` 注册后，调用 `client.chatRoomManager`。 |
-| 消息话题管理 | `import { ChatThreadManager } from "easemob-websdk";` 或 `import { ChatThreadManager } from "easemob-websdk/managers/chat-thread";` | 通过 `managers` 参数或 `.use(ChatThreadManager)` 注册后，调用 `client.chatThreadManager`。 |
-| 在线状态管理 | `import { PresenceManager } from "easemob-websdk";` 或 `import { PresenceManager } from "easemob-websdk/managers/presence";` | 通过 `managers` 参数或 `.use(PresenceManager)` 注册后，调用 `client.presenceManager`。 |
-| 推送管理 | `import { PushManager } from "easemob-websdk";` 或 `import { PushManager } from "easemob-websdk/managers/push";` | 通过 `managers` 参数或 `.use(PushManager)` 注册后，调用 `client.pushManager`。 |
-| 用户资料管理 | `import { UserInfoManager } from "easemob-websdk";` 或 `import { UserInfoManager } from "easemob-websdk/managers/user-info";` | 通过 `managers` 参数或 `.use(UserInfoManager)` 注册后，调用 `client.userInfoManager`。 |
+| SDK 初始化与连接管理 | `import { ChatClient } from "agora-chat";` | `ChatClient.init({ appId: "your-app-id" });` |
+| 消息和会话管理 | `import { ChatManager } from "agora-chat";` 或 `import { ChatManager } from "agora-chat/managers/chat";` | 通过 `managers` 参数或 `.use(ChatManager)` 注册后，调用 `client.chatManager`。 |
+| 好友管理 | `import { ContactManager } from "agora-chat";` 或 `import { ContactManager } from "agora-chat/managers/contact";` | 通过 `managers` 参数或 `.use(ContactManager)` 注册后，调用 `client.contactManager`。 |
+| 群组管理 | `import { GroupManager } from "agora-chat";` 或 `import { GroupManager } from "agora-chat/managers/group";` | 通过 `managers` 参数或 `.use(GroupManager)` 注册后，调用 `client.groupManager`。 |
+| 聊天室管理 | `import { ChatRoomManager } from "agora-chat";` 或 `import { ChatRoomManager } from "agora-chat/managers/chatroom";` | 通过 `managers` 参数或 `.use(ChatRoomManager)` 注册后，调用 `client.chatRoomManager`。 |
+| 消息话题管理 | `import { ChatThreadManager } from "agora-chat";` 或 `import { ChatThreadManager } from "agora-chat/managers/chat-thread";` | 通过 `managers` 参数或 `.use(ChatThreadManager)` 注册后，调用 `client.chatThreadManager`。 |
+| 在线状态管理 | `import { PresenceManager } from "agora-chat";` 或 `import { PresenceManager } from "agora-chat/managers/presence";` | 通过 `managers` 参数或 `.use(PresenceManager)` 注册后，调用 `client.presenceManager`。 |
+| 推送管理 | `import { PushManager } from "agora-chat";` 或 `import { PushManager } from "agora-chat/managers/push";` | 通过 `managers` 参数或 `.use(PushManager)` 注册后，调用 `client.pushManager`。 |
+| 用户资料管理 | `import { UserInfoManager } from "agora-chat";` 或 `import { UserInfoManager } from "agora-chat/managers/user-info";` | 通过 `managers` 参数或 `.use(UserInfoManager)` 注册后，调用 `client.userInfoManager`。 |
 
 #### 从官网获取并导入 SDK
 
 如果项目不使用 npm 包管理工具，也可以下载浏览器脚本文件并在页面中引入。
 
-1. [下载 Web SDK](https://www.easemob.com/download/im#Web)，将 SDK 浏览器脚本文件保存到你的项目中。
+1. [下载 Web SDK](https://www.npmjs.com/package/agora-chat)，将 SDK 浏览器脚本文件保存到你的项目中。
 
 2. 在 `index.html` 文件中引入 SDK 脚本文件。
 
@@ -139,7 +139,7 @@ const contacts = await client.contactManager.getContacts();
   const { ChatClient, ChatManager } = window.IMSDK;
 
   const client = ChatClient.init({
-    appKey: "your appKey",
+    appId: "your-app-id",
     managers: [ChatManager],
   });
 </script>
@@ -158,13 +158,13 @@ const contacts = await client.contactManager.getContacts();
 ```javascript
 export default {
   mounted() {
-    import("easemob-websdk").then(({ ChatClient, ChatManager }) => {
+    import("agora-chat").then(({ ChatClient, ChatManager }) => {
       const client = ChatClient.init({
-        appKey: "your appKey",
+        appId: "your-app-id",
         managers: [ChatManager],
       });
 
-      console.log(client, "easemob websdk");
+      console.log(client, "Agora Chat Web SDK");
     });
   },
 };
@@ -179,13 +179,13 @@ import { useEffect } from "react";
 
 export default function Home() {
   useEffect(() => {
-    import("easemob-websdk").then(({ ChatClient, ChatManager }) => {
+    import("agora-chat").then(({ ChatClient, ChatManager }) => {
       const client = ChatClient.init({
-        appKey: "your appKey",
+        appId: "your-app-id",
         managers: [ChatManager],
       });
 
-      console.log(client, "easemob websdk");
+      console.log(client, "Agora Chat Web SDK");
     });
   }, []);
 

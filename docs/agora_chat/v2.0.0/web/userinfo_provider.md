@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-在 Web SDK 中，环信即时通讯 IM 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步、缓存更新和相关事件通知，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
+在 Web SDK 中，Agora Chat 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步、缓存更新和相关事件通知，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
 
 该功能适用于会话列表、消息列表、群聊页面等需要展示用户昵称、头像、群成员名片的场景。
 
@@ -28,7 +28,7 @@
 
 缓存更新流程如下：
 
-![img](/images/web/memory_update_userinfo_mgmt.png)
+![img](../image/web/memory_update_userinfo_mgmt.png)
 
 ## 前提条件
 
@@ -36,7 +36,7 @@
 
 - 已完成 SDK 初始化。详见 [快速开始](quickstart.html)。
 - SDK 初始化时已注册 `UserInfoManager` 和 `GroupManager`。如需监听好友属性更新或消息事件，还需分别注册 `ContactManager` 或 `ChatManager`。`ChatClient` 是 SDK 客户端入口，无需作为 Manager 注册。
-- 已了解即时通讯 IM 的相关使用限制。详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的相关使用限制。详见 [使用限制](limitation.html)。
 
 ## 开启用户信息自动管理
 
@@ -44,7 +44,7 @@
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'your-org#your-app',
+  appId: 'your-app-id',
   enableUserInfoSync: true,
   managers: [UserInfoManager, GroupManager],
 });
@@ -87,7 +87,7 @@ SDK 提供用户属性更新相关事件，用于监听当前用户、其他用�
 **建议在业务初始化阶段完成监听注册，以便在登录后的初始同步、消息触发或订阅更新等场景中及时接收事件并刷新界面。** 关于其他场景下用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 :::tip
-如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先联系环信商务开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
+如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
 :::
 
 添加监听的示例代码如下：

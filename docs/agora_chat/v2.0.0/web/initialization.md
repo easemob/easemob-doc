@@ -4,17 +4,17 @@
 
 ## 前提条件
 
-有效的环信即时通讯 IM 开发者账号和 App key，详见 [环信控制台的相关文档](/product/console/app_create.html)。
+已注册有效的 Agora Chat 开发者账号并创建项目，获取项目的 App ID。详见 [Agora Console](https://console.agora.io/)。
 
 ## 初始化 SDK
 
 通过 `ChatClient.init` 传入配置创建 SDK 单例实例。
 
 ```typescript
-import { ChatClient } from 'easemob-websdk';
+import { ChatClient } from 'agora-chat';
 
 const client = ChatClient.init({
-  appKey: 'your-org#your-app',
+  appId: 'your-app-id',
 });
 ```
 
@@ -27,7 +27,7 @@ const client = ChatClient.init({
 
 | 参数 | 类型 | 是否必需 | 描述 |
 | :--- | :--- | :--- | :--- |
-| `appKey` | String | 是 | 应用唯一标识，格式为 `org#app`。 |
+| `appId` | String | 是 | Agora 项目的 App ID，从 [Agora Console](https://console.agora.io/) 获取。 |
 | `enableDeliveryReceipt` | Boolean | 否 | 是否开启送达回执。开启后，收到单聊消息时 SDK 会自动向发送方回送达回执。默认 `false`。 |
 | `useFixedDeviceId` | Boolean | 否 | 是否在同一浏览器内复用固定设备标识。默认 `true`；设为 `false` 时，每个 SDK 实例使用随机设备 ID。 |
 | `deviceId` | String | 否 | 自定义设备标识；未传时使用 SDK 默认值。 |
@@ -87,10 +87,10 @@ import {
   ContactManager,
   GroupManager,
   UserInfoManager,
-} from 'easemob-websdk';
+} from 'agora-chat';
 
 const client = ChatClient.init({
-  appKey: 'your-org#your-app',
+  appId: 'your-app-id',
   managers: [ChatManager, ContactManager, GroupManager, UserInfoManager],
   enableSyncData: ['conversation', 'contact', 'group'],
 });
@@ -100,7 +100,7 @@ const client = ChatClient.init({
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'your-org#your-app',
+  appId: 'your-app-id',
   managers: [ChatManager],
 });
 ```
@@ -109,7 +109,7 @@ const client = ChatClient.init({
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'your-org#your-app',
+  appId: 'your-app-id',
   managers: [ChatManager],
   enableSyncData: [],
 });
@@ -165,11 +165,11 @@ console.log(joinedGroups);
 
 ## 获取 SDK 版本号
 
-从 5.2.0 开始，可调用 `client.getVersion()` 获取当前集成的 SDK 版本号，用于确认版本或排查问题。该方法同步返回版本号字符串，无需注册 Manager，也无需登录。
+可调用 `client.getVersion()` 获取当前集成的 SDK 版本号，用于确认版本或排查问题。该方法同步返回版本号字符串，无需注册 Manager，也无需登录。
 
 ```typescript
 const version = client.getVersion();
-console.log('SDK 版本:', version); // 例如 '5.2.0'
+console.log('SDK 版本:', version); // 例如 '2.0.0'
 ```
 
 其中 `client` 为通过 `ChatClient.init()` 创建的 SDK 实例。
@@ -183,6 +183,4 @@ console.log('SDK 版本:', version); // 例如 '5.2.0'
 | [`getConversationList`](#登录后读取同步结果) | `ChatManager` | 从本地缓存读取当前会话列表。 |
 | [`getContacts`](#登录后读取同步结果) | `ContactManager` | 从本地快照读取当前好友列表视图。 |
 | [`getJoinedGroupList`](#登录后读取同步结果) | `GroupManager` | 从本地快照读取当前用户已加入的群组列表。 |
-
-
 

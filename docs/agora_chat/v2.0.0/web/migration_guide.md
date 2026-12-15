@@ -1,4 +1,4 @@
-# AgoraChat Web SDK 1.x 到 2.0.0 迁移指南
+# Agora Chat Web SDK 1.x 到 2.0.0 迁移指南
 
 本文档介绍如何将使用 `agora-chat` 的应用从 Web SDK 1.x 迁移至 2.0.0。各模块的旧接口、新接口和参数对照见后文，改完后用文末检查清单核对。
 
@@ -487,7 +487,7 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 
 ### 变更说明
 
-用户属性相关 API 从 `conn.xxx` 迁移到 `client.userInfoManager.xxx`。订阅非好友用户的属性变化前，需开通相应服务。
+用户属性相关 API 从 `conn.xxx` 迁移到 `client.userInfoManager.xxx`。订阅非好友用户的属性变化前，需 Contact [support@agora.io](mailto:support@agora.io) 开通相应服务。
 
 ### API 对照
 

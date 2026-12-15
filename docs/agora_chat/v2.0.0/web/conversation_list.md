@@ -3,12 +3,8 @@
 ## 功能说明
 
 - **本地会话列表：** 对于单聊、群组聊天和聊天室会话，用户收发消息时，SDK 会在本地创建或更新对应会话，并将其维护在本地会话列表缓存中。应用可从本地内存或数据库读取会话列表，用于展示会话名称、头像、最后一条消息、未读数、置顶状态和会话标记等信息。
-- **服务端与本地数据：** 环信服务器和 SDK 本地均可维护会话列表数据：服务端保存当前用户的会话状态，SDK 本地缓存用于客户端快速读取和展示会话列表。完成 SDK 初始化并成功登录后，SDK 会自动维护本地会话列表；会话同步、主动刷新、收发消息、删除会话、清空未读数、设置或取消置顶、添加或移除会话标记等操作均可能更新本地列表。
+- **服务端与本地数据：** Chat server 和 SDK 本地均可维护会话列表数据：服务端保存当前用户的会话状态，SDK 本地缓存用于客户端快速读取和展示会话列表。完成 SDK 初始化并成功登录后，SDK 会自动维护本地会话列表；会话同步、主动刷新、收发消息、删除会话、清空未读数、设置或取消置顶、添加或移除会话标记等操作均可能更新本地列表。
 - **同步与变更通知：** 若需获取服务端维护的最新会话数据，应在初始化 SDK 前配置会话数据自动同步，并在登录后等待同步完成，再读取本地会话列表。当本地会话列表发生变化时，SDK 会通过会话列表更新事件通知应用；同一账号在其他设备上设置或取消会话置顶时，当前设备也可通过多设备事件感知该变更。
-
-## 功能开通
-
-如需将服务端会话列表同步到本地，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
 
 ## 前提条件
 
@@ -16,7 +12,7 @@
 
 - 完成 SDK 初始化并连接到服务器，详见 [快速开始](quickstart.html)。
 - SDK 初始化时已注册 `ChatManager`，能够通过 `client.chatManager` 调用消息和会话相关接口。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 :::tip
 本地会话列表缓存依赖浏览器本地存储功能，建议在现代浏览器中使用，例如 Chrome、Firefox、Safari 以及使用这些引擎的其他浏览器（例如 Microsoft Edge），**不支持 Internet Explorer（IE）浏览器**。
@@ -30,7 +26,7 @@ SDK 初始化时，`enableSyncData` 默认包含 `conversation`。用户登录�
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'easemob-demo#chatdemoui',
+  appId: 'your-app-id',
   enableSyncData: ['conversation'],
   syncConversationListConfig: {
     includeEmpty: true,
@@ -49,13 +45,12 @@ const client = ChatClient.init({
 
 SDK 返回的会话列表已按照会话列表排序规则排序：置顶会话优先展示；非置顶会话通常按照会话更新时间或最新一条消息时间倒序排列。
 
-对于每个终端用户，服务端默认存储 100 条会话。超过该限制后，新会话会覆盖旧会话。若会话中的历史消息均已过期，该会话可能变成 [空会话](conversation_overview.html#会话列表与空会话)。调用 `refreshSessionList` 时，默认不返回空会话；如需返回空会话，可将 `includeEmpty` 设置为 `true`。
+对于每个终端用户，服务端默认存储 100 条会话。超过该限制后，新会话会覆盖旧会话。若会话中的历史消息均已过期，该会话可能变成 [空会话](conversation_overview.html#会话列表与空会话)。调用 `refreshSessionList` 时，默认不返回空会话；如需返回空会话，可将 `includeEmpty` 设置为 `true`。空会话会占用会话拉取名额；若希望不拉取空会话且不占用名额，请 Contact [support@agora.io](mailto:support@agora.io)。
 
 :::tip
-1. **若使用该功能，需 [在环信控制台开通](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。只有开通该功能，你才能使用置顶会话和会话标记功能。**
 2. 登录用户 ID 大小写混用可能导致会话列表为空或数据不一致，建议用户 ID 统一使用小写字母。
 3. 服务端会话列表的更新存在一定延时，不建议在每次收发消息后立即调用该方法刷新会话列表。登录后 SDK 默认会自动同步会话列表；如需主动刷新，可按业务需要调用该方法。
-4. 通过 RESTful 接口发送的消息默认不创建或写入会话。若会话中的最新一条消息通过 RESTful 接口发送，获取会话列表时，该会话中的最新一条消息可能仍显示为通过非 RESTful 接口发送的最新消息。若要开通 RESTful 接口发送的消息写入会话列表的功能，需在 [环信控制台开通](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。
+4. 通过 RESTful 接口发送的消息默认不创建或写入会话。若会话中的最新一条消息通过 RESTful 接口发送，获取会话列表时，该会话中的最新一条消息可能仍显示为通过非 RESTful 接口发送的最新消息。若要开通 RESTful 接口发送的消息写入会话列表的功能，需 Contact [support@agora.io](mailto:support@agora.io)。
 :::
 
 ```typescript
@@ -186,7 +181,7 @@ for (const conversation of client.chatManager.getConversationList()) {
 ```
 
 :::tip
-自 SDK 5.2.0 起，复合消息的 `lastMessage.type` 为 `multi_body`，`lastMessage.body` 直接为分段数组。如需组合各分段的摘要，应按数组顺序读取每个分段的 `type` 及其内容，不要直接读取 `lastMessage.body.content`。各分段字段与读取方式请参见 [接收复合消息](message_receive.html#接收复合消息)。
+复合消息的 `lastMessage.type` 为 `multi_body`，`lastMessage.body` 直接为分段数组。如需组合各分段的摘要，应按数组顺序读取每个分段的 `type` 及其内容，不要直接读取 `lastMessage.body.content`。各分段字段与读取方式请参见 [接收复合消息](message_receive.html#接收复合消息)。
 :::
 
 会话列表更新后，应使用最新会话列表项中的 `lastMessage` 重新生成摘要，监听方式请参见 [监听会话列表更新](#监听会话列表更新)。

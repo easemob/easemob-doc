@@ -2,18 +2,18 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。
+群组是支持多人实时沟通的 Chat 场景。
 
 ### 群组分类
 
 群组按照是否对用户公开，可以分为公开群和私有群。
 
 | 群组分类 | 加群方式   |  获取群组信息       |
-| :------- | :---------- | :---------- | 
+| :------- | :---------- | :---------- |
 | 公开群   | 任何用户可以搜索到该群，可申请加入群或者被管理员和群主邀请入群。任何用户均可申请入群，是否需要群主和群管理员审批，取决于群组的设置。 | - 对于群组详情和公开群列表，用户即使不加入群也能获取。<br/> - 对于群公告和群共享文件列表，用户只有加入群时才能获取。 |
 | 私有群   | 群外用户不能搜索到此类群组，需要被邀请才能入群。除了群主和群管理员，群成员是否也能邀请其他用户进群取决于群组的设置。 | 用户只有加入群后才能获取群详情、群公告、群共享文件列表、和群成员列表等群组信息。   |
 
-### 群组成员角色  
+### 群组成员角色
 
 | 群成员角色 | 描述 | 管理权限 |
 | :------ | :-------------- | :------------ |
@@ -29,8 +29,8 @@
 
 - 已完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - SDK 初始化时，已注册 `GroupManager`。
-- 已了解环信即时通讯 IM API 的接口调用频率限制，详见 [使用限制](/product/limitation.html)。
-- 已了解群组数量和群成员数量限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的接口调用频率限制，详见 [使用限制](limitation.html)。
+- 已了解群组数量和群成员数量限制，详见 [使用限制](limitation.html)。
 
 ## 创建群组
 
@@ -97,7 +97,7 @@ await client.groupManager.getGroup('groupId').destroy();
 
 邀请流程如下：
 
-![](/images/web/goup_member_invite.png)
+![](../image/web/goup_member_invite.png)
 
 邀请用户加入群组的示例代码如下：
 
@@ -135,7 +135,7 @@ await client.groupManager.rejectInvitation({
 
 用户申请加入公开群的流程如下：
 
-![](/images/web/group_member_apply.png)
+![](../image/web/group_member_apply.png)
 
 若用户申请加入公开群，可采用如下步骤：
 
@@ -234,7 +234,7 @@ console.log(joinedGroups);
 
 你可以先调用 `getJoinedGroupList` 获取当前用户已加入的本地群组列表，再对结果进行计数。
 
-单个用户可加入的群组数量上限取决于订阅的即时通讯套餐包，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+单个用户可加入的群组数量上限取决于订阅的 Agora Chat 套餐包，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ```typescript
 const joinedGroups = client.groupManager.getJoinedGroupList();

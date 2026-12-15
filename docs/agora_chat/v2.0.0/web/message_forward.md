@@ -4,7 +4,7 @@
 
 转发消息是指将当前会话中发送成功或接收到的消息转发至其他会话。例如，用户 A 向用户 B 发送一条消息后，用户 B 可以将该消息转发给用户 C、群组、聊天室或消息话题。
 
-环信即时通讯 IM SDK 支持以下转发方式：
+Agora Chat SDK 支持以下转发方式：
 
 - **转发单条消息**：基于原消息对象创建一条新消息，复用原消息的消息体和扩展字段，再将其发送至目标单聊、群聊、聊天室或消息话题。该方式支持文本、图片、语音、视频、文件、位置、透传、自定义及合并消息等消息类型。
 - **转发多条消息**：将多条消息合并为一条合并消息，再发送至目标会话。接收方可以展开合并消息，查看其中包含的消息内容。详见 [发送合并消息](message_send.html#发送合并消息)。
@@ -17,11 +17,11 @@
 
 - 完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)。
 - 已注册 `ChatManager`，能够通过 `client.chatManager` 调用消息创建、历史消息查询和消息发送等接口。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 转发单条消息
 
-自 SDK 5.2.0 起，支持转发复合消息。转发时先获取原消息，再根据其类型创建新消息。普通单消息体消息与复合消息的流程如下。
+支持转发复合消息。转发时先获取原消息，再根据其类型创建新消息。普通单消息体消息与复合消息的流程如下。
 
 #### 转发普通单消息体消息
 
@@ -48,7 +48,6 @@
 
 转发图片、语音、视频或文件等附件消息时，可复用仍然有效的服务端附件地址，无需重新上传对应附件。如果原附件因超过存储期限已从服务器删除，转发后的消息仍可能包含原附件地址，但接收方将无法下载该附件。
 
-
 ```typescript
 import type {
   ChatConversationType,
@@ -62,7 +61,7 @@ import type {
   TextMessageBody,
   VideoMessageBody,
   VoiceMessageBody,
-} from 'easemob-websdk';
+} from 'agora-chat';
 
 // 原始消息对象通常来自 onMessage、当前消息列表、getHistoryMessages 或 searchMessages。
 const targetMessage: Message = sourceMessage;
@@ -287,7 +286,7 @@ try {
 
 ## 转发多条消息
 
-对于转发多条消息，环信即时通讯 IM SDK 支持将多条消息合并在一起进行转发，详见 [发送合并消息](message_send.html#发送合并消息)。
+对于转发多条消息，Agora Chat SDK 支持将多条消息合并在一起进行转发，详见 [发送合并消息](message_send.html#发送合并消息)。
 
 ## 注意事项
 

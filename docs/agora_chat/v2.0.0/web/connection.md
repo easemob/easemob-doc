@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-应用客户端成功连接到环信服务器后，才能使用环信即时通讯 IM SDK 的收发消息、会话同步、好友列表同步、群组同步和用户属性同步等能力。
+应用客户端成功连接到 Chat server 后，才能使用 Agora Chat SDK 的收发消息、会话同步、好友列表同步、群组同步和用户属性同步等能力。
 
 Web SDK 登录成功后会建立到消息服务的长连接。连接运行期间，SDK 会通过连接事件通知业务层连接状态变化、自动重连过程、Token 生命周期变化、离线消息同步状态以及异常断开原因。本文主要介绍连接状态、连接事件、自动重连、Token 生命周期、离线消息同步和连接断开处理。
 
@@ -31,7 +31,7 @@ SDK 的连接生命周期通常包括以下阶段：
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'easemob-demo#chatdemoui',
+  appId: 'your-app-id',
   managers: [ChatManager],
 });
 
@@ -165,7 +165,7 @@ client.addEventHandler('connection-listener', {
 
 自动重连过程中，SDK 会触发 `onConnecting`、`onDisconnected` 和 `onConnected` 等事件。若自动重连达到最大重试次数，SDK 会触发 `onReconnectFailed`。触发 `onReconnectFailed` 后，SDK 不再继续自动重连，业务层可提示用户检查网络状态，或按业务策略重新登录。
 
-并非所有连接断开场景都适合依赖自动重连。对于 Token 过期、鉴权失败、账号状态变化、设备限制或服务配额限制等场景，业务层需要根据连接事件中的错误信息进行处理。自 SDK 5.1.2 起，用户被踢下线等正常退出后，Demo 页面会显示对应状态；页面恢复或网络恢复时，SDK 不再触发自动重连，如需继续使用请重新登录。
+并非所有连接断开场景都适合依赖自动重连。对于 Token 过期、鉴权失败、账号状态变化、设备限制或服务配额限制等场景，业务层需要根据连接事件中的错误信息进行处理。用户被踢下线等正常退出后，Demo 页面会显示对应状态；页面恢复或网络恢复时，SDK 不再触发自动重连，如需继续使用请重新登录。
 
 ### 连接断开原因和处理方式
 
@@ -182,7 +182,7 @@ client.addEventHandler('connection-listener', {
 | 用户在其他设备、通过 API 或控制台被强制退出 | `217` / `USER_KICKED_BY_OTHER_DEVICE` | 视业务策略处理 | 可提示用户被强制退出，如需继续使用再重新登录。 |
 | 登录设备数超过限制 | `214` / `AUTH_LOGIN_TOO_MANY_DEVICES` | 需先处理设备数限制 | 不能仅靠重复登录解决。 |
 | 绑定到其他设备或登录资源变化 | `213` / `AUTH_BIND_ANOTHER_DEVICE`，或 `220` / `USER_DEVICE_CHANGED` | 视业务策略处理 | 通常需要重新登录或引导用户处理设备状态。 |
-| DAU、MAU 或在线人数达到上限 | `4` / `SERVICE_LIMIT_EXCEEDED` | 否，需先处理配额限制 | 不能通过重新登录解决，需检查应用配额或联系商务。 |
+| DAU、MAU 或在线人数达到上限 | `4` / `SERVICE_LIMIT_EXCEEDED` | 否，需先处理配额限制 | 不能通过重新登录解决，需检查应用配额或 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 自动重连达到最大重试次数 | 无固定业务错误码；状态为 `reconnectFailed`，原因可能为 `limit` | 可按业务策略重新登录 | 建议先检查网络和鉴权状态。 |
 | 当前运行环境离线 | 无固定错误码；原因通常为 `offline` | 不需要立即重新登录 | 对于仍处于可恢复连接周期的会话，SDK 会暂停重连，并在网络恢复后继续尝试；已正常退出的会话不会恢复连接。 |
 | 用户主动调用 `logout` | 无错误码 | 如需继续使用需重新登录 | 主动登出后 SDK 不会自动恢复当前连接。 |
@@ -194,7 +194,7 @@ SDK 会根据当前登录 Token 的过期时间管理 Token 生命周期：
 - 当 Token 即将过期时，SDK 触发 `onTokenWillExpire`。该事件通常在 Token 生命周期达到约 80% 时触发。
 - 当 Token 已过期时，SDK 触发 `onTokenExpired`，并断开当前连接。
 
-收到 `onTokenWillExpire` 后，建议业务层从应用服务器获取新的 IM Token，并调用 `renewToken` 续期。`renewToken` 仅在 SDK 已连接时可调用。若 Token 已过期并触发 `onTokenExpired`，需要重新获取 Token 后调用 `login` 登录 SDK。详见 [Token 续期](login.html#token-续期)。
+收到 `onTokenWillExpire` 后，建议业务层从应用服务器获取新的 Agora Chat Token，并调用 `renewToken` 续期。`renewToken` 仅在 SDK 已连接时可调用。若 Token 已过期并触发 `onTokenExpired`，需要重新获取 Token 后调用 `login` 登录 SDK。详见 [Token 续期](login.html#token-续期)。
 
 ### 离线消息同步
 
@@ -219,7 +219,7 @@ client.addEventHandler('offline-message-sync-listener', {
 
 - 建议在调用 `login` 前注册连接事件监听，避免遗漏连接建立、自动重连、离线消息同步或 Token 生命周期事件。
 - 业务层可以结合 `getConnectionState` 判断当前连接状态，但 UI 刷新更推荐通过连接事件驱动。
-- 网络断开后，SDK 会暂停重连；仅对仍处于可恢复连接周期的会话，网络恢复后才会继续尝试恢复连接。自 SDK 5.1.2 起，用户被踢下线等正常退出后，页面恢复或网络恢复不会触发自动重连，需重新登录。
+- 网络断开后，SDK 会暂停重连；仅对仍处于可恢复连接周期的会话，网络恢复后才会继续尝试恢复连接。用户被踢下线等正常退出后，页面恢复或网络恢复不会触发自动重连，需重新登录。
 - 不要在已连接或连接中的状态下重复调用 `login`。如需切换用户，请先调用 `logout`。
 - 收到 `onTokenWillExpire` 后应尽快续期 Token；收到 `onTokenExpired` 后应重新登录。
 

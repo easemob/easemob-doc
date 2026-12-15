@@ -18,7 +18,7 @@ SDK 提供 `ChatRoomManager` 管理器和 `ChatRoom` 单聊天室对象用于管
 
 - 已完成 SDK 初始化并登录成功。
 - 初始化 SDK 时已注册 `ChatRoomManager`，能够通过 `client.chatRoomManager` 调用聊天室相关接口。
-- 已了解聊天室数量、聊天室成员数量、接口调用频率和套餐能力等服务限制，详见 [使用限制](/product/limitation.html)。
+- 已了解聊天室数量、聊天室成员数量、接口调用频率和套餐能力等服务限制，详见 [使用限制](limitation.html)。
 
 ## 获取聊天室成员列表
 
@@ -55,7 +55,7 @@ console.log(result.hasMore);
 
 ### 变更聊天室所有者
 
-当前 SDK 未提供客户端转让聊天室所有者的接口。若业务要变更聊天室所有者，需调用 [服务端接口](/document/server-side/chatroom_owner_transfer.html)。
+当前 SDK 未提供客户端转让聊天室所有者的接口。若业务要变更聊天室所有者，需调用 [服务端接口](chatroom_owner_transfer.html)。
 
 ### 添加聊天室管理员
 
@@ -143,7 +143,7 @@ console.log(allowlist);
 聊天室所有者或管理员可调用 `blockMembers` 将指定成员加入聊天室黑名单。被加入黑名单后，该成员收到 `onMembersExited` 回调事件。
 
 - 被加入黑名单的成员会被移出聊天室，且无法继续收发该聊天室消息。
-- 默认情况下，其他聊天室成员不会收到该事件通知；如需此类事件通知，请联系商务支持。
+- 默认情况下，其他聊天室成员不会收到该事件通知；如需此类事件通知，请 Contact [support@agora.io](mailto:support@agora.io)。
 - 黑名单中的成员如需再次加入聊天室，必须先由聊天室所有者或管理员将其移出黑名单。
 
 ```typescript

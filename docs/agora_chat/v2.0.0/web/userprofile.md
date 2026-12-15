@@ -1,6 +1,6 @@
 # 管理用户属性
 
-环信即时通讯 IM Web SDK 支持管理用户属性。
+Agora Chat Web SDK 支持管理用户属性。
 
 用户属性指实时消息互动用户的信息，如用户昵称、头像、邮箱、电话、性别、签名、生日等。例如，在招聘场景下，利用用户属性功能可以存储性别、邮箱、用户类型（面试者）、职位类型（Web 研发）等。
 
@@ -16,7 +16,7 @@
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - SDK 初始化时，已注册 `UserInfoManager`、`ContactManager` 和 `ChatManager`。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 使用限制
 
@@ -33,7 +33,7 @@
 ```typescript
 const profile = await client.userInfoManager.updateOwnInfo({
   nickname: 'easemob',
-  avatarUrl: 'https://www.easemob.com/avatar.png',
+  avatarUrl: 'https://example.com/avatar.png',
   birth: '2000-10-10',
   sign: 'hello world',
   phone: '13333333333',
@@ -45,12 +45,12 @@ const profile = await client.userInfoManager.updateOwnInfo({
 console.log(profile.userId, profile.nickname);
 ```
 
-客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除用户属性](/document/server-side/user_attribute_delete.html) 时，若希望客户端可正常读取，请保持键名一致。
+客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，若希望客户端可正常读取，请保持键名一致。
 
 | 字段 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `nickname` | String | 用户昵称。长度不超过 64 字符。 |
-| `avatarurl` | String | 用户头像 URL。长度不超过 256 字符。若 [通过 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除](/document/server-side/user_attribute_delete.html) 该字段，服务端键名为 `avatarurl`。 |
+| `avatarurl` | String | 用户头像 URL。长度不超过 256 字符。若 [通过 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 该字段，服务端键名为 `avatarurl`。 |
 | `phone` | String | 用户联系方式。长度不超过 32 字符。 |
 | `mail` | String | 用户邮箱。长度不超过 64 字符。 |
 | `gender` | Number | 用户性别：<br/> - `1`：男；<br/> - `2`：女；<br/> - （默认）`0`：未知；<br/> - 其他值无效。  |
@@ -75,7 +75,7 @@ console.log(profile.avatarUrl);
 
 ### 从服务端获取用户的所有属性
 
-你可以调用 `getUserInfoByUserId` 从服务端获取一个或多个用户的全部属性。每次调用最多可获取 100 个用户的用户属性。自 SDK 5.1.2 起，返回结果按照请求中 `userIds` 的顺序排列；未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用该接口的返回值更新 UI。
+你可以调用 `getUserInfoByUserId` 从服务端获取一个或多个用户的全部属性。每次调用最多可获取 100 个用户的用户属性。返回结果按照请求中 `userIds` 的顺序排列；未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用该接口的返回值更新 UI。
 
 主动调用 `getUserInfoByUserId` 或 `getUserInfoByAttribute` 会更新本地缓存并返回查询结果，但不会因本次查询触发 `onUserInfoUpdated` 或 `onOwnInfoUpdated`。上述主动查询不要求开启 `enableUserInfoSync`，业务侧应使用 Promise 成功返回的属性刷新界面。
 
@@ -91,7 +91,7 @@ console.log(users);
 
 ### 从服务端获取用户的指定属性
 
-你可以调用 `getUserInfoByAttribute` 获取指定用户的一个或多个属性。该接口同样不会因本次查询触发用户属性更新事件。自 SDK 5.1.2 起，返回结果按照请求中 `userIds` 的顺序排列；未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用接口返回值更新 UI。
+你可以调用 `getUserInfoByAttribute` 获取指定用户的一个或多个属性。该接口同样不会因本次查询触发用户属性更新事件。返回结果按照请求中 `userIds` 的顺序排列；未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用接口返回值更新 UI。
 
 ```typescript
 const users = await client.userInfoManager.getUserInfoByAttribute({
@@ -137,7 +137,7 @@ SDK 支持订阅非好友用户的属性变更。订阅后，指定非好友用�
 - 群成员展示等场景中，需要维护指定非好友用户的最新用户属性。
 
 :::tip
-使用非好友用户属性变更订阅功能前，你需要联系环信商务开通该功能。
+使用非好友用户属性变更订阅功能前，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
 
 本功能只适用于非好友用户。关于当前用户、非好友用户和好友相关的用户属性变更通知详情，请参见 [监听用户属性变更](#监听用户属性变更)。
 :::
@@ -193,7 +193,7 @@ console.log(users.map(user => user.userId));
 
 - **当前用户**：当前用户的属性变更，通过 `onOwnInfoUpdated` 回调单独通知，不适用 `onUserInfoUpdated` 逻辑。
 - **好友用户**：由好友列表同步或好友资料变更触发的好友属性更新，会触发 `client.contactManager.addEventHandler` 中注册的 `onContactInfoUpdated` 回调。该事件属于好友事件，不属于 `userInfoManager` 事件。
--如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要联系环信商务开通该功能后方可使用。
+-如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能后方可使用。
 - **主动拉取用户属性**：调用 [从服务端获取用户属性](#从服务端获取用户的所有属性) 的两个接口时，会更新本地缓存并返回属性，但不会因本次查询触发 `onUserInfoUpdated` 或 `onOwnInfoUpdated`。业务侧应直接使用返回结果刷新界面。
 
 ```typescript
@@ -228,9 +228,9 @@ client.contactManager.addEventHandler('contact-profile-listener', {
 如果你已通过客户端或 RESTful API 设置用户昵称，但后续未能正确获取，通常需要检查以下两点：
 
 - 调用 RESTful 接口设置用户昵称时，请求中必须使用 `nickname` 键名，否则客户端无法正确读取该属性。
-- RESTful API [获取用户详情](/document/server-side/account_detail_obtain_single.html) 和 [删除用户账户](/document/server-side/account_delete_single.html) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。不过，建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
+- RESTful API [获取用户详情](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#querying-a-user) 和 [删除用户账户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-a-user) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。不过，建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
 
-Web SDK **不提供设置推送昵称的专门 API**。如果需要设置推送昵称，可参考 RESTful API [离线推送通知的显示属性配置](/document/server-side/push_nickname_set_single.html)。
+Web SDK **不提供设置推送昵称的专门 API**。如果需要设置推送昵称，可参考 RESTful API [离线推送通知的显示属性配置](https://docs.agora.io/en/api-reference/api-ref/im/offline-push/offline-push-configuration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#set-the-display-name-in-push-notifications)。
 
 #### 为什么会返回错误码 4？
 

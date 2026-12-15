@@ -8,21 +8,21 @@
 
 消息送达回执和已读回执的效果示例，如下图所示：
 
-![img](/images/web/message_receipt.png)
+![img](../image/web/message_receipt.png)
 
 ## 使用限制
 
 - 单聊会话支持消息送达回执和消息已读回执。
 - 群聊会话支持消息已读回执，不支持消息送达回执。
 - 聊天室暂不支持消息送达回执和消息已读回执。
-- **群聊消息已读回执需要在 [环信控制台开通该功能](/product/console/basic_message.html#群聊消息已读回执)。**
+- **群聊消息已读回执需要先 Contact [support@agora.io](mailto:support@agora.io) 开通。**
 
 ## 前提条件
 
 - 已完成 [SDK 初始化](initialization.html)，并实现注册账号和登录功能。
 - 已注册并使用 `ChatManager`，通过 `client.chatManager` 调用本文中的消息、回执和事件监听接口。
-- 若需使用群聊消息已读回执，已在 [环信控制台开通该功能](/product/console/basic_message.html#群聊消息已读回执)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 若需使用群聊消息已读回执，已 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 技术原理
 
@@ -30,7 +30,7 @@
 
 实现单聊消息送达回执的流程如下：
 
-![img](/images/web/message_delivery_receipt.png)
+![img](../image/web/message_delivery_receipt.png)
 
 实现该功能的基本步骤如下：
 
@@ -45,7 +45,7 @@ SDK 使用 `sendMessageReadReceipts` 发送单聊和群聊消息已读回执，�
 
 实现消息已读回执的基本流程如下：
 
-![img](/images/web/message_read_receipt.png)
+![img](../image/web/message_read_receipt.png)
 
 实现该功能的基本步骤如下：
 
@@ -63,7 +63,7 @@ SDK 使用 `sendMessageReadReceipts` 发送单聊和群聊消息已读回执，�
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'org#app',
+  appId: 'your-app-id',
   // 开启单聊消息送达回执。
   enableDeliveryReceipt: true,
   managers: [ChatManager],
@@ -108,7 +108,7 @@ await client.chatManager.sendMessage(message);
 单聊消息已读回执用于通知消息发送方：指定单聊消息已被接收方阅读。
 
 :::tip
-单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。 
+单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::
 
 #### 步骤 1：发送方注册已读回执监听
@@ -181,11 +181,11 @@ client.chatManager.addEventHandler('single-message-listener', {
 
 | 使用限制       | 默认       | 说明                                                         |
 | :------- | :------- | :-------------- |
-| 功能开通       | 关闭       | 若要使用该功能，你需要在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯** > **基础功能** > **消息与会话** 页签下开通 **群聊消息已读回执**。若未开通，SDK 返回错误码 `505`，Key 为 `SERVICE_NOT_ENABLED`。 |
-| 使用权限       | 所有群成员 | 默认情况下，所有群成员发送消息时均可请求群消息已读回执。如果调整为仅群主和群管理员可使用，可联系商务修改，此时普通成员发送需要群消息已读回执的消息时，SDK 返回错误码 `603`，Key 为 `GROUP_PERMISSION_DENIED`。    |
+| 功能开通 | 关闭 | 使用前需 Contact [support@agora.io](mailto:support@agora.io) 开通群聊消息已读回执。若未开通，SDK 返回错误码 `505`，Key 为 `SERVICE_NOT_ENABLED`。 |
+| 使用权限       | 所有群成员 | 默认情况下，所有群成员发送消息时均可请求群消息已读回执。如果调整为仅群主和群管理员可使用，可 Contact [support@agora.io](mailto:support@agora.io) 修改，此时普通成员发送需要群消息已读回执的消息时，SDK 返回错误码 `603`，Key 为 `GROUP_PERMISSION_DENIED`。    |
 | 已读回执有效期 | 3 天       | 群聊消息已读回执的有效期默认为 3 天。超过有效期后，服务端不再记录该消息的新增已读状态，SDK 返回错误码 `506`，Key 为 `MESSAGE_EXPIRED`。 |
 | 群规模   | 200 人 | 该能力当前最多支持 200 人群组。当群人数超过上限时，群消息可能无法继续产生有效的已读回执统计；服务端返回 `limit send group ack msg` 时，SDK 可能返回错误码 `4`，Key 为 `SERVICE_LIMIT_EXCEEDED`。 |
-| 查看已读人数   | 消息发送方 | 默认情况下，仅消息发送方可查看某条群消息的已读人数（已读回执数量）或已读成员列表。如需所有群成员均可查看，需联系商务开通。 |
+| 查看已读人数   | 消息发送方 | 默认情况下，仅消息发送方可查看某条群消息的已读人数（已读回执数量）或已读成员列表。如需所有群成员均可查看，需 Contact [support@agora.io](mailto:support@agora.io) 开通。 |
 
 #### 步骤 1：发送需要已读回执的群聊消息
 

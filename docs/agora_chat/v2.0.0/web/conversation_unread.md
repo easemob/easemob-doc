@@ -13,13 +13,13 @@
 - 已完成 SDK 初始化，并登录成功。
 - 初始化 SDK 时已注册 `ChatManager`，能够通过 `client.chatManager` 调用会话与消息相关接口。
 - 当前客户端已连接到服务器。清零动作需要通过连接通道发送到服务器。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 会话未读数清零流程
 
 会话未读数清零的核心流程如下：
 
-![](/images/web/conversation_unread_count_clear.png)
+![](../image/web/conversation_unread_count_clear.png)
 
 会话未读数清零的基本步骤如下：
 
@@ -134,7 +134,7 @@ const conversations = client.chatManager.getConversationList();
 
 ## 监听多设备上的未读数变化
 
-如需同步多设备上的会话未读数，需开通多端多设备服务，详见 [在多个设备上登录](multi_device.html)。
+多设备上的会话未读数同步依赖多设备登录，详见 [在多个设备上登录](multi_device.html)。
 
 假设当前用户同时登录设备 A 和设备 B：
 
@@ -194,7 +194,7 @@ function updateAppBadge(unreadCount: number) {
 }
 ```
 
-:::tip 
+:::tip
 多设备事件仅表示当前用户在其他设备上的会话未读状态发生了变化。建议在回调中重新读取 SDK 本地会话列表数据，而不是只修改界面缓存中的数字。 `clearConversationUnreadMessageCount` 和 `clearAllConversationUnreadMessageCount` 调用成功后，当前设备会通过 `onConversationListUpdate` 感知本地会话列表变化；当前用户的其他设备会通过 `onMultiDeviceConversation` 感知多设备同步事件。
 :::
 

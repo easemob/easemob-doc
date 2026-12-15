@@ -13,7 +13,7 @@ SDK 会在本地维护会话列表缓存，并可在登录后自动同步服务�
 - 完成 SDK 初始化并连接到服务器，详见 [快速开始](quickstart.html)。
 - SDK 初始化时已注册 `ChatManager`，以便使用 `client.chatManager` 相关方法。
 - 若需要使用会话免打扰相关功能，SDK 初始化时还需注册 `PushManager`。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 会话模型
 
@@ -68,10 +68,6 @@ SDK 初始化时，`enableSyncData` 默认包含 `conversation`。用户登录�
 
 如需主动从服务端获取最新会话列表，可调用 `refreshSessionList`。该方法会触发会话列表同步流程，并返回刷新后的会话列表。
 
-:::tip
-若使用服务端会话列表、会话置顶和会话标记功能，需在环信控制台开通对应功能。
-:::
-
 ## 会话列表与空会话
 
 SDK 提供两类会话列表读取方式：
@@ -81,7 +77,7 @@ SDK 提供两类会话列表读取方式：
 | 从服务端刷新 | `refreshSessionList` | 从服务端获取最新会话列表，并更新 SDK 本地会话列表缓存。可通过 `includeEmpty` 控制是否返回空会话。 |
 | 从本地读取 | `getConversationList` | 从 SDK 本地会话列表缓存中读取当前已有的非空会话，不发起网络请求，支持按置顶状态或会话标记过滤。 |
 
-空会话指没有消息或最近一条消息为空的会话。例如，当某个会话中的全部消息 [过期](/product/product_package_feature.html)、[清除](message_delete.html) 或 [撤回](message_recall.html) 后，该会话可能成为空会话。
+空会话指没有消息或最近一条消息为空的会话。例如，当某个会话中的全部消息 [过期](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)、[清除](message_delete.html) 或 [撤回](message_recall.html) 后，该会话可能成为空会话。
 
 调用 `refreshSessionList` 时，默认不返回空会话；如需返回空会话，可将 `includeEmpty` 设置为 `true`。登录后自动同步会话列表时，也可以通过 `syncConversationListConfig.includeEmpty` 配置是否同步空会话。
 
@@ -149,7 +145,7 @@ SDK 通过 `client.chatManager.addEventHandler` 和 `client.addEventHandler` 提
 - 如需从服务端刷新会话列表或获取空会话，可调用 `refreshSessionList`。
 - 用户进入会话页面时，建议调用 `setCurrentConversation`；离开或切换会话页面时，调用 `resetCurrentConversation`。
 - 会话未读数清零和消息已读回执是不同功能：前者更新当前用户侧的会话未读状态，后者用于通知消息原始发送方消息已读。
-- 通过 RESTful 接口发送的消息默认不创建或写入会话列表。如需将 RESTful 接口发送的消息写入会话列表，需在环信控制台开通对应功能。
+- 通过 RESTful 接口发送的消息默认不创建或写入会话列表。如需将 RESTful 接口发送的消息写入会话列表，需 Contact [support@agora.io](mailto:support@agora.io)。
 
 ## 接口列表
 

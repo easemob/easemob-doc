@@ -10,7 +10,7 @@
 
 - 已完成 SDK 初始化并登录成功。
 - 初始化 SDK 时已注册 `GroupManager`，能够通过 `client.groupManager` 调用群组相关接口。
-- 已了解群组数量、群成员数量、群公告长度、群共享文件大小和接口调用频率等服务限制。详见 [使用限制](/product/limitation.html)。
+- 已了解群组数量、群成员数量、群公告长度、群共享文件大小和接口调用频率等服务限制。详见 [使用限制](limitation.html)。
 
 ## 获取群组操作对象
 
@@ -250,7 +250,7 @@ await client.groupManager.getGroup('groupId').uploadSharedFile({
 
 调用 `downloadSharedFile` 可下载当前群组中的指定共享文件。下载完成后，SDK 通过 `onFileDownloadComplete` 回调返回文件数据。
 
-若调用 [服务端上传群组共享文件接口](/document/server-side/group_shared_file_upload.html) 时，设置了访问限制，则客户端下载共享文件时，需传入 `secret` 参数。
+若调用 [服务端上传群组共享文件接口](https://docs.agora.io/en/api-reference/api-ref/im/chat-group-management/manage-group-announcement-files#uploading-a-group-shared-file) 时，设置了访问限制，则客户端下载共享文件时，需传入 `secret` 参数。
 
 ```typescript
 await client.groupManager.getGroup('groupId').downloadSharedFile({

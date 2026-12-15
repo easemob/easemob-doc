@@ -2,23 +2,23 @@
 
 ## 功能说明
 
-环信即时通讯 IM SDK 支持发送文本、图片、语音、视频、文件、位置、透传、自定义、合并和复合消息。
+Agora Chat SDK 支持发送文本、图片、语音、视频、文件、位置、透传、自定义、合并和复合消息。
 
 - 发送消息的功能统一由 `ChatManager` 提供，标准流程为先创建消息对象，再调用 `sendMessage` 发送。
-- 单聊默认支持陌生人之间发送消息，无需先添加好友即可聊天。若你的应用只允许好友之间互发单聊消息，你需要在环信控制台 [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。
+- 单聊默认支持陌生人之间发送消息，无需先添加好友即可聊天。若你的应用只允许好友之间互发单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
 
 ## 前提条件
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
 - 初始化 SDK 时已注册 `ChatManager`，能够通过 `client.chatManager` 调用会话与消息相关接口。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 发送消息统一流程
 
 发送消息的推荐流程如下：
 
-1. 确定消息类型、会话 ID 和会话类型。。
+1. 确定消息类型、会话 ID 和会话类型。
 2. 准备该类型消息所需的业务数据，例如文本内容、本地文件、远程 URL、位置坐标、合并转发的原始消息列表。
 3. 调用 `client.chatManager.create*Message()` 创建消息对象。
 4. 调用 `client.chatManager.sendMessage(message, options?)` 发送消息。
@@ -102,7 +102,7 @@ await client.chatManager.sendMessage(videoMessage);
 :::tip
 1. React Native 示例使用第三方库 `react-native-image-picker` 获取图片或视频的 `uri`。SDK 不限定媒体选择库，只要求传入可读取的本地 `uri`，并提供正确的文件元数据。
 2. 附件的 `name` 和 `type` 用于 multipart 上传。如果宿主选择 API 未返回这两个字段，请根据文件路径或实际文件格式补全，避免将所有附件统一设置为不符合实际的 MIME 类型。
-3. `CreateImageMessageParams` 中的 `width` 和 `height` 为可选字段。如果未传入本地图片尺寸，SDK 会在上传前通过当前平台的 `ImageProcessor.getImageInfo()` 自动获取。uni-app 和 Taro 示例会主动传入宽高，因此应用在调用 `sendMessage()` 前即可使用准确的图片尺寸渲染消息占位。
+3. `CreateImageMessageParams` 中的 `width` 和 `height` 为可选字段。如果未传入本地图片尺寸，SDK 会在上传前通过当前平台的 `ImageProcessor.getImageInfo()` 自动获取。应用也可以主动传入宽高，以便在调用 `sendMessage()` 前使用准确的图片尺寸渲染消息占位。
 :::
 
 ### 文件消息限制
@@ -201,7 +201,7 @@ await client.chatManager.sendMessage(message);
 附件消息通常有两种构造方式：
 
 - `data`：传入本地文件对象，由 SDK 负责上传附件。
-- `originalUrl`：传入远程文件地址，适用于附件已上传到业务服务器或 CDN 的场景。此时 SDK 直接使用该地址构造消息，不再执行本地上传。详见 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。 
+- `originalUrl`：传入远程文件地址，适用于附件已上传到业务服务器或 CDN 的场景。此时 SDK 直接使用该地址构造消息，不再执行本地上传。详见 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
 由 SDK 自动上传附件时，请确保传入的 `File` 或 `Blob` 在 `onFileUploadComplete` 或 `onFileUploadError` 回调返回前持续可读。如果附件读取流程依赖通过 `URL.createObjectURL()` 创建的 Blob URL，请勿提前调用 `URL.revokeObjectURL()` 撤销该 URL。对于文件选择器、拖拽、剪贴板或临时链接提供的资源，建议先获取完整的 `File` 或 `Blob` 数据，再将其作为附件传入 SDK 发送。
 
@@ -230,7 +230,7 @@ await client.chatManager.sendMessage(message);
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 #### 发送流程
 
@@ -550,7 +550,6 @@ await client.chatManager.sendMessage(message);
 
 对于 React Native `{ uri }` 文件描述符，应优先把宿主实际返回的元数据放在 `data` 内。两类描述符结构不同，分别如下：
 
-
 ```typescript
 const message = client.chatManager.createFileMessage({
   conversationId: "user2",
@@ -609,11 +608,11 @@ await client.chatManager.sendMessage(message);
 
 ### 上传消息附件至自有服务器
 
-若消息附件需上传至你自己的服务器或 CDN，而非环信服务器，建议由业务侧先完成附件上传，再在创建消息时传入附件的远程地址。该方式适用于以下场景：
+若消息附件需上传至你自己的服务器或 CDN，而非 Chat server，建议由业务侧先完成附件上传，再在创建消息时传入附件的远程地址。该方式适用于以下场景：
 
 - 业务侧已有统一的附件上传服务；
 - 附件需经过业务侧鉴权、转码、压缩或 CDN 分发；
-- 不希望由 SDK 直接上传本地附件到环信服务器。
+- 不希望由 SDK 直接上传本地附件到 Chat server。
 
 发送消息的具体流程如下：
 
@@ -890,7 +889,7 @@ const items = await client.chatManager.downloadAndParseCombineMessage({
 
 ## 发送复合消息
 
-从 5.2.0 开始，SDK 支持在一条消息中按顺序组合文本、图片、文件、语音、视频、位置和自定义内容，适用于图文混排、多图等消息展示。复合消息是同一条消息的多个内容分段；合并消息用于转发多条已有消息。
+SDK 支持在一条消息中按顺序组合文本、图片、文件、语音、视频、位置和自定义内容，适用于图文混排、多图等消息展示。复合消息是同一条消息的多个内容分段；合并消息用于转发多条已有消息。
 
 #### 使用限制
 
@@ -1085,7 +1084,7 @@ await client.chatManager.sendMessage(message, {
 
 #### 聊天室消息优先级与消息丢弃逻辑
 
-对于聊天室消息，环信即时通讯 IM 支持高、普通和低三种消息优先级。Web SDK 可在创建消息时通过 `priority` 设置单条聊天室消息的优先级。
+对于聊天室消息，Agora Chat 支持高、普通和低三种消息优先级。Web SDK 可在创建消息时通过 `priority` 设置单条聊天室消息的优先级。
 
 - `high`：高优先级。
 - `normal`：普通优先级，默认值。
@@ -1122,7 +1121,7 @@ await client.chatManager.sendMessage(message, {
 });
 ```
 
-:::tip 
+:::tip
 `priority` 主要用于聊天室消息优先级控制，不建议用于单聊和群聊消息。
 :::
 
@@ -1229,35 +1228,21 @@ await client.chatManager.sendMessage(message, {
 });
 ```
 
-:::tip 
+:::tip
 文本、位置、透传和自定义消息通常不涉及附件上传，`onFileUploadProgress` 一般不会被触发。建议在回调中根据最新状态更新页面数据。
 :::
 
-#### 发送消息前的内容审核
-
-- 内容审核关注消息 body
-
-[内容审核服务会关注消息 body 中指定字段的内容，不同类型的消息审核不同的字段](/value-added/moderation/moderation_mechanism.html)，若创建消息时在这些字段中传入了很多业务信息，可能会影响审核效果。因此，创建消息时需要注意内容审核的字段不涉及业务信息，建议业务信息放在扩展字段中。
-
-- 设置发送方收到内容审核替换后的内容
-
-若初始化时打开了 `useReplacedMessageContents` 开关，发送文本消息时如果被内容审核（Moderation）进行了内容替换，发送方会收到替换后的内容。若该开关为关闭状态，则发送方不会收到替换后的内容。
-
-#### 消息大小和存储限制
-
-各类消息的大小和存储限制，详见 [消息限制说明](limitation.html#消息大小)。
-
 #### 发消息时设置回调路由
 
-回调路由用于在同一 App Key 下，按消息携带的回调环境值，将不同消息分别投递到不同的回调地址。
+回调路由用于在同一 App ID 下，按消息携带的回调环境值，将不同消息分别投递到不同的回调地址。
 
-发送消息时，你可以在创建消息时设置 `webhookEnv` 字段，例如 `dev`、`test`、`prod`。消息发送后，环信服务器会根据该字段匹配控制台中配置的[回调路由规则](/product/console/basic_webhook.html#配置消息回调规则)，并将当前消息路由到对应的[发送前回调](/document/server-side/callback_presending.html)或[发送后回调](/document/server-side/callback_postsending.html)地址。
+发送消息时，你可以在创建消息时设置 `webhookEnv` 字段，例如 `dev`、`test`、`prod`。消息发送后，Chat server 会根据该字段匹配控制台中配置的[回调路由规则](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks)，并将当前消息路由到对应的[发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks)或[发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks)地址。
 
 **适用场景**
 
 | 场景             | 说明                                                                  |
 | :--------------- | :-------------------------------------------------------------------- |
-| 多环境隔离       | 在同一 App Key 下区分开发、测试、生产环境，分别回调到各自的服务地址。 |
+| 多环境隔离       | 在同一 App ID 下区分开发、测试、生产环境，分别回调到各自的服务地址。 |
 | 灰度发布         | 将部分消息路由到新链路进行验证，其余消息仍沿用原有链路。              |
 | 多业务线分流     | 不同业务模块的消息分别回调到各自的审核、风控或同步服务。              |
 | 降低回调转发成本 | 避免所有消息先统一回调到单一入口，再由业务服务器进行二次分发。        |
@@ -1266,21 +1251,20 @@ await client.chatManager.sendMessage(message, {
 
 | 回调类型                                                      | 生效范围                            | 说明                                                       |
 | :------------------------------------------------------------ | :---------------------------------- | :--------------------------------------------------------- |
-| [发送前回调](/document/server-side/callback_presending.html)  | 仅对 SDK 发送的消息生效             | 消息下发给目标用户前，业务服务器可按需拦截或修改消息内容。 |
-| [发送后回调](/document/server-side/callback_postsending.html) | 对 SDK 和 REST API 发送的消息均生效 | 消息发送完成后，业务服务器收到回调通知。                   |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks)  | 仅对 SDK 发送的消息生效             | 消息下发给目标用户前，业务服务器可按需拦截或修改消息内容。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) | 对 SDK 和 REST API 发送的消息均生效 | 消息发送完成后，业务服务器收到回调通知。                   |
 
 **工作流程**
 
 发送带回调路由的消息时，请按以下流程执行：
 
-1. 在控制台配置回调路由。
-   为发送前回调或发送后回调配置不同环境值对应的回调地址。
+1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card. In the Chat Console sidebar, click **Callback**. Add a callback rule for pre-delivery or post-delivery callbacks. 为发送前回调或发送后回调配置不同环境值对应的回调地址。
 2. 创建消息时设置回调环境。
    调用 `client.chatManager.create*Message()` 创建消息，并在创建参数中传入 `webhookEnv`。
 3. 发送消息。
    调用 `client.chatManager.sendMessage()` 发送消息。
 4. 服务端按环境值匹配路由。
-   环信服务器根据消息中的 `webhookEnv`，将当前消息回调到对应的目标地址。
+   Chat server 根据消息中的 `webhookEnv`，将当前消息回调到对应的目标地址。
 
 **示例代码**
 

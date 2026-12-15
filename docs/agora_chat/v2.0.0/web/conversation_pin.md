@@ -4,17 +4,12 @@
 
 会话置顶用于将重要的单聊、群聊会话固定在会话列表靠前位置，方便用户快速找到高频或重点会话；不支持聊天室会话。置顶状态会写入服务端会话列表功能，同时 SDK 会在本地会话列表缓存中同步更新该会话的置顶状态，便于前端直接刷新会话列表 UI。
 
-## 功能开通
-
-使用会话置顶前，需要 [开通服务端会话列表功能](conversation_list.html#从服务端获取会话列表)。会话置顶属于会话列表功能的一部分，建议和会话列表同步、会话列表本地读取一起接入。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并登录。
 - SDK 初始化时已注册 `ChatManager`，可以通过 `client.chatManager` 调用会话相关接口。
-- [已开通服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
 
 ## 设置或取消置顶会话
 
@@ -36,7 +31,7 @@ console.log(pinnedResult);
 
 // 取消置顶单聊会话。
 const unpinnedResult = await client.chatManager.setConversationPinned({
-  conversationId: 'user2',  
+  conversationId: 'user2',
   conversationType: 'singleChat',
   pinned: false,
 });

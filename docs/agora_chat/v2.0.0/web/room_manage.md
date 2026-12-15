@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-聊天室是支持大量用户实时互动的即时通讯场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请联系环信商务经理。
+聊天室是支持大量用户实时互动的 Chat 场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请 Contact [support@agora.io](mailto:support@agora.io)。
 
 聊天室成员角色如下表所示：
 
@@ -24,17 +24,17 @@
 
 - 已完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - SDK 初始化时，已注册 `ChatRoomManager`。
-- 已了解环信即时通讯 IM API 的接口调用频率限制，详见 [使用限制](/product/limitation.html)。
-- 已了解聊天室数量、聊天室成员数量和套餐能力限制，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-- 仅 [超级管理员](/document/server-side/chatroom_superadmin_add.html) 可以创建聊天室。
+- 已了解 Agora Chat API 的接口调用频率限制，详见 [使用限制](limitation.html)。
+- 已了解聊天室数量、聊天室成员数量和套餐能力限制，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
+- 仅 [超级管理员](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatroom-admins?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#adding-a-chat-room-super-admin) 可以创建聊天室。
 
 ## 创建聊天室
 
-创建聊天室需调用服务端 REST API [从服务端创建聊天室](/document/server-side/chatroom_create.html)。创建成功后，客户端可 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](#)。
+创建聊天室需调用服务端 REST API [从服务端创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room)。创建成功后，客户端可 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](#)。
 
 ## 解散聊天室
 
-解散聊天室需调用服务端 REST API [解散聊天室](/document/server-side/chatroom_delete.html)。聊天室解散后，聊天室内其他在线成员会收到 `onChatRoomDestroyed` 事件，并被移出该聊天室。
+解散聊天室需调用服务端 REST API [解散聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-the-specified-chat-room)。聊天室解散后，聊天室内其他在线成员会收到 `onChatRoomDestroyed` 事件，并被移出该聊天室。
 
 ## 加入聊天室
 
@@ -106,12 +106,12 @@ console.log(result.failed);
 
 ### 离线退出
 
-由于网络异常或长时间离线等原因，聊天室普通成员离线超过约 2 分钟后会自动退出聊天室。如需调整该时间，请联系环信商务经理。
+由于网络异常或长时间离线等原因，聊天室普通成员离线超过约 2 分钟后会自动退出聊天室。如需调整该时间，请 Contact [support@agora.io](mailto:support@agora.io)。
 
 以下成员离线后通常不会自动退出聊天室：
 
 - 聊天室白名单中的成员。聊天室所有者和管理员默认在白名单中。
-- 通过 [服务端 REST API 创建聊天室](/document/server-side/chatroom_create.html) 时加入、且从未登录过的用户。
+- 通过 [服务端 REST API 创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room) 时加入、且从未登录过的用户。
 
 若开启了聊天室多端多设备功能，白名单成员在某台设备离线重连后，可能无法继续接收该聊天室中的消息。如需在该设备上恢复接收聊天室消息，需在重新登录后再次调用 `joinChatRoom` 加入聊天室。
 
@@ -227,13 +227,13 @@ console.log(allowlist);
 
 ```typescript
 client.chatRoomManager.addEventHandler('chatroom-events', {
-  // 聊天室被解散。聊天室的所有成员会收到该事件。 
-  onChatRoomDestroyed: event => { 
+  // 聊天室被解散。聊天室的所有成员会收到该事件。
+  onChatRoomDestroyed: event => {
     console.log('聊天室被解散:', event.chatRoomId, event.chatRoomName);
   },
 
   // 有用户加入聊天室。聊天室的所有成员（除新成员外）会收到该事件。
-  onMembersJoined: event => {  
+  onMembersJoined: event => {
     console.log('成员加入聊天室:', event.chatRoomId, event.members, event.ext);
   },
 

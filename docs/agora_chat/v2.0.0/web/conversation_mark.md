@@ -8,18 +8,13 @@
 会话标记只用于会话分类和筛选，不会影响会话的未读数、消息收发、置顶状态或消息已读状态。
 :::
 
-## 功能开通
-
-会话标记属于服务端会话列表功能的一部分。使用前，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html)。
 - SDK 初始化时需注册 `ChatManager`，可以通过 `client.chatManager` 调用会话相关接口。
-- 已开通 [服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 添加会话标记
 

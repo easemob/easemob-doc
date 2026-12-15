@@ -2,9 +2,9 @@
 
 ## 功能说明
 
-即时通讯 IM 支持同一账号在多个设备上登录。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
+By default, Agora Chat supports logging in to the same account from up to 4 mobile devices, 4 web devices, and 4 desktop devices at the same time. You can increase the limit for each device type to up to 10 in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Multi-Device**, select the limits for **Mobile devices**, **Web devices**, and **Desktop devices**, then click **Save**.
 
-即时通讯 IM SDK 在登录时会基于初始化参数生成当前设备的登录标识，并将该设备信息发送到服务器。服务器根据多端多设备策略维护当前账号的在线设备状态；当同一账号在其他设备上执行好友、群组、消息话题、会话或漫游消息删除等操作时，SDK 会将这些操作归一化为多设备事件，并通过 `client.addEventHandler` 注册的对应回调通知当前设备。
+Agora Chat SDK 在登录时会基于初始化参数生成当前设备的登录标识，并将该设备信息发送到服务器。服务器根据多端多设备策略维护当前账号的在线设备状态；当同一账号在其他设备上执行好友、群组、消息话题、会话或漫游消息删除等操作时，SDK 会将这些操作归一化为多设备事件，并通过 `client.addEventHandler` 注册的对应回调通知当前设备。
 
 多端多设备登录场景下要支持以下功能：
 
@@ -12,8 +12,6 @@
 - 同步好友、群组、消息话题、会话以及漫游消息删除等多设备操作事件；
 - 支持查询当前账号在其他设备上的登录标识；
 - 支持通过初始化参数自定义设备标识、平台和设备名称。
-
-多端登录时，即时通讯 IM 每端默认最多支持 4 个设备同时在线。如需增加支持的设备数量，可以联系环信即时通讯 IM 的商务经理。你可以在环信控制台的 **即时通讯 > 基础功能** > **用户** 页面，在弹出的对话框中设置各端设备的数量：
 
 ![img](/images/common/multidevice_device_count.png)
 
@@ -25,14 +23,11 @@
 
 - 多端登录
 
-若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。即时通讯 IM 仅支持同端互踢，不支持各端之间互踢。<br/>多端登录时，是否使用固定的设备 ID 对设备互踢策略存在影响。<br/>多端登录时，`useFixedDeviceId`、`deviceId`、`customOSPlatform` 和 `customDeviceName` 会共同影响设备标识的生成方式：<br/>- （默认）`useFixedDeviceId: true`：SDK 会复用固定设备标识；若使用默认 `deviceId`，同一浏览器环境会复用已缓存的设备标识。<br/>- `useFixedDeviceId: false`：SDK 不复用本地缓存的固定设备标识；若使用默认 `deviceId`，会生成新的随机设备标识。<br/>- 若传入自定义 `deviceId` 且未设置 `customOSPlatform`，SDK 会基于该值构造设备标识，并不一定每次都生成随机设备 ID。<br/>- `customDeviceName` 仅在设置了 `customOSPlatform` 时生效。
-
-环信服务器提供 RESTful 接口 [查询每个账号已登录设备列表](/document/server-side/account_online_device_obtain.html)、[将账号从已登录设备强制下线](/document/server-side/account_offline_forced.html)和将指定账号强制 [从单个设备下线](/document/server-side/account_offline_device_single.html)。
+若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。Agora Chat 仅支持同端互踢，不支持各端之间互踢。<br/>多端登录时，是否使用固定的设备 ID 对设备互踢策略存在影响。<br/>多端登录时，`useFixedDeviceId`、`deviceId`、`customOSPlatform` 和 `customDeviceName` 会共同影响设备标识的生成方式：<br/>- （默认）`useFixedDeviceId: true`：SDK 会复用固定设备标识；若使用默认 `deviceId`，同一浏览器环境会复用已缓存的设备标识。<br/>- `useFixedDeviceId: false`：SDK 不复用本地缓存的固定设备标识；若使用默认 `deviceId`，会生成新的随机设备标识。<br/>- 若传入自定义 `deviceId` 且未设置 `customOSPlatform`，SDK 会基于该值构造设备标识，并不一定每次都生成随机设备 ID。<br/>- `customDeviceName` 仅在设置了 `customOSPlatform` 时生效。
 
 ## 前提条件
 
 - 开始前，确保将 SDK 初始化并连接到服务器。详见 [快速开始](quickstart.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通多端多设备功能。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
 - 若需设置登录设备的自定义名称、自定义平台或登录扩展信息，需要在 SDK 初始化时完成配置。
 
 ## 获取当前用户的其他登录设备的登录 ID 列表
@@ -46,11 +41,11 @@ const otherDeviceIds = await client.getSelfIdsOnOtherPlatform();
 console.log('其他设备登录 ID:', otherDeviceIds);
 ```
 
-接口返回结果中的每一项登录 ID 均采用 `userId/resource` 格式，其中，`userId` 表示当前用户 ID，`resource` 表示某一已登录设备对应的资源标识。该 `resource` 与 [服务端单设备下线接口](/document/server-side/account_offline_device_single.html) 中的 `resourceId` 参数或 [服务端获取指定账号的在线登录设备列表](/document/server-side/account_online_device_obtain.html) 中的 `res` 参数在语义上保持一致，均用于唯一标识用户的某个登录设备。区别在于，客户端接口返回的是完整登录 ID，而服务端接口仅需要其中 `/` 后面的 `resource` 部分。因此，当业务侧需要调用服务端单设备下线接口时，可先从登录 ID 中提取 `resource`，再将其作为 `resourceId` 传入。
+接口返回结果中的每一项登录 ID 均采用 `userId/resource` 格式，其中，`userId` 表示当前用户 ID，`resource` 表示某一已登录设备对应的资源标识。
 
 ## 设置登录设备的扩展信息
 
-环信即时通讯 IM 支持为登录设备设置自定义扩展信息。在多设备登录场景下，该能力可用于传递当前登录设备的附加标识信息，便于业务侧进行设备识别和管理，例如，若有设备被踢下线，被踢设备能获得该设备的自定义扩展信息。
+Agora Chat 支持为登录设备设置自定义扩展信息。在多设备登录场景下，该能力可用于传递当前登录设备的附加标识信息，便于业务侧进行设备识别和管理，例如，若有设备被踢下线，被踢设备能获得该设备的自定义扩展信息。
 
 初始化 SDK 时，你可以通过 `loginExtensionInfo` 参数设置当前登录设备的自定义扩展信息。该参数最大长度为 1024 个字符。
 
@@ -62,7 +57,7 @@ console.log('其他设备登录 ID:', otherDeviceIds);
 
 ```typescript
 const client = ChatClient.init({
-  appKey: 'your appKey',
+  appId: 'your-app-id',
   // 登录设备自定义扩展信息。
   loginExtensionInfo: JSON.stringify({
     source: 'web',
@@ -133,5 +128,5 @@ client.addEventHandler('multiDevice', {
 
 | API 名称                                                     | 所属模块/类  | 说明                                                         |
 | ------------------------------------------------------------ | ------------ | ------------------------------------------------------------ |
-| [`ChatClient.init`](#设置登录设备的平台)                     | `ChatClient` | 初始化 SDK，并配置多端登录相关参数，例如 `useFixedDeviceId`、`deviceId`、`customOSPlatform`、`customDeviceName` 和 `loginExtensionInfo`。 |
+| [`ChatClient.init`](#设置登录设备的扩展信息)                     | `ChatClient` | 初始化 SDK，并配置多端登录相关参数，例如 `useFixedDeviceId`、`deviceId`、`customOSPlatform`、`customDeviceName` 和 `loginExtensionInfo`。 |
 | [`getSelfIdsOnOtherPlatform`](#获取当前用户的其他登录设备的登录-id-列表) | `ChatClient` | 获取当前用户在其他已登录设备上的 `userId/resource` 列表，当前设备会被自动过滤。 |
