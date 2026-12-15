@@ -9,7 +9,7 @@
 
 如下为按需翻译示例：
 
-<img src="../image/android/translation.png" width="600" >
+<img src="../image/ios/translation.png" width="600" >
 
 ## 功能开通
 

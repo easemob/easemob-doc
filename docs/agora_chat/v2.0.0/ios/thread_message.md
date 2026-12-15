@@ -14,7 +14,7 @@ Agora Chat iOS SDK 提供 `IAgoraChatManager` 协议以及 `AgoraChatMessage` �
 
 消息话题创建和查看如下图：
 
-![img](/images/ios/threads.png)
+![img](../image/ios/threads.png)
 
 ## 前提条件
 

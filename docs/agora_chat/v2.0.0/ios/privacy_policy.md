@@ -71,4 +71,4 @@ iOS SDK 的隐私清单还声明：
 
  - 通过 Property List 方式添加：
 
-![img](/images/ios/apple_privacy_policy.png)
+![img](../image/ios/apple_privacy_policy.png)

@@ -38,7 +38,7 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 
 流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。iOS SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
 
-![img](/images/server-side/message_stream_flowchart.png)
+![img](../image/ios/message_stream_flowchart.png)
 
 ## 接入流程与示例
 

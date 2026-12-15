@@ -71,4 +71,4 @@ Library/Application Support/HyphenateSDK/easemobLog
 3. 点击设置图标，选择 **Download Container** 下载应用沙箱。
 4. 在下载包的 `AppData/Library/Application Support/HyphenateSDK/easemobLog` 目录中获取 `easemob.log` 及历史日志文件。
 
-![img](/images/ios/overview_fetchlogfile.png)
+![img](../image/ios/overview_fetchlogfile.png)

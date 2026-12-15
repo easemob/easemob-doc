@@ -6,7 +6,7 @@ Agora Chat 提供消息表情回复（下称“Reaction”）功能。用户可�
 
 Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reaction 的效果，以及查看 Reaction 列表。
 
-![img](/images/ios/reactions.png)
+![img](../image/ios/reactions.png)
 
 ## 使用限制
 
