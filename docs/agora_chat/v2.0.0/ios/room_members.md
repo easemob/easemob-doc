@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-聊天室是支持多人沟通的即时通讯系统，适用于直播互动、开放讨论和消息广播等多人实时互动场景。本文介绍如何使用 iOS SDK 管理聊天室成员，包括查询成员列表、管理员、白名单、黑名单和禁言等功能。
+聊天室是支持多人沟通的 Agora Chat 系统，适用于直播互动、开放讨论和消息广播等多人实时互动场景。本文介绍如何使用 iOS SDK 管理聊天室成员，包括查询成员列表、管理员、白名单、黑名单和禁言等功能。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
  - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
- - 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
- - 了解环信即时通讯 IM 聊天室相关限制，详见 [环信即时通讯 IM 价格](https://www.easemob.com/pricing/im)。
+ - 了解 Agora Chat 的 [使用限制](limitation.html)。
+ - 了解 Agora Chat 聊天室相关限制，详见 [Agora Chat 价格](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ## 获取聊天室成员列表
 
@@ -20,10 +20,10 @@
 // 异步方法。
 // cursor：首次调用传 nil；后续传入上次返回的 result.cursor。
 // pageSize：每页期望返回的成员数，最大值为 1,000。
-[[EMClient sharedClient].roomManager getChatroomMemberListFromServerWithId:chatroomId
+[[AgoraChatClient sharedClient].roomManager getChatroomMemberListFromServerWithId:chatroomId
                                                                       cursor:nil
                                                                     pageSize:20
-                                                                  completion:^(EMCursorResult<NSString *> *result, EMError *error) {
+                                                                  completion:^(AgoraChatCursorResult<NSString *> *result, AgoraChatError *error) {
     if (!error) {
         NSArray<NSString *> *members = result.list;
         NSString *cursor = result.cursor;
@@ -39,15 +39,15 @@
 
 仅聊天室所有者和管理员可调用 `blockMembers` 将指定成员添加至黑名单。
 
-被加入黑名单后，该成员收到 `didDismissFromChatroom` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请联系商务开通。
+被加入黑名单后，该成员收到 `didDismissFromChatroom` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 被加入黑名单后，该成员无法再收发聊天室消息并被移出聊天室。黑名单成员如想再次加入聊天室，聊天室所有者或管理员必须先将其移出黑名单列表。
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager blockMembers:@[@"userName"]
+[[AgoraChatClient sharedClient].roomManager blockMembers:@[@"userName"]
                                       fromChatroom:chatroomId
-                                        completion:^(EMChatroom *chatroom, EMError *error) {
+                                        completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -58,9 +58,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager unblockMembers:@[@"userName"]
+[[AgoraChatClient sharedClient].roomManager unblockMembers:@[@"userName"]
                                         fromChatroom:chatroomId
-                                          completion:^(EMChatroom *chatroom, EMError *error) {
+                                          completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -71,10 +71,10 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager getChatroomBlacklistFromServerWithId:chatroomId
+[[AgoraChatClient sharedClient].roomManager getChatroomBlacklistFromServerWithId:chatroomId
                                                                 pageNumber:1
                                                                   pageSize:20
-                                                                completion:^(NSArray<NSString *> *members, EMError *error) {
+                                                                completion:^(NSArray<NSString *> *members, AgoraChatError *error) {
     // members 为黑名单成员。
 }];
 ```
@@ -91,8 +91,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager getChatroomWhiteListFromServerWithId:chatroomId
-                                                               completion:^(NSArray<NSString *> *members, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager getChatroomWhiteListFromServerWithId:chatroomId
+                                                               completion:^(NSArray<NSString *> *members, AgoraChatError *error) {
     // members 为白名单成员。
 }];
 ```
@@ -103,8 +103,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager isMemberInWhiteListFromServerWithChatroomId:chatroomId
-                                                                        completion:^(BOOL inWhiteList, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager isMemberInWhiteListFromServerWithChatroomId:chatroomId
+                                                                        completion:^(BOOL inWhiteList, AgoraChatError *error) {
     // inWhiteList 表示当前用户是否在白名单中。
 }];
 ```
@@ -115,9 +115,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager addWhiteListMembers:@[@"userId1", @"userId2"]
+[[AgoraChatClient sharedClient].roomManager addWhiteListMembers:@[@"userId1", @"userId2"]
                                               fromChatroom:chatroomId
-                                                completion:^(EMChatroom *chatroom, EMError *error) {
+                                                completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -128,9 +128,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeWhiteListMembers:@[@"userId1", @"userId2"]
+[[AgoraChatClient sharedClient].roomManager removeWhiteListMembers:@[@"userId1", @"userId2"]
                                                  fromChatroom:chatroomId
-                                                   completion:^(EMChatroom *chatroom, EMError *error) {
+                                                   completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -150,10 +150,10 @@
 ```objectivec
 // 异步方法。
 // muteMilliseconds 传 -1 表示永久禁言。
-[[EMClient sharedClient].roomManager muteMembers:@[@"userName"]
+[[AgoraChatClient sharedClient].roomManager muteMembers:@[@"userName"]
                                  muteMilliseconds:-1
                                      fromChatroom:chatroomId
-                                       completion:^(EMChatroom *chatroom, EMError *error) {
+                                       completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -168,9 +168,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager unmuteMembers:@[@"userName"]
+[[AgoraChatClient sharedClient].roomManager unmuteMembers:@[@"userName"]
                                    fromChatroom:chatroomId
-                                     completion:^(EMChatroom *chatroom, EMError *error) {
+                                     completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -181,10 +181,10 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager getChatroomMuteListFromServerWithId:chatroomId
+[[AgoraChatClient sharedClient].roomManager getChatroomMuteListFromServerWithId:chatroomId
                                                                pageNumber:1
                                                                  pageSize:20
-                                                               completion:^(NSArray<NSString *> *members, EMError *error) {
+                                                               completion:^(NSArray<NSString *> *members, AgoraChatError *error) {
     // members 为禁言成员。
 }];
 ```
@@ -194,8 +194,8 @@
 聊天室成员可以调用 `isMemberInMuteListFromServerWithChatroomId` 查看自己是否在聊天室禁言列表。
 
 ```objectivec
-[[EMClient sharedClient].roomManager isMemberInMuteListFromServerWithChatroomId:chatroomId
-                                                                       completion:^(BOOL inMuteList, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager isMemberInMuteListFromServerWithChatroomId:chatroomId
+                                                                       completion:^(BOOL inMuteList, AgoraChatError *error) {
     if (!error && inMuteList) {
         NSLog(@"You are in the mute list of room");
     }
@@ -213,8 +213,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager muteAllMembersFromChatroom:chatroomId
-                                                      completion:^(EMChatroom *chatroom, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager muteAllMembersFromChatroom:chatroomId
+                                                      completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -225,8 +225,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager unmuteAllMembersFromChatroom:chatroomId
-                                                        completion:^(EMChatroom *chatroom, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager unmuteAllMembersFromChatroom:chatroomId
+                                                        completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -241,9 +241,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager updateChatroomOwner:chatroomId
+[[AgoraChatClient sharedClient].roomManager updateChatroomOwner:chatroomId
                                                  newOwner:@"userName"
-                                               completion:^(EMChatroom *chatroom, EMError *error) {
+                                               completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -254,9 +254,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager addAdmin:@"userName"
+[[AgoraChatClient sharedClient].roomManager addAdmin:@"userName"
                                     toChatroom:chatroomId
-                                    completion:^(EMChatroom *chatroom, EMError *error) {
+                                    completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -267,9 +267,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeAdmin:@"userName"
+[[AgoraChatClient sharedClient].roomManager removeAdmin:@"userName"
                                        fromChatroom:chatroomId
-                                         completion:^(EMChatroom *chatroom, EMError *error) {
+                                         completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理结果。
 }];
 ```
@@ -282,16 +282,16 @@
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`getChatroomMemberListFromServerWithId`](#获取聊天室成员列表) | `IEMChatroomManager` | 异步分页获取成员列表。 |
-| [`blockMembers`](#将成员加入聊天室黑名单) | `IEMChatroomManager` | 异步将成员加入黑名单。 |
-| [`unblockMembers`](#将成员移出聊天室黑名单) | `IEMChatroomManager` | 异步将成员移出黑名单。 |
-| [`getChatroomBlacklistFromServerWithId`](#获取聊天室黑名单列表) | `IEMChatroomManager` | 异步查询黑名单。 |
-| [`getChatroomWhiteListFromServerWithId`](#获取聊天室白名单列表) | `IEMChatroomManager` | 异步查询白名单。 |
-| [`isMemberInWhiteListFromServerWithChatroomId`](#检查自己是否在聊天室白名单中) | `IEMChatroomManager` | 查询当前用户是否在白名单中。 |
-| [`muteMembers`](#添加成员至聊天室禁言列表) | `IEMChatroomManager` | 异步禁言成员。 |
-| [`unmuteMembers`](#将成员移出聊天室禁言列表) | `IEMChatroomManager` | 异步解除禁言。 |
-| [`muteAllMembersFromChatroom`](#开启全员禁言) | `IEMChatroomManager` | 异步开启全员禁言。 |
-| [`unmuteAllMembersFromChatroom`](#关闭全员禁言) | `IEMChatroomManager` | 异步关闭全员禁言。 |
-| [`updateChatroomOwner`](#变更聊天室所有者) | `IEMChatroomManager` | 异步变更所有者。 |
-| [`addAdmin`](#添加聊天室管理员) | `IEMChatroomManager` | 异步添加管理员。 |
-| [`removeAdmin`](#移除聊天室管理员) | `IEMChatroomManager` | 异步移除管理员。 |
+| [`getChatroomMemberListFromServerWithId`](#获取聊天室成员列表) | `IAgoraChatroomManager` | 异步分页获取成员列表。 |
+| [`blockMembers`](#将成员加入聊天室黑名单) | `IAgoraChatroomManager` | 异步将成员加入黑名单。 |
+| [`unblockMembers`](#将成员移出聊天室黑名单) | `IAgoraChatroomManager` | 异步将成员移出黑名单。 |
+| [`getChatroomBlacklistFromServerWithId`](#获取聊天室黑名单列表) | `IAgoraChatroomManager` | 异步查询黑名单。 |
+| [`getChatroomWhiteListFromServerWithId`](#获取聊天室白名单列表) | `IAgoraChatroomManager` | 异步查询白名单。 |
+| [`isMemberInWhiteListFromServerWithChatroomId`](#检查自己是否在聊天室白名单中) | `IAgoraChatroomManager` | 查询当前用户是否在白名单中。 |
+| [`muteMembers`](#添加成员至聊天室禁言列表) | `IAgoraChatroomManager` | 异步禁言成员。 |
+| [`unmuteMembers`](#将成员移出聊天室禁言列表) | `IAgoraChatroomManager` | 异步解除禁言。 |
+| [`muteAllMembersFromChatroom`](#开启全员禁言) | `IAgoraChatroomManager` | 异步开启全员禁言。 |
+| [`unmuteAllMembersFromChatroom`](#关闭全员禁言) | `IAgoraChatroomManager` | 异步关闭全员禁言。 |
+| [`updateChatroomOwner`](#变更聊天室所有者) | `IAgoraChatroomManager` | 异步变更所有者。 |
+| [`addAdmin`](#添加聊天室管理员) | `IAgoraChatroomManager` | 异步添加管理员。 |
+| [`removeAdmin`](#移除聊天室管理员) | `IAgoraChatroomManager` | 异步移除管理员。 |

@@ -17,7 +17,7 @@
 **时效限制**
 
  - 默认情况下，消息发送方可撤回发送后 2 分钟内的消息。
- - 你也可以在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯 > 基础功能 > 消息与会话** 页面调整消息撤回时长，最长不超过 7 天。
+- You can extend it to up to 7 days in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Message Recall**, then edit **Client of message recall**.
 
 **撤回结果**
 
@@ -30,7 +30,7 @@
 开始前，请确保满足以下条件：
 
  - 已完成 SDK 初始化并成功建立连接，详见 [快速开始](quickstart.html)。
- - 已了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+ - 已了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 撤回消息
 
@@ -48,9 +48,9 @@
 NSString *recallExt = @"撤回了一条消息";
 
 // 异步撤回消息，并通过 ext 携带自定义信息。
-[[EMClient sharedClient].chatManager recallMessageWithMessageId:messageId
+[[AgoraChatClient sharedClient].chatManager recallMessageWithMessageId:messageId
                                                              ext:recallExt
-                                                      completion:^(EMError *error) {
+                                                      completion:^(AgoraChatError *error) {
     if (!error) {
         // 消息撤回成功。
     } else {
@@ -61,7 +61,7 @@ NSString *recallExt = @"撤回了一条消息";
 
 ## 设置消息撤回监听
 
-你可以通过 `messagesInfoDidRecall` 监听消息撤回事件。该回调返回 `EMRecallMessageInfo` 列表：
+你可以通过 `messagesInfoDidRecall` 监听消息撤回事件。该回调返回 `AgoraChatRecallMessageInfo` 列表：
 
 | 属性 | 说明 |
 | :--- | :--- |
@@ -79,9 +79,9 @@ NSString *recallExt = @"撤回了一条消息";
 应用可以根据回调信息刷新消息列表，或者在 UI 中展示“某用户撤回了一条消息”等占位提示。
 
 ```objectivec
-// 实现 EMChatManagerDelegate 中的消息撤回回调。
-- (void)messagesInfoDidRecall:(NSArray<EMRecallMessageInfo *> *)recallInfoList {
-    for (EMRecallMessageInfo *recallInfo in recallInfoList) {
+// 实现 AgoraChatManagerDelegate 中的消息撤回回调。
+- (void)messagesInfoDidRecall:(NSArray<AgoraChatRecallMessageInfo *> *)recallInfoList {
+    for (AgoraChatRecallMessageInfo *recallInfo in recallInfoList) {
         // 撤回者的用户 ID。
         NSString *recaller = recallInfo.recallBy;
         // 被撤回消息的消息 ID。
@@ -91,26 +91,26 @@ NSString *recallExt = @"撤回了一条消息";
         // 被撤回消息所属的会话 ID。
         NSString *conversationId = recallInfo.conversationId;
         // 离线撤回场景下可能为 nil。
-        EMChatMessage *recalledMessage = recallInfo.recallMessage;
+        AgoraChatMessage *recalledMessage = recallInfo.recallMessage;
 
         // 根据撤回信息更新消息列表和 UI。
     }
 }
 
 // 注册消息代理以接收 messagesInfoDidRecall 回调。
-[[EMClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
+[[AgoraChatClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
 
 // 不再需要监听时移除消息代理。
-[[EMClient sharedClient].chatManager removeDelegate:self];
+[[AgoraChatClient sharedClient].chatManager removeDelegate:self];
 ```
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`recallMessageWithMessageId`](#撤回消息) | `IEMChatManager` | 异步撤回一条已发送成功的消息，并可携带扩展字符串。 |
-| [`recallBy`](#设置消息撤回监听) | `EMRecallMessageInfo` | 获取撤回消息的用户 ID。 |
-| [`recallMessageId`](#设置消息撤回监听) | `EMRecallMessageInfo` | 获取被撤回消息的消息 ID。 |
-| [`ext`](#设置消息撤回监听) | `EMRecallMessageInfo` | 获取撤回时携带的扩展字符串。 |
-| [`conversationId`](#设置消息撤回监听) | `EMRecallMessageInfo` | 获取被撤回消息所属的会话 ID。 |
-| [`recallMessage`](#设置消息撤回监听) | `EMRecallMessageInfo` | 获取被撤回的消息对象；离线场景下可能返回 `nil`。 |
+| [`recallMessageWithMessageId`](#撤回消息) | `IAgoraChatManager` | 异步撤回一条已发送成功的消息，并可携带扩展字符串。 |
+| [`recallBy`](#设置消息撤回监听) | `AgoraChatRecallMessageInfo` | 获取撤回消息的用户 ID。 |
+| [`recallMessageId`](#设置消息撤回监听) | `AgoraChatRecallMessageInfo` | 获取被撤回消息的消息 ID。 |
+| [`ext`](#设置消息撤回监听) | `AgoraChatRecallMessageInfo` | 获取撤回时携带的扩展字符串。 |
+| [`conversationId`](#设置消息撤回监听) | `AgoraChatRecallMessageInfo` | 获取被撤回消息所属的会话 ID。 |
+| [`recallMessage`](#设置消息撤回监听) | `AgoraChatRecallMessageInfo` | 获取被撤回的消息对象；离线场景下可能返回 `nil`。 |

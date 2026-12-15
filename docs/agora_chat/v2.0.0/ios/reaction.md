@@ -2,15 +2,11 @@
 
 ## 功能说明
 
-环信即时通讯 IM 提供消息表情回复（下称“Reaction”）功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
+Agora Chat 提供消息表情回复（下称“Reaction”）功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
 
 Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reaction 的效果，以及查看 Reaction 列表。
 
 ![img](/images/ios/reactions.png)
-
-## 功能开通
-
-使用 Reaction 前，需在 [环信控制台](https://console.easemob.com/user/login) 开通该功能，具体操作请参见 [环信控制台文档](/product/console/basic_message.html#消息表情回复)。
 
 ## 使用限制
 
@@ -22,8 +18,11 @@ Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reac
 开始前，请确保满足以下条件：
 
 1. 完成 iOS SDK 初始化并登录，详见 [快速开始](quickstart.html)。
-2. 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
-3. 已在 [环信控制台](https://console.easemob.com/user/login) 开通 Reaction 功能。
+2. 了解 Agora Chat API 的 [使用限制](limitation.html)。
+
+:::tip
+The Reaction feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 在消息上添加 Reaction
 
@@ -31,7 +30,7 @@ Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reac
 
 对于单聊，会话对端用户会收到 `messageReactionDidChange` 回调；对于群聊，除操作者外的其他群成员会收到该回调。回调信息包括会话 ID、消息 ID、当前消息的 Reaction 列表以及 Reaction 操作列表。操作列表记录操作者用户 ID、发生变化的 Reaction 和操作类型，业务侧可据此实时更新消息上的 Reaction 展示。
 
-同一用户对同一条消息上的同一个 Reaction 只能添加一次。重复添加时，SDK 返回错误码 `1301`，即 `EMErrorReactionHasBeenOperated`，业务侧可按“该 Reaction 已添加过”处理。
+同一用户对同一条消息上的同一个 Reaction 只能添加一次。重复添加时，SDK 返回错误码 `1301`，即 `AgoraChatErrorReactionHasBeenOperated`，业务侧可按“该 Reaction 已添加过”处理。
 
 示例代码如下：
 
@@ -39,9 +38,9 @@ Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reac
 NSString *messageId = message.messageId;
 NSString *reaction = @"👍";
 
-[[EMClient sharedClient].chatManager addReaction:reaction
+[[AgoraChatClient sharedClient].chatManager addReaction:reaction
                                         toMessage:messageId
-                                       completion:^(EMError *error) {
+                                       completion:^(AgoraChatError *error) {
     if (!error) {
         // 添加成功。
     } else {
@@ -64,9 +63,9 @@ NSString *reaction = @"👍";
 NSString *messageId = message.messageId;
 NSString *reaction = @"👍";
 
-[[EMClient sharedClient].chatManager removeReaction:reaction
+[[AgoraChatClient sharedClient].chatManager removeReaction:reaction
                                           fromMessage:messageId
-                                          completion:^(EMError *error) {
+                                          completion:^(AgoraChatError *error) {
     if (!error) {
         // 删除成功。
     } else {
@@ -86,13 +85,13 @@ NSString *reaction = @"👍";
 ```objectivec
 NSArray<NSString *> *messageIds = @[@"messageId1", @"messageId2"];
 
-// 单聊时传 EMChatTypeChat，groupId 传 nil；群聊时传 EMChatTypeGroupChat 和对应群组 ID。
-[[EMClient sharedClient].chatManager getReactionList:messageIds
+// 单聊时传 AgoraChatTypeChat，groupId 传 nil；群聊时传 AgoraChatTypeGroupChat 和对应群组 ID。
+[[AgoraChatClient sharedClient].chatManager getReactionList:messageIds
                                               groupId:nil
-                                            chatType:EMChatTypeChat
-                                          completion:^(NSDictionary<NSString *, NSArray<EMMessageReaction *> *> *result, EMError *error) {
+                                            chatType:AgoraChatTypeChat
+                                          completion:^(NSDictionary<NSString *, NSArray<AgoraChatMessageReaction *> *> *result, AgoraChatError *error) {
     if (!error) {
-        NSArray<EMMessageReaction *> *reactions = result[@"messageId1"];
+        NSArray<AgoraChatMessageReaction *> *reactions = result[@"messageId1"];
         // reactions 为消息的 Reaction 概览列表。
     } else {
         // 获取失败。
@@ -107,11 +106,11 @@ NSArray<NSString *> *messageIds = @[@"messageId1", @"messageId2"];
 ```objectivec
 // 首次调用时，`cursor` 传 `nil` 或 `@""`，SDK 按 Reaction 创建时间正序获取数据。completion 中返回下一页游标，当 cursor 为 `nil` 时表示已获取全部数据。
 // `pageSize` 取值范围为 `[1,100]`。
-[[EMClient sharedClient].chatManager getReactionDetail:@"messageId"
+[[AgoraChatClient sharedClient].chatManager getReactionDetail:@"messageId"
                                               reaction:@"👍"
                                                 cursor:nil
                                               pageSize:30
-                                            completion:^(EMMessageReaction *reaction, NSString *cursor, EMError *error) {
+                                            completion:^(AgoraChatMessageReaction *reaction, NSString *cursor, AgoraChatError *error) {
     if (!error) {
         NSArray<NSString *> *userList = reaction.userList;
         // 使用 userList 显示当前页的用户；cursor 非 nil 时可继续分页查询。
@@ -126,25 +125,25 @@ NSArray<NSString *> *messageIds = @[@"messageId1", @"messageId2"];
 实现 `messageReactionDidChange` 可接收被订阅消息的 Reaction 更新。使用前注册监听器；不再需要时应移除，避免重复回调和生命周期问题。
 
 ```objectivec
-@interface ReactionViewController () <EMChatManagerDelegate>
+@interface ReactionViewController () <AgoraChatManagerDelegate>
 @end
 
 @implementation ReactionViewController
 
 - (void)startObserveReactions {
-    [[EMClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
+    [[AgoraChatClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
 }
 
 - (void)stopObserveReactions {
-    [[EMClient sharedClient].chatManager removeDelegate:self];
+    [[AgoraChatClient sharedClient].chatManager removeDelegate:self];
 }
 
-- (void)messageReactionDidChange:(NSArray<EMMessageReactionChange *> *)changes {
-    for (EMMessageReactionChange *change in changes) {
+- (void)messageReactionDidChange:(NSArray<AgoraChatMessageReactionChange *> *)changes {
+    for (AgoraChatMessageReactionChange *change in changes) {
         NSString *conversationId = change.conversationId;
         NSString *messageId = change.messageId;
-        NSArray<EMMessageReaction *> *reactions = change.reactions;
-        NSArray<EMMessageReactionOperation *> *operations = change.operations;
+        NSArray<AgoraChatMessageReaction *> *reactions = change.reactions;
+        NSArray<AgoraChatMessageReactionOperation *> *operations = change.operations;
         // 根据 conversationId、messageId、reactions 和 operations 更新 UI。
     }
 }
@@ -156,17 +155,17 @@ NSArray<NSString *> *messageIds = @[@"messageId1", @"messageId2"];
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`addReaction`](#在消息上添加-reaction) | `IEMChatManager` | 异步添加消息 Reaction。 |
-| [`removeReaction`](#删除消息的-reaction) | `IEMChatManager` | 异步删除当前用户添加的消息 Reaction。 |
-| [`getReactionList`](#获取消息的-reaction-列表) | `IEMChatManager` | 异步获取一条或多条消息的 Reaction 概览。 |
-| [`getReactionDetail`](#获取-reaction-详情) | `IEMChatManager` | 异步分页获取群聊消息中指定 Reaction 的详情。 |
-| [`reactionList`](#获取消息的-reaction-列表) | `EMChatMessage` | 从消息对象获取已缓存的 Reaction 列表。 |
-| [`conversationId`](#监听-reaction-更新) | `EMMessageReactionChange` | 获取 Reaction 变更所属的会话 ID。 |
-| [`messageId`](#监听-reaction-更新) | `EMMessageReactionChange` | 获取发生 Reaction 变更的消息 ID。 |
-| [`reactions`](#监听-reaction-更新) | `EMMessageReactionChange` | 获取变更后的 Reaction 列表。 |
-| [`operations`](#监听-reaction-更新) | `EMMessageReactionChange` | 获取发生变化的操作详情。 |
-| [`userId`](#监听-reaction-更新) | `EMMessageReactionOperation` | 获取 Reaction 操作者用户 ID。 |
-| [`reaction`](#监听-reaction-更新) / [`operate`](#监听-reaction-更新) | `EMMessageReactionOperation` | 获取发生变化的 Reaction 和操作类型。 |
-| [`reaction`](#获取-reaction-详情) | `EMMessageReaction` | 获取 Reaction 内容。 |
-| [`count`](#获取消息的-reaction-列表) | `EMMessageReaction` | 获取添加该 Reaction 的用户数量。 |
-| [`userList`](#获取-reaction-详情) | `EMMessageReaction` | 获取当前页或概览中的 Reaction 用户列表。 |
+| [`addReaction`](#在消息上添加-reaction) | `IAgoraChatManager` | 异步添加消息 Reaction。 |
+| [`removeReaction`](#删除消息的-reaction) | `IAgoraChatManager` | 异步删除当前用户添加的消息 Reaction。 |
+| [`getReactionList`](#获取消息的-reaction-列表) | `IAgoraChatManager` | 异步获取一条或多条消息的 Reaction 概览。 |
+| [`getReactionDetail`](#获取-reaction-详情) | `IAgoraChatManager` | 异步分页获取群聊消息中指定 Reaction 的详情。 |
+| [`reactionList`](#获取消息的-reaction-列表) | `AgoraChatMessage` | 从消息对象获取已缓存的 Reaction 列表。 |
+| [`conversationId`](#监听-reaction-更新) | `AgoraChatMessageReactionChange` | 获取 Reaction 变更所属的会话 ID。 |
+| [`messageId`](#监听-reaction-更新) | `AgoraChatMessageReactionChange` | 获取发生 Reaction 变更的消息 ID。 |
+| [`reactions`](#监听-reaction-更新) | `AgoraChatMessageReactionChange` | 获取变更后的 Reaction 列表。 |
+| [`operations`](#监听-reaction-更新) | `AgoraChatMessageReactionChange` | 获取发生变化的操作详情。 |
+| [`userId`](#监听-reaction-更新) | `AgoraChatMessageReactionOperation` | 获取 Reaction 操作者用户 ID。 |
+| [`reaction`](#监听-reaction-更新) / [`operate`](#监听-reaction-更新) | `AgoraChatMessageReactionOperation` | 获取发生变化的 Reaction 和操作类型。 |
+| [`reaction`](#获取-reaction-详情) | `AgoraChatMessageReaction` | 获取 Reaction 内容。 |
+| [`count`](#获取消息的-reaction-列表) | `AgoraChatMessageReaction` | 获取添加该 Reaction 的用户数量。 |
+| [`userList`](#获取-reaction-详情) | `AgoraChatMessageReaction` | 获取当前页或概览中的 Reaction 用户列表。 |

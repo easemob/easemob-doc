@@ -14,7 +14,7 @@ SDK 支持单向删除服务端的消息：
 开始前，请确保满足以下条件：
 
  - 完成 SDK 初始化并连接到服务器，详见 [快速开始](quickstart.html)。
- - 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+ - 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 :::warning
 删除前应确认目标账号、会话和消息范围。删除服务端数据后，当前用户不能再通过消息漫游恢复这些数据；不要通过反复重试扩大删除范围。
@@ -31,8 +31,8 @@ SDK 支持单向删除服务端的消息：
 
 ```objectivec
 // YES 表示同时单向清除当前用户服务端的全部会话和消息。
-[[EMClient sharedClient].chatManager deleteAllMessagesAndConversations:YES
-                                                            completion:^(EMError *error) {
+[[AgoraChatClient sharedClient].chatManager deleteAllMessagesAndConversations:YES
+                                                            completion:^(AgoraChatError *error) {
     if (!error) {
         // 本地会话和消息已清空；服务端数据也已为当前用户清除。
     } else {
@@ -54,21 +54,21 @@ SDK 支持单向删除服务端的消息：
 
 :::tip
 1. 调用上述单向删除服务端历史消息的方法成功后，SDK 会从当前设备对应会话的本地存储和内存缓存中移除对应消息。该接口的核心作用是单向删除当前用户在服务端保存的历史消息；应用应在成功回调中刷新消息列表，避免继续展示旧数据。
-2. 聊天室漫游消息默认关闭，若要使用该功能需联系环信商务开通。 
+2. 聊天室漫游消息默认关闭。To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**.
 :::
 
 示例代码如下：
 
 ```objectivec
 // 根据会话 ID 获取本地会话对象。
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+AgoraChatConversation *conversation = [[AgoraChatClient sharedClient].chatManager getConversationWithConvId:conversationId];
 if (!conversation) {
     return;
 }
 
 // 按时间删除：beforeTimeStamp 为毫秒级时间戳；该时间及之前的消息将被删除。
 [conversation removeMessagesFromServerWithTimeStamp:beforeTimeStamp
-                                          completion:^(EMError *error) {
+                                          completion:^(AgoraChatError *error) {
     if (!error) {
         // 服务端和当前设备该会话中的对应历史消息已删除。
     } else {
@@ -78,7 +78,7 @@ if (!conversation) {
 
 // 按消息 ID 删除：messageIds 中最多包含 50 个消息 ID。
 [conversation removeMessagesFromServerMessageIds:messageIds
-                                        completion:^(EMError *error) {
+                                        completion:^(AgoraChatError *error) {
     if (!error) {
         // 服务端和当前设备该会话中的指定消息已删除。
     } else {
@@ -93,9 +93,9 @@ if (!conversation) {
 
 ```objectivec
 // 根据会话 ID 获取本地会话对象。
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+AgoraChatConversation *conversation = [[AgoraChatClient sharedClient].chatManager getConversationWithConvId:conversationId];
 if (conversation) {
-    EMError *error = nil;
+    AgoraChatError *error = nil;
     // 删除该会话在本地数据库和内存缓存中的所有消息。
     [conversation deleteAllMessages:&error];
     if (!error) {
@@ -112,10 +112,10 @@ if (conversation) {
 
 ```objectivec
 // 根据会话 ID 获取本地会话对象。
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+AgoraChatConversation *conversation = [[AgoraChatClient sharedClient].chatManager getConversationWithConvId:conversationId];
 if (conversation) {
     // startTime 和 endTime 为毫秒级时间戳，且均包含在删除范围内。
-    EMError *error = [conversation removeMessagesStart:startTime to:endTime];
+    AgoraChatError *error = [conversation removeMessagesStart:startTime to:endTime];
     if (!error) {
         // 删除成功。
     } else {
@@ -130,9 +130,9 @@ if (conversation) {
 
 ```objectivec
 // 根据会话 ID 获取本地会话对象。
-EMConversation *conversation = [[EMClient sharedClient].chatManager getConversationWithConvId:conversationId];
+AgoraChatConversation *conversation = [[AgoraChatClient sharedClient].chatManager getConversationWithConvId:conversationId];
 if (conversation && deleteMsg) {
-    EMError *error = nil;
+    AgoraChatError *error = nil;
     // 仅从本地数据库和该会话的内存缓存中删除指定消息。
     [conversation deleteMessageWithId:deleteMsg.messageId error:&error];
     if (!error) {
@@ -147,11 +147,11 @@ if (conversation && deleteMsg) {
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`deleteAllMessagesAndConversations`](#单向清空聊天记录) | `IEMChatManager` | 异步清空本地所有会话及消息，并按参数决定是否同时单向清除服务端数据。 |
-| [`getConversationWithConvId`](#单向删除服务端的历史消息) | `IEMChatManager` | 根据会话 ID 获取本地会话对象。 |
-| [`removeMessagesFromServerWithTimeStamp`](#单向删除服务端的历史消息) | `EMConversation` | 按时间戳单向删除服务端历史消息，同时删除当前设备该会话中的对应本地消息。 |
-| [`removeMessagesFromServerMessageIds`](#单向删除服务端的历史消息) | `EMConversation` | 按消息 ID 单向删除服务端历史消息，同时删除当前设备该会话中的对应本地消息。 |
-| [`deleteAllMessages`](#删除本地指定会话的所有消息) | `EMConversation` | 删除指定会话在本地数据库和内存缓存中的所有消息。 |
-| [`removeMessagesStart`](#删除本地会话指定时间段的消息) | `EMConversation` | 删除指定时间段内的本地消息。 |
-| [`deleteMessageWithId`](#删除本地会话的指定消息) | `EMConversation` | 从本地数据库和会话内存缓存中删除指定消息。 |
-| [`messageId`](#删除本地会话的指定消息) | `EMChatMessage` | 获取消息 ID。 |
+| [`deleteAllMessagesAndConversations`](#单向清空聊天记录) | `IAgoraChatManager` | 异步清空本地所有会话及消息，并按参数决定是否同时单向清除服务端数据。 |
+| [`getConversationWithConvId`](#单向删除服务端的历史消息) | `IAgoraChatManager` | 根据会话 ID 获取本地会话对象。 |
+| [`removeMessagesFromServerWithTimeStamp`](#单向删除服务端的历史消息) | `AgoraChatConversation` | 按时间戳单向删除服务端历史消息，同时删除当前设备该会话中的对应本地消息。 |
+| [`removeMessagesFromServerMessageIds`](#单向删除服务端的历史消息) | `AgoraChatConversation` | 按消息 ID 单向删除服务端历史消息，同时删除当前设备该会话中的对应本地消息。 |
+| [`deleteAllMessages`](#删除本地指定会话的所有消息) | `AgoraChatConversation` | 删除指定会话在本地数据库和内存缓存中的所有消息。 |
+| [`removeMessagesStart`](#删除本地会话指定时间段的消息) | `AgoraChatConversation` | 删除指定时间段内的本地消息。 |
+| [`deleteMessageWithId`](#删除本地会话的指定消息) | `AgoraChatConversation` | 从本地数据库和会话内存缓存中删除指定消息。 |
+| [`messageId`](#删除本地会话的指定消息) | `AgoraChatMessage` | 获取消息 ID。 |

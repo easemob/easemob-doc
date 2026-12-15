@@ -8,7 +8,7 @@
 
 - 已完成 [SDK 初始化](initialization.html) 并成功登录。
 - 已了解群成员角色及其权限，参见[群组概述](group_overview.html)。
-- 已了解群成员数量、接口调用频率和成员属性大小等限制，参见[使用限制](/product/limitation.html)。
+- 已了解群成员数量、接口调用频率和成员属性大小等限制，参见[使用限制](limitation.html)。
 
 ## 获取群成员列表
 
@@ -19,12 +19,12 @@
 
 ### 分页获取群成员信息
 
-调用 `fetchGroupMemberInfoListFromServerWithGroupId` 分页获取群成员信息。返回的成员信息为 `EMGroupMemberInfo`，包含用户 ID、入群时间、角色、群名片、昵称和头像 URL。
+调用 `fetchGroupMemberInfoListFromServerWithGroupId` 分页获取群成员信息。返回的成员信息为 `AgoraChatGroupMemberInfo`，包含用户 ID、入群时间、角色、群名片、昵称和头像 URL。
 
-开启用户信息自动管理（`EMOptions.enableUserInfo = YES`）后，SDK 会优先使用本地缓存中的昵称和头像；本地没有对应缓存，或昵称和头像都为空时，会按需从服务端补拉用户属性。该接口不会主动刷新本地已有的昵称或头像。补拉时可能触发用户属性更新事件，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+开启用户信息自动管理（`AgoraChatOptions.enableUserInfo = YES`）后，SDK 会优先使用本地缓存中的昵称和头像；本地没有对应缓存，或昵称和头像都为空时，会按需从服务端补拉用户属性。该接口不会主动刷新本地已有的昵称或头像。补拉时可能触发用户属性更新事件，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 ```swift
-EMClient.shared().groupManager?.fetchGroupMemberInfoListFromServer(
+AgoraChatClient.shared().groupManager?.fetchGroupMemberInfoListFromServer(
     withGroupId: "groupId",
     // 首次请求时 `cursor` 传空字符串；后续请求传入上一次结果的 `cursor`。
     cursor: "",
@@ -44,13 +44,13 @@ EMClient.shared().groupManager?.fetchGroupMemberInfoListFromServer(
 }
 ```
 
-`EMGroupMemberInfo` 的主要属性如下：
+`AgoraChatGroupMemberInfo` 的主要属性如下：
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `userId` | `String` | 群成员的用户 ID。 |
 | `joinedTimestamp` | `UInt` | 入群时间戳，单位为毫秒。 |
-| `role` | `EMGroupPermissionType` | 成员角色，如群主、管理员或普通成员。 |
+| `role` | `AgoraChatGroupPermissionType` | 成员角色，如群主、管理员或普通成员。 |
 | `namecard` | `String?` | 群名片。 |
 | `nickname` | `String?` | 用户昵称。 |
 | `avatarUrl` | `String?` | 用户头像 URL。 |
@@ -60,7 +60,7 @@ EMClient.shared().groupManager?.fetchGroupMemberInfoListFromServer(
 如仅需成员用户 ID，可调用 `getGroupMemberListFromServerWithId`。
 
 ```swift
-EMClient.shared().groupManager?.getGroupMemberListFromServer(
+AgoraChatClient.shared().groupManager?.getGroupMemberListFromServer(
     withId: "groupId",
     cursor: nil,
     pageSize: 50
@@ -99,7 +99,7 @@ let attributes = [
     "roleTag": "speaker"
 ]
 
-EMClient.shared().groupManager?.setMemberAttribute(
+AgoraChatClient.shared().groupManager?.setMemberAttribute(
     "groupId",
     userId: "userId",
     attributes: attributes
@@ -117,7 +117,7 @@ EMClient.shared().groupManager?.setMemberAttribute(
 若该成员未设置自定义属性，返回的属性字典可能为空或为 `nil`；业务侧应按需处理。
 
 ```swift
-EMClient.shared().groupManager?.fetchMemberAttribute(
+AgoraChatClient.shared().groupManager?.fetchMemberAttribute(
     "groupId",
     userId: "userId"
 ) { attributes, error in
@@ -138,7 +138,7 @@ EMClient.shared().groupManager?.fetchMemberAttribute(
 :::
 
 ```swift
-EMClient.shared().groupManager?.fetchMembersAttributes(
+AgoraChatClient.shared().groupManager?.fetchMembersAttributes(
     "groupId",
     userIds: ["user1", "user2"],
     keys: ["department", "roleTag"]
@@ -158,7 +158,7 @@ EMClient.shared().groupManager?.fetchMembersAttributes(
 仅群主可调用 `updateGroupOwner` 转让群主身份。成功后，原群主成为普通成员，新群主拥有群主权限。群成员会收到 `groupOwnerDidUpdate` 回调。
 
 ```swift
-EMClient.shared().groupManager?.updateGroupOwner(
+AgoraChatClient.shared().groupManager?.updateGroupOwner(
     "groupId",
     newOwner: "newOwnerId"
 ) { _, error in
@@ -175,7 +175,7 @@ EMClient.shared().groupManager?.updateGroupOwner(
 管理员除了不能解散群组等少数权限外，拥有对群组的绝大部分管理权限。
 
 ```swift
-EMClient.shared().groupManager?.addAdmin(
+AgoraChatClient.shared().groupManager?.addAdmin(
     "userId",
     toGroup: "groupId"
 ) { _, error in
@@ -192,7 +192,7 @@ EMClient.shared().groupManager?.addAdmin(
 群管理员被移除群管理权限后将只拥有普通群成员的权限。
 
 ```swift
-EMClient.shared().groupManager?.removeAdmin(
+AgoraChatClient.shared().groupManager?.removeAdmin(
     "userId",
     fromGroup: "groupId"
 ) { _, error in
@@ -207,7 +207,7 @@ EMClient.shared().groupManager?.removeAdmin(
 调用 `getGroupSpecificationFromServerWithId` [获取群详情](group_attributes.html#获取群组详情) 后，从 `adminList` 读取管理员的用户 ID 列表。
 
 ```swift
-EMClient.shared().groupManager?.getGroupSpecificationFromServer(
+AgoraChatClient.shared().groupManager?.getGroupSpecificationFromServer(
     withId: "groupId"
 ) { group, error in
     if let error {
@@ -235,7 +235,7 @@ EMClient.shared().groupManager?.getGroupSpecificationFromServer(
 即使开启了全员禁言，白名单中的成员仍可发送群消息；但如果某个成员同时在禁言列表中，则无法发送群消息。
 
 ```swift
-EMClient.shared().groupManager?.addWhiteListMembers(
+AgoraChatClient.shared().groupManager?.addWhiteListMembers(
     ["userId"],
     fromGroup: "groupId"
 ) { _, error in
@@ -248,7 +248,7 @@ EMClient.shared().groupManager?.addWhiteListMembers(
 仅群主或群管理员可调用 `removeWhiteListMembers` 移除白名单成员。成功后，该群成员及其他未操作的群管理员和群主将会收到 `groupWhiteListDidUpdate` 回调。
 
 ```swift
-EMClient.shared().groupManager?.removeWhiteListMembers(
+AgoraChatClient.shared().groupManager?.removeWhiteListMembers(
     ["userId"],
     fromGroup: "groupId"
 ) { _, error in
@@ -261,7 +261,7 @@ EMClient.shared().groupManager?.removeWhiteListMembers(
 所有群成员均可调用 `isMemberInWhiteListFromServerWithGroupId` 查询当前登录用户是否在群白名单中。
 
 ```swift
-EMClient.shared().groupManager?.isMember(inWhiteListFromServerWithGroupId: "groupId") { inWhiteList, error in
+AgoraChatClient.shared().groupManager?.isMember(inWhiteListFromServerWithGroupId: "groupId") { inWhiteList, error in
     if let error {
         print("查询白名单失败：\(error.errorDescription)")
         return
@@ -275,7 +275,7 @@ EMClient.shared().groupManager?.isMember(inWhiteListFromServerWithGroupId: "grou
 仅群主或群管理员可调用 `getGroupWhiteListFromServerWithId` 从服务器获取当前群组的白名单。
 
 ```swift
-EMClient.shared().groupManager?.getGroupWhiteListFromServer(withId: "groupId") { members, error in
+AgoraChatClient.shared().groupManager?.getGroupWhiteListFromServer(withId: "groupId") { members, error in
     if let error { print("获取白名单失败：\(error.errorDescription)") }
     else { print(members ?? []) }
 }
@@ -287,12 +287,12 @@ EMClient.shared().groupManager?.getGroupWhiteListFromServer(withId: "groupId") {
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可调用 `blockMembers` 添加黑名单成员。被加入黑名单的成员会收到  `didLeaveGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请联系商务开通。
+仅群主或群管理员可调用 `blockMembers` 添加黑名单成员。被加入黑名单的成员会收到  `didLeaveGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 
 ```swift
-EMClient.shared().groupManager?.blockMembers(
+AgoraChatClient.shared().groupManager?.blockMembers(
     ["userId"],
     fromGroup: "groupId"
 ) { _, error in
@@ -305,7 +305,7 @@ EMClient.shared().groupManager?.blockMembers(
 仅群主或群管理员可调用 `unblockMembers` 将一个或多个用户移出群黑名单。移除后，用户可以再次申请或被邀请加入群组。
 
 ```swift
-EMClient.shared().groupManager?.unblockMembers(
+AgoraChatClient.shared().groupManager?.unblockMembers(
     ["userId"],
     fromGroup: "groupId"
 ) { _, error in
@@ -318,7 +318,7 @@ EMClient.shared().groupManager?.unblockMembers(
 仅群主或群管理员可调用 `getGroupBlacklistFromServerWithId` 分页获取黑名单成员列表。
 
 ```swift
-EMClient.shared().groupManager?.getGroupBlacklistFromServer(
+AgoraChatClient.shared().groupManager?.getGroupBlacklistFromServer(
     withId: "groupId",
     pageNumber: 1,
     pageSize: 50
@@ -340,7 +340,7 @@ EMClient.shared().groupManager?.getGroupBlacklistFromServer(
 仅群主或群管理员可以调用 `muteMembers` 禁言指定成员。加入禁言列表后，被禁言成员、群管理员和群主（除操作者外）会收到 `groupMuteListDidUpdate` 回调。
 
 ```swift
-EMClient.shared().groupManager?.muteMembers(
+AgoraChatClient.shared().groupManager?.muteMembers(
     ["userId"],
     //单位为毫秒，传入 `-1` 表示永久禁言。
     muteMilliseconds: 3_600_000,
@@ -355,7 +355,7 @@ EMClient.shared().groupManager?.muteMembers(
 仅群主或群管理员可以调用 `unmuteMembers` 解除指定成员禁言。解除禁言后，被解除禁言的成员、群管理员和群主（除操作者外）会收到 `groupMuteListDidUpdate` 回调。
 
 ```swift
-EMClient.shared().groupManager?.unmuteMembers(
+AgoraChatClient.shared().groupManager?.unmuteMembers(
     ["userId"],
     fromGroup: "groupId"
 ) { _, error in
@@ -368,7 +368,7 @@ EMClient.shared().groupManager?.unmuteMembers(
 群成员可以调用 `isMemberInMuteListFromServerWithGroupId` 查询当前用户是否在群禁言列表中。
 
 ```swift
-EMClient.shared().groupManager?.isMember(inMuteListFromServerWithGroupId: "groupId") { inMuteList, error in
+AgoraChatClient.shared().groupManager?.isMember(inMuteListFromServerWithGroupId: "groupId") { inMuteList, error in
     if let error { print("查询禁言状态失败：\(error.errorDescription)") }
     else { print("是否被禁言：\(inMuteList)") }
 }
@@ -379,7 +379,7 @@ EMClient.shared().groupManager?.isMember(inMuteListFromServerWithGroupId: "group
 仅群主或群管理员可以调用 `fetchGroupMuteListFromServerWithId` 获取禁言成员及其禁言到期时间。返回字典的 `key` 为用户 ID，`value` 为 `NSNumber` 类型的到期时间。
 
 ```swift
-EMClient.shared().groupManager?.fetchGroupMuteListFromServer(
+AgoraChatClient.shared().groupManager?.fetchGroupMuteListFromServer(
     withId: "groupId",
     // `pageNum` 从 `1` 开始。
     pageNumber: 1,
@@ -397,7 +397,7 @@ EMClient.shared().groupManager?.fetchGroupMuteListFromServer(
 全员禁言不会自动到期，如要关闭需主动调用关闭接口。
 
 ```swift
-EMClient.shared().groupManager?.muteAllMembers(fromGroup: "groupId") { _, error in
+AgoraChatClient.shared().groupManager?.muteAllMembers(fromGroup: "groupId") { _, error in
     if let error { print("开启全员禁言失败：\(error.errorDescription)") }
 }
 ```
@@ -407,36 +407,36 @@ EMClient.shared().groupManager?.muteAllMembers(fromGroup: "groupId") { _, error 
 仅群主或群管理员可以调用 `unmuteAllMembersFromGroup` 关闭全员禁言。关闭后，群成员会收到 `groupAllMemberMuteChanged` 回调。
 
 ```swift
-EMClient.shared().groupManager?.unmuteAllMembers(fromGroup: "groupId") { _, error in
+AgoraChatClient.shared().groupManager?.unmuteAllMembers(fromGroup: "groupId") { _, error in
     if let error { print("关闭全员禁言失败：\(error.errorDescription)") }
 }
 ```
 
 ## 监听群组成员事件
 
-实现 `EMGroupManagerDelegate` 并通过 `addDelegate` 注册。关于群组成员相关操作成功后触发的回调事件，详见 [监听群组事件](group_manage.html#监听群组事件)。
+实现 `AgoraChatGroupManagerDelegate` 并通过 `addDelegate` 注册。关于群组成员相关操作成功后触发的回调事件，详见 [监听群组事件](group_manage.html#监听群组事件)。
 
 ## 注意事项
 
 - 群详情、管理员列表和成员列表并非始终完整缓存。需要服务端最新数据时，应调用对应的异步获取接口。
-- 所有示例均使用异步接口；在 completion 中根据 `EMError?` 是否为 `nil` 判断操作是否成功。
+- 所有示例均使用异步接口；在 completion 中根据 `AgoraChatError?` 是否为 `nil` 判断操作是否成功。
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`fetchGroupMemberInfoListFromServerWithGroupId`](#分页获取群成员信息) | `IEMGroupManager` | 获取成员详细信息 |
-| [`getGroupMemberListFromServerWithId`](#分页获取群成员-id) | `IEMGroupManager` | 获取成员 ID 列表 |
-| [`setMemberAttribute`](#设置群成员的自定义属性) | `IEMGroupManager` | 设置成员属性 |
-| [`fetchMemberAttribute`](#获取单个群成员的自定义属性) | `IEMGroupManager` | 获取单个成员属性 |
-| [`fetchMembersAttributes`](#根据属性-key-获取群成员自定义属性) | `IEMGroupManager` | 批量获取成员属性 |
-| [`updateGroupOwner`](#变更群主) | `IEMGroupManager` | 变更群主 |
-| [`addAdmin`](#添加群管理员) | `IEMGroupManager` | 添加管理员 |
-| [`removeAdmin`](#移除群管理员) | `IEMGroupManager` | 移除管理员 |
-| [`addWhiteListMembers`](#添加成员到白名单) | `IEMGroupManager` | 添加或移除白名单成员 |
-| [`isMemberInWhiteListFromServerWithGroupId`](#查询当前用户是否在白名单中) | `IEMGroupManager` | 查询或获取白名单 |
-| [`blockMembers`](#添加成员到黑名单) | `IEMGroupManager` | 添加或移除黑名单成员 |
-| [`getGroupBlacklistFromServerWithId`](#获取黑名单列表) | `IEMGroupManager` | 获取黑名单 |
-| [`muteMembers`](#禁言指定成员) | `IEMGroupManager` | 禁言或解除成员禁言 |
-| [`isMemberInMuteListFromServerWithGroupId`](#查询当前用户是否被禁言) | `IEMGroupManager` | 查询或获取禁言列表 |
-| [`muteAllMembersFromGroup`](#开启全员禁言) | `IEMGroupManager` | 开启或关闭全员禁言 |
+| [`fetchGroupMemberInfoListFromServerWithGroupId`](#分页获取群成员信息) | `IAgoraChatGroupManager` | 获取成员详细信息 |
+| [`getGroupMemberListFromServerWithId`](#分页获取群成员-id) | `IAgoraChatGroupManager` | 获取成员 ID 列表 |
+| [`setMemberAttribute`](#设置群成员的自定义属性) | `IAgoraChatGroupManager` | 设置成员属性 |
+| [`fetchMemberAttribute`](#获取单个群成员的自定义属性) | `IAgoraChatGroupManager` | 获取单个成员属性 |
+| [`fetchMembersAttributes`](#根据属性-key-获取群成员自定义属性) | `IAgoraChatGroupManager` | 批量获取成员属性 |
+| [`updateGroupOwner`](#变更群主) | `IAgoraChatGroupManager` | 变更群主 |
+| [`addAdmin`](#添加群管理员) | `IAgoraChatGroupManager` | 添加管理员 |
+| [`removeAdmin`](#移除群管理员) | `IAgoraChatGroupManager` | 移除管理员 |
+| [`addWhiteListMembers`](#添加成员到白名单) | `IAgoraChatGroupManager` | 添加或移除白名单成员 |
+| [`isMemberInWhiteListFromServerWithGroupId`](#查询当前用户是否在白名单中) | `IAgoraChatGroupManager` | 查询或获取白名单 |
+| [`blockMembers`](#添加成员到黑名单) | `IAgoraChatGroupManager` | 添加或移除黑名单成员 |
+| [`getGroupBlacklistFromServerWithId`](#获取黑名单列表) | `IAgoraChatGroupManager` | 获取黑名单 |
+| [`muteMembers`](#禁言指定成员) | `IAgoraChatGroupManager` | 禁言或解除成员禁言 |
+| [`isMemberInMuteListFromServerWithGroupId`](#查询当前用户是否被禁言) | `IAgoraChatGroupManager` | 查询或获取禁言列表 |
+| [`muteAllMembersFromGroup`](#开启全员禁言) | `IAgoraChatGroupManager` | 开启或关闭全员禁言 |

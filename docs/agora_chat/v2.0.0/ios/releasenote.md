@@ -6,7 +6,7 @@
 
 一条消息可按顺序包含文本、图片、视频、语音、文件、位置和自定义消息体，最多支持 20 个消息体，可用于图文混排和多图消息。
 
-- 使用 `-[AgoraChatMessage initWithConversationID:bodies:ext:]` 创建消息。
+- 使用 `[AgoraChatMessage initWithConversationID:bodies:ext:]` 创建消息。
 - 通过 `AgoraChatMessage.bodies` 设置或读取完整的有序消息体列表。
 - 通过 `appendBody:` 追加消息体，通过 `contentType` 判断消息内容类型。
 
@@ -43,7 +43,7 @@
 - `AgoraChatContact.userInfo`：好友用户属性。
 - `AgoraChatContact.addTimestamp`：好友添加时间。
 
-支持订阅非好友用户的属性变化，使用前需开通相应服务：
+支持订阅非好友用户的属性变化，使用前需 Contact [support@agora.io](mailto:support@agora.io)：
 
 - `IAgoraChatUserInfoManager.subscribeUsersInfo:completion:`：订阅。
 - `IAgoraChatUserInfoManager.unsubscribeUsersInfo:completion:`：取消订阅。
@@ -192,7 +192,7 @@
 
 ### 网络与稳定性
 
-- 修复登录拉取离线消息期间，断开 IM 长连接偶发崩溃的问题。
+- 修复登录拉取离线消息期间，断开 Agora Chat 长连接偶发崩溃的问题。
 
 ### 消息与附件
 

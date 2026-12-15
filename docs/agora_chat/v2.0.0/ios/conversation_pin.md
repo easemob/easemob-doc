@@ -4,21 +4,16 @@
 
 会话置顶用于将重要的单聊、群聊会话固定在会话列表靠前位置，方便用户快速找到高频或重点会话；不支持聊天室会话。置顶状态会保存到服务端，并同步到当前用户的其他设备和本地会话数据。
 
-## 功能开通
-
-会话置顶属于服务端会话列表功能的一部分。使用前，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。
-- 已开通[服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
-- 已了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 设置或取消置顶会话
 
-调用 `pinConversation` 设置或取消会话置顶。置顶状态会存储在服务器上，状态变更会同时更新服务端和本地。`isPinned` 为 `true` 时置顶，为 `false` 时取消置顶。操作结果通过 completion 中的 `EMError?` 返回，`error == nil` 表示成功。
+调用 `pinConversation` 设置或取消会话置顶。置顶状态会存储在服务器上，状态变更会同时更新服务端和本地。`isPinned` 为 `true` 时置顶，为 `false` 时取消置顶。操作结果通过 completion 中的 `AgoraChatError?` 返回，`error == nil` 表示成功。
 
 多设备登录时，当前用户在一台设备上设置或取消置顶后，其他在线设备会通过 `multiDevicesConversationEvent` 收到相应事件。
 
@@ -28,7 +23,7 @@
 let conversationId = "conversationId"
 let isPinned = true
 
-EMClient.shared().chatManager?.pinConversation(
+AgoraChatClient.shared().chatManager?.pinConversation(
     conversationId,
     isPinned: isPinned
 ) { error in
@@ -46,12 +41,12 @@ EMClient.shared().chatManager?.pinConversation(
 | :--- | :--- | :--- |
 | `conversationId` | String | 会话 ID。<br/> - 单聊：对端用户 ID。<br/> - 群聊：群组 ID。<br/> 不支持聊天室会话。 |
 | `isPinned` | Boolean | 是否置顶。<br/> - `true`：置顶。<br/> - `false`：取消置顶。 |
-| `completionBlock` | `(EMError?) -> Void` | 异步操作结果。`error == nil` 表示成功，否则可通过 `EMError#code` 和 `EMError#errorDescription` 处理失败。 |
+| `completionBlock` | `(AgoraChatError?) -> Void` | 异步操作结果。`error == nil` 表示成功，否则可通过 `AgoraChatError#code` 和 `AgoraChatError#errorDescription` 处理失败。 |
 
 `pinConversation` 不直接返回更新后的会话对象。调用成功后，可以重新读取本地会话并检查置顶状态：
 
 ```swift
-let conversation = EMClient.shared().chatManager?.getConversation(
+let conversation = AgoraChatClient.shared().chatManager?.getConversation(
     conversationId,
     type: .chat,
     createIfNotExist: false
@@ -71,10 +66,10 @@ if let conversation {
 如需显式配置会话同步，可以在初始化 SDK 前进行以下设置：
 
 ```swift
-let options = EMOptions(appkey: "your-org#your-app")
+let options = AgoraChatOptions(appId: "your-app-id")
 options.dataSyncType = [.conversations]
 
-if let error = EMClient.shared().initializeSDK(with: options) {
+if let error = AgoraChatClient.shared().initializeSDK(with: options) {
     print("SDK 初始化失败：\(error.errorDescription)")
 }
 ```
@@ -82,14 +77,14 @@ if let error = EMClient.shared().initializeSDK(with: options) {
 通过 `syncDataFinished` 监听会话数据同步结束。`error == nil` 且 `type` 包含 `.conversations` 时，可以读取本地排序后的会话列表并筛选置顶会话：
 
 ```swift
-final class PinnedConversationSyncListener: NSObject, EMClientDelegate {
-    func syncDataFinished(_ error: EMError?, type: EMDataSyncType) {
+final class PinnedConversationSyncListener: NSObject, AgoraChatClientDelegate {
+    func syncDataFinished(_ error: AgoraChatError?, type: AgoraChatDataSyncType) {
         guard error == nil, type.contains(.conversations) else {
             return
         }
 
         let conversations =
-            EMClient.shared().chatManager?.getAllConversations(true) ?? []
+            AgoraChatClient.shared().chatManager?.getAllConversations(true) ?? []
 
         let pinnedConversations = conversations.filter { conversation in
             conversation.isPinned
@@ -100,23 +95,23 @@ final class PinnedConversationSyncListener: NSObject, EMClientDelegate {
 }
 
 let syncListener = PinnedConversationSyncListener()
-EMClient.shared().add(syncListener, delegateQueue: nil)
+AgoraChatClient.shared().add(syncListener, delegateQueue: nil)
 
 // 不再需要监听时移除。
-EMClient.shared().removeDelegate(syncListener)
+AgoraChatClient.shared().removeDelegate(syncListener)
 ```
 
-`EMConversation` 中与会话置顶相关的属性如下：
+`AgoraChatConversation` 中与会话置顶相关的属性如下：
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `conversationId` | String | 会话 ID。 |
-| `type` | `EMConversationType` | 会话类型，取值为 `.chat`、`.groupChat` 或 `.chatRoom`。 |
+| `type` | `AgoraChatConversationType` | 会话类型，取值为 `.chat`、`.groupChat` 或 `.chatRoom`。 |
 | `isPinned` | Boolean | 会话是否置顶。 |
 | `pinnedTime` | Int64 | 会话置顶的 UNIX 时间戳，单位为毫秒；未置顶时为 `0`。 |
 
 :::tip
-如果需要从本地数据库加载空会话，应在初始化 SDK 前将 `EMOptions#loadEmptyConversations` 设置为 `true`。该属性默认值为 `false`，不加载空会话。
+如果需要从本地数据库加载空会话，应在初始化 SDK 前将 `AgoraChatOptions#loadEmptyConversations` 设置为 `true`。该属性默认值为 `false`，不加载空会话。
 :::
 
 ## 监听本地会话列表更新
@@ -126,13 +121,13 @@ EMClient.shared().removeDelegate(syncListener)
 ```swift
 final class PinnedConversationListListener:
     NSObject,
-    EMConversationDelegate {
+    AgoraChatConversationDelegate {
 
     func conversationListDidUpdate(
-        _ conversationList: [EMConversation]
+        _ conversationList: [AgoraChatConversation]
     ) {
         let conversations =
-            EMClient.shared().chatManager?.getAllConversations(true) ?? []
+            AgoraChatClient.shared().chatManager?.getAllConversations(true) ?? []
 
         // 使用最新的 conversations 刷新界面。
     }
@@ -140,10 +135,10 @@ final class PinnedConversationListListener:
 
 let listListener = PinnedConversationListListener()
 // `delegateQueue` 传 `nil` 时，当前实现将回调分发到主队列；传入自定义队列时，应切换到主线程后再更新 UI。
-EMClient.shared().chatManager?.addConversation(delegate: listListener, queue: nil)
+AgoraChatClient.shared().chatManager?.addConversation(delegate: listListener, queue: nil)
 
 // 不再需要监听时移除。
-EMClient.shared().chatManager?.removeConversation(delegate: listListener)
+AgoraChatClient.shared().chatManager?.removeConversation(delegate: listListener)
 ```
 
 ## 监听多设备会话置顶事件
@@ -151,19 +146,19 @@ EMClient.shared().chatManager?.removeConversation(delegate: listListener)
 同一用户在其他设备设置或取消会话置顶时，当前设备通过 `multiDevicesConversationEvent` 接收多设备会话事件：
 
 | Swift 事件  | 说明 |
-| :--- | :--- | 
+| :--- | :--- |
 | `.conversationPinned` | 当前用户在其他设备置顶会话。 |
 | `.conversationUnpinned` | 当前用户在其他设备取消会话置顶。 |
 
 ```swift
 final class PinnedConversationMultiDeviceListener:
     NSObject,
-    EMMultiDevicesDelegate {
+    AgoraChatMultiDevicesDelegate {
 
     func multiDevicesConversationEvent(
-        _ event: EMMultiDevicesEvent,
+        _ event: AgoraChatMultiDevicesEvent,
         conversationId: String,
-        conversationType: EMConversationType
+        conversationType: AgoraChatConversationType
     ) {
         guard event == .conversationPinned ||
                 event == .conversationUnpinned else {
@@ -171,20 +166,20 @@ final class PinnedConversationMultiDeviceListener:
         }
 
         let conversations =
-            EMClient.shared().chatManager?.getAllConversations(true) ?? []
+            AgoraChatClient.shared().chatManager?.getAllConversations(true) ?? []
 
         // 使用最新的 conversations 刷新界面。
     }
 }
 
 let multiDeviceListener = PinnedConversationMultiDeviceListener()
-EMClient.shared().addMultiDevices(
+AgoraChatClient.shared().addMultiDevices(
     delegate: multiDeviceListener,
     queue: nil
 )
 
 // 不再需要监听时移除。
-EMClient.shared().removeMultiDevicesDelegate(multiDeviceListener)
+AgoraChatClient.shared().removeMultiDevicesDelegate(multiDeviceListener)
 ```
 
 :::tip
@@ -198,12 +193,12 @@ EMClient.shared().removeMultiDevicesDelegate(multiDeviceListener)
 - 置顶会话位于非置顶会话之前。
 - 置顶和非置顶会话内部均按最后一条消息的时间戳倒序排列。
 
-展示会话列表时，建议直接使用 SDK 返回的顺序。如果业务需要按最近置顶时间排列多个置顶会话，可以通过 `EMConversation#pinnedTime` 进行倒序排序，使最近置顶的会话更靠前。
+展示会话列表时，建议直接使用 SDK 返回的顺序。如果业务需要按最近置顶时间排列多个置顶会话，可以通过 `AgoraChatConversation#pinnedTime` 进行倒序排序，使最近置顶的会话更靠前。
 
 ```swift
 // 获取本地会话列表。
 // 传入 true：按最后一条消息时间戳倒序排列，且置顶会话位于前方。
-let conversations = EMClient.shared().chatManager?
+let conversations = AgoraChatClient.shared().chatManager?
     .getAllConversations(true) ?? []
 
 // 将置顶和非置顶会话分开。
@@ -226,21 +221,21 @@ let sortedConversations =
 ## 注意事项
 
 - 会话置顶支持单聊和群聊会话；不支持聊天室会话。
-- `conversationId` 不能为空；调用失败时，应根据 completion 中的 `EMError#code` 和 `EMError#errorDescription` 处理。
+- `conversationId` 不能为空；调用失败时，应根据 completion 中的 `AgoraChatError#code` 和 `AgoraChatError#errorDescription` 处理。
 - 最多可以置顶 50 个会话。
 - 会话置顶状态保存在服务端，并同步到当前用户的其他设备和本地会话数据。
 - 应在会话数据同步完成后，通过本地接口读取并筛选置顶会话。
 - 会话置顶不影响消息收发、会话未读数、消息已读状态或会话标记。
-- 本地数据库默认不加载空会话；如需包含，应在初始化前设置 `EMOptions#loadEmptyConversations = true`。
+- 本地数据库默认不加载空会话；如需包含，应在初始化前设置 `AgoraChatOptions#loadEmptyConversations = true`。
 
 ## 接口列表
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`pinConversation`](#设置或取消置顶会话) | `IEMChatManager` | 设置或取消指定会话的置顶状态。 |
-| [`getConversation`](#设置或取消置顶会话) | `IEMChatManager` | 获取指定类型的本地会话对象。 |
-| [`pinnedTime`](#设置或取消置顶会话) | `EMConversation` | 获取会话置顶时间戳。 |
-| [`dataSyncType`](#获取置顶会话列表) | `EMOptions` | 设置登录后自动同步的数据类型。 |
-| [`initializeSDKWithOptions`](#获取置顶会话列表) | `EMClient` | 使用指定配置初始化 iOS SDK。 |
-| [`getAllConversations`](#获取置顶会话列表) | `IEMChatManager` | 获取本地会话数组，并按参数决定是否排序。 |
-| [`loadEmptyConversations`](#获取置顶会话列表) | `EMOptions` | 设置从本地数据库加载会话时是否包含空会话。 |
+| [`pinConversation`](#设置或取消置顶会话) | `IAgoraChatManager` | 设置或取消指定会话的置顶状态。 |
+| [`getConversation`](#设置或取消置顶会话) | `IAgoraChatManager` | 获取指定类型的本地会话对象。 |
+| [`pinnedTime`](#设置或取消置顶会话) | `AgoraChatConversation` | 获取会话置顶时间戳。 |
+| [`dataSyncType`](#获取置顶会话列表) | `AgoraChatOptions` | 设置登录后自动同步的数据类型。 |
+| [`initializeSDKWithOptions`](#获取置顶会话列表) | `AgoraChatClient` | 使用指定配置初始化 iOS SDK。 |
+| [`getAllConversations`](#获取置顶会话列表) | `IAgoraChatManager` | 获取本地会话数组，并按参数决定是否排序。 |
+| [`loadEmptyConversations`](#获取置顶会话列表) | `AgoraChatOptions` | 设置从本地数据库加载会话时是否包含空会话。 |

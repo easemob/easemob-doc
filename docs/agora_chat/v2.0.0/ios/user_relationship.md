@@ -5,38 +5,37 @@
 SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
  - 好友管理：添加好友、处理好友申请、删除好友、设置好友备注，以及在登录后自动同步好友列表和好友信息。
- - 黑名单管理：从服务器获取黑名单列表、添加黑名单用户和移除黑名单用户。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+ - 黑名单管理：从服务器获取黑名单列表、添加黑名单用户和移除黑名单用户。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
  - 完成 iOS SDK 初始化并登录，详见 [快速开始](quickstart.html)。
- - 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
- - 已在 [环信控制台](https://console.easemob.com/user/login) 开通黑名单功能。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+ - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 好友管理
 
 ### 监听好友关系和好友信息变更
 
-通过 `EMContactManagerDelegate` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。
+通过 `AgoraChatContactManagerDelegate` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。
 
 :::tip
-如需通过 `onFriendInfoChanged` 接收好友的用户属性变更通知，你需要先联系环信商务开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+如需通过 `onFriendInfoChanged` 接收好友的用户属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 :::
 
 ```objectivec
-@interface ContactViewController () <EMContactManagerDelegate>
+@interface ContactViewController () <AgoraChatContactManagerDelegate>
 @end
 
 @implementation ContactViewController
 
 - (void)startObserveContacts {
-    [[EMClient sharedClient].contactManager addDelegate:self delegateQueue:nil];
+    [[AgoraChatClient sharedClient].contactManager addDelegate:self delegateQueue:nil];
 }
 
 - (void)stopObserveContacts {
-    [[EMClient sharedClient].contactManager removeDelegate:self];
+    [[AgoraChatClient sharedClient].contactManager removeDelegate:self];
 }
 
 // 对方接受了好友请求。用户 A 向用户 B 发送好友请求，用户 B 同意后，用户 A 收到该事件。
@@ -60,7 +59,7 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 }
 
 // 好友信息发生变更，可通过 contact 获取更新后的好友信息。
-- (void)onFriendInfoChanged:(EMContact *)contact {
+- (void)onFriendInfoChanged:(AgoraChatContact *)contact {
 }
 
 @end
@@ -79,9 +78,9 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 你可以调用 `addContact` 发起好友申请：
 
 ```objectivec
-[[EMClient sharedClient].contactManager addContact:@"userB"
+[[AgoraChatClient sharedClient].contactManager addContact:@"userB"
                                             message:@"你好，我想添加你为好友"
-                                         completion:^(NSString *username, EMError *error) {
+                                         completion:^(NSString *username, AgoraChatError *error) {
     if (!error) {
         // 好友申请发送成功。
     } else {
@@ -97,14 +96,14 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
 ```objectivec
 // 接受好友申请。
-[[EMClient sharedClient].contactManager approveFriendRequestFromUser:@"userB"
-                                                           completion:^(NSString *username, EMError *error) {
+[[AgoraChatClient sharedClient].contactManager approveFriendRequestFromUser:@"userB"
+                                                           completion:^(NSString *username, AgoraChatError *error) {
     // 根据 error 处理结果。
 }];
 
 // 拒绝好友申请。
-[[EMClient sharedClient].contactManager declineFriendRequestFromUser:@"userB"
-                                                           completion:^(NSString *username, EMError *error) {
+[[AgoraChatClient sharedClient].contactManager declineFriendRequestFromUser:@"userB"
+                                                           completion:^(NSString *username, AgoraChatError *error) {
     // 根据 error 处理结果。
 }];
 ```
@@ -127,7 +126,7 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 let username = "userId"
 
 // 删除好友，同时删除对应的本地单聊会话及消息。
-EMClient.shared().contactManager?.deleteContact(
+AgoraChatClient.shared().contactManager?.deleteContact(
     username,
     isDeleteConversation: true
 ) { _, error in
@@ -150,9 +149,9 @@ EMClient.shared().contactManager?.deleteContact(
 备注长度不能超过 100 个字符；传入 `nil` 清空好友备注。
 
 ```objectivec
-[[EMClient sharedClient].contactManager setContactRemark:@"userB"
+[[AgoraChatClient sharedClient].contactManager setContactRemark:@"userB"
                                                    remark:@"小李"
-                                               completion:^(EMContact *contact, EMError *error) {
+                                               completion:^(AgoraChatContact *contact, AgoraChatError *error) {
     if (!error) {
         // contact 为更新后的好友对象。
     } else {
@@ -165,50 +164,50 @@ EMClient.shared().contactManager?.deleteContact(
 
 #### 登录后自动同步好友列表
 
-iOS SDK 通过登录后的数据同步获取最新好友数据。初始化 SDK 前，需要将 `EMOptions#dataSyncType` 设置为包含 `EMDataSyncTypeContacts`。用户登录后，SDK 会自动同步好友列表及好友信息并写入本地。
+iOS SDK 通过登录后的数据同步获取最新好友数据。初始化 SDK 前，需要将 `AgoraChatOptions#dataSyncType` 设置为包含 `AgoraChatDataSyncTypeContacts`。用户登录后，SDK 会自动同步好友列表及好友信息并写入本地。
 
 **开启好友数据自动同步**
 
-在初始化 SDK 前配置 `EMDataSyncTypeContacts`。若还需要同步其他类型的数据，可按位组合对应枚举值。
+在初始化 SDK 前配置 `AgoraChatDataSyncTypeContacts`。若还需要同步其他类型的数据，可按位组合对应枚举值。
 
 ```objectivec
-EMOptions *options = [EMOptions optionsWithAppkey:@"your-org#your-app"];
-options.dataSyncType = EMDataSyncTypeContacts;
+AgoraChatOptions *options = [AgoraChatOptions optionsWithAppId:@"your-app-id"];
+options.dataSyncType = AgoraChatDataSyncTypeContacts;
 
 // 使用 options 初始化 SDK 后，再调用异步 Token 登录接口。
 ```
 
 **监听好友数据同步状态**
 
-开启自动同步后，通过 `EMClientDelegate` 监听好友数据同步的开始和完成：
+开启自动同步后，通过 `AgoraChatClientDelegate` 监听好友数据同步的开始和完成：
 
- - `syncDataStartWithType`：某类数据开始同步时触发；`type` 命中 `EMDataSyncTypeContacts` 时表示好友数据开始同步。
- - `syncDataFinished`：某类数据同步完成时触发；`type` 命中 `EMDataSyncTypeContacts` 且 error 为 `nil` 时表示好友数据同步成功。
- - 好友关系及好友信息变更由 `EMContactManagerDelegate` 监听，详见 [监听好友关系和好友信息变更](#监听好友关系和好友信息变更)。
+ - `syncDataStartWithType`：某类数据开始同步时触发；`type` 命中 `AgoraChatDataSyncTypeContacts` 时表示好友数据开始同步。
+ - `syncDataFinished`：某类数据同步完成时触发；`type` 命中 `AgoraChatDataSyncTypeContacts` 且 error 为 `nil` 时表示好友数据同步成功。
+ - 好友关系及好友信息变更由 `AgoraChatContactManagerDelegate` 监听，详见 [监听好友关系和好友信息变更](#监听好友关系和好友信息变更)。
  - 关于不同场景下好友的用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 ```objectivec
-@interface ContactSyncObserver () <EMClientDelegate>
+@interface ContactSyncObserver () <AgoraChatClientDelegate>
 @end
 
 @implementation ContactSyncObserver
 
 - (void)startObserveSync {
-    [[EMClient sharedClient] addDelegate:self delegateQueue:nil];
+    [[AgoraChatClient sharedClient] addDelegate:self delegateQueue:nil];
 }
 
 - (void)stopObserveSync {
-    [[EMClient sharedClient] removeDelegate:self];
+    [[AgoraChatClient sharedClient] removeDelegate:self];
 }
 
-- (void)syncDataStartWithType:(EMDataSyncType)type {
-    if ((type & EMDataSyncTypeContacts) == EMDataSyncTypeContacts) {
+- (void)syncDataStartWithType:(AgoraChatDataSyncType)type {
+    if ((type & AgoraChatDataSyncTypeContacts) == AgoraChatDataSyncTypeContacts) {
         // 好友数据开始同步。
     }
 }
 
-- (void)syncDataFinished:(EMError *)error type:(EMDataSyncType)type {
-    if ((type & EMDataSyncTypeContacts) != EMDataSyncTypeContacts) {
+- (void)syncDataFinished:(AgoraChatError *)error type:(AgoraChatDataSyncType)type {
+    if ((type & AgoraChatDataSyncTypeContacts) != AgoraChatDataSyncTypeContacts) {
         return;
     }
     if (!error) {
@@ -223,7 +222,7 @@ options.dataSyncType = EMDataSyncTypeContacts;
 
 #### 从本地读取好友列表
 
-好友数据同步成功后，可调用 `getContacts` 获取本地好友用户 ID 列表，或调用 `getAllContacts` 获取本地好友对象列表。`EMContact` 提供以下好友信息：
+好友数据同步成功后，可调用 `getContacts` 获取本地好友用户 ID 列表，或调用 `getAllContacts` 获取本地好友对象列表。`AgoraChatContact` 提供以下好友信息：
 
  - `userId`：好友用户 ID。
  - `remark`：好友备注。
@@ -238,13 +237,13 @@ options.dataSyncType = EMDataSyncTypeContacts;
 
 如果需要获取指定用户的用户属性，可调用异步接口 `fetchUserInfoById`。关于该接口的说明，详见 [获取用户属性](userinfo_provider.html)。
 
-该接口返回用户属性，而不是 `EMContact`，可作为好友列表读取之外的补充资料获取方式。
+该接口返回用户属性，而不是 `AgoraChatContact`，可作为好友列表读取之外的补充资料获取方式。
 
 ```objectivec
-[[EMClient sharedClient].userInfoManager fetchUserInfoById:@[@"userB"]
-                                                completion:^(NSDictionary<NSString *, EMUserInfo *> *userInfos, EMError *error) {
+[[AgoraChatClient sharedClient].userInfoManager fetchUserInfoById:@[@"userB"]
+                                                completion:^(NSDictionary<NSString *, AgoraChatUserInfo *> *userInfos, AgoraChatError *error) {
     if (!error) {
-        EMUserInfo *userInfo = userInfos[@"userB"];
+        AgoraChatUserInfo *userInfo = userInfos[@"userB"];
         // 使用 userInfo 中的昵称、头像等属性。
     } else {
         // 获取失败。
@@ -254,7 +253,7 @@ options.dataSyncType = EMDataSyncTypeContacts;
 
 ### 设置仅给好友发消息
 
-环信即时通讯 IM 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [环信控制台](https://console.easemob.com/user/login) [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`，即 `EMErrorUserNotOnRoster`。
+Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`，即 `AgoraChatErrorUserNotOnRoster`。
 
 ## 黑名单管理
 
@@ -269,8 +268,8 @@ options.dataSyncType = EMDataSyncTypeContacts;
 你可以调用 `addUserToBlackList` 将用户加入黑名单：
 
 ```objectivec
-[[EMClient sharedClient].contactManager addUserToBlackList:@"userB"
-                                                completion:^(NSString *username, EMError *error) {
+[[AgoraChatClient sharedClient].contactManager addUserToBlackList:@"userB"
+                                                completion:^(NSString *username, AgoraChatError *error) {
     if (!error) {
         // 已加入黑名单。
     } else {
@@ -284,8 +283,8 @@ options.dataSyncType = EMDataSyncTypeContacts;
 调用 `removeUserFromBlackList` 将用户从黑名单中移除。移除后，用户发送消息和好友申请等行为将恢复。
 
 ```objectivec
-[[EMClient sharedClient].contactManager removeUserFromBlackList:@"userB"
-                                                     completion:^(NSString *username, EMError *error) {
+[[AgoraChatClient sharedClient].contactManager removeUserFromBlackList:@"userB"
+                                                     completion:^(NSString *username, AgoraChatError *error) {
     if (!error) {
         // 已移出黑名单。
     } else {
@@ -299,7 +298,7 @@ options.dataSyncType = EMDataSyncTypeContacts;
 调用 `getBlackListFromServerWithCompletion` 异步从服务器获取当前用户的黑名单列表。
 
 ```objectivec
-[[EMClient sharedClient].contactManager getBlackListFromServerWithCompletion:^(NSArray<NSString *> *userIds, EMError *error) {
+[[AgoraChatClient sharedClient].contactManager getBlackListFromServerWithCompletion:^(NSArray<NSString *> *userIds, AgoraChatError *error) {
     if (!error) {
         // userIds 为服务器返回的黑名单用户 ID 列表。
     } else {
@@ -312,13 +311,13 @@ options.dataSyncType = EMDataSyncTypeContacts;
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`addContact`](#添加好友) | `IEMContactManager` | 异步发起好友申请。 |
-| [`approveFriendRequestFromUser`](#添加好友) / [`declineFriendRequestFromUser`](#添加好友) | `IEMContactManager` | 异步接受或拒绝好友申请。 |
-| [`deleteContact`](#删除好友) | `IEMContactManager` | 异步删除好友，并按参数决定是否删除本地会话和消息。 |
-| [`setContactRemark`](#设置好友备注) | `IEMContactManager` | 异步设置好友备注。 |
-| [`dataSyncType`](#登录后自动同步好友列表) | `EMOptions` | 设置登录后自动同步的数据类型。 |
-| [`getContacts`](#从本地读取好友列表) / [`getAllContacts`](#从本地读取好友列表) | `IEMContactManager` | 在好友同步成功后读取本地好友用户 ID 或好友对象列表。 |
-| [`fetchUserInfoById`](#获取单个用户属性) | `EMUserInfoManager` | 异步获取指定用户的用户属性。 |
-| [`addUserToBlackList`](#添加用户到黑名单) | `IEMContactManager` | 异步将用户加入黑名单。 |
-| [`removeUserFromBlackList`](#将用户从黑名单移除) | `IEMContactManager` | 异步将用户移出黑名单。 |
-| [`getBlackListFromServerWithCompletion`](#从服务器获取黑名单列表) | `IEMContactManager` | 异步从服务器获取黑名单列表。 |
+| [`addContact`](#添加好友) | `IAgoraChatContactManager` | 异步发起好友申请。 |
+| [`approveFriendRequestFromUser`](#添加好友) / [`declineFriendRequestFromUser`](#添加好友) | `IAgoraChatContactManager` | 异步接受或拒绝好友申请。 |
+| [`deleteContact`](#删除好友) | `IAgoraChatContactManager` | 异步删除好友，并按参数决定是否删除本地会话和消息。 |
+| [`setContactRemark`](#设置好友备注) | `IAgoraChatContactManager` | 异步设置好友备注。 |
+| [`dataSyncType`](#登录后自动同步好友列表) | `AgoraChatOptions` | 设置登录后自动同步的数据类型。 |
+| [`getContacts`](#从本地读取好友列表) / [`getAllContacts`](#从本地读取好友列表) | `IAgoraChatContactManager` | 在好友同步成功后读取本地好友用户 ID 或好友对象列表。 |
+| [`fetchUserInfoById`](#获取单个用户属性) | `IAgoraChatUserInfoManager` | 异步获取指定用户的用户属性。 |
+| [`addUserToBlackList`](#添加用户到黑名单) | `IAgoraChatContactManager` | 异步将用户加入黑名单。 |
+| [`removeUserFromBlackList`](#将用户从黑名单移除) | `IAgoraChatContactManager` | 异步将用户移出黑名单。 |
+| [`getBlackListFromServerWithCompletion`](#从服务器获取黑名单列表) | `IAgoraChatContactManager` | 异步从服务器获取黑名单列表。 |

@@ -2,19 +2,19 @@
 
 ## 功能说明
 
-群组是支持多人沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM iOS SDK 获取和管理群组详情、配置、名称、描述、头像、公告、共享文件及扩展字段。
+群组是支持多人沟通的 Agora Chat 场景。本文介绍如何使用 Agora Chat iOS SDK 获取和管理群组详情、配置、名称、描述、头像、公告、共享文件及扩展字段。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已登录并连接到 IM 服务器。
-- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](/product/limitation.html)。
+- 已登录并连接到 Chat server。
+- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](limitation.html)。
 
 ## 获取群组详情
 
-调用 `getGroupSpecificationFromServerWithId` 可以从服务器获取最新群组详情。返回的 `EMGroup` 包含群组 ID、名称、描述、头像、配置、群主和管理员等信息。
+调用 `getGroupSpecificationFromServerWithId` 可以从服务器获取最新群组详情。返回的 `AgoraChatGroup` 包含群组 ID、名称、描述、头像、配置、群主和管理员等信息。
 
 该接口不返回完整群成员列表。如需获取群成员列表，调用 `getGroupMemberListFromServerWithId`，详见 [获取群成员列表](group_members.html#获取群成员列表)。
 
@@ -25,7 +25,7 @@
 ```swift
 let groupId = "groupId"
 
-EMClient.shared().groupManager?.getGroupSpecificationFromServer(
+AgoraChatClient.shared().groupManager?.getGroupSpecificationFromServer(
     withId: groupId
 ) { group, error in
     guard error == nil, let group = group else {
@@ -51,10 +51,9 @@ EMClient.shared().groupManager?.getGroupSpecificationFromServer(
 
 群主或群管理员可调用 `updateGroupWithId:types:configs:completion:` 按指定字段批量修改群组配置。
 
-`types` 为 `EMGroupConfigsType`，支持按位组合；只有 `types` 中指定的字段会从 `EMGroupConfigs` 中读取，未指定的字段不会被覆盖。
+`types` 为 `AgoraChatGroupConfigsType`，支持按位组合；只有 `types` 中指定的字段会从 `AgoraChatGroupConfigs` 中读取，未指定的字段不会被覆盖。
 
-
-| Swift 配置类型 | `EMGroupConfigs` 字段 | 说明 |
+| Swift 配置类型 | `AgoraChatGroupConfigs` 字段 | 说明 |
 | :--- | :--- | :--- |
 | `.isPublic` | `isPublic` | 是否为公开群。 |
 | `.joinApprovalRequired` | `joinApprovalRequired` | 公开群的入群申请是否需要审批。 |
@@ -66,10 +65,10 @@ EMClient.shared().groupManager?.getGroupSpecificationFromServer(
 以下示例仅修改群组最大成员数：
 
 ```swift
-let configs = EMGroupConfigs()
+let configs = AgoraChatGroupConfigs()
 configs.maxUsers = 300
 
-EMClient.shared().groupManager?.updateGroup(
+AgoraChatClient.shared().groupManager?.updateGroup(
     withId: "groupId",
     types: .maxUsers,
     configs: configs
@@ -90,7 +89,7 @@ EMClient.shared().groupManager?.updateGroup(
 仅群主和群管理员可以调用 `updateGroupSubject` 修改群组名称。修改成功后，其他群成员会收到 `groupSpecificationDidUpdate` 回调。群名称的长度限制为 255 个字符。
 
 ```swift
-EMClient.shared().groupManager?.updateGroupSubject(
+AgoraChatClient.shared().groupManager?.updateGroupSubject(
     "new group name",
     forGroup: "groupId"
 ) { group, error in
@@ -108,7 +107,7 @@ EMClient.shared().groupManager?.updateGroupSubject(
 仅群主和群管理员可以调用 `updateDescription` 修改群组描述。修改成功后，其他群成员会收到 `groupSpecificationDidUpdate` 回调。群描述的长度限制为 2048 个字符。
 
 ```swift
-EMClient.shared().groupManager?.updateDescription(
+AgoraChatClient.shared().groupManager?.updateDescription(
     "new group description",
     forGroup: "groupId"
 ) { group, error in
@@ -127,15 +126,15 @@ iOS SDK 支持在创建群组时设置群头像，也支持在群组创建后修
 
 ### 设置群组头像
 
-创建群组时，将头像地址作为 `createGroupWithSubject` 的 `avatar` 参数传入。iOS SDK 使用 `EMGroupConfigs` 配置群组属性。
+创建群组时，将头像地址作为 `createGroupWithSubject` 的 `avatar` 参数传入。iOS SDK 使用 `AgoraChatGroupConfigs` 配置群组属性。
 
 ```swift
-let configs = EMGroupConfigs()
+let configs = AgoraChatGroupConfigs()
 configs.maxUsers = 200
 configs.isPublic = false
 configs.allowInvites = true
 
-EMClient.shared().groupManager?.createGroup(
+AgoraChatClient.shared().groupManager?.createGroup(
     withSubject: "group name",
     avatar: "https://example.com/group-avatar.png",
     description: "group description",
@@ -159,7 +158,7 @@ EMClient.shared().groupManager?.createGroup(
 群组创建后，仅群主可以调用 `updateGroupAvatar` 修改群头像。修改成功后，其他群成员会收到 `groupSpecificationDidUpdate` 回调。
 
 ```swift
-EMClient.shared().groupManager?.updateGroupAvatar(
+AgoraChatClient.shared().groupManager?.updateGroupAvatar(
     "https://example.com/new-group-avatar.png",
     groupId: "groupId"
 ) { group, error in
@@ -177,7 +176,7 @@ EMClient.shared().groupManager?.updateGroupAvatar(
 调用 `getGroupSpecificationFromServerWithId` 获取最新群组详情，然后通过 `groupAvatar` 读取群头像。
 
 ```swift
-EMClient.shared().groupManager?.getGroupSpecificationFromServer(
+AgoraChatClient.shared().groupManager?.getGroupSpecificationFromServer(
     withId: "groupId"
 ) { group, error in
     guard error == nil, let group = group else {
@@ -196,7 +195,7 @@ EMClient.shared().groupManager?.getGroupSpecificationFromServer(
 群公告的长度限制为 512 个字符。
 
 ```swift
-EMClient.shared().groupManager?.updateGroupAnnouncement(
+AgoraChatClient.shared().groupManager?.updateGroupAnnouncement(
     withId: "groupId",
     announcement: "new announcement"
 ) { group, error in
@@ -214,7 +213,7 @@ EMClient.shared().groupManager?.updateGroupAnnouncement(
 所有群成员均可以调用 `getGroupAnnouncementWithId` 从服务器获取群公告。
 
 ```swift
-EMClient.shared().groupManager?.getGroupAnnouncement(
+AgoraChatClient.shared().groupManager?.getGroupAnnouncement(
     withId: "groupId"
 ) { announcement, error in
     if let error = error {
@@ -237,7 +236,7 @@ EMClient.shared().groupManager?.getGroupAnnouncement(
 单个群共享文件大小限制为 10 MB。
 
 ```swift
-EMClient.shared().groupManager?.uploadGroupSharedFile(
+AgoraChatClient.shared().groupManager?.uploadGroupSharedFile(
     withId: "groupId",
     filePath: localFilePath,
     progress: { progress in
@@ -259,7 +258,7 @@ EMClient.shared().groupManager?.uploadGroupSharedFile(
 先调用 `getGroupFileListWithId` 获取共享文件信息，再调用 `downloadGroupSharedFileWithId` 下载指定文件。
 
 ```swift
-EMClient.shared().groupManager?.getGroupFileList(
+AgoraChatClient.shared().groupManager?.getGroupFileList(
     withId: "groupId",
     pageNumber: 1,
     pageSize: 20
@@ -268,7 +267,7 @@ EMClient.shared().groupManager?.getGroupFileList(
         return
     }
 
-    EMClient.shared().groupManager?.downloadGroupSharedFile(
+    AgoraChatClient.shared().groupManager?.downloadGroupSharedFile(
         withId: "groupId",
         filePath: localSavePath,
         sharedFileId: fileId,
@@ -294,7 +293,7 @@ EMClient.shared().groupManager?.getGroupFileList(
 普通成员只能删除自己上传的文件，群主和群管理员可以删除任意共享文件。
 
 ```swift
-EMClient.shared().groupManager?.removeGroupSharedFile(
+AgoraChatClient.shared().groupManager?.removeGroupSharedFile(
     withId: "groupId",
     sharedFileId: "fileId"
 ) { _, error in
@@ -312,7 +311,7 @@ EMClient.shared().groupManager?.removeGroupSharedFile(
 所有群成员均可以调用 `getGroupFileListWithId` 从服务器分页获取群共享文件列表。`pageNumber` 从 1 开始。
 
 ```swift
-EMClient.shared().groupManager?.getGroupFileList(
+AgoraChatClient.shared().groupManager?.getGroupFileList(
     withId: "groupId",
     pageNumber: 1,
     pageSize: 20
@@ -337,7 +336,7 @@ EMClient.shared().groupManager?.getGroupFileList(
 ```swift
 let ext = #"{"category":"music"}"#
 
-EMClient.shared().groupManager?.updateGroupExt(
+AgoraChatClient.shared().groupManager?.updateGroupExt(
     withId: "groupId",
     ext: ext
 ) { group, error in
@@ -352,26 +351,26 @@ EMClient.shared().groupManager?.updateGroupExt(
 
 ## 监听群组事件
 
-群名称、描述、头像、公告、共享文件和扩展字段发生变化时，SDK 会触发对应的 `EMGroupManagerDelegate` 回调。代理的注册、移除及完整事件说明详见[监听群组事件](group_manage.html#监听群组事件)。
+群名称、描述、头像、公告、共享文件和扩展字段发生变化时，SDK 会触发对应的 `AgoraChatGroupManagerDelegate` 回调。代理的注册、移除及完整事件说明详见[监听群组事件](group_manage.html#监听群组事件)。
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`getGroupSpecificationFromServerWithId`](#获取群组详情) | `IEMGroupManager` | 从服务器获取最新群组详情。 |
-| [`groupId`](#获取群组详情) / [`groupName`](#获取群组详情) / [`description`](#获取群组详情) | `EMGroup` | 获取群组 ID、名称和描述。 |
-| [`owner`](#获取群组详情) / [`adminList`](#获取群组详情) | `EMGroup` | 获取群主和群管理员列表。 |
-| [`isBlocked`](#获取群组详情) / [`isDisabled`](#获取群组详情) | `EMGroup` | 获取群消息屏蔽状态和群禁用状态。 |
-| [`updateGroupWithId`](#修改群组配置) | `IEMGroupManager` | 按指定字段更新群组配置。 |
-| [`updateGroupSubject`](#修改群组名称) | `IEMGroupManager` | 修改群组名称。 |
-| [`updateDescription`](#修改群组描述) | `IEMGroupManager` | 修改群组描述。 |
-| [`createGroupWithSubject`](#设置群组头像) | `IEMGroupManager` | 创建群组并设置群头像。 |
-| [`updateGroupAvatar`](#修改群组头像) | `IEMGroupManager` | 修改群头像。 |
-| [`groupAvatar`](#获取群组头像) | `EMGroup` | 获取群头像。 |
-| [`updateGroupAnnouncementWithId`](#更新群公告) | `IEMGroupManager` | 更新群公告。 |
-| [`getGroupAnnouncementWithId`](#获取群公告) | `IEMGroupManager` | 从服务器获取群公告。 |
-| [`uploadGroupSharedFileWithId`](#上传共享文件) | `IEMGroupManager` | 上传群共享文件。 |
-| [`downloadGroupSharedFileWithId`](#下载共享文件) | `IEMGroupManager` | 下载群共享文件。 |
-| [`removeGroupSharedFileWithId`](#删除共享文件) | `IEMGroupManager` | 删除群共享文件。 |
-| [`getGroupFileListWithId`](#从服务器获取共享文件) | `IEMGroupManager` | 分页获取群共享文件列表。 |
-| [`fileId`](#下载共享文件) | `EMGroupSharedFile` | 获取群共享文件 ID。 |
+| [`getGroupSpecificationFromServerWithId`](#获取群组详情) | `IAgoraChatGroupManager` | 从服务器获取最新群组详情。 |
+| [`groupId`](#获取群组详情) / [`groupName`](#获取群组详情) / [`description`](#获取群组详情) | `AgoraChatGroup` | 获取群组 ID、名称和描述。 |
+| [`owner`](#获取群组详情) / [`adminList`](#获取群组详情) | `AgoraChatGroup` | 获取群主和群管理员列表。 |
+| [`isBlocked`](#获取群组详情) / [`isDisabled`](#获取群组详情) | `AgoraChatGroup` | 获取群消息屏蔽状态和群禁用状态。 |
+| [`updateGroupWithId`](#修改群组配置) | `IAgoraChatGroupManager` | 按指定字段更新群组配置。 |
+| [`updateGroupSubject`](#修改群组名称) | `IAgoraChatGroupManager` | 修改群组名称。 |
+| [`updateDescription`](#修改群组描述) | `IAgoraChatGroupManager` | 修改群组描述。 |
+| [`createGroupWithSubject`](#设置群组头像) | `IAgoraChatGroupManager` | 创建群组并设置群头像。 |
+| [`updateGroupAvatar`](#修改群组头像) | `IAgoraChatGroupManager` | 修改群头像。 |
+| [`groupAvatar`](#获取群组头像) | `AgoraChatGroup` | 获取群头像。 |
+| [`updateGroupAnnouncementWithId`](#更新群公告) | `IAgoraChatGroupManager` | 更新群公告。 |
+| [`getGroupAnnouncementWithId`](#获取群公告) | `IAgoraChatGroupManager` | 从服务器获取群公告。 |
+| [`uploadGroupSharedFileWithId`](#上传共享文件) | `IAgoraChatGroupManager` | 上传群共享文件。 |
+| [`downloadGroupSharedFileWithId`](#下载共享文件) | `IAgoraChatGroupManager` | 下载群共享文件。 |
+| [`removeGroupSharedFileWithId`](#删除共享文件) | `IAgoraChatGroupManager` | 删除群共享文件。 |
+| [`getGroupFileListWithId`](#从服务器获取共享文件) | `IAgoraChatGroupManager` | 分页获取群共享文件列表。 |
+| [`fileId`](#下载共享文件) | `AgoraChatGroupSharedFile` | 获取群共享文件 ID。 |

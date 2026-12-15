@@ -6,35 +6,30 @@
 
 同一会话可以同时置顶多条消息。应用可以从服务端获取指定会话的置顶消息列表，并通过消息置顶事件及时更新页面。对于单条消息，还可以读取置顶操作者和置顶时间等详细信息。
 
-## 功能开通
-
-使用消息置顶功能前，需要联系环信商务开通。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
  - 完成 SDK 初始化并连接到服务器，详见[快速开始](quickstart.html)。
- - 已联系环信商务开通消息置顶功能。
- - 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+ - 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 置顶消息
 
 你可以调用 `pinMessage`，传入非空的消息 ID，在会话中置顶指定消息。置顶成功后，会话中的其他用户会收到 `onMessagePinChanged` 回调。多设备登录场景下，当前账号的其他在线设备同步到该状态变化后，也会收到该回调。
 
-同一条消息允许被多个用户重复置顶，但仅保留最近一次置顶操作的信息。因此，通过 `EMMessagePinInfo` 获取的操作者用户 ID 和置顶时间均对应最近一次置顶操作。
+同一条消息允许被多个用户重复置顶，但仅保留最近一次置顶操作的信息。因此，通过 `AgoraChatMessagePinInfo` 获取的操作者用户 ID 和置顶时间均对应最近一次置顶操作。
 
 需要注意的是，只有仍保存在服务端的消息才能置顶。如果消息仅存在于本地，但已因超过保存期限从服务端删除，置顶会失败。
 
-**单个会话默认最多置顶 20 条消息；如需提高上限，可联系环信商务调整，最高支持 100 条。**
+**单个会话默认最多置顶 20 条消息；如需提高上限，可 Contact [support@agora.io](mailto:support@agora.io) 调整，最高支持 100 条。**
 
 ```objectivec
 // 获取要置顶的消息 ID。
 NSString *messageId = message.messageId;
 
 // 异步置顶指定消息。
-[[EMClient sharedClient].chatManager pinMessage:messageId
-                                     completion:^(EMChatMessage *message, EMError *error) {
+[[AgoraChatClient sharedClient].chatManager pinMessage:messageId
+                                     completion:^(AgoraChatMessage *message, AgoraChatError *error) {
     if (!error) {
         // 消息置顶成功；message 为置顶后的消息。
     } else {
@@ -54,8 +49,8 @@ NSString *messageId = message.messageId;
 NSString *messageId = message.messageId;
 
 // 异步取消置顶指定消息。
-[[EMClient sharedClient].chatManager unpinMessage:messageId
-                                       completion:^(EMChatMessage *message, EMError *error) {
+[[AgoraChatClient sharedClient].chatManager unpinMessage:messageId
+                                       completion:^(AgoraChatMessage *message, AgoraChatError *error) {
     if (!error) {
         // 取消置顶成功；message 为取消置顶后的消息。
     } else {
@@ -75,8 +70,8 @@ NSString *messageId = message.messageId;
 
 ```objectivec
 // conversationId 不能为空：单聊传入对端用户 ID，群聊传入群组 ID，聊天室传入聊天室 ID。
-[[EMClient sharedClient].chatManager getPinnedMessagesFromServer:conversationId
-                                                       completion:^(NSArray<EMChatMessage *> *messages, EMError *error) {
+[[AgoraChatClient sharedClient].chatManager getPinnedMessagesFromServer:conversationId
+                                                       completion:^(NSArray<AgoraChatMessage *> *messages, AgoraChatError *error) {
     if (!error) {
         // messages 为该会话按置顶时间倒序排列的置顶消息列表。
     } else {
@@ -89,12 +84,12 @@ NSString *messageId = message.messageId;
 
 你可以通过 `pinnedInfo` 获取单条消息的置顶详情：
 
- - 若消息已置顶，返回的 `EMMessagePinInfo` 包含最近一次置顶操作的操作者用户 ID 和置顶时间。
+ - 若消息已置顶，返回的 `AgoraChatMessagePinInfo` 包含最近一次置顶操作的操作者用户 ID 和置顶时间。
  - 若消息未置顶，该属性返回 `nil`。
 
 ```objectivec
 // 从消息中读取置顶详情；未置顶时 pinInfo 为 nil。
-EMMessagePinInfo *pinInfo = message.pinnedInfo;
+AgoraChatMessagePinInfo *pinInfo = message.pinnedInfo;
 if (pinInfo) {
     // 最近一次置顶操作的时间，单位为毫秒。
     NSInteger pinTime = pinInfo.pinTime;
@@ -108,41 +103,41 @@ if (pinInfo) {
 
 ## 监听消息置顶事件
 
-你可以注册 `EMChatManagerDelegate`，通过 `onMessagePinChanged` 监听消息置顶状态变化。`pinOperation` 为 `EMMessagePin` 时表示消息被置顶，为 `EMMessageUnpin` 时表示消息被取消置顶。
+你可以注册 `AgoraChatManagerDelegate`，通过 `onMessagePinChanged` 监听消息置顶状态变化。`pinOperation` 为 `AgoraChatMessagePin` 时表示消息被置顶，为 `AgoraChatMessageUnpin` 时表示消息被取消置顶。
 
 ```objectivec
-// 实现 EMChatManagerDelegate 中的消息置顶状态变化回调。
+// 实现 AgoraChatManagerDelegate 中的消息置顶状态变化回调。
 - (void)onMessagePinChanged:(NSString *)messageId
              conversationId:(NSString *)conversationId
-                  operation:(EMMessagePinOperation)pinOperation
-                    pinInfo:(EMMessagePinInfo *)pinInfo {
+                  operation:(AgoraChatMessagePinOperation)pinOperation
+                    pinInfo:(AgoraChatMessagePinInfo *)pinInfo {
     switch (pinOperation) {
-        case EMMessagePin:
+        case AgoraChatMessagePin:
             // 消息已置顶，可以根据 pinInfo 刷新置顶信息。
             break;
-        case EMMessageUnpin:
+        case AgoraChatMessageUnpin:
             // 消息已取消置顶。
             break;
     }
 }
 
 // 注册消息代理以接收 onMessagePinChanged 回调。
-[[EMClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
+[[AgoraChatClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
 
 // 不再需要监听时移除消息代理。
-[[EMClient sharedClient].chatManager removeDelegate:self];
+[[AgoraChatClient sharedClient].chatManager removeDelegate:self];
 ```
 
-置顶失败时应检查功能是否开通、消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
+置顶失败时应检查消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
 
 ## 接口列表
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`messageId`](#置顶消息) | `EMChatMessage` | 获取消息 ID。 |
-| [`pinMessage`](#置顶消息) | `IEMChatManager` | 异步置顶指定消息。 |
-| [`unpinMessage`](#取消置顶消息) | `IEMChatManager` | 异步取消置顶指定消息。 |
-| [`getPinnedMessagesFromServer`](#获取单个会话中的置顶消息) | `IEMChatManager` | 异步从服务端获取指定会话的置顶消息列表。 |
-| [`pinnedInfo`](#获取单条消息的置顶详情) | `EMChatMessage` | 获取单条消息的置顶详情；未置顶时返回 `nil`。 |
-| [`pinTime`](#获取单条消息的置顶详情) | `EMMessagePinInfo` | 获取最近一次置顶操作的时间。 |
-| [`operatorId`](#获取单条消息的置顶详情) | `EMMessagePinInfo` | 获取最近一次置顶操作的操作者用户 ID。 |
+| [`messageId`](#置顶消息) | `AgoraChatMessage` | 获取消息 ID。 |
+| [`pinMessage`](#置顶消息) | `IAgoraChatManager` | 异步置顶指定消息。 |
+| [`unpinMessage`](#取消置顶消息) | `IAgoraChatManager` | 异步取消置顶指定消息。 |
+| [`getPinnedMessagesFromServer`](#获取单个会话中的置顶消息) | `IAgoraChatManager` | 异步从服务端获取指定会话的置顶消息列表。 |
+| [`pinnedInfo`](#获取单条消息的置顶详情) | `AgoraChatMessage` | 获取单条消息的置顶详情；未置顶时返回 `nil`。 |
+| [`pinTime`](#获取单条消息的置顶详情) | `AgoraChatMessagePinInfo` | 获取最近一次置顶操作的时间。 |
+| [`operatorId`](#获取单条消息的置顶详情) | `AgoraChatMessagePinInfo` | 获取最近一次置顶操作的操作者用户 ID。 |

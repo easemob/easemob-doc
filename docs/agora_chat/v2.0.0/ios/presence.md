@@ -2,15 +2,9 @@
 
 ## 功能说明
 
-用户在线状态（即 Presence）包含用户的在线、离线以及自定义状态。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+用户在线状态（即 Presence）包含用户的在线、离线以及自定义状态。
 
-本文介绍如何在即时通讯应用中发布、订阅和查询用户的在线状态。
-
-关于用户的在线、离线和自定义状态的定义、变更以及用户的实时感知，详见 [用户在线状态管理](/product/product_user_presence.html)。
-
-## 功能开通
-
-使用在线状态订阅功能前，需要在环信控制台开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+本文介绍如何在 Agora Chat 应用中发布、订阅和查询用户的在线状态。
 
 ## 订阅流程
 
@@ -33,8 +27,11 @@
 使用在线状态功能前，请确保满足以下条件：
 
  - 完成 iOS SDK 初始化并登录，详见 [快速开始](quickstart.html)。
- - 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
- - 已在 [环信控制台](https://console.easemob.com/user/login) 开通在线状态订阅功能。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+ - 了解 Agora Chat API 的 [使用限制](limitation.html)。
+
+:::tip
+The presence feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 订阅指定用户的在线状态
 
@@ -44,9 +41,9 @@
 NSArray<NSString *> *members = @[@"Alice", @"Bob"];
 NSTimeInterval expiry = 7 * 24 * 3600;
 
-[[EMClient sharedClient].presenceManager subscribe:members
+[[AgoraChatClient sharedClient].presenceManager subscribe:members
                                             expiry:expiry
-                                        completion:^(NSArray<EMPresence *> *presences, EMError *error) {
+                                        completion:^(NSArray<AgoraChatPresence *> *presences, AgoraChatError *error) {
     if (!error) {
         // presences 为成功订阅用户的当前在线状态。
     } else {
@@ -71,8 +68,8 @@ NSTimeInterval expiry = 7 * 24 * 3600;
 用户在线时，可调用 `publishPresenceWithDescription` 发布自定义在线状态。自定义状态描述建议不超过 64 字节；传入 `nil` 可清空自定义描述。
 
 ```objectivec
-[[EMClient sharedClient].presenceManager publishPresenceWithDescription:@"custom presence"
-                                                              completion:^(EMError *error) {
+[[AgoraChatClient sharedClient].presenceManager publishPresenceWithDescription:@"custom presence"
+                                                              completion:^(AgoraChatError *error) {
     if (!error) {
         // 发布成功。
     } else {
@@ -88,22 +85,22 @@ NSTimeInterval expiry = 7 * 24 * 3600;
 添加用户在线状态监听器，示例代码如下：
 
 ```objectivec
-[[EMClient sharedClient].presenceManager addDelegate:self delegateQueue:nil];
+[[AgoraChatClient sharedClient].presenceManager addDelegate:self delegateQueue:nil];
 ```
 
-参考如下示例代码，实现 `EMPresenceManagerDelegate`。当被订阅用户的在线状态发生变化时，会收到 `presenceStatusDidChanged` 回调。
+参考如下示例代码，实现 `AgoraChatPresenceManagerDelegate`。当被订阅用户的在线状态发生变化时，会收到 `presenceStatusDidChanged` 回调。
 
 ```objectivec
-@interface PresenceViewController () <EMPresenceManagerDelegate>
+@interface PresenceViewController () <AgoraChatPresenceManagerDelegate>
 @end
 
 @implementation PresenceViewController
 
-- (void)presenceStatusDidChanged:(NSArray<EMPresence *> *)presences {
-    for (EMPresence *presence in presences) {
+- (void)presenceStatusDidChanged:(NSArray<AgoraChatPresence *> *)presences {
+    for (AgoraChatPresence *presence in presences) {
         NSString *userId = presence.publisher;
         NSString *description = presence.statusDescription;
-        NSArray<EMPresenceStatusDetail *> *statusDetails = presence.statusDetails;
+        NSArray<AgoraChatPresenceStatusDetail *> *statusDetails = presence.statusDetails;
         // 根据 userId、description 和 statusDetails 刷新 UI。
     }
 }
@@ -114,7 +111,7 @@ NSTimeInterval expiry = 7 * 24 * 3600;
 不再需要监听时，可调用 `removeDelegate` 移除监听器：
 
 ```objectivec
-[[EMClient sharedClient].presenceManager removeDelegate:self];
+[[AgoraChatClient sharedClient].presenceManager removeDelegate:self];
 ```
 
 ## 取消订阅指定用户的在线状态
@@ -124,7 +121,7 @@ NSTimeInterval expiry = 7 * 24 * 3600;
 ```objectivec
 NSArray<NSString *> *members = @[@"Alice"];
 
-[[EMClient sharedClient].presenceManager unsubscribe:members completion:^(EMError *error) {
+[[AgoraChatClient sharedClient].presenceManager unsubscribe:members completion:^(AgoraChatError *error) {
     if (!error) {
         // 取消订阅成功。
     } else {
@@ -143,9 +140,9 @@ NSArray<NSString *> *members = @[@"Alice"];
 NSUInteger pageNum = 1;
 NSUInteger pageSize = 50;
 
-[[EMClient sharedClient].presenceManager fetchSubscribedMembersWithPageNum:pageNum
+[[AgoraChatClient sharedClient].presenceManager fetchSubscribedMembersWithPageNum:pageNum
                                                                   pageSize:pageSize
-                                                                Completion:^(NSArray<NSString *> *members, EMError *error) {
+                                                                Completion:^(NSArray<NSString *> *members, AgoraChatError *error) {
     if (!error) {
         // members 为当前页已订阅用户的用户 ID 列表。
     } else {
@@ -162,10 +159,10 @@ NSUInteger pageSize = 50;
 // 每次最多可传入 100 个用户 ID。
 NSArray<NSString *> *members = @[@"Alice", @"Tom"];
 
-[[EMClient sharedClient].presenceManager fetchPresenceStatus:members
-                                                   completion:^(NSArray<EMPresence *> *presences, EMError *error) {
+[[AgoraChatClient sharedClient].presenceManager fetchPresenceStatus:members
+                                                   completion:^(NSArray<AgoraChatPresence *> *presences, AgoraChatError *error) {
     if (!error) {
-        for (EMPresence *presence in presences) {
+        for (AgoraChatPresence *presence in presences) {
             // presence.publisher 为用户 ID。
             // presence.statusDetails 为各在线设备的状态详情。
             // presence.statusDescription 为自定义在线状态描述。
@@ -180,14 +177,14 @@ NSArray<NSString *> *members = @[@"Alice", @"Tom"];
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`subscribe`](#订阅指定用户的在线状态) | `IEMPresenceManager` | 异步订阅指定用户的在线状态，并返回当前在线状态。 |
-| [`publishPresenceWithDescription`](#发布自定义在线状态) | `IEMPresenceManager` | 异步发布当前用户的自定义在线状态。 |
-| [`unsubscribe`](#取消订阅指定用户的在线状态) | `IEMPresenceManager` | 异步取消订阅指定用户的在线状态。 |
-| [`fetchSubscribedMembersWithPageNum`](#查询被订阅用户列表) | `IEMPresenceManager` | 异步分页查询当前用户已订阅的用户列表。 |
-| [`fetchPresenceStatus`](#获取用户的当前在线状态) | `IEMPresenceManager` | 异步查询指定用户的当前在线状态。 |
-| [`publisher`](#获取用户的当前在线状态) | `EMPresence` | 获取在线状态发布者的用户 ID。 |
-| [`statusDetails`](#获取用户的当前在线状态) | `EMPresence` | 获取发布者各在线设备的状态详情。 |
-| [`statusDescription`](#发布自定义在线状态) | `EMPresence` | 获取自定义在线状态描述。 |
-| [`lastTime`](#获取用户的当前在线状态) | `EMPresence` | 获取在线状态更新时间。 |
-| [`expirytime`](#订阅指定用户的在线状态) | `EMPresence` | 获取在线状态订阅到期时间。 |
-| [`device`](#获取用户的当前在线状态) / [`status`](#获取用户的当前在线状态) | `EMPresenceStatusDetail` | 获取在线设备的平台和在线状态。 |
+| [`subscribe`](#订阅指定用户的在线状态) | `IAgoraChatPresenceManager` | 异步订阅指定用户的在线状态，并返回当前在线状态。 |
+| [`publishPresenceWithDescription`](#发布自定义在线状态) | `IAgoraChatPresenceManager` | 异步发布当前用户的自定义在线状态。 |
+| [`unsubscribe`](#取消订阅指定用户的在线状态) | `IAgoraChatPresenceManager` | 异步取消订阅指定用户的在线状态。 |
+| [`fetchSubscribedMembersWithPageNum`](#查询被订阅用户列表) | `IAgoraChatPresenceManager` | 异步分页查询当前用户已订阅的用户列表。 |
+| [`fetchPresenceStatus`](#获取用户的当前在线状态) | `IAgoraChatPresenceManager` | 异步查询指定用户的当前在线状态。 |
+| [`publisher`](#获取用户的当前在线状态) | `AgoraChatPresence` | 获取在线状态发布者的用户 ID。 |
+| [`statusDetails`](#获取用户的当前在线状态) | `AgoraChatPresence` | 获取发布者各在线设备的状态详情。 |
+| [`statusDescription`](#发布自定义在线状态) | `AgoraChatPresence` | 获取自定义在线状态描述。 |
+| [`lastTime`](#获取用户的当前在线状态) | `AgoraChatPresence` | 获取在线状态更新时间。 |
+| [`expirytime`](#订阅指定用户的在线状态) | `AgoraChatPresence` | 获取在线状态订阅到期时间。 |
+| [`device`](#获取用户的当前在线状态) / [`status`](#获取用户的当前在线状态) | `AgoraChatPresenceStatusDetail` | 获取在线设备的平台和在线状态。 |

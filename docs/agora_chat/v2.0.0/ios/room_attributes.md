@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-聊天室是支持多人沟通的即时通讯系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
+聊天室是支持多人沟通的 Agora Chat 系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
  - 完成 SDK 初始化，详见 [快速开始](quickstart.html)；
- - 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
- - 了解聊天室的数量限制，详见 [套餐包详情](https://www.easemob.com/pricing/im)。
+ - 了解 Agora Chat 的 [使用限制](limitation.html)。
+ - 了解聊天室的数量限制，详见 [套餐包详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ## 管理聊天室基本属性
 
@@ -22,8 +22,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager getChatroomSpecificationFromServerWithId:@"chatroomId"
-                                                                   completion:^(EMChatroom *chatroom, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager getChatroomSpecificationFromServerWithId:@"chatroomId"
+                                                                   completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     if (!error) {
         NSString *subject = chatroom.subject;
         NSString *description = chatroom.description;
@@ -39,8 +39,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager getChatroomAnnouncementWithId:@"chatroomId"
-                                                        completion:^(NSString *announcement, EMError *error) {
+[[AgoraChatClient sharedClient].roomManager getChatroomAnnouncementWithId:@"chatroomId"
+                                                        completion:^(NSString *announcement, AgoraChatError *error) {
     if (!error) {
         // announcement 为聊天室公告。
     }
@@ -55,9 +55,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager updateChatroomAnnouncementWithId:chatroomId
+[[AgoraChatClient sharedClient].roomManager updateChatroomAnnouncementWithId:chatroomId
                                                            announcement:textString
-                                                            completion:^(EMChatroom *chatroom, EMError *error) {
+                                                            completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理更新结果。
 }];
 ```
@@ -70,9 +70,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager updateSubject:textString
+[[AgoraChatClient sharedClient].roomManager updateSubject:textString
                                         forChatroom:chatroomId
-                                         completion:^(EMChatroom *chatroom, EMError *error) {
+                                         completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理更新结果。
 }];
 ```
@@ -85,9 +85,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager updateDescription:textString
+[[AgoraChatClient sharedClient].roomManager updateDescription:textString
                                             forChatroom:chatroomId
-                                             completion:^(EMChatroom *chatroom, EMError *error) {
+                                             completion:^(AgoraChatroom *chatroom, AgoraChatError *error) {
     // 处理更新结果。
 }];
 ```
@@ -96,7 +96,7 @@
 
 聊天室自定义属性以字符串键值对形式存储。每个聊天室最多可有 100 个自定义属性；每个 key 最多包含 128 个字符，仅支持大小写英文字母、数字以及 `_`、`-`、`.`；每个 value 最多包含 4096 个字符。批量设置时，每次最多可传入 10 个键值对。
 
-批量设置和删除自定义属性时，应同时检查 completion 中的整体错误及 `failureKeys`。`failureKeys` 的类型为 `NSDictionary<NSString *, EMError *> *`，包含操作失败的属性 key 及对应 `EMError`；存在失败项时不能视为全部成功。
+批量设置和删除自定义属性时，应同时检查 completion 中的整体错误及 `failureKeys`。`failureKeys` 的类型为 `NSDictionary<NSString *, AgoraChatError *> *`，包含操作失败的属性 key 及对应 `AgoraChatError`；存在失败项时不能视为全部成功。
 
 ### 获取聊天室指定自定义属性
 
@@ -106,9 +106,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager fetchChatroomAttributes:chatroomId
+[[AgoraChatClient sharedClient].roomManager fetchChatroomAttributes:chatroomId
                                                         keys:@[@"123"]
-                                                  completion:^(EMError *error, NSDictionary<NSString *, NSString *> *properties) {
+                                                  completion:^(AgoraChatError *error, NSDictionary<NSString *, NSString *> *properties) {
     // properties 为获取到的属性。
 }];
 ```
@@ -121,8 +121,8 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager fetchChatroomAllAttributes:chatroomId
-                                                      completion:^(EMError *error, NSDictionary<NSString *, NSString *> *properties) {
+[[AgoraChatClient sharedClient].roomManager fetchChatroomAllAttributes:chatroomId
+                                                      completion:^(AgoraChatError *error, NSDictionary<NSString *, NSString *> *properties) {
     // properties 为获取到的属性。
 }];
 ```
@@ -135,11 +135,11 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager setChatroomAttribute:chatroomId
+[[AgoraChatClient sharedClient].roomManager setChatroomAttribute:chatroomId
                                                        key:@"234"
                                                      value:@"123"
                                                 autoDelete:YES
-                                           completionBlock:^(EMError *error) {
+                                           completionBlock:^(AgoraChatError *error) {
     // 处理设置结果。
 }];
 ```
@@ -152,11 +152,11 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager setChatroomAttributeForced:chatroomId
+[[AgoraChatClient sharedClient].roomManager setChatroomAttributeForced:chatroomId
                                                              key:@"234"
                                                            value:@"123"
                                                       autoDelete:YES
-                                                 completionBlock:^(EMError *error) {
+                                                 completionBlock:^(AgoraChatError *error) {
     // 处理设置结果。
 }];
 ```
@@ -169,10 +169,10 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager setChatroomAttributes:chatroomId
+[[AgoraChatClient sharedClient].roomManager setChatroomAttributes:chatroomId
                                                 attributes:@{@"testKey": @"123"}
                                                autoDelete:YES
-                                          completionBlock:^(EMError *error, NSDictionary<NSString *, EMError *> *failureKeys) {
+                                          completionBlock:^(AgoraChatError *error, NSDictionary<NSString *, AgoraChatError *> *failureKeys) {
     // failureKeys 包含设置失败的属性及对应错误。
 }];
 ```
@@ -185,10 +185,10 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager setChatroomAttributesForced:chatroomId
+[[AgoraChatClient sharedClient].roomManager setChatroomAttributesForced:chatroomId
                                                       attributes:@{@"testKey": @"123"}
                                                      autoDelete:YES
-                                                completionBlock:^(EMError *error, NSDictionary<NSString *, EMError *> *failureKeys) {
+                                                completionBlock:^(AgoraChatError *error, NSDictionary<NSString *, AgoraChatError *> *failureKeys) {
     // failureKeys 包含设置失败的属性及对应错误。
 }];
 ```
@@ -201,9 +201,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeChatroomAttribute:chatroomId
+[[AgoraChatClient sharedClient].roomManager removeChatroomAttribute:chatroomId
                                                           key:@"234"
-                                               completionBlock:^(EMError *error) {
+                                               completionBlock:^(AgoraChatError *error) {
     // 处理删除结果。
 }];
 ```
@@ -216,9 +216,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeChatroomAttributeForced:chatroomId
+[[AgoraChatClient sharedClient].roomManager removeChatroomAttributeForced:chatroomId
                                                                 key:@"234"
-                                                     completionBlock:^(EMError *error) {
+                                                     completionBlock:^(AgoraChatError *error) {
     // 处理删除结果。
 }];
 ```
@@ -231,9 +231,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeChatroomAttributes:chatroomId
+[[AgoraChatClient sharedClient].roomManager removeChatroomAttributes:chatroomId
                                                     attributes:@[@"testKey"]
-                                               completionBlock:^(EMError *error, NSDictionary<NSString *, EMError *> *failureKeys) {
+                                               completionBlock:^(AgoraChatError *error, NSDictionary<NSString *, AgoraChatError *> *failureKeys) {
     // failureKeys 包含删除失败的属性及对应错误。
 }];
 ```
@@ -246,9 +246,9 @@
 
 ```objectivec
 // 异步方法。
-[[EMClient sharedClient].roomManager removeChatroomAttributesForced:chatroomId
+[[AgoraChatClient sharedClient].roomManager removeChatroomAttributesForced:chatroomId
                                                           attributes:@[@"testKey"]
-                                                     completionBlock:^(EMError *error, NSDictionary<NSString *, EMError *> *failureKeys) {
+                                                     completionBlock:^(AgoraChatError *error, NSDictionary<NSString *, AgoraChatError *> *failureKeys) {
     // failureKeys 包含删除失败的属性及对应错误。
 }];
 ```
@@ -261,14 +261,14 @@
 
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
-| [`getChatroomSpecificationFromServerWithId`](#获取聊天室详情) | `IEMChatroomManager` | 异步获取聊天室详情。 |
-| [`getChatroomAnnouncementWithId`](#获取聊天室公告) | `IEMChatroomManager` | 异步获取公告。 |
-| [`updateChatroomAnnouncementWithId`](#更新聊天室公告) | `IEMChatroomManager` | 异步更新公告。 |
-| [`updateSubject`](#修改聊天室名称) | `IEMChatroomManager` | 异步修改聊天室名称。 |
-| [`updateDescription`](#修改聊天室描述) | `IEMChatroomManager` | 异步修改聊天室描述。 |
-| [`fetchChatroomAttributes`](#获取聊天室指定自定义属性) | `IEMChatroomManager` | 异步获取指定自定义属性。 |
-| [`fetchChatroomAllAttributes`](#获取聊天室所有自定义属性) | `IEMChatroomManager` | 异步获取全部自定义属性。 |
-| [`setChatroomAttribute`](#设置单个聊天室属性) | `IEMChatroomManager` | 异步设置单个自定义属性。 |
-| [`setChatroomAttributes`](#设置多个聊天室自定义属性) | `IEMChatroomManager` | 异步设置多个自定义属性。 |
-| [`removeChatroomAttribute`](#删除单个聊天室自定义属性) | `IEMChatroomManager` | 异步删除单个自定义属性。 |
-| [`removeChatroomAttributes`](#删除多个聊天室自定义属性) | `IEMChatroomManager` | 异步删除多个自定义属性。 |
+| [`getChatroomSpecificationFromServerWithId`](#获取聊天室详情) | `IAgoraChatroomManager` | 异步获取聊天室详情。 |
+| [`getChatroomAnnouncementWithId`](#获取聊天室公告) | `IAgoraChatroomManager` | 异步获取公告。 |
+| [`updateChatroomAnnouncementWithId`](#更新聊天室公告) | `IAgoraChatroomManager` | 异步更新公告。 |
+| [`updateSubject`](#修改聊天室名称) | `IAgoraChatroomManager` | 异步修改聊天室名称。 |
+| [`updateDescription`](#修改聊天室描述) | `IAgoraChatroomManager` | 异步修改聊天室描述。 |
+| [`fetchChatroomAttributes`](#获取聊天室指定自定义属性) | `IAgoraChatroomManager` | 异步获取指定自定义属性。 |
+| [`fetchChatroomAllAttributes`](#获取聊天室所有自定义属性) | `IAgoraChatroomManager` | 异步获取全部自定义属性。 |
+| [`setChatroomAttribute`](#设置单个聊天室属性) | `IAgoraChatroomManager` | 异步设置单个自定义属性。 |
+| [`setChatroomAttributes`](#设置多个聊天室自定义属性) | `IAgoraChatroomManager` | 异步设置多个自定义属性。 |
+| [`removeChatroomAttribute`](#删除单个聊天室自定义属性) | `IAgoraChatroomManager` | 异步删除单个自定义属性。 |
+| [`removeChatroomAttributes`](#删除多个聊天室自定义属性) | `IAgoraChatroomManager` | 异步删除多个自定义属性。 |

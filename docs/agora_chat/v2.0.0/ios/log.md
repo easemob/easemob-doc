@@ -1,6 +1,6 @@
 # SDK 日志
 
-环信即时通讯 IM SDK 会记录运行过程中的相关信息和事件。排查问题时，环信技术支持团队可能会要求提供 SDK 日志。
+Agora Chat SDK 会记录运行过程中的相关信息和事件。排查问题时，Agora Chat 技术支持团队可能会要求提供 SDK 日志。
 
 ## 输出信息到日志文件
 
@@ -10,32 +10,32 @@ SDK 将最新日志写入 `easemob.log`。该文件写满后会被重命名为�
 
 例如，SDK 在 2024 年 1 月 1 日 08:00:00 开始记录日志时会生成 `easemob.log`。若该文件在 08:30:00 写满，则会重命名为 `easemob_2024-01-01_08-30-00.log`。后续产生新的历史日志文件时，如果日志文件总数超过三个，最早的历史日志文件会被移除。
 
-`EMOptions#logLevel` 用于设置日志输出级别，默认值为 `EMLogLevelDebug`：
+`AgoraChatOptions#logLevel` 用于设置日志输出级别，默认值为 `AgoraChatLogLevelDebug`：
 
-- `EMLogLevelDebug`：输出所有级别的日志。
-- `EMLogLevelWarning`：输出警告和错误日志。
-- `EMLogLevelError`：仅输出错误日志。
+- `AgoraChatLogLevelDebug`：输出所有级别的日志。
+- `AgoraChatLogLevelWarning`：输出警告和错误日志。
+- `AgoraChatLogLevelError`：仅输出错误日志。
 
 开发阶段如需在 Xcode Console 中输出 SDK 日志，可在初始化 SDK 前设置 `enableConsoleLog`：
 
 ```objectivec
-EMOptions *options = [EMOptions optionsWithAppkey:@"<#appkey#>"];
+AgoraChatOptions *options = [AgoraChatOptions optionsWithAppId:@"your-app-id"];
 
 // 输出 SDK 日志到 Xcode Console。
 options.enableConsoleLog = YES;
 
-// 设置日志级别，默认值为 EMLogLevelDebug。
-options.logLevel = EMLogLevelDebug;
+// 设置日志级别，默认值为 AgoraChatLogLevelDebug。
+options.logLevel = AgoraChatLogLevelDebug;
 
-[[EMClient sharedClient] initializeSDKWithOptions:options];
+[[AgoraChatClient sharedClient] initializeSDKWithOptions:options];
 ```
 
 ## 监听日志输出
 
-iOS SDK V5 支持通过 `EMLogDelegate` 监听 SDK 输出的日志。注册日志代理时可以指定回调队列；若传入 `nil`，SDK 默认在主队列执行回调。
+iOS SDK 支持通过 `AgoraChatLogDelegate` 监听 SDK 输出的日志。注册日志代理时可以指定回调队列；若传入 `nil`，SDK 默认在主队列执行回调。
 
 ```objectivec
-@interface LogListener : NSObject <EMLogDelegate>
+@interface LogListener : NSObject <AgoraChatLogDelegate>
 @end
 
 @implementation LogListener
@@ -50,10 +50,10 @@ iOS SDK V5 支持通过 `EMLogDelegate` 监听 SDK 输出的日志。注册日�
 LogListener *listener = [[LogListener alloc] init];
 
 // 应持有 listener 的强引用，避免其被提前释放。
-[[EMClient sharedClient] addLogDelegate:listener delegateQueue:nil];
+[[AgoraChatClient sharedClient] addLogDelegate:listener delegateQueue:nil];
 
 // 不再需要监听时移除代理。
-[[EMClient sharedClient] removeLogDelegate:listener];
+[[AgoraChatClient sharedClient] removeLogDelegate:listener];
 ```
 
 ## 获取本地日志
