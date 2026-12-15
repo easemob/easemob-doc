@@ -2,6 +2,8 @@
 
 [服务端编排接口、频道与凭证约定见参考呼叫协议。](/solution/1v1_video/call_protocol.html)
 
+## 通话流程图
+
 下图展示自建信令路线的完整通话流程。图中的 /call/* 为业务服务端自定义接口，各端具体实现见后续章节。
 
 ![img](/images/solution/1v1_video/1v1_video_signaling_time_sequence_chart.png)
