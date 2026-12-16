@@ -49,7 +49,7 @@ await client.chatManager.clearAllMessagesAndConversations();
 
 :::tip
 1. `removeHistoryMessages` 仅删除当前用户在服务端保存的历史消息，不会自动删除当前设备上的本地消息缓存。若业务侧已在本地保存或展示这些消息，需要在调用成功后自行更新本地消息列表。
-2. 聊天室漫游消息默认关闭。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Features Overview**, and enable **Chatroom Message History Retrieval**.
+2. 聊天室漫游消息默认关闭。 To retrieve chat room message history, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Features Overview**, and enable **Chatroom Message History Retrieval**.
 :::
 
 - 按消息 ID 删除

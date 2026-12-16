@@ -1,34 +1,26 @@
 # 登录
 
-初始化 Flutter SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 IM 服务器后，才能调用需要访问服务器的即时通讯功能。
+初始化 Flutter SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 Chat server 后，才能调用需要访问服务器的 Agora Chat 功能。
 
 ## 用户注册
 
-登录 SDK 前，你需要先创建环信 IM 用户。创建用户前，需先在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯 > 基础功能** > **用户** 页面设置用户注册模式。
-
-用户注册模式分为以下两种：
-
-- **授权注册**：通过环信提供的 REST API 注册用户。该方式适用于正式生产环境，注册成功后，你可以将用户账号保存到你的应用服务器或返回给客户端。
-- **开放注册**：允许通过 REST API 注册用户。该方式一般用于体验 Demo 和测试环境，正式环境不推荐使用。
-
-设置注册模式后，你可以通过以下方式创建用户：
+登录 SDK 前，你可以通过以下方式创建 Agora Chat 用户：
 
 1. **调用 REST API 创建用户**
 
-   - 授权注册：调用 [授权注册单个用户](/document/server-side/account_register_authorized_single.html) 或 [批量授权注册用户](/document/server-side/account_register_authorized_batch.html) 接口创建用户。
-   - 开放注册：开启开放注册后，可通过 [REST API 开放注册用户](/document/server-side/account_register_open.html) 创建用户。
+   调用 [注册单个用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration#registering-a-user) 或 [批量注册用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration#registering-multiple-users) 接口创建用户。
 
-2. **通过环信控制台创建用户**
+2. **通过 Agora Console 创建用户**
 
-   你可以在 [环信控制台](https://console.easemob.com/user/login) 创建正式环境或测试环境下的用户，详见 [创建用户](/product/console/operation_user.html#创建用户)。
+   For details, see [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) in the [Enable Chat document](https://docs.agora.io/en/realtime-media/im/get-started/enable).
 
 ## 登录
 
-SDK 通过用户 ID 和 IM Token 登录。调用 `loginWithToken` 时，需传入 `userId` 和 `token`。登录成功后，SDK 会建立到消息服务的长连接。
+SDK 通过用户 ID 和 Agora Chat Token 登录。调用 `loginWithToken` 时，需传入 `userId` 和 `token`。登录成功后，SDK 会建立到消息服务的长连接。
 
-测试环境下，你在 [环信控制台](https://console.easemob.com/user/login) 创建用户后，环信服务器会自动为这些用户分配用户 Token，详见 [创建用户](/product/console/operation_user.html#创建用户)。
+In test environments, you can generate an app token and user tokens on [Agora Console](https://console.agora.io/). For details, see [Generate an app token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-an-app-token) and [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token).
 
-生产环境中，建议在你的应用服务器集成 [获取 App Token API](/document/server-side/easemob_app_token.html) 和 [获取用户 Token API](/document/server-side/easemob_user_token.html)，由客户端从你的应用服务器获取用户 Token 后再登录 SDK。
+生产环境中，建议在应用服务器集成 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端从应用服务器获取用户 Token 后再登录 SDK。
 
 ```dart
 try {
@@ -40,7 +32,7 @@ try {
 ```
 
 :::tip
-自 SDK 5.2.0 起，应用可以通过 `ChatClient.getConnectionState()` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
+应用可以通过 `ChatClient.getConnectionState()` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
 :::
 
 ## 登录完成前使用本地数据库
@@ -57,7 +49,7 @@ const String handlerId = 'LOGIN_CONNECTION_HANDLER';
 final ConnectionEventHandler connectionEventHandler =
     ConnectionEventHandler(
   onConnected: () {
-    // 已成功连接到 IM 服务器，可以调用需要联网的接口。
+    // 已成功连接到 Chat server，可以调用需要联网的接口。
   },
   onDisconnected: (errorCode, info) {
     // 收到断开通知；可恢复断开可能延迟，按 errorCode 处理。
@@ -107,7 +99,7 @@ ChatClient.getInstance.removeConnectionEventHandler(handlerId);
 - `onTokenWillExpire`：Token 即将过期时触发。应用应从业务服务器获取新 Token，并调用 `ChatClient.renewToken` 更新。
 - `onTokenDidExpire`：Token 已过期时触发。此时用户已经退出登录，应用应获取新 Token，并重新调用 `loginWithToken` 登录。
 
-收到 `onTokenWillExpire` 回调后，应用应从自己的业务服务器获取新的 IM Token，并调用 `ChatClient.renewToken(String token)` 更新 Token。该异步方法正常返回表示更新成功；若抛出 `ChatError`，表示更新失败，可根据错误码和错误信息进行处理。
+收到 `onTokenWillExpire` 回调后，应用应从自己的业务服务器获取新的 Agora Chat Token，并调用 `ChatClient.renewToken(String token)` 更新 Token。该异步方法正常返回表示更新成功；若抛出 `ChatError`，表示更新失败，可根据错误码和错误信息进行处理。
 
 ```dart
 final ConnectionEventHandler connectionEventHandler =
@@ -133,7 +125,7 @@ ChatClient.getInstance.addConnectionEventHandler(
 );
 ```
 
-自 Flutter SDK 5.1.0 起，启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用 NTP 校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。该变化不改变业务服务器签发 Token 及应用处理续期、过期通知的流程。关于 NTP 服务器的设置，详见 [初始化文档](initialization.html#设置-ntp-服务器)。
+启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用 NTP 校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。业务服务器仍需签发 Token，应用仍需处理续期和过期通知。关于 NTP 服务器的设置，详见 [初始化文档](initialization.html#设置-ntp-服务器)。
 
 ## 获取当前登录的用户
 
@@ -173,7 +165,7 @@ try {
 
 若因网络异常导致推送 Token 解绑失败，`logout` 会抛出 `ChatError`。应用应提示用户失败原因，并说明继续退出后仍可能收到当前账号的离线推送通知。
 
-若用户选择继续退出，可调用 `logout(false)`，仅退出 IM 账号而不解绑推送 Token。后续应结合网络恢复情况和账号登录状态，处理遗留的 Token 解绑问题。其他退出错误应根据错误码和业务场景处理。
+若用户选择继续退出，可调用 `logout(false)`，仅退出 Agora Chat 账号而不解绑推送 Token。后续应结合网络恢复情况和账号登录状态，处理遗留的 Token 解绑问题。其他退出错误应根据错误码和业务场景处理。
 
 ## 账号切换
 
@@ -185,7 +177,7 @@ Flutter SDK 支持同一账号在多个设备上登录。多设备登录的设�
 
 **配置登录设备信息**
 
-Flutter SDK 可以通过以下 `ChatOptions.withAppKey` 参数配置当前登录设备的信息：
+Flutter SDK 可以通过以下 `ChatOptions.withAppId` 参数配置当前登录设备的信息：
 
 | 参数 | 参数类型 | 说明 |
 | :--- | :--- | :--- |
@@ -196,8 +188,8 @@ Flutter SDK 可以通过以下 `ChatOptions.withAppKey` 参数配置当前登录
 示例代码如下：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  appKey,
+final ChatOptions options = ChatOptions.withAppId(
+  appId,
   // 以下两项需要在初始化 SDK 前设置。
   osType: 10,
   deviceName: 'flutter-custom-device',
@@ -293,12 +285,12 @@ ChatClient.getInstance.addConnectionEventHandler(
 | 登录设备发生变化 | `220` / `USER_DEVICE_CHANGED` | 应根据业务场景提示用户并重新登录。 |
 
 :::tip
-在 Flutter SDK 5.x 的 iOS 端，其他设备登录和登录设备发生变化这两类场景共用原生回调，Flutter 侧统一收到 `ChatDisconnectErrorCode.USER_LOGIN_ANOTHER_DEVICE（206）`，无法通过该原因码进一步区分。收到此通知后，应按登录状态已失效处理。
+在 Flutter SDK 的 iOS 端，其他设备登录和登录设备发生变化这两类场景共用原生回调，Flutter 侧统一收到 `ChatDisconnectErrorCode.USER_LOGIN_ANOTHER_DEVICE（206）`，无法通过该原因码进一步区分。收到此通知后，应按登录状态已失效处理。
 :::
 
 **获取其他设备的登录 ID**
 
-调用 `ChatContactManager.getSelfIdsOnOtherPlatform` 可以从服务器获取当前账号在其他设备上的登录 ID。调用该接口前，用户应已登录并连接到 IM 服务器。
+调用 `ChatContactManager.getSelfIdsOnOtherPlatform` 可以从服务器获取当前账号在其他设备上的登录 ID。调用该接口前，用户应已登录并连接到 Chat server。
 
 ```dart
 try {
@@ -322,7 +314,7 @@ try {
 
 ### 登录被封禁账号的提示
 
-若用户账号已通过环信控制台或 REST API 被禁用，调用 `ChatClient.loginWithToken` 登录时会抛出 `ChatError`，并返回错误码 `SERVER_SERVICE_RESTRICTED`（305）。该错误码表示 IM 服务或当前应用功能被限制。应用应结合服务配置和服务端返回的错误信息进行处理，不建议依赖 `"service is disabled"` 等错误文本进行判断。
+若用户账号已通过 [Agora Console](https://console.agora.io/) 或 REST API 被禁用，调用 `ChatClient.loginWithToken` 登录时会抛出 `ChatError`，并返回错误码 `SERVER_SERVICE_RESTRICTED`（305）。该错误码表示 Agora Chat 服务或当前应用功能被限制。应用应结合服务配置和服务端返回的错误信息进行处理，不建议依赖 `"service is disabled"` 等错误文本进行判断。
 
 ## 接口列表
 
@@ -335,7 +327,7 @@ try {
 | [`getCurrentUserId`](#获取当前登录的用户) | `ChatClient` | 获取 SDK 当前记录的用户 ID。 |
 | [`currentUserId`](#获取当前登录的用户) | `ChatClient` | 获取 Dart 侧缓存的当前用户 ID。 |
 | [`logout`](#退出登录) | `ChatClient` | 退出当前账号，并按参数决定是否解绑设备推送 Token。 |
-| [`ChatOptions.withAppKey`](#多设备登录) | `ChatOptions` | 创建 Flutter SDK 初始化配置。 |
+| [`ChatOptions.withAppId`](#多设备登录) | `ChatOptions` | 创建 Flutter SDK 初始化配置。 |
 | [`osType`](#多设备登录) | `ChatOptions` | 设置登录设备的自定义平台编号。 |
 | [`deviceName`](#多设备登录) | `ChatOptions` | 设置当前设备的自定义名称。 |
 | [`loginExtension`](#多设备登录) | `ChatOptions` | 设置当前设备的登录扩展信息。 |

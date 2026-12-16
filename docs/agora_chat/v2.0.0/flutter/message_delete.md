@@ -19,8 +19,8 @@ SDK 还支持清除本地指定会话的全部消息，以及删除本地指定�
 
 开始前，请确保满足以下条件：
 
-- 完成 SDK 初始化并连接到服务器，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 完成 SDK 初始化并连接到服务器，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 单向清空聊天记录
 
@@ -56,7 +56,7 @@ try {
 
 :::tip
 1. 调用 `deleteRemoteMessagesWithIds` 或 `deleteRemoteMessagesBefore` 成功后，SDK 会从当前设备的会话内存缓存中移除对应消息。该接口的核心作用是单向删除当前用户在服务端保存的历史消息；应用应在接口调用成功后刷新消息列表，避免继续展示旧数据。
-2. 聊天室漫游消息默认关闭，若要使用该功能需联系环信商务开通。
+2. 聊天室漫游消息默认关闭。 To retrieve chat room message history, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with the methods on this page.
 :::
 
 示例代码如下：

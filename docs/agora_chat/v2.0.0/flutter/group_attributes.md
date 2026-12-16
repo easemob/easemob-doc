@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-群组是支持多人沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM Flutter SDK 获取和管理群组详情、名称、描述、头像、公告、共享文件及扩展字段。
+群组是支持多人沟通的 Agora Chat 场景。本文介绍如何使用 Agora Chat Flutter SDK 获取和管理群组详情、名称、描述、头像、公告、共享文件及扩展字段。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已登录并连接到 IM 服务器。
-- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已登录并连接到 Chat server。
+- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](limitation.html)。
 
 ## 获取群组详情
 
@@ -81,7 +81,7 @@ try {
 群成员会通过 `ChatGroupEventHandler#onSpecificationDidUpdate` 收到群组详情更新回调。回调中的 `ChatGroup` 表示更新后的群组信息。为确保获取完整且最新的配置，建议在回调中调用 `fetchGroupInfoFromServer` 从服务器获取群组详情。
 
 :::warning
-从 `ChatGroup` 读取配置时，iOS 上 `configs` 可能为 `null`，`maxUserCount` 和 `extension` 不下发，应改读 `configs?.maxCount` 和 `configs?.ext`。自 Flutter SDK 5.1.0 起，Android 的 `configs.inviteNeedConfirm` 返回原生 SDK 的实际值，与 iOS 一致；不再固定为 `false`。需要最新配置时，先调用 `fetchGroupInfoFromServer`，并保留对 `configs` 为空的处理。
+从 `ChatGroup` 读取配置时，iOS 上 `configs` 可能为 `null`，`maxUserCount` 和 `extension` 不下发，应改读 `configs?.maxCount` 和 `configs?.ext`。Android 的 `configs.inviteNeedConfirm` 返回原生 SDK 的实际值，与 iOS 一致。需要最新配置时，先调用 `fetchGroupInfoFromServer`，并保留对 `configs` 为空的处理。
 :::
 
 ## 修改群组名称
@@ -120,7 +120,7 @@ Flutter SDK 支持在创建群组时设置群头像，也支持在群组创建�
 
 ### 设置群组头像
 
-创建群组时，将头像 URL 作为 `createGroup` 的 `avatarUrl` 参数传入。Flutter SDK 5.0.0 使用 `ChatGroupConfigs` 配置群组属性。
+创建群组时，将头像 URL 作为 `createGroup` 的 `avatarUrl` 参数传入。Flutter SDK 使用 `ChatGroupConfigs` 配置群组属性。
 
 ```dart
 try {
@@ -212,7 +212,7 @@ try {
 
 你可以调用 `ChatGroupManager#uploadGroupSharedFile` 上传群共享文件。文件上传后，群组所有成员都会收到 `onSharedFileAddedFromGroup` 回调。
 
-单个群共享文件大小限制为 10 MB。
+单个群共享文件大小限制为 200 MB。
 
 ```dart
 try {
@@ -238,7 +238,7 @@ try {
 
 ### 下载共享文件
 
-先调用 `fetchGroupFileListFromServer` 获取共享文件信息，再调用 `downloadGroupSharedFile` 下载指定文件。自 Flutter SDK 5.1.0 起，可在调用下载接口前设置 `ChatGroupManager.downloadCallback`，通过 `ChatDownloadCallback` 接收下载进度及最终结果。
+先调用 `fetchGroupFileListFromServer` 获取共享文件信息，再调用 `downloadGroupSharedFile` 下载指定文件。可在调用下载接口前设置 `ChatGroupManager.downloadCallback`，通过 `ChatDownloadCallback` 接收下载进度及最终结果。
 
 - `onProgress(String fileId, int progress)`：下载进度，范围为 0–100。
 - `onSuccess(String fileId, String path)`：下载完成，可使用 `path` 指向的本地文件。

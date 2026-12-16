@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-即时通讯 IM 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步与原生 SDK 本地缓存更新，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
+Agora Chat 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步与原生 SDK 本地缓存更新，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
 
 该功能适用于会话列表、消息列表、群聊页面等需要展示用户昵称、头像、好友备注和群成员名片的场景。
 
@@ -26,23 +26,23 @@
 
 刷新界面时，请使用事件回调中的最新信息，或重新获取消息对象后读取 `ChatMessage.senderInfo`。先前持有的 Dart 消息对象不会自动更新。上述本地缓存由原生 SDK 维护，与 `fetchUserInfoById` 使用的 Dart 层缓存相互独立，用户信息更新事件不会自动刷新该 Dart 层缓存。
 
-![img](/images/android/memory_update_userinfo_mgmt.png)
+![img](../image/android/memory_update_userinfo_mgmt.png)
 
 ## 前提条件
 
 开始接入前，请确保满足以下条件：
 
-- 已集成 Flutter SDK，详见 [快速开始](quickstart.html)。请在初始化时开启本功能，在登录后读取用户属性或进行订阅。
-- 已了解即时通讯 IM 的相关使用限制，详见 [使用限制](/product/limitation.html)。
+- 已集成 Flutter SDK，详见 [初始化](initialization.html) 和 [登录](login.html)。请在初始化时开启本功能，在登录后读取用户属性或进行订阅。
+- 已了解 Agora Chat 的相关使用限制，详见 [使用限制](limitation.html)。
 
 ## 开启用户信息自动管理
 
-在 SDK 初始化前，通过 `ChatOptions.withAppKey` 的 `enableUserInfo` 参数开启用户信息自动管理功能，然后调用 `ChatClient.init` 初始化 SDK。
+在 SDK 初始化前，通过 `ChatOptions.withAppId` 的 `enableUserInfo` 参数开启用户信息自动管理功能，然后调用 `ChatClient.init` 初始化 SDK。
 
 ```dart
 Future<void> initializeChatSdk() async {
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your_app_key',
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
     enableUserInfo: true,
   );
 
@@ -54,7 +54,7 @@ Future<void> initializeChatSdk() async {
 必须在调用 `ChatClient.getInstance.init(options)` 前配置 `enableUserInfo: true`。SDK 初始化后再修改局部配置变量不会重新配置原生 SDK，该功能也不会因此生效。
 :::
 
-在 `ChatOptions.withAppKey` 中设置 `enableUserInfo: true` 开启用户信息自动管理功能后，SDK 的相关行为如下：
+在 `ChatOptions.withAppId` 中设置 `enableUserInfo: true` 开启用户信息自动管理功能后，SDK 的相关行为如下：
 
 1. 发送消息时，会携带用户属性和群成员名片的更新时间，并根据本地缓存为消息生成 `ChatMessageSenderInfo`。
 
@@ -88,7 +88,7 @@ SDK 通过 `ChatUserInfoEventHandler` 监听用户属性更新事件：
 **建议在业务初始化阶段注册事件处理器，以便及时接收登录后的初始同步、消息触发或主动获取等场景产生的事件。** 关于其他场景下用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 :::tip
-如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先联系环信商务开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
+如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
 :::
 
 ```dart
@@ -279,7 +279,7 @@ Future<void> getLocalUserInfo() async {
 
 #### 何时开启用户信息自动管理？
 
-必须在调用 `ChatClient.getInstance.init(options)` 前，通过 `ChatOptions.withAppKey` 设置 `enableUserInfo: true`。若 SDK 已经初始化，再修改局部配置变量不会重新配置原生 SDK。
+必须在调用 `ChatClient.getInstance.init(options)` 前，通过 `ChatOptions.withAppId` 设置 `enableUserInfo: true`。若 SDK 已经初始化，再修改局部配置变量不会重新配置原生 SDK。
 
 #### 功能开启后，SDK 会自动执行哪些操作？
 
@@ -320,7 +320,7 @@ Future<void> getLocalUserInfo() async {
 
 | API 名称 | 所属模块/类 | 返回类型 | 说明 |
 | :--- | :--- | :--- | :--- |
-| [`withAppKey`](#开启用户信息自动管理) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置，并通过 `enableUserInfo` 开启用户信息自动管理。 |
+| [`withAppId`](#开启用户信息自动管理) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置，并通过 `enableUserInfo` 开启用户信息自动管理。 |
 | [`init`](#开启用户信息自动管理) | `ChatClient` | `Future<void>` | 使用指定配置初始化 SDK。 |
 | [`addEventHandler`](#监听用户属性更新) | `ChatUserInfoManager` | `void` | 添加用户属性事件处理器。 |
 | [`removeEventHandler`](#监听用户属性更新) | `ChatUserInfoManager` | `void` | 按处理器 ID 移除用户属性事件处理器。 |

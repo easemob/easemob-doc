@@ -2,20 +2,20 @@
 
 ## 功能说明
 
-环信即时通讯 IM Flutter SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义和合并消息，可用于单聊、群聊和聊天室。
+Agora Chat Flutter SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义和合并消息，可用于单聊、群聊和聊天室。
 
-- 对于单聊，环信即时通讯 IM 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要 [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。
+- 对于单聊，Agora Chat 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
 - 关于消息发送控制，详见 [单聊](/product/message_single_chat.html#单聊消息发送控制)、[群组聊天](/product/message_group.html#群组消息发送控制) 和 [聊天室](/product/message_chatroom.html#聊天室消息发送控制) 的相关文档。
 
-自 SDK 5.2.0 起，还支持在一条 [复合消息](#发送复合消息) 中按顺序组合多个消息体。普通单消息体消息仍可沿用原有创建方式。
+还支持在一条 [复合消息](#发送复合消息) 中按顺序组合多个消息体。普通单消息体消息仍可沿用原有创建方式。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 发送消息统一流程
 
@@ -38,18 +38,18 @@ Flutter SDK 通过 `ChatMessage` 的不同命名构造方法创建各类消息�
 | 参数或属性 | Flutter 设置方式 | 是否必需 | 适用场景 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 目标会话 ID | 各 `create*SendMessage` 的 `targetId` 参数，或 `createSendMessage` 的 `to` 参数 | 必需 | 所有消息 | 单聊时传入对端用户 ID，群聊时传入群组 ID，聊天室时传入聊天室 ID。 |
-| 消息内容 | 各消息构造方法的内容参数，或 `createSendMessage` 的 `body` 参数 | 必需 | 所有消息 | 参数随消息类型而不同。单消息体使用 `body`；自 5.2.0 起，复合消息使用 `createMultiBodySendMessage` 的 `bodies` 参数设置完整有序列表。 |
+| 消息内容 | 各消息构造方法的内容参数，或 `createSendMessage` 的 `body` 参数 | 必需 | 所有消息 | 参数随消息类型而不同。单消息体使用 `body`；复合消息使用 `createMultiBodySendMessage` 的 `bodies` 参数设置完整有序列表。 |
 | 会话类型 | `chatType` 参数 | 群聊和聊天室必需 | 所有消息 | 单聊、群聊和聊天室分别为 `ChatType.Chat`、`ChatType.GroupChat` 和 `ChatType.ChatRoom`，默认值为 `ChatType.Chat`。 |
 | 扩展字段 | `ChatMessage.attributes` | 可选 | 所有消息 | 类型为 `Map<String, dynamic>?`，用于携带业务附加信息；扩展字段会计入消息大小限制。 |
 | 仅在线投递 | `ChatMessage.deliverOnlineOnly` | 可选 | 所有消息 | 设置为 `true` 时，消息仅投递给在线用户，离线用户不会收到该消息。透传消息也可通过 `createCmdSendMessage` 的同名参数设置。 |
 | 回调路由环境 | `ChatMessage.webhookEnv` | 可选 | 所有消息 | 设置 Webhook 回调环境标识，服务端根据该值匹配回调路由。 |
 | 聊天室消息优先级 | `ChatMessage.chatroomMessagePriority` | 可选 | 聊天室消息 | 可设为 `High`、`Normal` 或 `Low`；未设置时为普通优先级。 |
 | 定向接收成员 | `ChatMessage.receiverList` | 可选 | 群聊和聊天室消息 | 类型为 `List<String>?`。是否可用还受相应服务端功能配置和使用限制约束。 |
-| 是否需要已读回执 | `ChatMessage.isNeedReadReceipt` | 可选 | 单聊和群聊消息 | Flutter SDK 5.0.0 按消息设置是否需要已读回执；聊天室不支持消息已读回执。 |
+| 是否需要已读回执 | `ChatMessage.isNeedReadReceipt` | 可选 | 单聊和群聊消息 | Flutter SDK 按消息设置是否需要已读回执；聊天室不支持消息已读回执。 |
 
 ## 接口频率限制
 
-默认情况下，SDK 不限制单个用户发送消息的频率。如果已联系环信商务配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`（`MESSAGE_CURRENT_LIMITING`）。
+默认情况下，SDK 不限制单个用户发送消息的频率。如果已 Contact [support@agora.io](mailto:support@agora.io) 配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`（`MESSAGE_CURRENT_LIMITING`）。
 
 ## 发送文本消息
 
@@ -171,11 +171,11 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 发送附件消息分为以下两步：
 
 1. 准备原生 Android 或 iOS 层可访问的本地附件路径，调用对应的 `ChatMessage.create*SendMessage` 创建消息，再调用 `ChatManager.sendMessage` 发起发送。
-2. SDK 将附件上传到环信服务器，并通过 `ChatMessageEvent` 通知上传进度和最终发送结果。另外，你也可以 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
+2. SDK 将附件上传到 Chat server，并通过 `ChatMessageEvent` 通知上传进度和最终发送结果。另外，你也可以 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
 #### 资源处理说明
 
-`ChatOptions.serverTransfer` 默认为 `true`。调用 `ChatManager.sendMessage` 后，SDK 会自动将本地附件上传至环信服务器；接收端也可由 SDK 自动下载附件。将该配置设为 `false` 后，需要应用自行上传和下载附件。消息附件大小和存储限制，详见 [消息附件限制说明](/product/limitation.html#消息存储)。
+`ChatOptions.serverTransfer` 默认为 `true`。调用 `ChatManager.sendMessage` 后，SDK 会自动将本地附件上传至 Chat server；接收端也可由 SDK 自动下载附件。将该配置设为 `false` 后，需要应用自行上传和下载附件。消息附件大小和存储限制，详见 [消息附件限制说明](limitation.html#消息存储)。
 
 ### 发送图片消息
 
@@ -183,7 +183,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 #### 发送流程
 
@@ -197,7 +197,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
    `sendOriginalImage` 参数用于控制实际上传的图片资源：`true` 表示 SDK 上传原图，`false` 表示允许 SDK 按需压缩后上传大图。Flutter SDK 默认值为 `false`。
 
 3. 调用 `ChatManager.sendMessage` 发送消息。
-   
+
    `serverTransfer` 为 `true` 时，SDK 自动上传图片，服务器自动生成缩略图。关于图片的上传进度，详见 [获取发送附件消息的进度](#获取发送附件消息的进度)。
 
 创建和发送图片消息的示例代码如下：
@@ -235,7 +235,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 | `thumbnailLocalPath` | `String?` | 可选 | 自定义缩略图的本地路径。 |
 | `sendOriginalImage` | `bool` | 可选 | 是否发送原图，默认为 `false`。 |
 | `isGif` | `bool` | 可选 | 是否为 GIF 图片，默认为 `false`。 |
-| `fileSize` | `int?` | 可选 | 图片大小，单位为字节。5.0.0 的公开构造方法虽然保留该参数，但当前实现未将其写入 `ChatImageMessageBody`；不要依赖该参数设置图片大小。 |
+| `fileSize` | `int?` | 可选 | 图片大小，单位为字节。公开构造方法虽然保留该参数，但当前实现未将其写入 `ChatImageMessageBody`；不要依赖该参数设置图片大小。 |
 | `width`、`height` | `double?` | 可选 | 图片宽度和高度，单位为像素。 |
 | `chatType` | `ChatType` |  群聊和聊天室必填 | 会话类型，默认为单聊。单聊、群聊和聊天室分别为 `Chat`、`GroupChat` 和 `ChatRoom`。 |
 
@@ -253,7 +253,7 @@ GIF 图片消息是一种特殊的图片消息，与普通图片消息不同，*
 
 2. 调用 `ChatManager.sendMessage` 发送 GIF 图片消息。
 
-   默认情况下，SDK 将 GIF 原图上传至环信服务器，服务器自动生成图片缩略图。上传进度和最终发送结果通过 `ChatMessageEvent` 获取。
+   默认情况下，SDK 将 GIF 原图上传至 Chat server，服务器自动生成图片缩略图。上传进度和最终发送结果通过 `ChatMessageEvent` 获取。
 
 创建和发送 GIF 图片消息的示例代码如下：
 
@@ -297,7 +297,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 3. 调用 `ChatManager.sendMessage` 发送语音消息。
 
-   默认情况下，SDK 会将语音文件上传至环信服务器。通过 `ChatMessageEvent` 获取上传进度和最终发送结果，详见 [获取发送附件消息的进度](#获取发送附件消息的进度)。
+   默认情况下，SDK 会将语音文件上传至 Chat server。通过 `ChatMessageEvent` 获取上传进度和最终发送结果，详见 [获取发送附件消息的进度](#获取发送附件消息的进度)。
 
 创建和发送语音消息的示例代码如下：
 
@@ -393,7 +393,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 2. 调用 `ChatManager.sendMessage` 发送消息。
 
-   默认情况下，SDK 会将文件上传至环信服务器。通过 `ChatMessageEvent` 获取附件上传进度和最终发送结果，详见 [获取发送附件消息的进度](#获取发送附件消息的进度)。
+   默认情况下，SDK 会将文件上传至 Chat server。通过 `ChatMessageEvent` 获取附件上传进度和最终发送结果，详见 [获取发送附件消息的进度](#获取发送附件消息的进度)。
 
 创建和发送文件消息的示例代码如下：
 
@@ -427,7 +427,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 ### 上传消息附件至自有服务器
 
-若要将消息附件上传至自有服务器，而非环信服务器，可按以下方式处理：
+若要将消息附件上传至自有服务器，而非 Chat server，可按以下方式处理：
 
 1. SDK 初始化时将 `ChatOptions.serverTransfer` 设为 `false`，关闭 SDK 的附件自动上传和下载。
 2. 应用自行上传附件，获取可访问的 URL。
@@ -436,8 +436,8 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 ```dart
 Future<void> initSDK() async {
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your_app_key',
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
     serverTransfer: false,
   );
   await ChatClient.getInstance.init(options);
@@ -617,7 +617,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 ## 发送复合消息
 
-自 SDK 5.2.0 起，一条消息可以按顺序组合多个文本、图片、语音、视频、文件、位置或自定义消息体，用于图文混排、多图等场景。复合消息不是 [合并消息](#发送合并消息)：前者组合多个消息体，后者封装多条已有消息用于聊天记录转发。
+一条消息可以按顺序组合多个文本、图片、语音、视频、文件、位置或自定义消息体，用于图文混排、多图等场景。复合消息不是 [合并消息](#发送合并消息)：前者组合多个消息体，后者封装多条已有消息用于聊天记录转发。
 
 #### 使用限制
 
@@ -706,10 +706,9 @@ Future<void> sendCompositeMessage(
 
 | API 或属性 | 说明 |
 | :--- | :--- |
-| `bodies` | 获取完整有序列表。Flutter 返回不可直接修改的列表视图，增删或替换应使用下述方法。 |
-| `body` | 读取时仅返回首个消息体；赋值会将整个列表替换为该单个消息体。 |
+| `bodies` | 获取完整有序列表。Flutter 返回不可直接修改的列表视图；通过 `appendBody` 追加消息体，通过 `body` 更新首个消息体。 |
+| `body` | 读取时仅返回首个消息体；赋值仅更新首个消息体，其余消息体保持不变。 |
 | `appendBody` | 在末尾追加一个消息体，不要通过给 `body` 赋值实现追加。 |
-| `setBodies` | 复制传入的非空列表并替换全部消息体；空列表不改变原消息。 |
 | `contentType` | 多个消息体返回 `MessageType.MULTIBODY`；一个消息体返回该消息体的类型；无消息体时返回 `MessageType.TXT`。它表示整条消息的类型，各消息体仍有自己的 `type`。 |
 
 #### 发送进度与结果处理
@@ -726,7 +725,7 @@ Future<void> sendCompositeMessage(
 
 #### 逻辑说明
 
-- **创建与发送校验**：`createMultiBodySendMessage` 收到空列表时抛出 `ArgumentError`；`setBodies([])` 不修改原消息。发送时仍校验消息体数量和类型组合；超过 20 个消息体时发送失败。创建对象成功不代表已通过全部发送校验。
+- **创建与发送校验**：`createMultiBodySendMessage` 收到空列表时抛出 `ArgumentError`。发送时仍校验消息体数量和类型组合；超过 20 个消息体时发送失败。创建对象成功不代表已通过全部发送校验。
 - **本地附件与重发**：发送前准备完整列表，发送完成前保持本地附件可读；重发失败消息时保留原消息对象及全部 `bodies`，见 [重新发送失败消息](#重新发送失败消息)。
 - **已有服务器附件**：复用已上传附件时，需保留对应消息体中的服务端地址、密钥等有效信息。具体方式见 [转发单条消息](message_forward.html#转发单条消息) 和 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
@@ -768,7 +767,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 :::tip
 1. 合并转发最多支持 10 层嵌套，每层最多 300 条消息。
-2. 无论 `ChatOptions.serverTransfer` 为 `true` 还是 `false`，SDK 都会将合并消息附件上传至环信服务器。
+2. 无论 `ChatOptions.serverTransfer` 为 `true` 还是 `false`，SDK 都会将合并消息附件上传至 Chat server。
 3. 合并消息不支持搜索。
 4. 将收到的合并消息继续转发给其他用户时，应使用转发单条消息的 API，详见 [转发单条消息](message_forward.html#转发单条消息)。
 :::
@@ -781,7 +780,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 消息发送失败后，先排除失败原因，再将原失败消息传给 `ChatManager.resendMessage`。不要用已成功发送的消息执行失败重发；转发到其他会话应创建新消息，见 [转发单条消息](message_forward.html#转发单条消息)。
 
-自 SDK 5.2.0 起，复合消息重发同样需要保留完整的 `bodies`。确认消息体数量和组合有效，需上传的本地附件仍可读取；有效的服务端附件地址可供原生 SDK 复用。调用异常与发送最终结果分别处理，结果回调注册方式见 [发送过程回调](#发送过程回调)。
+复合消息重发同样需要保留完整的 `bodies`。确认消息体数量和组合有效，需上传的本地附件仍可读取；有效的服务端附件地址可供原生 SDK 复用。调用异常与发送最终结果分别处理，结果回调注册方式见 [发送过程回调](#发送过程回调)。
 
 ```dart
 Future<void> resendFailedMessage(ChatMessage message) async {
@@ -899,7 +898,7 @@ Flutter SDK 的聊天室自定义属性采用 `Map<String, String>` 格式，键
 
 ```dart
 import 'dart:convert';
-import 'package:im_flutter_sdk/im_flutter_sdk.dart';
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 
 Future<void> setSeatAttribute({
   required String roomId,
@@ -946,7 +945,7 @@ Future<void> setSeatAttribute({
 
 ```dart
 import 'dart:convert';
-import 'package:im_flutter_sdk/im_flutter_sdk.dart';
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 
 void registerSeatListener(String roomId) {
   // 使用唯一标识注册监听器，建议在设置属性前完成注册
@@ -1003,7 +1002,7 @@ void removeSeatListener(String roomId) {
 
 ```dart
 import 'package:flutter/foundation.dart';
-import 'package:im_flutter_sdk/im_flutter_sdk.dart';
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
 
 // 创建待发送的附件消息，conversationId 和 filePath 由应用提供
 final ChatMessage message = ChatMessage.createImageSendMessage(
@@ -1071,41 +1070,15 @@ void disposeAttachmentEvent() {
 
 上述示例针对一条附件消息注册监听器。聊天页面发送多条消息时，建议只注册一次监听器，通过本地消息 ID 分别维护各条消息的进度和发送状态，并在页面销毁时移除监听器；不要在 `await sendMessage` 返回后立即移除。
 
-#### 发送消息前的内容审核
-
-- 内容审核关注消息 body。
-
-  [内容审核服务会关注消息 body 中指定字段的内容，不同类型的消息审核不同的字段](/value-added/moderation/moderation_mechanism.html)，若创建消息时在这些字段中传入了很多业务信息，可能会影响审核效果。因此，创建消息时需要注意内容审核的字段不涉及业务信息，业务信息建议放在 `ChatMessage.attributes` 中，避免影响审核效果。
-
-- 设置发送方收到内容审核替换后的内容。
-
-  默认情况下，内容审核替换后的内容仅下发给接收方。发送方如需同步收到替换后的内容，需 **联系环信商务开通权限**，并在 SDK 初始化时将 `ChatOptions.useReplacedMessageContents` 设为 `true`。开启后，发送方将在消息被审核替换时收到新内容；若开关关闭（默认状态），则发送方仍保留原始发送内容，不会感知替换结果。
-
-```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  'your_app_key',
-  useReplacedMessageContents: true,
-);
-await ChatClient.getInstance.init(options);
-```
-
-#### 消息大小和存储限制
-
-各类消息的大小和存储限制，详见 [消息限制说明](/product/limitation.html#消息大小)。消息扩展字段也会计入消息大小限制。
-
 #### 发消息时设置回调路由
 
-回调路由允许你在同一个 App Key 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），环信服务器收到消息后，根据该字段匹配控制台中配置的 [回调路由规则](/product/console/basic_webhook.html#配置消息回调规则)，并将当前消息回调至对应的 [发送前回调](/document/server-side/callback_presending.html) 或 [发送后回调](/document/server-side/callback_postsending.html) 地址。
-
-:::tip
-目前，该功能仅面向国内 1 区和国内 2 区开放。
-:::
+回调路由允许你在同一个 App ID 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），Chat server 收到消息后，根据该字段匹配控制台中配置的 [回调路由规则](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks)，并将当前消息回调至对应的 [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) 或 [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) 地址。
 
 **适用场景**
 
 | 场景               | 说明                                                         |
 | :----------------- | :----------------------------------------------------------- |
-| 多环境隔离     | 同一 App Key 下区分开发、测试、生产环境，消息分别回调至各自的服务地址。 |
+| 多环境隔离     | 同一 App ID 下区分开发、测试、生产环境，消息分别回调至各自的服务地址。 |
 | 灰度发布      | 部分消息回调至新链路验证，其余消息仍走旧链路。               |
 | 多业务线分流   | 不同业务模块的消息回调至各自的审核、风控或同步服务。         |
 | 降低发送前时延 | 避免消息先统一回调至一个入口，再由业务服务器二次转发。       |
@@ -1114,14 +1087,14 @@ await ChatClient.getInstance.init(options);
 
 | 回调类型    | 生效范围       | 说明      |
 | :------------- | :------- | :---------------- |
-| [发送前回调](/document/server-side/callback_presending.html) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
-| [发送后回调](/document/server-side/callback_postsending.html) | 对 **SDK 和 REST API 发送的消息** 均生效。  | 消息成功发送后，通知你的服务器。   |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) | 对 **SDK 和 REST API 发送的消息** 均生效。  | 消息成功发送后，通知你的服务器。   |
 
 **工作流程**
 
-1. 在控制台为发送前回调或发送后回调 [配置回调路由](/product/console/basic_webhook.html#配置消息回调规则)。
+1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card. In the Chat Console sidebar, click **Callback**. Add a callback rule for pre-delivery or post-delivery callbacks.
 2. 客户端发送消息时，设置回调环境值。
-3. 环信服务器收到消息后，根据消息中的回调环境值匹配当前阶段的回调地址。
+3. Chat server 收到消息后，根据消息中的回调环境值匹配当前阶段的回调地址。
 4. 命中有效路由后，服务器将回调请求发送到对应地址。
 
 **示例代码**
@@ -1155,10 +1128,9 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`createMultiBodySendMessage`](#发送复合消息) | `ChatMessage` | 自 5.2.0 起使用非空有序消息体列表创建消息。 |
+| [`createMultiBodySendMessage`](#发送复合消息) | `ChatMessage` | 使用非空有序消息体列表创建消息。 |
 | [`bodies`](#操作消息体列表) | `ChatMessage` | 获取完整有序消息体列表。 |
 | [`body`](#操作消息体列表) | `ChatMessage` | 获取首个消息体；赋值时替换全部消息体。 |
-| [`setBodies`](#操作消息体列表) | `ChatMessage` | 复制非空列表并替换全部消息体。 |
 | [`appendBody`](#操作消息体列表) | `ChatMessage` | 在末尾追加消息体。 |
 | [`contentType`](#发送复合消息) | `ChatMessage` | 查询整条消息的内容类型。 |
 | [`resendMessage`](#重新发送失败消息) | `ChatManager` | 重发失败消息，保留完整消息体列表。 |
@@ -1181,4 +1153,3 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 | [`fetchCombineMessageDetail`](#发送合并消息) | `ChatManager` | 获取合并消息中的原始消息列表。 |
 | [`sendMessageReadReceipts`](#带群消息已读回执和扩展字段的示例) | `ChatManager` | 批量发送单聊或群聊消息已读回执。 |
 | [`serverTransfer`](#上传消息附件至自有服务器) | `ChatOptions` | 控制 SDK 是否自动上传和下载消息附件。 |
-| [`useReplacedMessageContents`](#发送消息前的内容审核) | `ChatOptions` | 设置发送方是否接收审核替换后的消息内容。 |

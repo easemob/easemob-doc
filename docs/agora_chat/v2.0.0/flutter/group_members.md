@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用 Flutter SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
+群组是支持多人实时沟通的 Agora Chat 场景。本文介绍如何使用 Flutter SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 [SDK 初始化](initialization.html) 并 [登录成功](login.html)。
-- 已了解群成员角色及其权限，详见 [群组概述](group_overview.html)。
-- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见[使用限制](/product/limitation.html)。
+- 已了解群成员角色及其权限，详见 [群组概述](group_manage.html)。
+- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见[使用限制](limitation.html)。
 
 ## 获取群成员列表
 
@@ -291,7 +291,7 @@ try {
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemovedFromGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请联系商务开通。
+仅群主或群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemovedFromGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 
@@ -438,7 +438,7 @@ try {
 - `fetchGroupMembersInfo` 和 `fetchMemberListFromServer` 使用游标分页；禁言列表和黑名单使用页码分页，页码从 `1` 开始。
 - `muteMembers` 的禁言时长单位为毫秒，`-1` 表示永久禁言。
 - `isMemberInAllowListFromServer` 和 `isMemberInGroupMuteList` 仅查询当前登录用户自身的状态，不能指定其他用户。
-- 管理员、白名单、黑名单和禁言操作要求当前用户具备相应权限；其中 Flutter 5.0.0 对 `blockMembers`、`unblockMembers` 和 `removeMembers` 的公开说明限定由群主调用。
+- 管理员、白名单、黑名单和禁言操作要求当前用户具备相应权限。
 
 ## 接口列表
 

@@ -1,10 +1,10 @@
-# 环信 Flutter IM SDK 4.x 到 5.0.0 迁移指南
+# Agora Chat Flutter SDK 1.x 到 2.0.0 迁移指南
 
 ## 升级总览
 
-Flutter IM SDK 5.0.0 是一次重要的架构升级，围绕初始化与登录流程、数据同步机制、消息已读回执体系和群组配置模型进行了系统性优化与重构。通过统一的数据同步与消息回执机制，以及更灵活的群组配置能力，5.0.0 旨在为您提供更统一、高效的开发体验。
+Agora Chat Flutter SDK 2.0.0 是一次重要的架构升级，围绕初始化与登录流程、数据同步机制、消息已读回执体系和群组配置模型进行了系统性优化与重构。通过统一的数据同步与消息回执机制，以及更灵活的群组配置能力，2.0.0 旨在为您提供更统一、高效的开发体验。
 
-本次升级涉及部分接口的移除与替换，以及默认行为的调整。从 4.x 升级至 5.0.0 时，请按照本文的迁移指引，检查并更新相关接口调用、配置和事件处理逻辑，确保业务功能正常运行。
+本次升级涉及部分接口的移除与替换，以及默认行为的调整。从 1.x 升级至 2.0.0 时，请按照本文的迁移指引，检查并更新相关接口调用、配置和事件处理逻辑，确保业务功能正常运行。
 
 主要变化如下：
 
@@ -19,33 +19,33 @@ Flutter IM SDK 5.0.0 是一次重要的架构升级，围绕初始化与登录�
 5. **连接断开事件收敛**
    移除原先 8 个按原因命名的回调，连接断开及强制下线原因统一通过 `onDisconnected` 处理，并新增 `ChatDisconnectErrorCode` 原因码常量表；已移除的鉴权失败回调不提供一一对应的替代通知。
 6. **历史 API 精简**
-   移除服务端拉取接口、长期标记为废弃 `@Deprecated` 的接口及部分边缘能力。注册、举报、聊天室创建与解散等能力需由业务服务或服务端 REST API 实现。（原生 SDK 同时下线了消息流量统计模块，Flutter 4.x 从未暴露该能力，Flutter 侧无需迁移。）
+   移除服务端拉取接口、长期标记为废弃 `@Deprecated` 的接口及部分边缘能力。注册、举报、聊天室创建与解散等能力需由业务服务或服务端 REST API 实现。（原生 SDK 同时下线了消息流量统计模块，Flutter 1.x 从未暴露该能力，Flutter 侧无需迁移。）
 7. **原生依赖升级**
-   iOS 与 Android 原生 SDK 依赖统一升级至 5.0.0（`HyphenateChat 5.0.0` / `HyphenateChat_iOS 5.0.0` / `io.hyphenate:hyphenate-chat:5.0.0`）。
+   原生依赖由各平台插件管理，随 Agora Chat Flutter SDK 2.0.0 自动引入；应用无需将 Flutter 包版本号直接用于原生依赖。
 
 :::tip
-**升级要求：** Flutter IM SDK 5.0.0 包含不兼容的 Dart API 变更。更新 SDK 后必须重新执行 `flutter pub get` 并重新编译，重点验证 Token 登录、数据同步、会话未读数、单聊和群聊已读回执、群组创建和配置更新、好友、断开重连处理和推送设置。
+**升级要求：** Agora Chat Flutter SDK 2.0.0 包含不兼容的 Dart API 变更。更新 SDK 后必须重新执行 `flutter pub get` 并重新编译，重点验证 Token 登录、数据同步、会话未读数、单聊和群聊已读回执、群组创建和配置更新、好友、断开重连处理和推送设置。
 :::
 
 :::tip
-**与平台迁移指南的关系：** 本指南面向 Flutter 应用层（`im_flutter_sdk` 的 Dart 公开 API）。原生层的改动已由 SDK 内部封装，业务代码不需要直接处理 Objective-C / Java 接口；如需了解原生行为细节，可参考 [环信 iOS IM SDK 4.x 到 5.0.0 迁移指南](/document/ios/migration_guide.html) 与 [环信 Android IM SDK 4.x 到 5.0.0 迁移指南](/document/android/migration_guide.html)。
+**与平台迁移指南的关系：** 本指南面向 Flutter 应用层（`agora_chat_sdk` 的 Dart 公开 API）。原生层的改动已由 SDK 内部封装，业务代码不需要直接处理 Objective-C / Java 接口；如需了解原生行为细节，可参考 [Agora Chat iOS SDK 1.x 到 2.0.0 迁移指南](../ios/migration_guide.html) 与 [Agora Chat Android SDK 1.x 到 2.0.0 迁移指南](../android/migration_guide.html)。
 :::
 
 ## 版本与依赖升级
 
-| 项 | 4.x | 5.0.0 |
+| 项 | 1.x | 2.0.0 |
 | :--- | :--- | :--- |
-| `im_flutter_sdk` | 4.x | `5.0.0` |
-| `im_flutter_sdk_interface`、`im_flutter_sdk_android`、`im_flutter_sdk_ios` | 4.x | `5.0.0`（四包版本必须一致） |
-| iOS 原生 SDK | HyphenateChat 4.24.1 | `HyphenateChat 5.0.0`（CocoaPods）/ `HyphenateChat_iOS 5.0.0`（SPM） |
-| Android 原生 SDK | hyphenate-chat 4.24.1 | `io.hyphenate:hyphenate-chat:5.0.0` |
+| `agora_chat_sdk` | 1.x | `2.0.0` |
+| `agora_chat_sdk_interface`、`agora_chat_sdk_android`、`agora_chat_sdk_ios` | 1.x | `2.0.0`（四包版本必须一致） |
+| iOS 原生 SDK | 由旧版插件管理 | 由 `agora_chat_sdk_ios` 插件自动引入，支持 CocoaPods / SPM |
+| Android 原生 SDK | 由旧版插件管理 | 由 `agora_chat_sdk_android` 插件自动引入 |
 | Dart / Flutter | `>=3.3.0` | `>=3.3.0`（最低支持版本未变） |
 | Android minSdk / iOS 部署目标 | 21 / 13.0 | 21 / 13.0（未变） |
 
 :::tip
-本指南的 4.x 对照基线是 **4.24.0**（原生依赖 4.24.1），不以 `flutter2_stable` 等可变分支的当前状态作为版本依据。若你的项目仍在 4.22.x 或更早版本，还需结合对应版本的变更说明处理此前的 API 变化。
+本指南保留旧版 API 与 Agora Chat Flutter SDK 2.0.0 的对照。旧版项目应根据实际使用的接口逐项迁移。
 
-若从 **4.25.0** 升级，还需注意：该版本中的 `ChatManager.fetchConversationsFromDB`、`ChatOptions.enableChatroomConversation` 和 `ChatOptions.autoLoadConversations` 在当前 Flutter 5.0.0 中未提供，不能直接沿用相关调用或配置；本地会话列表改用 `loadAllConversations()` 读取。
+当前 SDK 支持通过 `ChatManager.getConversationsFromDB` 分页读取本地会话，调用前设置 `ChatOptions.autoLoadConversations: false`；`ChatOptions.enableChatroomConversation` 控制本地会话列表是否包含聊天室会话，默认 `false`。
 :::
 
 升级步骤：
@@ -53,7 +53,7 @@ Flutter IM SDK 5.0.0 是一次重要的架构升级，围绕初始化与登录�
 ```yaml
 # pubspec.yaml
 dependencies:
-  im_flutter_sdk: ^5.0.0
+  agora_chat_sdk: ^2.0.0
 ```
 
 ```bash
@@ -66,28 +66,25 @@ cd ios && pod install && cd ..
 Flutter 的增量构建（Fingerprinter）不追踪 podspec 变化，只改 `pubspec.yaml` 时可能跳过 `pod install`，导致 iOS 侧继续链接旧版本原生 SDK 并出现编译错误。升级后请显式执行一次 `pod install` 或清理构建产物。
 :::
 
-使用 Swift Package Manager 集成 iOS 的项目，原生依赖在 `im_flutter_sdk_ios` 的 `Package.swift` 中通过 `exact: "5.0.0"` 固定，升级插件版本后由 Flutter 的 SPM 集成自动解析，无需手工改动。
+使用 Swift Package Manager 集成 iOS 的项目，原生依赖由 `agora_chat_sdk_ios` 的 `Package.swift` 管理，升级插件后由 Flutter 的 SPM 集成自动解析，无需手工改动。
 
 :::tip
-Android 原生 5.0.0 新增了 `androidx.core:1.12.0`、`androidx.annotation:1.6.0`、`androidx.lifecycle:lifecycle-process:2.6.2` 三个传递依赖（4.24.1 没有）。它们要求消费方以 Android API 34 及以上编译，因此应用模块 `android/app/build.gradle` 的 `compileSdk` 需要 ≥ 34，否则会报 `Dependency 'androidx.core:core:1.12.0' requires libraries and applications that depend on it to compile against version 34 or later`。较新的 Flutter 模板默认已满足，老工程需要手动抬一次。
-:::
-
-:::warning
-本指南只覆盖 iOS 与 Android。鸿蒙（HarmonyOS）由独立仓库 `im_flutter_sdk_oh` 提供，其版本与 iOS/Android 并不同步（当前为 `4.12.0-ohos-beta.x`，尚未提供 5.0.0）。同时构建鸿蒙端的项目不能直接依赖本指南的 API 变更结论，需要以该仓库自身的版本与文档为准。
+1. 当前 Android 插件以 API 34 编译，应用模块 `android/app/build.gradle` 的 `compileSdk` 应至少为 34。较新的 Flutter 模板通常已满足，旧工程需检查该配置。
+2. 本指南只覆盖 Agora Chat Flutter SDK 支持的 iOS 与 Android。其他平台不在本指南的迁移范围内。
 :::
 
 ## 初始化与登录
 
 ### 自动登录移除
 
-Flutter SDK 5.0.0 不再提供自动登录配置和自动登录状态查询。应用冷启动后，需要自行管理用户 ID 与 Token，并在适当时机主动调用 `ChatClient.getInstance.loginWithToken`。
+Flutter SDK 2.0.0 不再提供自动登录配置和自动登录状态查询。应用冷启动后，需要自行管理用户 ID 与 Token，并在适当时机主动调用 `ChatClient.getInstance.loginWithToken`。
 
 | 删除的 API | 替代方式 | 接口说明 |
 | :--- | :--- | :--- |
 | `ChatOptions.autoLogin` | 无直接替代。应用启动后主动调用 `loginWithToken(userId, token)`。 | 配置 SDK 初始化后是否自动登录。 |
 | `ChatClient.getInstance.isLoginBefore()` | 无直接替代。应用应结合登录、退出和登录失效事件自行维护登录状态。 | 查询用户是否登录过且未登出。 |
 
-`ChatClient.getInstance.currentUserId` 表示 SDK 记录的用户 ID，`isConnected()` 仅表示当前是否连接至 IM 服务器。连接状态与登录状态不同：网络断开时，用户可能仍处于登录状态。二者均不能作为 `isLoginBefore()` 的等价替代，也不能替代应用对用户凭证和 Token 生命周期的管理。
+`ChatClient.getInstance.currentUserId` 表示 SDK 记录的用户 ID，`isConnected()` 仅表示当前是否连接至 Chat server。连接状态与登录状态不同：网络断开时，用户可能仍处于登录状态。二者均不能作为 `isLoginBefore()` 的等价替代，也不能替代应用对用户凭证和 Token 生命周期的管理。
 
 :::warning
 `currentUserId` 的原生数据来源在 iOS 与 Android 上存在差异：Android 在未登录时也可能返回本地持久化的上次登录用户，iOS 未登录时返回 `null`。**不要通过用户 ID 是否为空判断登录状态，也不要以 `isConnected()` 的结果代替登录状态。**
@@ -95,18 +92,20 @@ Flutter SDK 5.0.0 不再提供自动登录配置和自动登录状态查询。�
 该属性同时是 Dart 侧的**缓存值**：`init()` 完成时通过 `getCurrentUserId()` 从原生读取，`loginWithToken()` 成功后将其更新为传入的用户 ID，主动调用 `getCurrentUserId()` 也会从原生读取并更新该缓存；`logout()` 成功后清空。被踢下线或 Token 过期时，SDK 会通过相应事件通知应用，但**不会自动清空 Dart 缓存**，此时该属性仍可能返回上一个用户 ID。应用应根据登录、退出和登录失效事件维护登录状态；即使通过 `getCurrentUserId()` 主动查询，也不能仅凭结果判断是否已登录。业务侧的用户 ID / Token 仍以应用自己的安全存储和凭证管理为准。
 :::
 
+`isConnected()` 已废弃；当前代码通过 `ChatClient.getInstance.getConnectionState()` 获取 `ChatConnectionState`，用于区分已连接、连接中和已断开。该结果仍不能替代业务登录状态。
+
 ### 密码登录下线
 
-Flutter SDK 5.0.0 仅保留 Token 登录方式。用户注册、密码校验和 Token 获取等账号管理操作需要 REST API 或由业务服务器完成。
+Flutter SDK 2.0.0 仅保留 Token 登录方式。用户注册、密码校验和 Token 获取等账号管理操作需要 REST API 或由业务服务器完成。
 
 | 删除的 API | 替代方式 | 接口说明 |
 | :--- | :--- | :--- |
-| `ChatClient.getInstance.createAccount(userId, password)` | 无客户端替代；通过服务端 REST API 注册 IM 账号。 | 使用用户 ID 和密码注册 IM 账号。 |
-| `ChatClient.getInstance.login(userId, pwdOrToken, [isPassword])` | `loginWithToken(userId, token)` | 使用密码或 Token 登录；4.x 中已标记 `@Deprecated`。 |
+| `ChatClient.getInstance.createAccount(userId, password)` | 无客户端替代；通过服务端 REST API 注册 Agora Chat 账号。 | 使用用户 ID 和密码注册 Agora Chat 账号。 |
+| `ChatClient.getInstance.login(userId, pwdOrToken, [isPassword])` | `loginWithToken(userId, token)` | 使用密码或 Token 登录；1.x 中已标记 `@Deprecated`。 |
 | `ChatClient.getInstance.loginWithPassword(userId, password)` | `loginWithToken(userId, token)` | 使用密码登录。 |
 | `ChatClient.getInstance.loginWithAgoraToken(userId, agoraToken)` | `loginWithToken(userId, token)` | 使用 Agora Token 登录。 |
 
-自 5.0.0 起，SDK 仅支持通过 Token 登录：
+自 2.0.0 起，SDK 仅支持通过 Token 登录：
 
 ```dart
 await ChatClient.getInstance.loginWithToken(userId, userToken);
@@ -114,13 +113,13 @@ await ChatClient.getInstance.loginWithToken(userId, userToken);
 
 Token 续期接口由 `renewAgoraToken` 改名为 `renewToken`：
 
-| 4.x API | 5.0.0 API | 说明 |
+| 1.x API | 2.0.0 API | 说明 |
 | :--- | :--- | :--- |
 | `ChatClient.getInstance.renewAgoraToken(String agoraToken)` | `ChatClient.getInstance.renewToken(String token)` | 在 `ConnectionEventHandler.onTokenWillExpire` 中调用，更新当前登录会话的 Token。 |
 
 ### 登录与数据库打开解耦
 
-Flutter SDK 5.0.0 新增本地数据库打开回调。数据库打开后即可读取当前账号的本地数据，不必等待会话、好友或已加入群组的服务端同步完成，有助于加快冷启动时的首屏展示。
+Flutter SDK 2.0.0 新增本地数据库打开回调。数据库打开后即可读取当前账号的本地数据，不必等待会话、好友或已加入群组的服务端同步完成，有助于加快冷启动时的首屏展示。
 
 `ConnectionEventHandler` 新增以下回调，均通过 `ChatClient.getInstance.addConnectionEventHandler(id, handler)` 注册：
 
@@ -136,7 +135,7 @@ Flutter SDK 5.0.0 新增本地数据库打开回调。数据库打开后即可�
 
 ### 数据同步 API
 
-Flutter SDK 5.0.0 新增登录后自动数据同步机制。应用应在初始化 SDK 前通过 `ChatOptions.dataSyncType` 指定同步的数据类型，并通过 `ConnectionEventHandler` 监听同步进度。同步完成后，从各模块的本地接口读取数据。
+Flutter SDK 2.0.0 新增登录后自动数据同步机制。应用应在初始化 SDK 前通过 `ChatOptions.dataSyncType` 指定同步的数据类型，并通过 `ConnectionEventHandler` 监听同步进度。同步完成后，从各模块的本地接口读取数据。
 
 | 所属类 | API 或配置 | 接口说明 |
 | :--- | :--- | :--- |
@@ -149,8 +148,8 @@ Flutter SDK 5.0.0 新增登录后自动数据同步机制。应用应在初始�
 典型配置如下：
 
 ```dart
-ChatOptions options = ChatOptions.withAppKey(
-  'your-appkey',
+ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   dataSyncType: ChatDataSyncType.conversations |
       ChatDataSyncType.contacts |
       ChatDataSyncType.joinedGroups,
@@ -159,11 +158,11 @@ await ChatClient.getInstance.init(options);
 ```
 
 :::tip
-默认构造函数 `ChatOptions({required String appKey, ...})` 自 4.x 起即为 `@Deprecated`，5.0.0 继续保留但建议改用命名构造函数 `ChatOptions.withAppKey(appKey, ...)`；`dataSyncType` 在三个公开构造函数（`ChatOptions(...)`、`withAppKey`、`withAppId`）与 `copyWith` 中均可用。
+初始化时使用 `ChatOptions.withAppId(appId, ...)` 传入 Agora 项目的 App ID。`dataSyncType` 可在该构造函数中配置；`copyWith` 不会更新已初始化的原生 SDK。
 :::
 
 :::warning
-`dataSyncType` 在 Flutter 侧是可空字段，未设置时不在桥接层补默认值。Flutter SDK 5.0.0 所依赖的原生 SDK 5.0.0 默认值不同：iOS 默认同步会话（等价于 `ChatDataSyncType.conversations`），Android 默认不同步任何类型（等价于 `ChatDataSyncType.none`）。Android SDK 自 5.1.0 起默认同步会话，与 iOS SDK 一致。**建议显式配置 `dataSyncType`**，避免同步范围随原生依赖版本变化。
+`dataSyncType` 在 Flutter 侧是可空字段，未设置时不覆盖原生默认值。当前 SDK 在 iOS 和 Android 上均默认同步会话列表。建议显式配置 `dataSyncType`，以明确所需的同步范围；如需关闭自动同步，传入 `ChatDataSyncType.none`。
 :::
 
 同步完成事件按 “位掩码” 判断当前同步完成的数据类型：
@@ -187,7 +186,7 @@ onDataSyncFinish: (type, error) {
 
 原先主动拉取会话、好友和已加入群组，并自行刷新数据的方式，统一调整为 **配置数据同步范围、登录后自动同步、读取本地数据，并在 `onDataSyncFinish` 成功后刷新 UI**。
 
-| 类 | 删除的 API | 5.0.0 推荐方式 |
+| 类 | 删除的 API | 2.0.0 推荐方式 |
 | :--- | :--- | :--- |
 | `ChatManager` | `getConversationsFromServer()`、`fetchConversationListFromServer(...)`、`fetchConversation(...)`、`fetchConversationsByOptions(...)` | 这些接口用于从服务器拉取会话列表。改用本地接口 `ChatManager.loadAllConversations()`（加载全部本地会话）与 `getConversation(conversationId, type: ...)`（按 ID 获取单个会话），并在 `onDataSyncFinish` 的 `type` 命中 `ChatDataSyncType.conversations` 位之后刷新。 |
 | `ChatManager` | `fetchPinnedConversations(...)` | 该接口用于拉取服务端置顶会话。改为读取本地会话的 `isPinned` / `pinnedTime` 字段；需要以服务端最新置顶状态为准时，在 `onDataSyncFinish`（`type` 命中 `conversations`）成功后再读。 |
@@ -196,7 +195,7 @@ onDataSyncFinish: (type, error) {
 | `ChatOptions` | `enableAutoSyncContacts` | 该配置控制好友自动同步。改为在 `dataSyncType` 中包含 `ChatDataSyncType.contacts`。 |
 
 :::tip
-`ChatManager` 的本地会话读取接口为 `loadAllConversations()`（全部本地会话）和 `getConversation(conversationId, type: ...)`（按 ID 获取）。4.x 中标记为“改用 `fetchConversationsByOptions`”的废弃接口与其替代者 `fetchConversationsByOptions` 在 5.0.0 中均已删除，不要再沿用这条迁移路径。
+`ChatManager` 的本地会话读取接口为 `loadAllConversations()`（全部本地会话）和 `getConversation(conversationId, type: ...)`（按 ID 获取）。1.x 中标记为“改用 `fetchConversationsByOptions`”的废弃接口与其替代者 `fetchConversationsByOptions` 在 2.0.0 中均已删除，不要再沿用这条迁移路径。
 :::
 
 :::warning
@@ -211,14 +210,14 @@ onDataSyncFinish: (type, error) {
 
 ### 发送消息已读回执与清除未读数
 
-| 删除的 API | 5.0.0 替代 | 说明 |
+| 删除的 API | 2.0.0 替代 | 说明 |
 | :--- | :--- | :--- |
 | `ChatManager.sendMessageReadAck(ChatMessage message)` | `sendMessageReadReceipts(List<ChatMessage> messages)` | 批量发送消息已读回执，单聊和群聊统一使用。 |
 | `ChatManager.sendGroupMessageReadAck(...)` | `sendMessageReadReceipts(List<ChatMessage> messages)` | 不再为群聊提供单独的逐条已读回执接口，也不再支持为群消息已读回执携带自定义内容。 |
-| `ChatManager.sendConversationReadAck(String conversationId)` | `clearConversationUnreadMessageCount(conversationId)`，并按需调用 `sendMessageReadReceipts(messages)` | 旧接口发送会话级已读回执。5.0.0 将清除当前用户未读数与通知消息发送方拆为两个操作。 |
+| `ChatManager.sendConversationReadAck(String conversationId)` | `clearConversationUnreadMessageCount(conversationId)`，并按需调用 `sendMessageReadReceipts(messages)` | 旧接口发送会话级已读回执。2.0.0 将清除当前用户未读数与通知消息发送方拆为两个操作。 |
 | `ChatManager.markAllConversationsAsRead()` | `clearAllConversationUnreadMessageCount()` | 清除所有本地会话的未读数，并同步至当前用户的其他设备。 |
 | `ChatConversation.markMessageAsRead(String messageId)`、`markAllMessagesAsRead()` | `ChatManager.clearConversationUnreadMessageCount(conversationId)` | 通过会话级接口清除本地未读数；不再由 `ChatConversation` 修改消息已读态。 |
-| 直接设置 `ChatMessage.hasRead` | 无公开 setter；使用未读数清理接口 | `ChatMessage.isRead` 在 5.0.0 中变为只读属性，由 SDK 内部维护。 |
+| 直接设置 `ChatMessage.hasRead` | 无公开 setter；使用未读数清理接口 | `ChatMessage.isRead` 在 2.0.0 中变为只读属性，由 SDK 内部维护。 |
 | `ChatOptions.requireAck`、`ChatClient.getInstance.updateRequireAckSetting(bool)` | 发送前设置 `message.isNeedReadReceipt = true` | 删除全局已读回执开关，改为按消息指定是否需要已读回执。 |
 
 `sendMessageReadReceipts` 每次最多接收 50 条属于同一会话的消息。消息的 `isNeedReadReceipt` 必须为 `true`；该接口不会清除或修改会话的本地未读数。
@@ -246,16 +245,16 @@ await ChatClient.getInstance.chatManager.sendMessageReadReceipts(messages);
 
 ### 接收消息已读回执
 
-Flutter SDK 5.0.0 将单聊和群聊的实时已读回执统一通过 `ChatEventHandler.onMessageReadReceipts` 回调，不再分别使用单聊和群聊回调。
+Flutter SDK 2.0.0 将单聊和群聊的实时已读回执统一通过 `ChatEventHandler.onMessageReadReceipts` 回调，不再分别使用单聊和群聊回调。
 
-| 4.x 回调 | 5.0.0 回调 | 说明 |
+| 1.x 回调 | 2.0.0 回调 | 说明 |
 | :--- | :--- | :--- |
 | `ChatEventHandler.onMessagesRead(List<ChatMessage> messages)` | `ChatEventHandler.onMessageReadReceipts(List<ChatMessageReadReceipt> receipts)` | 接收单聊消息的已读回执。 |
 | `ChatEventHandler.onGroupMessageRead(List<ChatGroupMessageAck> groupMessageAcks)` | `ChatEventHandler.onMessageReadReceipts(List<ChatMessageReadReceipt> receipts)` | 接收群聊消息的已读回执。 |
 | `ChatEventHandler.onReadAckForGroupMessageUpdated()` | `ChatEventHandler.onMessageReadReceipts(List<ChatMessageReadReceipt> receipts)` | 群聊消息已读状态变化通知。 |
 | `ChatEventHandler.onConversationRead(String from, String to)` | 无直接替代 | 会话级已读回执不再单独回调；消息级已读结果由 `onMessageReadReceipts` 通知。 |
 
-SDK 5.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执：
+SDK 2.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执：
 
 - `messageId`：消息 ID。
 - `conversationId`：会话 ID。
@@ -264,7 +263,7 @@ SDK 5.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执
 
 ### 回执详情查询
 
-| 4.x API | 5.0.0 API | 说明 |
+| 1.x API | 2.0.0 API | 说明 |
 | :--- | :--- | :--- |
 | `ChatManager.fetchGroupAcks(msgId, groupId, {startAckId, pageSize = 0})` | `ChatManager.fetchGroupMessageReadReceipts(messageId, groupId, {cursor = '', pageSize = 20})` | 分页获取指定群消息的已读成员详情；返回 `ChatCursorResult<ChatGroupReadReceipt>`。下一页将上一页结果的 `cursor` 传入 `cursor` 参数。 |
 | 无 | `ChatManager.getGroupMessageReadReceipts(List<ChatMessage> messages)` | 从服务器批量获取群消息的已读回执汇总；每次最多传入 20 条消息，且所有消息必须属于同一会话，返回 `List<ChatMessageReadReceipt>`。 |
@@ -272,7 +271,7 @@ SDK 5.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执
 回执详情模型由 `ChatGroupMessageAck` 替换为 `ChatGroupReadReceipt`：
 
 - `messageId`：群消息 ID。
-- `receiptId`：已读回执 ID（`String?`，可为空），也用于分页游标（4.x 中字段名为 `ackId`）。
+- `receiptId`：已读回执 ID（`String?`，可为空），也用于分页游标（1.x 中字段名为 `ackId`）。
 - `from`：发送已读回执的群成员，类型由 `String` 改为 `GroupMemberInfo`；其中 `role` 和 `joinedTs` 在该场景不可用。
 - `readCount`：已读回执数量。
 - `timestamp`：发送已读回执的时间戳。
@@ -284,15 +283,15 @@ SDK 5.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执
 
 ### ChatMessage 已读相关成员变更
 
-| 4.x API | 5.0.0 API | 说明 |
+| 1.x API | 2.0.0 API | 说明 |
 | :--- | :--- | :--- |
-| 可读写的 `ChatMessage.hasReadAck` | 只读的 `ChatMessage.isPeerRead` | 判断消息对端是否已读；5.0.0 为只读属性。 |
+| 可读写的 `ChatMessage.hasReadAck` | 只读的 `ChatMessage.isPeerRead` | 判断消息对端是否已读；2.0.0 为只读属性。 |
 | 可读写的 `ChatMessage.hasRead` | 只读的 `ChatMessage.isRead` | 属性改名，消息的本地已读状态由 SDK 内部维护。 |
 | `ChatMessage.needGroupAck` | `ChatMessage.isNeedReadReceipt` | 单聊和群聊均适用；发送消息前设置是否需要已读回执。 |
 | `Future<int> ChatMessage.groupAckCount()` | 只读的 `ChatMessage.groupReadReceiptCount` | 由异步方法改为同步只读属性，获取群聊消息的已读人数。 |
 
 :::warning
-`hasRead` / `isRead` 的序列化 key 同步由 `hasRead` 改为 `isRead`，`hasReadAck` / `needGroupAck` 分别改为 `isPeerRead` / `isNeedReadReceipt`，群已读人数新增 key `groupReadReceiptCount`（4.x 为异步方法 `groupAckCount()`，无对应 key）。如果业务代码自行解析 MethodChannel 返回的 Map，需要同步修改字段名。
+`hasRead` / `isRead` 的序列化 key 同步由 `hasRead` 改为 `isRead`，`hasReadAck` / `needGroupAck` 分别改为 `isPeerRead` / `isNeedReadReceipt`，群已读人数新增 key `groupReadReceiptCount`（1.x 为异步方法 `groupAckCount()`，无对应 key）。如果业务代码自行解析 MethodChannel 返回的 Map，需要同步修改字段名。
 :::
 
 ### 多设备事件
@@ -301,7 +300,7 @@ SDK 5.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执
 
 - `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`（原生事件码 65）：其他设备清除了指定会话的未读数。
 - `ALL_CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`（原生事件码 66）：其他设备清除了所有会话的未读数。
-- `GROUP_UPDATE`（原生事件码 34，仅 iOS 下发）：群组信息更新，通过 `ChatMultiDeviceEventHandler.onGroupEvent` 送达。Android 没有等价事件码（原生 52 在 Android 为 `GROUP_METADATA_CHANGED`，在 iOS 为 `GroupMemberAttributesChanged`，语义是**群成员自定义属性**变化，不等同于群信息变化，Dart 侧统一映射为 `GROUP_MEMBER_ATTRIBUTES_CHANGED`）。需要跨端感知群信息变化时，请依赖 `ChatGroupEventHandler.onSpecificationDidUpdate(ChatGroup)`，而不要依赖 `GROUP_UPDATE`。
+- `GROUP_UPDATE`（原生事件码 34，Android 和 iOS 均支持）：群组信息更新，通过 `ChatMultiDeviceEventHandler.onGroupEvent` 送达。群成员自定义属性变化使用独立的 `GROUP_MEMBER_ATTRIBUTES_CHANGED` 事件。业务也可通过 `ChatGroupEventHandler.onSpecificationDidUpdate(ChatGroup)` 感知群组信息变化。
 
 :::tip
 Dart 枚举不声明数值，`65`、`66`、`34`、`52` 是平台事件码，由 SDK 内部转换；业务代码只比较枚举成员，不要比较数字。
@@ -310,16 +309,16 @@ Dart 枚举不声明数值，`65`、`66`、`34`、`52` 是平台事件码，由 
 当前账号在其他设备清除未读数后，当前设备通过 `ChatMultiDeviceEventHandler.onConversationEvent`（会话类多设备事件）收到通知，应重新读取本地会话并刷新 UI。
 
 :::warning
-5.0.0 同时修正了多设备事件的映射缺陷：4.x 中 Dart 把 `CHAT_THREAD_KICK` / `CHAT_THREAD_UPDATE` 两个原生事件码映射反了，且群白名单、全员禁言等事件（原生 30-33）没有映射。依赖旧映射行为或在 4.x 上收不到这些事件的业务，升级后的表现会发生变化。
+2.0.0 同时修正了多设备事件的映射缺陷：1.x 中 Dart 把 `CHAT_THREAD_KICK` / `CHAT_THREAD_UPDATE` 两个原生事件码映射反了，且群白名单、全员禁言等事件（原生 30-33）没有映射。依赖旧映射行为或在 1.x 上收不到这些事件的业务，升级后的表现会发生变化。
 :::
 
 ## 群组配置模型重构
 
-Flutter SDK 5.0.0 将群组可见性、入群审批和成员邀请权限从 `ChatGroupStyle` 单一枚举改为 `ChatGroupConfigs` 中的独立属性。**该调整不提供兼容层，升级时需要修改建群和群组配置代码。**
+Flutter SDK 2.0.0 将群组可见性、入群审批和成员邀请权限从 `ChatGroupStyle` 单一枚举改为 `ChatGroupConfigs` 中的独立属性。**该调整不提供兼容层，升级时需要修改建群和群组配置代码。**
 
 ### `ChatGroupStyle` 与 `ChatGroupConfigs` 对照
 
-| 4.x `ChatGroupStyle`（已删除） | 5.0.0 `ChatGroupConfigs` 配置 |
+| 1.x `ChatGroupStyle`（已删除） | 2.0.0 `ChatGroupConfigs` 配置 |
 | :--- | :--- |
 | `ChatGroupStyle.PrivateOnlyOwnerInvite` | `isPublic = false`，`allowInvites = false` |
 | `ChatGroupStyle.PrivateMemberCanInvite` | `isPublic = false`，`allowInvites = true` |
@@ -328,24 +327,24 @@ Flutter SDK 5.0.0 将群组可见性、入群审批和成员邀请权限从 `Cha
 
 ### `ChatGroupOptions` 与 `ChatGroupConfigs` 对照
 
-| 4.x `ChatGroupOptions`（已删除） | 5.0.0 `ChatGroupConfigs` |
+| 1.x `ChatGroupOptions`（已删除） | 2.0.0 `ChatGroupConfigs` |
 | :--- | :--- |
 | `ChatGroupStyle style` | 拆分为 `bool` 类型的 `isPublic`、`joinApprovalRequired` 和 `allowInvites`；三者默认值均为 `false` |
 | `int maxCount = 200` | `int maxCount = 200`，字段名与默认值保持不变 |
 | `bool inviteNeedConfirm = false` | `bool inviteNeedConfirm = false`，字段名与默认值保持不变 |
-| `String? ext` | `String? ext`，字段名保持不变；5.0.0 默认值为 `null` |
+| `String? ext` | `String? ext`，字段名保持不变；2.0.0 默认值为 `null` |
 
 :::warning
-`ChatGroupConfigs` 的 Dart 默认值固定为 `inviteNeedConfirm = false`，且 `toJson()` 总会显式带上该 key（`ext` 为 `null` 时不下发该 key）；这样做的目的是延续 4.x Dart 行为，而不依赖两端原生默认值（iOS 原生默认 `inviteNeedConfirm = YES`、`ext` 为空字符串）。字段本身仍可由业务显式传 `true`，只是不传时不会变成原生的 `YES`。
+`ChatGroupConfigs` 的 Dart 默认值固定为 `inviteNeedConfirm = false`，且 `toJson()` 总会显式带上该 key（`ext` 为 `null` 时不下发该 key）；这样做的目的是延续 1.x Dart 行为，而不依赖两端原生默认值（iOS 原生默认 `inviteNeedConfirm = YES`、`ext` 为空字符串）。字段本身仍可由业务显式传 `true`，只是不传时不会变成原生的 `YES`。
 :::
 
 ### 相关 API 变化
 
-| 4.x API | 5.0.0 API 或适配方式 |
+| 1.x API | 2.0.0 API 或适配方式 |
 | :--- | :--- |
 | `ChatGroupManager.createGroup({groupName, avatarUrl, desc, inviteMembers, inviteReason, options})` | 参数 `options` 改名为 `configs`，类型为 `ChatGroupConfigs`；其余参数不变。 |
 | `ChatGroup.settings`（`ChatGroupOptions?`，已废弃） | `ChatGroup.configs`（`ChatGroupConfigs?`），用于读取群组配置；iOS 上可能为 `null`，见下方 warning。 |
-| `ChatGroup.isMemberOnly`（**已删除**） | 5.0.0 无同名字段，原生改名为 `isJoinApprovalRequired`，但**语义收窄，不能直接顶替**：4.x `isMemberOnly` 是“非公开群 **或** 入群需审批”的合并语义（等价于 `!(isPublic && !joinApprovalRequired)`，只有公开且无需审批的群才为 `false`）；5.0.0 的 `ChatGroup.isJoinApprovalRequired` 只表示“公开群是否需要审批”（原生说明：私有群下该字段不参与行为，通常为 `false`），而 4.x `isMemberOnly` 对私有群恒为 `true`。按用途选择：判断公开性用 `ChatGroup.isPublic`，判断是否需审批用 `ChatGroup.isJoinApprovalRequired`；需要复现旧 `isMemberOnly` 语义则写 `!(isPublic == true && isJoinApprovalRequired == false)`（两个字段均为可空 `bool?`，需处理 `null`）。 |
+| `ChatGroup.isMemberOnly`（**已删除**） | 2.0.0 无同名字段，原生改名为 `isJoinApprovalRequired`，但**语义收窄，不能直接顶替**：1.x `isMemberOnly` 是“非公开群 **或** 入群需审批”的合并语义（等价于 `!(isPublic && !joinApprovalRequired)`，只有公开且无需审批的群才为 `false`）；2.0.0 的 `ChatGroup.isJoinApprovalRequired` 只表示“公开群是否需要审批”（原生说明：私有群下该字段不参与行为，通常为 `false`），而 1.x `isMemberOnly` 对私有群恒为 `true`。按用途选择：判断公开性用 `ChatGroup.isPublic`，判断是否需审批用 `ChatGroup.isJoinApprovalRequired`；需要复现旧 `isMemberOnly` 语义则写 `!(isPublic == true && isJoinApprovalRequired == false)`（两个字段均为可空 `bool?`，需处理 `null`）。 |
 | 无 | `ChatGroupManager.updateGroupConfigs({groupId, types, configs})`：创建群组后，按 `types` 指定的字段更新群组配置，返回更新后的 `ChatGroup`。 |
 | 无 | `ChatGroupConfigsType`：包含 `allowInvites`、`maxUsers`、`inviteNeedConfirm`、`joinApprovalRequired`、`isPublic` 和 `ext`，可按位或组合。 |
 
@@ -353,20 +352,20 @@ Flutter SDK 5.0.0 将群组可见性、入群审批和成员邀请权限从 `Cha
 从 `ChatGroup` 读回群组配置时存在平台差异，升级后需逐项确认：
 
 - `configs`、`isJoinApprovalRequired`、`isMemberAllowToInvite` 在 iOS 上依赖原生 `settings`，未拉取群详情时可能整体缺失（Dart 侧为 `null`）；Android 上总有值。读取前请先调 `fetchGroupInfoFromServer(groupId)`。
-- `maxUserCount` 与 `extension`（群扩展）在 iOS 上**不再下发**，恒为 `null`（4.x 在 `settings` 非空时会下发）；Android 正常。iOS 侧需要这两个值时改读 `group.configs?.maxCount` 与 `group.configs?.ext`。
-- `configs.inviteNeedConfirm` 在 Android 上由 Flutter 桥接固定回传 `false`，不要用它判断真实配置。Android SDK 5.1.0 已提供 `EMGroup.isInviteNeedConfirm()`，但当前 Flutter 桥接未调用该方法；该字段在 Flutter 中仅在创建 / 更新时作为入参有效。
+- `maxUserCount` 与 `extension`（群扩展）在 iOS 上**不再下发**，恒为 `null`（1.x 在 `settings` 非空时会下发）；Android 正常。iOS 侧需要这两个值时改读 `group.configs?.maxCount` 与 `group.configs?.ext`。
+- 获取最新群组详情后，两端均可通过 `configs?.inviteNeedConfirm` 读取实际邀请确认配置；`configs` 缺失时应处理 `null`。
 :::
 
 建群示例：
 
 ```dart
-// 4.x
+// 1.x
 final group = await ChatClient.getInstance.groupManager.createGroup(
   groupName: 'test',
   options: ChatGroupOptions(style: ChatGroupStyle.PublicJoinNeedApproval),
 );
 
-// 5.0.0
+// 2.0.0
 final group = await ChatClient.getInstance.groupManager.createGroup(
   groupName: 'test',
   configs: const ChatGroupConfigs(
@@ -394,11 +393,11 @@ await ChatClient.getInstance.groupManager.updateGroupConfigs(
 
 ## 连接断开事件收敛
 
-4.x 时代 `ConnectionEventHandler` 把“与服务器断开”拆成 9 个回调（1 个无参 `onDisconnected` 加 8 个按原因命名的回调），且部分原因在 Dart 层被丢弃或误转发。5.0.0 将断开事件收敛为**单一通道**，原因是 breaking 变更。
+1.x 时代 `ConnectionEventHandler` 把“与服务器断开”拆成 9 个回调（1 个无参 `onDisconnected` 加 8 个按原因命名的回调），且部分原因在 Dart 层被丢弃或误转发。2.0.0 将断开事件收敛为**单一通道**，原因是 breaking 变更。
 
 ### 删除的回调与替代方式
 
-| 4.x 回调 | 5.0.0 替代方式 |
+| 1.x 回调 | 2.0.0 替代方式 |
 | :--- | :--- |
 | `onDisconnected()`（无参） | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` |
 | `onUserDidLoginFromOtherDevice(LoginExtensionInfo info)` | `errorCode == ChatDisconnectErrorCode.USER_LOGIN_ANOTHER_DEVICE`（206），设备信息读第二个参数 `info` |
@@ -407,7 +406,7 @@ await ChatClient.getInstance.groupManager.updateGroupConfigs(
 | `onUserDidChangePassword()` | `errorCode == ChatDisconnectErrorCode.USER_KICKED_BY_CHANGE_PASSWORD`（216） |
 | `onUserDidLoginTooManyDevice()` | `errorCode == ChatDisconnectErrorCode.USER_LOGIN_TOO_MANY_DEVICES`（214） |
 | `onUserKickedByOtherDevice()` | `errorCode == ChatDisconnectErrorCode.USER_KICKED_BY_OTHER_DEVICE`（217） |
-| `onUserAuthenticationFailed()` | 无一一对应的替代回调。4.x 将它误转发为无参 `onDisconnected()` 的逻辑已移除；不能据此假定每次鉴权失败都会触发新的 `onDisconnected`。登录接口返回的鉴权错误应通过调用结果处理，Token 过期通过 `onTokenDidExpire` 处理；原因码 `202` 的兼容处理见下节。 |
+| `onUserAuthenticationFailed()` | 无一一对应的替代回调。1.x 将它误转发为无参 `onDisconnected()` 的逻辑已移除；不能据此假定每次鉴权失败都会触发新的 `onDisconnected`。登录接口返回的鉴权错误应通过调用结果处理，Token 过期通过 `onTokenDidExpire` 处理；原因码 `202` 的兼容处理见下节。 |
 | `onAppActiveNumberReachLimit()` | `errorCode == ChatDisconnectErrorCode.APP_ACTIVE_NUMBER_REACH_LIMITATION`（8） |
 
 ### 原因码分类
@@ -495,7 +494,7 @@ ChatClient.getInstance.addConnectionEventHandler(
       // 未识别为退出时先更新连接状态，不仅凭未知原因码跳转登录页。
       // 已知连接原因由 SDK 自动重连；未知原因需结合后续事件及版本说明处理。
       if (errorCode != null) {
-        debugPrint('IM disconnected: $errorCode');
+        debugPrint('Agora Chat disconnected: $errorCode');
       }
       setConnecting(true);
     },
@@ -523,9 +522,9 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 ## 设备管理与鉴权
 
-随密码登录下线，基于“用户 ID + 密码”的设备鉴权接口一并移除，5.0.0 保留基于“用户 ID + Token”的异步接口：
+随密码登录下线，基于“用户 ID + 密码”的设备鉴权接口一并移除，2.0.0 保留基于“用户 ID + Token”的异步接口：
 
-| 4.x API | 5.0.0 API | 接口说明 |
+| 1.x API | 2.0.0 API | 接口说明 |
 | :--- | :--- | :--- |
 | `ChatClient.getInstance.getLoggedInDevicesFromServer({userId, password})`（已废弃） | `fetchLoggedInDevices({userId, token})` | 查询指定账号当前已登录的设备列表；已废弃别名与密码参数一并删除。 |
 | `ChatClient.getInstance.fetchLoggedInDevices({userId, pwdOrToken, isPwd})` | `fetchLoggedInDevices({userId, token})` | 参数 `pwdOrToken` 改名为 `token`，`isPwd` 参数删除，接口固定走 Token 鉴权。 |
@@ -538,25 +537,25 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 `ChatOptions` 中 8 个厂商推送开关全部删除，推送配置改为“初始化时配置证书名（仅 iOS）+ 运行时绑定设备 Token”：
 
-| 4.x API | 5.0.0 替代方式 |
+| 1.x API | 2.0.0 替代方式 |
 | :--- | :--- |
 | `ChatOptions.enableAPNs(certName)` | `ChatOptions.apnsCertName`（初始化时配置，仅 iOS） |
 | `ChatOptions.enableOppoPush(appKey, secret)`、`enableMiPush(appId, appKey)`、`enableMeiZuPush(appId, appKey)`、`enableFCM(appId)`、`enableVivoPush(agreePrivacyStatement)`、`enableHWPush()`、`enableHonorPush()` | `ChatPushManager.bindDeviceToken({required String deviceToken, String? notifierName})`，其中 `notifierName` 传厂商推送凭据（仅 Android 需要） |
 | `ChatPushManager.updateHMSPushToken(...)`、`updateFCMPushToken(...)`、`updateAPNsDeviceToken(...)` | `ChatPushManager.bindDeviceToken({deviceToken, notifierName})` |
 
-`ChatOptions` 不再序列化 `pushConfig` 字段，承载厂商推送 appId / appKey 的 `ChatPushConfig` 类已删除（注意：与之名称相近的 `ChatPushConfigs`（推送通知设置）仍存在，两者无关）。iOS 的两个证书名以**独立字段**回到 `ChatOptions`（`apnsCertName`、`pushKitCertName`），与原生 `EMOptions` 的同名属性一一对应，`pushConfig` 不恢复。
+`ChatOptions` 不再序列化 `pushConfig` 字段，承载厂商推送 appId / appKey 的 `ChatPushConfig` 类已删除（注意：与之名称相近的 `ChatPushConfigs`（推送通知设置）仍存在，两者无关）。iOS 的两个证书名以**独立字段**回到 `ChatOptions`（`apnsCertName`、`pushKitCertName`），由 Flutter 插件传递给原生初始化选项，`pushConfig` 不恢复。
 
 :::warning
 **iOS 的证书名只能在初始化时设置，运行时不可修改**：`ChatOptions.apnsCertName` 与 `ChatOptions.pushKitCertName` 在调用 `ChatClient.init` 时下发给原生，绑定 token 时由原生直接读取该属性。因此：
 
-- `bindDeviceToken` 的 `notifierName` 在 **iOS 上被忽略**（不再写入证书名）。升级后必须在 `ChatOptions` 中配置 `apnsCertName`，否则绑定失败（原生返回 `EMErrorUserIllegalArgument`，提示证书名为空）；
+- `bindDeviceToken` 的 `notifierName` 在 **iOS 上被忽略**（不再写入证书名）。升级后必须在 `ChatOptions` 中配置 `apnsCertName`，否则绑定失败（通过 `ChatError` 返回参数错误，提示证书名为空）；
 - 两个字段都是首次调用 `ChatClient.init` 时使用的初始化配置，不能通过 `copyWith` 在运行中更新。插件已初始化后，再次调用 `init` 会直接返回，不会重新应用配置；需要变更时，应在应用重新启动后的首次初始化中使用新的证书名称。
 :::
 
 :::warning
-`notifierName` 在 **Android 上是必填的厂商推送凭据**，必须与对应厂商及环信控制台配置匹配，不能传入任意证书别名或厂商标识字符串。在 SDK 已初始化且用户已登录的前提下，传入空值会返回 `110 INVALID_PARAM`；传入非空但错误的凭据，可能导致绑定失败或无法正常接收离线推送，不能保证返回参数非法错误。各厂商的凭据取值如下：
+`notifierName` 在 **Android 上是必填的厂商推送凭据**，必须与对应厂商及[Agora Console](https://console.agora.io/)配置匹配，不能传入任意证书别名或厂商标识字符串。在 SDK 已初始化且用户已登录的前提下，传入空值会返回 `110 INVALID_PARAM`；传入非空但错误的凭据，可能导致绑定失败或无法正常接收离线推送，不能保证返回参数非法错误。各厂商的凭据取值如下：
 
-| 平台 / 厂商 | `notifierName` 取值 | 4.x 对应来源 |
+| 平台 / 厂商 | `notifierName` 取值 | 1.x 对应来源 |
 | :--- | :--- | :--- |
 | iOS | 忽略该参数，证书名见 `ChatOptions.apnsCertName` | `enableAPNs(certName)` 的 `certName` |
 | Android FCM | Sender ID | `enableFCM(appId)` 的 `appId` |
@@ -571,13 +570,13 @@ ChatClient.getInstance.addConnectionEventHandler(
 :::
 
 :::warning
-厂商推送的**工程侧集成由业务侧负责**：应用需在 Android/iOS 原生工程中完成厂商推送 SDK 集成、平台能力和工程配置，以及设备 Token 获取；推送证书上传和推送通道凭据配置需在环信控制台完成。Flutter 侧通过 `ChatOptions` 配置 iOS 证书名称，并在获取 `deviceToken` 且登录成功后调用 `bindDeviceToken`。`enableVivoPush(agreePrivacyStatement)` 这类“隐私声明同意”参数在 Flutter SDK 5.x 中没有对应入口，需由业务侧按厂商 SDK 要求处理。
+厂商推送的**工程侧集成由业务侧负责**：应用需在 Android/iOS 原生工程中完成厂商推送 SDK 集成、平台能力和工程配置，以及设备 Token 获取；推送证书上传和推送通道凭据配置需在[Agora Console](https://console.agora.io/)完成。Flutter 侧通过 `ChatOptions` 配置 iOS 证书名称，并在获取 `deviceToken` 且登录成功后调用 `bindDeviceToken`。`enableVivoPush(agreePrivacyStatement)` 这类“隐私声明同意”参数在 Flutter SDK 2.0.0 中没有对应入口，需由业务侧按厂商 SDK 要求处理。
 :::
 
 ```dart
 // iOS：证书名在初始化时配置，绑定时不传 notifierName
-final options = ChatOptions.withAppKey(
-  appKey,
+final options = ChatOptions.withAppId(
+  appId,
   apnsCertName: 'your_apns_cert_name', // 控制台配置的 APNs 证书名
 );
 await ChatClient.getInstance.init(options);
@@ -597,7 +596,7 @@ await ChatClient.getInstance.pushManager.bindDeviceToken(
 
 VoIP 推送使用独立的 PushKit 证书与 PushKit token，与上面的普通推送（APNs / 厂商推送）不是同一套配置：`bindDeviceToken` 只处理普通推送 token，VoIP 推送需要下面这几个 **iOS 专用**入口。
 
-4.x 的 Flutter SDK 未暴露 PushKit 能力（`ChatOptions` 与 `ChatPushManager` 都没有对应入口），5.0.0 新增：
+1.x 的 Flutter SDK 未暴露 PushKit 能力（`ChatOptions` 与 `ChatPushManager` 都没有对应入口），2.0.0 新增：
 
 | 新增 API | 接口说明 |
 | :--- | :--- |
@@ -610,12 +609,12 @@ VoIP 推送使用独立的 PushKit 证书与 PushKit token，与上面的普通�
 - **仅 iOS 有效**：Dart 接口在其他平台直接返回、不做任何处理，跨平台代码无需自行判断平台；Android 侧的原生 SDK 没有 PushKit API，对应通道路由只会返回“不支持”错误（正常调用路径不可达）。
 - PushKit token 需要业务在 iOS 工程侧自行实现 `PKPushRegistry`（`pushRegistry(_:didUpdate:for:)` 回调）拿到，再传入 Flutter 调用；Flutter SDK 不负责申请 VoIP 推送权限，证书也需在控制台与原生工程侧配置完成。
 - 原生 SDK 会先缓存 token 再执行绑定：未登录时调用会抛错（用户未登录），但 token 已缓存，登录成功后 SDK 会自动完成绑定并带退避重试。
-- 绑定失败最常见的原因是 `ChatOptions.pushKitCertName` 未配置或为空（原生返回 `EMErrorUserIllegalArgument`），其次是未登录（`EMErrorUserNotLogin`）。
+- 绑定失败最常见的原因是 `ChatOptions.pushKitCertName` 未配置或为空（通过 `ChatError` 返回参数错误），其次是未登录（通过 `ChatError` 返回用户未登录错误）。
 
 ```dart
 // iOS：初始化时配置 PushKit 证书名
-final options = ChatOptions.withAppKey(
-  appKey,
+final options = ChatOptions.withAppId(
+  appId,
   apnsCertName: 'your_apns_cert_name',
   pushKitCertName: 'your_pushkit_cert_name',
 );
@@ -634,7 +633,7 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 
 | 所属类 | 删除的 API | 接口说明 | 迁移建议 |
 | :--- | :--- | :--- | :--- |
-| `ChatClient` | `createAccount(userId, password)` | 注册 IM 账号。 | 通过服务端 REST API 完成注册。 |
+| `ChatClient` | `createAccount(userId, password)` | 注册 Agora Chat 账号。 | 通过服务端 REST API 完成注册。 |
 | `ChatManager` | `reportMessage({messageId, tag, reason})` | 举报消息。 | 将消息 ID、举报类型和原因提交至 App Server。 |
 | `ChatRoomManager` | `createChatRoom({...})` | 创建聊天室。 | 通过服务端 REST API 创建聊天室。 |
 | `ChatRoomManager` | `destroyChatRoom(roomId)` | 解散聊天室。 | 通过服务端 REST API 解散聊天室。 |
@@ -643,13 +642,13 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 
 ### 有替代方式
 
-| 4.x API | 5.0.0 API | 接口说明 | 迁移说明 |
+| 1.x API | 2.0.0 API | 接口说明 | 迁移说明 |
 | :--- | :--- | :--- | :--- |
-| `ChatManager.fetchHistoryMessages({conversationId, type, pageSize, direction, startMsgId})`（已废弃） | `ChatManager.fetchHistoryMessagesByOption(conversationId, type, {options, cursor, pageSize = 50})` | 分页获取服务端历史消息。 | 旧接口删除，该接口是 5.0.0 保留的唯一漫游消息拉取入口，过滤条件改为 `FetchMessageOptions`。 |
+| `ChatManager.fetchHistoryMessages({conversationId, type, pageSize, direction, startMsgId})`（已废弃） | `ChatManager.fetchHistoryMessagesByOption(conversationId, type, {options, cursor, pageSize = 50})` | 分页获取服务端历史消息。 | 旧接口删除，该接口是 2.0.0 保留的唯一漫游消息拉取入口，过滤条件改为 `FetchMessageOptions`。 |
 | `ChatManager.searchMsgFromDB(...)`（已废弃） | `ChatManager.loadMessagesWithKeyword(...)` | 从本地数据库按关键词检索消息。 | 旧接口删除，改用新命名接口。注意该接口的发送者参数**仍为单个 `sender`**，只有 `ChatConversation.loadMessagesWithKeyword` 改成了 `senders` 列表。 |
 | `ChatManager.getUnreadMessageCount()` | 统计范围收窄（见“行为变化”） | 获取本地未读消息总数。 | 签名不变，统计口径变化。 |
-| `ChatManager.modifyMessage({messageId, msgBody, attributes})` | 同名同签名 | 修改本地和服务端消息。 | 签名未变（`attributes` 在 4.x 已存在），但 Android 侧的扩展字段行为有修正，见“行为变化”第 11 条；`msgBody` 与 `attributes` 不能同时为 `null`。 |
-| `ChatContactManager.getAllContactsFromServer()`、`getAllContactsFromDB()`、`getBlockListFromServer()`、`getBlockListFromDB()`（均已废弃） | `getAllContactIds()`、`fetchBlockIds()`、`getBlockIds()` | 本地好友 ID、服务端黑名单、本地黑名单。 | 旧接口删除，改用新命名接口；`getAllContactsFromServer` 的替代者 `fetchAllContactIds` 本身也已在 5.0.0 删除，应改用本地 `getAllContactIds()`。 |
+| `ChatManager.modifyMessage({messageId, msgBody, attributes})` | 同名同签名 | 修改本地和服务端消息。 | 签名未变（`attributes` 在 1.x 已存在），但 Android 侧的扩展字段行为有修正，见“行为变化”第 11 条；`msgBody` 与 `attributes` 不能同时为 `null`。 |
+| `ChatContactManager.getAllContactsFromServer()`、`getAllContactsFromDB()`、`getBlockListFromServer()`、`getBlockListFromDB()`（均已废弃） | `getAllContactIds()`、`fetchBlockIds()`、`getBlockIds()` | 本地好友 ID、服务端黑名单、本地黑名单。 | 旧接口删除，改用新命名接口；`getAllContactsFromServer` 的替代者 `fetchAllContactIds` 本身也已在 2.0.0 删除，应改用本地 `getAllContactIds()`。 |
 | `ChatGroupManager.changeGroupName(...)`、`changeGroupDescription(...)`（均已废弃） | `updateGroupName(groupId, name)`、`updateGroupDesc(groupId, desc)` | 修改群名称或群描述。 | 旧接口删除，改用新命名接口。 |
 | `ChatEventHandler.onMessagesRecalled(List<ChatMessage>)`（已废弃） | `ChatEventHandler.onMessagesRecalledInfo(List<RecallMessageInfo>)` | 消息撤回回调。 | 回调负载由消息列表改为撤回信息列表。 |
 | `ChatGroupEventHandler.onMemberJoinedFromGroup(...)`、`onMemberExitedFromGroup(...)`（参数已废弃） | `onMembersJoinedFromGroup(...)`、`onMembersExitedFromGroup(...)` | 群成员加入、退出回调。 | 使用支持一次通知多名成员的复数版本回调。 |
@@ -669,7 +668,7 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 | `ChatOptions` | `dataSyncType`、`ChatDataSyncType` | 配置登录后自动同步会话、好友和已加入群组，可按位组合。 |
 | `ConnectionEventHandler` | `onDatabaseOpened`、`onDataSyncStart`、`onDataSyncFinish` | 监听本地数据库打开及自动数据同步的开始和结束。 |
 | `ConnectionEventHandler` | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` | 统一接收所有断开原因，并可区分“退出”与“连接断开”。 |
-| `ChatDisconnectErrorCode` | 18 个原因码常量（13 个退出原因 + 5 个连接原因） | 断开原因码常量表，数值与平台 `EMError` 一致。 |
+| `ChatDisconnectErrorCode` | 18 个原因码常量（13 个退出原因 + 5 个连接原因） | 断开原因码常量表，数值与原生平台错误码一致。 |
 | `ChatManager` | `sendMessageReadReceipts(List<ChatMessage> messages)` | 批量发送单聊或群聊消息已读回执；最多 50 条且必须属于同一会话。 |
 | `ChatManager` | `clearConversationUnreadMessageCount(conversationId)`、`clearAllConversationUnreadMessageCount()` | 清除指定会话或全部会话的本地未读数，并同步至当前账号其他设备，不向发送方发送消息已读回执。 |
 | `ChatManager` | `getGroupMessageReadReceipts(List<ChatMessage> messages)` | 批量查询群消息已读回执汇总；最多 20 条且必须属于同一会话。 |
@@ -681,15 +680,15 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 | `ChatMessageReadReceipt`、`ChatGroupReadReceipt` | — | 统一的消息已读回执与群消息已读详情模型。 |
 | `ChatCursorResult` | `totalCount` | 新增可空的分页结果总数；仅 `fetchGroupMessageReadReceipts` 的 iOS 实现返回，Android 为 `null`。 |
 | `ChatMultiDevicesEvent` | `GROUP_UPDATE`、`CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`、`ALL_CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED` | 群组更新与多设备未读数清理事件。 |
-| `ChatOptions` | `apnsCertName`、`pushKitCertName` | iOS 专用：APNs 与 PushKit 推送证书名，仅初始化时生效、运行时不可修改；承接 4.x `enableAPNs(certName)` 与推送配置里的证书名。 |
-| `ChatPushManager` | `bindDeviceToken({deviceToken, notifierName})` | 4.x 已存在的统一入口；5.0.0 起删除厂商推送开关后成为唯一入口，`notifierName` 改为可选且仅 Android 使用，并非新增 API。 |
+| `ChatOptions` | `apnsCertName`、`pushKitCertName` | iOS 专用：APNs 与 PushKit 推送证书名，仅初始化时生效、运行时不可修改；承接 1.x `enableAPNs(certName)` 与推送配置里的证书名。 |
+| `ChatPushManager` | `bindDeviceToken({deviceToken, notifierName})` | 1.x 已存在的统一入口；2.0.0 起删除厂商推送开关后成为唯一入口，`notifierName` 改为可选且仅 Android 使用，并非新增 API。 |
 | `ChatPushManager` | `bindPushKitToken({deviceToken})`、`unbindPushKitToken()` | iOS 专用：绑定与解绑苹果 PushKit（VoIP 推送）token，与普通推送 token 相互独立，详见“推送与设备 Token”一节。 |
 
 ## 监听器回调变化汇总
 
 Flutter 侧的回调是事件处理器构造函数的命名参数：传入已删除的参数名会直接编译失败，未实现的回调则不会有任何提示。升级时应逐项检查事件处理器的构造位置，不要依赖“编译通过就说明没漏”。
 
-| 监听器 | 4.x 回调 | 5.0.0 回调 | 回调说明 |
+| 监听器 | 1.x 回调 | 2.0.0 回调 | 回调说明 |
 | :--- | :--- | :--- | :--- |
 | `ConnectionEventHandler` | `onDisconnected()` | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` | 断开回调签名变更，携带原因码。 |
 | `ConnectionEventHandler` | `onUserDidLoginFromOtherDevice`、`onUserDidRemoveFromServer`、`onUserDidForbidByServer`、`onUserDidChangePassword`、`onUserDidLoginTooManyDevice`、`onUserKickedByOtherDevice`、`onAppActiveNumberReachLimit` | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` | 这 7 个旧回调删除，改为在 `onDisconnected` 内按 `errorCode` 分支；设备信息通过 `info` 获取。 |
@@ -740,11 +739,11 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 4. **消息已读状态不再允许应用直接修改**
 
-   `ChatMessage.isRead` 与 `ChatMessage.isPeerRead` 在 5.0.0 中为只读属性（4.x 的公开可写字段 `hasRead` / `hasReadAck` 已删除，给新属性赋值会**编译失败**），`ChatConversation` 的逐条和全量标记已读接口也已删除。业务应使用会话未读数清理接口；消息已读回执则通过独立的批量回执接口发送。
+   `ChatMessage.isRead` 与 `ChatMessage.isPeerRead` 在 2.0.0 中为只读属性（1.x 的公开可写字段 `hasRead` / `hasReadAck` 已删除，给新属性赋值会**编译失败**），`ChatConversation` 的逐条和全量标记已读接口也已删除。业务应使用会话未读数清理接口；消息已读回执则通过独立的批量回执接口发送。
 
 5. **回执批次校验结果以原生 SDK 为准**
 
-   5.0.0 不再由 Flutter 桥接层对回执批次做整体校验：批次中无法解析为本地消息的条目会被跳过，可解析的条目正常发送回执；当整批消息都无法解析时返回 `110 INVALID_PARAM`。业务不应假设整批操作原子成功或原子失败。
+   2.0.0 不再由 Flutter 桥接层对回执批次做整体校验：批次中无法解析为本地消息的条目会被跳过，可解析的条目正常发送回执；当整批消息都无法解析时返回 `110 INVALID_PARAM`。业务不应假设整批操作原子成功或原子失败。
 
 6. **自动同步完成前，本地列表可能不完整**
 
@@ -760,20 +759,20 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 9. **两个公开签名补齐了显式类型**
 
-   4.x 中这两个成员的类型由初始化式隐式推断，5.0.0 补上了显式类型；依赖 dynamic 调用的代码需要同步调整：
+   1.x 中这两个成员的类型由初始化式隐式推断，2.0.0 补上了显式类型；依赖 dynamic 调用的代码需要同步调整：
 
-   | 成员 | 4.x | 5.0.0 | 影响 |
+   | 成员 | 1.x | 2.0.0 | 影响 |
    | :--- | :--- | :--- | :--- |
    | `ChatError.hasErrorFromResult(Map map)` | 返回类型隐式为 `dynamic` | `static void hasErrorFromResult(Map map)` | 把返回值赋给变量或参与表达式的写法会编译失败；正常情况下只作为语句调用。 |
    | `ChatPageResult.pageCount` | `get pageCount`（隐式 `dynamic`） | `int? get pageCount` | 赋给非空 `int` 变量或直接参与算术运算的写法需要通过 `??` 兜底。 |
 
 10. **断开事件中的 `info` 以 `null` 表示“无设备信息”**
 
-    `LoginExtensionInfo.fromJson` 不再对缺失字段做强断言（4.x 会因强制转换抛异常）。但 `onDisconnected` 的分发逻辑是：**当原生未携带 `deviceName`（或为空字符串）时，`info` 直接为 `null`**，不会交付一个 `deviceName == ''` 的对象。因此判断“是否有设备信息”只看 `info == null`，不要写 `info?.deviceName.isEmpty` 这类判断；`deviceName` 仍为非空 `String` 类型，非 `null` 时可直接使用。
+    `LoginExtensionInfo.fromJson` 不再对缺失字段做强断言（1.x 会因强制转换抛异常）。但 `onDisconnected` 的分发逻辑是：**当原生未携带 `deviceName`（或为空字符串）时，`info` 直接为 `null`**，不会交付一个 `deviceName == ''` 的对象。因此判断“是否有设备信息”只看 `info == null`，不要写 `info?.deviceName.isEmpty` 这类判断；`deviceName` 仍为非空 `String` 类型，非 `null` 时可直接使用。
 
 11. **`modifyMessage` 不传 `attributes` 时不再清空消息扩展（Android）**
 
-    原生语义是“`ext` 会覆盖原有扩展，传 `null` 表示不修改”。4.x 的 Android 桥接层在未传 `attributes` 时下发的是**空 Map**（相当于把消息扩展清空），iOS 下发的是 `nil`（不修改），两端不一致；5.0.0 两端统一为**不传则不修改**。如果业务曾依赖“只改 `msgBody` 顺手清掉扩展”的 Android 旧行为，升级后需显式传 `attributes: {}`。
+    原生语义是“`ext` 会覆盖原有扩展，传 `null` 表示不修改”。1.x 的 Android 桥接层在未传 `attributes` 时下发的是**空 Map**（相当于把消息扩展清空），iOS 下发的是 `nil`（不修改），两端不一致；2.0.0 两端统一为**不传则不修改**。如果业务曾依赖“只改 `msgBody` 顺手清掉扩展”的 Android 旧行为，升级后需显式传 `attributes: {}`。
 
 ## 已知限制与注意事项
 
@@ -783,17 +782,17 @@ ChatClient.getInstance.addConnectionEventHandler(
 - **`ChatCursorResult.totalCount` 仅 iOS 有值**，Android 恒为 `null`，展示总已读数时需兜底。
 - **PushKit 接口仅 iOS 有效**：`bindPushKitToken` / `unbindPushKitToken` 在 Dart 层对非 iOS 平台是空实现（Android 原生 SDK 没有对应的 PushKit 能力，其通道路由返回“不支持”错误）；VoIP 推送的证书申请、`PKPushRegistry` 注册与 token 获取都由业务侧 iOS 工程承担，Flutter SDK 只负责在初始化时下发证书名（`ChatOptions.pushKitCertName`），并把运行时拿到的 token 交给原生 SDK 绑定。
 - **iOS 推送证书名不支持运行时修改**：`ChatOptions.apnsCertName` / `pushKitCertName` 只在 `ChatClient.init` 时下发给原生，`copyWith` 等运行期入口不会更新它们；`bindDeviceToken` 的 `notifierName` 在 iOS 上也不生效。
-- **群字段读取存在平台差异**：iOS 上 `ChatGroup.maxUserCount` / `extension` 不下发（改读 `configs?.maxCount` / `configs?.ext`），`configs` 本身也可能为 `null`；Android 上 `configs.inviteNeedConfirm` 固定回传 `false`。详见“群组配置模型重构”一节的 warning。
+- **群字段读取存在平台差异**：iOS 上 `ChatGroup.maxUserCount` / `extension` 不下发（改读 `configs?.maxCount` / `configs?.ext`），`configs` 本身也可能为 `null`；两端均返回实际的 `configs.inviteNeedConfirm`，读取时需处理配置缺失的情况。详见“群组配置模型重构”一节的 warning。
 - **`onMessageReadReceipts` 需要双账号场景才能观察到**：自己发、自己读不会产生已读回执事件，联调时请用另一个账号读取消息。
 - **退出状态由业务按事件维护**：不要依赖原生登出与 Flutter 事件通知的固定先后顺序，也不要用 `isConnected()` / `getCurrentUserId()` 反推是否已退出。收到明确的退出原因或 `onTokenDidExpire` 后，应更新业务登录状态；重新登录前不要发起需要登录状态的调用。
 
 ## 迁移检查清单
 
-- 确认 `pubspec.yaml` 使用 `im_flutter_sdk: ^5.0.0`，并已重新执行 `flutter pub get`
-- iOS 已重新执行 `pod install`（或使用 SPM 时确认解析到 `HyphenateChat_iOS 5.0.0`）
+- 确认 `pubspec.yaml` 使用 `agora_chat_sdk: ^2.0.0`，并已重新执行 `flutter pub get`
+- iOS 已重新执行 `pod install`，或使用 SPM 时确认已解析当前平台插件的原生依赖
 - 登录链路已全部切换为 `loginWithToken`，删除注册、密码登录与自动登录相关代码
 - 应用自行管理 Token 的获取、缓存、过期与续期（`renewToken`）
-- 已按需显式配置 `ChatOptions.dataSyncType`，不依赖两端不同的默认值
+- 已按需显式配置 `ChatOptions.dataSyncType`，明确是否使用两端默认的会话同步
 - 已在 `ConnectionEventHandler` 中实现 `onDisconnected` 分支与 `onTokenDidExpire`，并接入 `ChatDisconnectErrorCode`
 - 会话、好友、群组列表改用本地接口读取，并挂接到 `onDataSyncFinish`；按 ID 取会话时已正确传入 `getConversation` 的 `type`
 - 已读回执改用 `sendMessageReadReceipts`，未读数清理改用 `clearConversationUnreadMessageCount` / `clearAllConversationUnreadMessageCount`；按 ID 加载消息时已注意 `loadMessagesWithIds` 单次 20 条上限
@@ -802,5 +801,5 @@ ChatClient.getInstance.addConnectionEventHandler(
 - 推送配置改为 `ChatPushManager.bindDeviceToken`，已删除厂商推送开关引用；确认 `notifierName` 仅在 Android 使用、值为厂商凭据
 - iOS 已在 `ChatOptions` 初始化时配置 `apnsCertName`（需要 VoIP 推送时还有 `pushKitCertName`），且未依赖运行期修改证书名
 - 需要 VoIP 推送时，iOS 侧已实现 `PKPushRegistry` 并改用 `ChatPushManager.bindPushKitToken({deviceToken})`（与普通推送 token 相互独立，其他平台调用为空实现）
-- Android 应用模块 `compileSdk` ≥ 34（原生 5.0.0 新增 androidx 传递依赖）
-- 清理全部 `@Deprecated` 公开 API 的调用（推荐全局搜索 `EM` 前缀类型名与废弃方法名；`em_compat.dart` 中的 65 个 `EM*` typedef 本次仍保留，只有 `EMPushConfig` 随 `ChatPushConfig` 删除，改用 `Chat*` 名称属于长期建议而非本次强制项）
+- Android 应用模块 `compileSdk` ≥ 34（与当前 Android 插件配置保持一致）
+- 清理已删除或废弃的 API 调用；当前主包不导出 `em_compat.dart` 兼容别名。

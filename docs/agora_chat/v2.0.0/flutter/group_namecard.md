@@ -6,8 +6,7 @@
 
 例如，在企业群组中，成员可将在群组中的名片设置为“部门-姓名”或“岗位-姓名”的格式，便于群内成员快速识别和沟通。
 
-即时通讯 IM Flutter SDK 提供群成员名片管理功能，支持群成员名片的设置、本地查询、服务端获取和变更监听。
-
+Agora Chat Flutter SDK 提供群成员名片管理功能，支持群成员名片的设置、本地查询、服务端获取和变更监听。
 
 ## 技术原理
 
@@ -21,14 +20,14 @@
 
 内存更新流程如下图所示：
 
-![img](/images/android/memory_update_groupcard.png)
+![img](../image/android/memory_update_groupcard.png)
 
 ## 前提条件
 
 开始接入前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解即时通讯 IM 的相关使用限制，详见 [使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat 的相关使用限制，详见 [使用限制](limitation.html)。
 
 ## 监听群成员名片更新
 
@@ -146,7 +145,7 @@ Future<String?> fetchGroupMemberNamecards({String? cursor}) async {
 | :--- | :--- | :---: | :--- |
 | `groupId` | String | 是 | 群组 ID。 |
 | `cursor` | `String?` | 否 | 分页游标。首次调用传 `null` 或省略，后续传入上一次返回的 `ChatCursorResult#cursor`。 |
-| `limit` | int | 否 | 每页获取的成员数量，默认值为 `20`，取值范围取决于 [服务端获取群成员列表接口](/document/server-side/group_member_list_obtain.html#请求-url)。 |
+| `limit` | int | 否 | 每页获取的成员数量，默认值为 `20`，取值范围取决于 [服务端获取群成员列表接口](https://docs.agora.io/en/api-reference/api-ref/im/chat-group-management/manage-group-members#retrieving-group-members)。 |
 
 `GroupMemberInfo` 的主要字段如下：
 
@@ -196,8 +195,8 @@ Future<void> getLocalGroupNamecard() async {
 
 ```dart
 Future<void> initializeChatSdk() async {
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your_app_key',
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
     enableUserInfo: true,
   );
 
@@ -255,7 +254,7 @@ void readSenderGroupNamecard(ChatMessage message) {
 
 #### 开启用户信息自动管理后，群成员名片为何会自动更新？
 
-初始化时配置 `ChatOptions.withAppKey('appKey', enableUserInfo: true)` 后，发送消息时会自动附带发送方群成员名片更新时间。接收方收到消息后，原生 SDK 会将消息中的更新时间与本地内存进行比较。如果消息中的更新时间较新，SDK 会从服务端拉取最新群成员名片、更新本地内存，并触发 `onUserGroupNamecardChanged`。
+初始化时配置 `ChatOptions.withAppId('appId', enableUserInfo: true)` 后，发送消息时会自动附带发送方群成员名片更新时间。接收方收到消息后，原生 SDK 会将消息中的更新时间与本地内存进行比较。如果消息中的更新时间较新，SDK 会从服务端拉取最新群成员名片、更新本地内存，并触发 `onUserGroupNamecardChanged`。
 
 #### 通过消息自动同步群成员名片后，还需主动从服务端获取吗？
 
@@ -272,7 +271,7 @@ void readSenderGroupNamecard(ChatMessage message) {
 
 - [用户信息自动管理](userinfo_provider.html)
 - [管理用户属性](userprofile.html)
-- [使用限制](/product/limitation.html)
+- [使用限制](limitation.html)
 
 ## 接口列表
 
@@ -284,5 +283,5 @@ void readSenderGroupNamecard(ChatMessage message) {
 | [`addEventHandler`](#监听群成员名片更新) | `ChatGroupManager` | `void` | 添加群组事件处理器。 |
 | [`removeEventHandler`](#监听群成员名片更新) | `ChatGroupManager` | `void` | 按处理器 ID 移除群组事件处理器。 |
 | [`onUserGroupNamecardChanged`](#监听群成员名片更新) | `ChatGroupEventHandler` | `void Function(String, String, String?)?` | 群成员名片变更回调。 |
-| [`withAppKey`](#通过消息自动同步群成员名片) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置并通过 `enableUserInfo` 开启用户信息自动管理。 |
+| [`withAppId`](#通过消息自动同步群成员名片) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置并通过 `enableUserInfo` 开启用户信息自动管理。 |
 | [`init`](#通过消息自动同步群成员名片) | `ChatClient` | `Future<void>` | 使用指定配置初始化 SDK。 |

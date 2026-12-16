@@ -3,15 +3,14 @@
 SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
 - 好友管理：添加好友、处理好友申请、删除好友、设置好友备注、获取好友列表，以及在登录成功后自动同步好友列表和好友信息。
-- 黑名单管理：获取黑名单列表，以及添加和移除黑名单用户。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 黑名单管理：获取黑名单列表，以及添加和移除黑名单用户。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通黑名单功能。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 好友管理
 
@@ -20,7 +19,7 @@ SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 通过 `ChatContactEventHandler` 监听好友申请、接受、拒绝、添加、删除及好友信息变更。调用 `ChatContactManager.addEventHandler` 时需要传入唯一的处理器 ID；不再需要监听时，使用相同 ID 调用 `removeEventHandler`。好友数据同步状态通过 `ConnectionEventHandler` 监听，详见 [监听同步状态](#监听同步状态)。
 
 :::tip
-如需接收好友的用户属性变更通知，你需要先联系环信商务开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+如需接收好友的用户属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 :::
 
 ```dart
@@ -209,8 +208,8 @@ Flutter SDK 使用统一的数据同步配置。初始化 SDK 前，应在 `Chat
 
 ```dart
 Future<void> initializeChatSdk() async {
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your_app_key',
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
     // 按位或组合需要同步的数据类型，contacts 表示好友数据。
     dataSyncType: ChatDataSyncType.conversations |
         ChatDataSyncType.contacts |
@@ -222,7 +221,7 @@ Future<void> initializeChatSdk() async {
 ```
 
 :::tip
-必须在调用 `ChatClient.getInstance.init(options)` 前配置 `dataSyncType`。Flutter 层未设置时使用所依赖原生 SDK 的默认值。自 Flutter SDK 5.1.0 起，Android 和 iOS 均默认同步会话列表。两端均不默认同步好友列表，如需登录后自动同步好友，应显式包含 `ChatDataSyncType.contacts`。`loginWithToken` 返回成功不代表好友数据已同步完成，应等待包含 `ChatDataSyncType.contacts` 的同步完成事件后读取最新本地数据。
+必须在调用 `ChatClient.getInstance.init(options)` 前配置 `dataSyncType`。Flutter 层未设置时使用所依赖原生 SDK 的默认值。Android 和 iOS 均默认同步会话列表。两端均不默认同步好友列表，如需登录后自动同步好友，应显式包含 `ChatDataSyncType.contacts`。`loginWithToken` 返回成功不代表好友数据已同步完成，应等待包含 `ChatDataSyncType.contacts` 的同步完成事件后读取最新本地数据。
 :::
 
 #### 监听同步状态
@@ -361,7 +360,7 @@ Future<void> getAllLocalContactIds() async {
 
 ### 设置仅给好友发消息
 
-即时通讯 IM 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [环信控制台](https://console.easemob.com/user/login) [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。开启后，服务端按好友关系校验消息投递；若用户向非好友用户发送单聊消息，发送会失败，错误码为 `221`（`USER_NOT_ON_ROSTER`）。Flutter 通过 `ChatMessageEvent.onError` 通知最终发送失败，不应仅根据 `await sendMessage` 返回判断发送成功，详见 [发送消息统一流程](message_send.html#发送消息统一流程)。
+Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。开启后，服务端按好友关系校验消息投递；若用户向非好友用户发送单聊消息，发送会失败，错误码为 `221`（`USER_NOT_ON_ROSTER`）。Flutter 通过 `ChatMessageEvent.onError` 通知最终发送失败，不应仅根据 `await sendMessage` 返回判断发送成功，详见 [发送消息统一流程](message_send.html#发送消息统一流程)。
 
 ## 黑名单管理
 
@@ -453,7 +452,7 @@ Future<void> getLocalBlockIds() async {
 | [`acceptInvitation`](#添加好友) / [`declineInvitation`](#添加好友) | `ChatContactManager` | `Future<void>` | 接受或拒绝好友申请。 |
 | [`deleteContact`](#删除好友) | `ChatContactManager` | `Future<void>` | 删除好友；`keepConversation` 为 `true` 时保留会话，默认为 `false`。 |
 | [`setContactRemark`](#设置好友备注) | `ChatContactManager` | `Future<void>` | 设置或清空好友备注。 |
-| [`withAppKey`](#登录后自动同步好友列表) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置，在 `dataSyncType` 中包含 `ChatDataSyncType.contacts` 以开启好友数据同步。 |
+| [`withAppId`](#登录后自动同步好友列表) | `ChatOptions` | `ChatOptions` | 创建 SDK 配置，在 `dataSyncType` 中包含 `ChatDataSyncType.contacts` 以开启好友数据同步。 |
 | [`dataSyncType`](#登录后自动同步好友列表) | `ChatOptions` | `int?`（属性） | 指定登录后自动同步的数据类型，多个类型使用按位或组合。 |
 | [`init`](#登录后自动同步好友列表) | `ChatClient` | `Future<void>` | 使用指定配置初始化 SDK。 |
 | [`getAllContacts`](#从本地读取好友列表) | `ChatContactManager` | `Future<List<ChatContact>>` | 获取本地全部好友对象。 |

@@ -2,16 +2,16 @@
 
 ## 功能说明
 
-环信即时通讯 IM Flutter SDK 通过 `ChatEventHandler` 接收文本、图片、GIF、语音、视频、文件、位置、透传、自定义、合并和流式消息。应用在回调中根据 `ChatMessage.contentType` 判断整条消息类型，再按各消息体的实际类型读取内容，并按业务需要展示或处理消息。
+Agora Chat Flutter SDK 通过 `ChatEventHandler` 接收文本、图片、GIF、语音、视频、文件、位置、透传、自定义、合并和流式消息。应用在回调中根据 `ChatMessage.contentType` 判断整条消息类型，再按各消息体的实际类型读取内容，并按业务需要展示或处理消息。
 
-自 SDK 5.2.0 起，普通消息接收回调还支持 [复合消息](#接收复合消息)。应通过 `contentType` 判断整条消息的类型，再遍历 `bodies` 读取完整内容；`body` 只返回首个消息体。
+普通消息接收回调还支持 [复合消息](#接收复合消息)。应通过 `contentType` 判断整条消息的类型，再遍历 `bodies` 读取完整内容；`body` 只返回首个消息体。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 监听消息事件
 
@@ -30,7 +30,7 @@
 
 以下为业务聊天页面的 `State` 实现示例，`ChatPage` 为应用已有的页面组件。页面创建时注册监听器，不再使用时移除监听器：
 
-本文示例需引入 `package:im_flutter_sdk/im_flutter_sdk.dart`；使用 Flutter 组件或 `debugPrint` 时还需引入 `package:flutter/material.dart`。各类型消息章节中的回调片段应配置到已注册的 `ChatEventHandler` 中，包含 `await` 的处理代码应放在异步方法或带 `async` 的回调中。
+本文示例需引入 `package:agora_chat_sdk/agora_chat_sdk.dart`；使用 Flutter 组件或 `debugPrint` 时还需引入 `package:flutter/material.dart`。各类型消息章节中的回调片段应配置到已注册的 `ChatEventHandler` 中，包含 `await` 的处理代码应放在异步方法或带 `async` 的回调中。
 
 ```dart
 class _ChatPageState extends State<ChatPage> {
@@ -98,8 +98,8 @@ class _ChatPageState extends State<ChatPage> {
 | `attributes` | `Map<String, dynamic>?` | 发送方设置的业务扩展字段。 |
 | `serverTime` | `int` | 消息到达服务器的时间戳，单位为毫秒。 |
 | `isNeedReadReceipt` | `bool` | 该消息是否需要已读回执。 |
-| `isRead`、`isPeerRead` | `bool` | 消息的本地已读状态及对端已读状态。5.0.0 中均为只读属性。 |
-| `groupReadReceiptCount` | `int` | 群消息的已读人数，5.0.0 中为同步只读属性。 |
+| `isRead`、`isPeerRead` | `bool` | 消息的本地已读状态及对端已读状态。 |
+| `groupReadReceiptCount` | `int` | 群消息的已读人数。 |
 | `isBroadcast` | `bool` | 是否为聊天室全局广播消息。 |
 | `senderInfo` | `ChatMessageSenderInfo?` | 服务端下发的消息发送者信息，仅接收消息时有效。 |
 
@@ -236,7 +236,7 @@ if (message.body.type == MessageType.VOICE) {
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 收到图片消息后，SDK 会根据配置自动下载缩略图。若业务需要显示更清晰的图片，可再按需下载大图或原图。
 
@@ -251,8 +251,8 @@ if (message.body.type == MessageType.VOICE) {
 
    ```dart
    // 初始化前设置缩略图下载策略，默认值为 true
-   final ChatOptions options = ChatOptions.withAppKey(
-     'your_app_key',
+   final ChatOptions options = ChatOptions.withAppId(
+     'your-app-id',
      isAutoDownloadThumbnail: false,
    );
    await ChatClient.getInstance.init(options);
@@ -636,7 +636,7 @@ if (message.body.type == MessageType.COMBINE) {
 
 ## 接收复合消息
 
-自 SDK 5.2.0 起，复合消息通过 `onMessagesReceived` 接收，无需注册额外的接收监听器。
+复合消息通过 `onMessagesReceived` 接收，无需注册额外的接收监听器。
 
 以下示例定义了一个复合消息处理函数，主要完成以下操作：
 
@@ -777,8 +777,8 @@ Future<void> downloadCompositeAttachments(
 
 ```dart
 // 初始化时允许发送成功的消息进入接收回调，默认值为 false
-final ChatOptions options = ChatOptions.withAppKey(
-  'your_app_key',
+final ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   messagesReceiveCallbackIncludeSend: true,
 );
 await ChatClient.getInstance.init(options);
@@ -796,7 +796,7 @@ await ChatClient.getInstance
 
 ### 判断消息是否为聊天室广播消息
 
-对于聊天室消息，可通过 `ChatMessage.isBroadcast` 判断是否为 [通过 REST API 发送的聊天室全局广播消息](/document/server-side/broadcast_to_chatrooms.html)。
+对于聊天室消息，可通过 `ChatMessage.isBroadcast` 判断是否为 [通过 REST API 发送的聊天室全局广播消息](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#send-a-broadcast-message-to-all-chat-rooms-under-an-app)。
 
 ```dart
 if (message.chatType == ChatType.ChatRoom && message.isBroadcast) {
@@ -807,7 +807,7 @@ if (message.chatType == ChatType.ChatRoom && message.isBroadcast) {
 
 ### 消息附件下载鉴权
 
-环信即时通讯 IM 支持消息附件下载鉴权。该功能默认关闭，如需开通请联系环信商务。开通后，不能直接使用消息体中的服务端 URL 下载环信服务器上的附件，必须调用 SDK 提供的以下接口，以便 SDK 携带鉴权信息：
+Agora Chat 支持消息附件下载鉴权。该功能默认关闭，如需开通请 Contact [support@agora.io](mailto:support@agora.io)。开通后，不能直接使用消息体中的服务端 URL 下载 Chat server 上的附件，必须调用 SDK 提供的以下接口，以便 SDK 携带鉴权信息：
 
 - `ChatManager.downloadAttachment(message)`：下载主附件。
 - `ChatManager.downloadThumbnail(message)`：下载图片或视频缩略图。

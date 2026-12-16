@@ -8,14 +8,14 @@
 
 消息送达回执和已读回执的效果示例，如下图所示：
 
-![消息送达和已读状态](/images/android/message_receipt.png)
+![消息送达和已读状态](../image/android/message_receipt.png)
 
 ## 使用限制
 
 - 单聊会话支持消息送达回执和消息已读回执。
 - 群聊会话支持消息已读回执，不支持消息送达回执。
 - 聊天室暂不支持消息送达回执和消息已读回执。
-- **群聊消息已读回执需要在 [环信控制台开通该功能](/product/console/basic_message.html#群聊消息已读回执)。**
+- **群聊消息已读回执需要先 Contact [support@agora.io](mailto:support@agora.io) 开通。**
 
 ## 技术原理
 
@@ -23,7 +23,7 @@
 
 实现单聊消息送达回执的流程如下：
 
-![img](/images/android/message_delivery_receipt.png)
+![img](../image/android/message_delivery_receipt.png)
 
 实现该功能的基本步骤如下：
 
@@ -42,7 +42,7 @@ Flutter SDK 使用 `ChatManager#sendMessageReadReceipts` 统一发送单聊和�
 
 实现消息已读回执的基本流程如下：
 
-![img](/images/android/message_read_receipt.png)
+![img](../image/android/message_read_receipt.png)
 
 实现该功能的基本步骤如下：
 
@@ -67,9 +67,9 @@ Flutter SDK 使用 `ChatManager#sendMessageReadReceipts` 统一发送单聊和�
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-- 使用群消息已读回执前，已在 [环信控制台](/product/console/basic_message.html#群聊消息已读回执)开通该功能。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
+- 使用群消息已读回执前，已 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
 
 ## 单聊消息送达回执
 
@@ -78,8 +78,8 @@ Flutter SDK 使用 `ChatManager#sendMessageReadReceipts` 统一发送单聊和�
 在调用 `ChatClient#init` 前，通过 `ChatOptions#requireDeliveryAck` 设置是否需要单聊消息送达回执。该配置默认为 `false`，如需送达回执必须设置为 `true`。
 
 ```dart
-final options = ChatOptions.withAppKey(
-  'your-org#your-app',
+final options = ChatOptions.withAppId(
+  'your-app-id',
   requireDeliveryAck: true,
 );
 
@@ -113,23 +113,23 @@ ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
 
 ## 单聊和群聊消息已读回执
 
-单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前将 `ChatMessage#isNeedReadReceipt` 设置为 `true`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前将 `ChatMessage#isNeedReadReceipt` 设置为 `true`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 群消息已读回执功能存在以下使用限制：
 
 | 使用限制 | 默认设置 | 说明 |
 | :--- | :--- | :--- |
-| 功能开通 | 关闭 | 使用前需在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯** > **基础功能** > **消息与会话** 页面开通 **群聊消息已读回执**。 |
-| 使用权限 | 所有群成员 | 默认情况下，所有群成员发送消息时均可要求已读回执。若只允许群主和群管理员要求已读回执，请联系商务调整配置。 |
+| 功能开通 | 关闭 | 使用前需 Contact [support@agora.io](mailto:support@agora.io) 开通群聊消息已读回执。 |
+| 使用权限 | 所有群成员 | 默认情况下，所有群成员发送消息时均可要求已读回执。若只允许群主和群管理员要求已读回执，请 Contact [support@agora.io](mailto:support@agora.io) 调整配置。 |
 | 已读回执有效期 | 3 天 | 群消息已读回执的有效期为 3 天。消息发送时间超过 3 天后，服务器不再记录阅读该消息的群成员，也不会再发送该消息的已读回执。 |
 | 群规模 | 200 人 | 该功能最多支持 200 人的群组。群成员数量超过 200 后，群消息不会返回已读回执，该上限目前无法提升。 |
-| 查看已读人数 | 消息发送方 | 默认仅消息发送方可以查看群消息的已读人数。如需允许所有群成员查看，请联系商务开通。 |
+| 查看已读人数 | 消息发送方 | 默认仅消息发送方可以查看群消息的已读人数。如需允许所有群成员查看，请 Contact [support@agora.io](mailto:support@agora.io) 开通。 |
 
 #### 步骤 1：设置消息需要已读回执
 
 发送单聊或群聊消息前，将 `ChatMessage#isNeedReadReceipt` 设置为 `true`，设置需要消息已读回执。该属性对单聊和群聊均有效。
 
-单聊消息已读回执无需额外开通。群聊消息已读回执需先在环信控制台开通功能，再设置该属性。
+单聊消息已读回执无需额外开通。群聊消息已读回执需先 Contact [support@agora.io](mailto:support@agora.io) 开通功能，再设置该属性。
 
 ```dart
 final message = ChatMessage.createTxtSendMessage(
@@ -287,7 +287,7 @@ try {
 - 单聊和群聊消息在发送前都需要将 `ChatMessage#isNeedReadReceipt` 设置为 `true`。
 - `sendMessageReadReceipts` 单次最多传入 50 条消息。所有消息必须属于同一会话，且其 `isNeedReadReceipt` 必须为 `true`。
 - 调用 `sendMessageReadReceipts` 的客户端不会通过 `onMessageReadReceipts` 收到自己发送的回执；该回调由原消息发送方收到。
-- 群消息已读回执功能需要在环信控制台开通，并受有效期、群规模和查看权限等服务端配置限制。
+- 群消息已读回执功能需要 Contact [support@agora.io](mailto:support@agora.io) 开通，并受有效期、群规模和查看权限等服务端配置限制。
 
 ## 接口列表
 

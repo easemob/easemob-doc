@@ -1,8 +1,8 @@
 # 添加依赖
 
-本文介绍如何将环信即时通讯 IM SDK 集成到你的 Flutter 项目中。
+本文介绍如何将 Agora Chat SDK 集成到你的 Flutter 项目中。
 
-SDK 支持 Android 和 iOS，可通过 pub.dev 或 Git tag 引入，版本号示例为 `5.1.0`。
+SDK 支持 Android 和 iOS，可通过 pub.dev 或本地 SDK 引入，本文使用 `2.0.0`。
 
 ## 开发环境要求
 
@@ -24,8 +24,8 @@ flutter create quick_start
 
 | 平台 | 最低要求 | 原生 SDK |
 |---|---|---|
-| Android | minSdk 21 | HyphenateChat（随插件自动引入） |
-| iOS | iOS 13.0 | HyphenateChat（通过 CocoaPods 或 SPM 自动引入） |
+| Android | minSdk 21 | 由插件自动引入的原生 Chat SDK |
+| iOS | iOS 13.0 | 由插件通过 CocoaPods 或 SPM 自动引入的原生 Chat SDK |
 
 插件会自动合并 Android 所需的权限，并引入 iOS 原生依赖，无需手动配置。
 
@@ -35,23 +35,30 @@ flutter create quick_start
 
 ```shell
 cd quick_start
-flutter pub add im_flutter_sdk
+flutter pub add agora_chat_sdk:2.0.0
 flutter pub get
 ```
 
 Android 和 iOS 的实现包由主包自动引入，无需手动添加。
 
-## 方式二：通过 Git tag 集成
+## 方式二：通过本地 SDK 集成
 
-在项目的 `pubspec.yaml` 文件中添加以下依赖，并将 `ref` 设置为仓库中已发布的 tag：
+解压 Agora Chat Flutter SDK 保留 `agora_chat_sdk`、`agora_chat_sdk_interface`、`agora_chat_sdk_android` 和 `agora_chat_sdk_ios` 四个目录。在项目的 `pubspec.yaml` 中配置本地主包，并覆盖其平台依赖。以下路径以项目和解压后的 SDK 目录同级为例，请按实际位置调整：
 
 ```yaml
 dependencies:
-  im_flutter_sdk:
-    git:
-      url: "https://github.com/easemob/im_flutter_sdk.git"
-      ref: 5.1.0
-      path: im_flutter_sdk
+  flutter:
+    sdk: flutter
+  agora_chat_sdk:
+    path: ../im_flutter_sdk-agora-2.0.0/agora_chat_sdk
+
+dependency_overrides:
+  agora_chat_sdk_interface:
+    path: ../im_flutter_sdk-agora-2.0.0/agora_chat_sdk_interface
+  agora_chat_sdk_android:
+    path: ../im_flutter_sdk-agora-2.0.0/agora_chat_sdk_android
+  agora_chat_sdk_ios:
+    path: ../im_flutter_sdk-agora-2.0.0/agora_chat_sdk_ios
 ```
 
-执行 `flutter pub get`，完成依赖安装。
+执行 `flutter pub get`，完成依赖安装。Android 工程的 `compileSdk` 应至少为 34；iOS 部署目标应至少为 13.0。

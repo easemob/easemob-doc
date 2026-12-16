@@ -17,7 +17,7 @@
 **时效限制**
 
 - 默认情况下，消息发送方可撤回发送后 2 分钟内的消息。
-- 你也可以在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯 > 基础功能 > 消息与会话** 页面调整消息撤回时长，最长不超过 7 天。
+- You can extend it to up to 7 days in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Message Recall**, then edit **Client of message recall**.
 
 **撤回结果**
 
@@ -29,8 +29,8 @@
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功建立连接，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功建立连接，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 撤回消息
 

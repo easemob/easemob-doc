@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM Flutter SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
+群组是支持多人实时沟通的 Agora Chat 场景。本文介绍如何使用 Agora Chat Flutter SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
 
 ### 群组分类
 
@@ -31,14 +31,14 @@ Flutter SDK 使用 `ChatGroupConfigs` 的多个字段定义群组类型：
 | 群管理员 | 由群主设置，具备部分群管理权限。例如，审批入群申请、邀请或移出成员，以及管理禁言、白名单和黑名单等。 |
 | 普通成员 | 可以在权限允许的范围内收发群消息、退出群组，以及在私有群允许邀请时邀请其他用户。 |
 
-如需了解群组消息相关能力，参见[消息管理](message_overview.html)。
+如需了解群组消息相关能力，参见[消息管理](message_send.html)。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](limitation.html)。
 
 ## 创建群组
 
@@ -123,7 +123,7 @@ Flutter SDK 中，群主和管理员可调用 `ChatGroupManager#addMembers` 将�
 
 邀请流程如下：
 
-![](/images/android/goup_member_invite.png)
+![](../image/android/goup_member_invite.png)
 
 群主和群管理员可以调用 `addMembers` 添加一个或多个用户；允许邀请的私有群普通成员可以调用 `inviterUser` 发出邀请。
 
@@ -155,7 +155,7 @@ try {
 - `inviteNeedConfirm = true` 且受邀用户开启自动接受群组邀请：SDK 自动接受邀请，受邀用户收到 `onAutoAcceptInvitationFromGroup` 回调。
 - `inviteNeedConfirm = true` 且受邀用户关闭自动接受群组邀请：受邀用户收到 `onInvitationReceivedFromGroup` 回调，可调用 `acceptInvitation` 或 `declineInvitation` 接受或拒绝邀请。
 
-自 Flutter SDK 5.1.0 起，Android 和 iOS 均可读取群组实际的邀请确认配置。获取最新群组详情后，通过 `group.configs?.inviteNeedConfirm` 判断是否需要被邀请人确认；配置缺失时不应将 `null` 直接视为 `false`：
+Android 和 iOS 均可读取群组实际的邀请确认配置。获取最新群组详情后，通过 `group.configs?.inviteNeedConfirm` 判断是否需要被邀请人确认；配置缺失时不应将 `null` 直接视为 `false`：
 
 ```dart
 final ChatGroup group = await ChatClient.getInstance.groupManager
@@ -166,8 +166,8 @@ final bool? inviteNeedConfirm = group.configs?.inviteNeedConfirm;
 `autoAcceptGroupInvitation` 默认为 `false`。如需自动接受群组邀请，应在 SDK 初始化前设置为 `true`：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  appKey,
+final ChatOptions options = ChatOptions.withAppId(
+  appId,
   autoAcceptGroupInvitation: true,
 );
 await ChatClient.getInstance.init(options);
@@ -196,7 +196,7 @@ try {
 
 公开群支持用户主动申请加入，私有群不支持用户主动申请加入。
 
-![](/images/android/group_member_apply.png)
+![](../image/android/group_member_apply.png)
 
 具体调用方式由 `ChatGroupConfigs.joinApprovalRequired` 决定：
 
@@ -282,8 +282,8 @@ try {
 为在登录后获取最新的已加入群组数据，应在初始化 SDK 前通过 `ChatOptions.dataSyncType` 包含 `ChatDataSyncType.joinedGroups`：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  appKey,
+final ChatOptions options = ChatOptions.withAppId(
+  appId,
   dataSyncType: ChatDataSyncType.joinedGroups,
 );
 await ChatClient.getInstance.init(options);
@@ -310,7 +310,7 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 调用 `ChatGroupManager#fetchJoinedGroupCount` 从服务器获取当前用户已加入的群组数量。
 
-单个用户可加入的群组数量上限取决于订阅的即时通讯套餐包，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+单个用户可加入的群组数量上限取决于订阅的 Agora Chat 套餐包，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ```dart
 try {

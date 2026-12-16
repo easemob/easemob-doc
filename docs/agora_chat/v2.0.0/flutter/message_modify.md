@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM 提供消息编辑功能。用户可以修改已发送成功的消息，服务端和本地存储的消息将同步更新，无需重新发送一条消息。
+Agora Chat 提供消息编辑功能。用户可以修改已发送成功的消息，服务端和本地存储的消息将同步更新，无需重新发送一条消息。
 
 ### 支持范围
 
@@ -10,7 +10,7 @@
 
 - 文本消息和自定义消息：支持修改消息体 `body` 和扩展字段 `ext`。
 - 文件、视频、音频、图片、位置及合并转发消息：仅支持修改扩展字段 `ext`，不支持修改消息体。
-- 透传消息和复合消息：不支持编辑消息体，也不支持修改扩展字段。复合消息支持范围见 [发送复合消息](message_send.html#支持范围与限制)。
+- 透传消息和复合消息：不支持编辑消息体，也不支持修改扩展字段。复合消息支持范围见 [发送复合消息](message_send.html#发送复合消息)。
 
 ### 消息编辑流程
 
@@ -28,17 +28,12 @@
 
 编辑消息没有时间限制，即只要这条消息仍在服务端存储就可以编辑。消息编辑后，消息生命周期（在服务端的保存时间）会重新计算，例如，消息可在服务器上保存 180 天，用户在消息发送后的第 30 天（服务器上的保存时间剩余 150 天）编辑了消息，编辑成功后该消息还可以在服务器上保存 180 天。
 
-## 功能开通
-
-若使用该功能，**需联系环信商务开通**。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 完成 SDK 初始化，并连接到服务器，详见 [快速开始](quickstart.html) 及 [初始化](initialization.html) 文档。
-- 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
-- 联系环信商务开通消息编辑功能。
+- 完成 SDK 初始化，并连接到服务器，详见 [初始化](initialization.html) 和 [登录](login.html) 文档。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 编辑消息
 
@@ -111,7 +106,7 @@ try {
 消息编辑后，消息接收方以及当前账号的其他在线设备会收到 `ChatEventHandler#onMessageContentChanged` 回调。该回调携带编辑后的消息、最后一次编辑消息的用户 ID 以及最新编辑时间。对于群组和聊天室会话，除执行编辑操作的用户外，群组或聊天室内的其他成员均会收到该回调。
 
 :::tip
-若 [通过 RESTful API 编辑自定义消息](/document/server-side/message_modify.html)，消息接收方也通过 `ChatEventHandler#onMessageContentChanged` 回调接收编辑后的自定义消息。
+若 [通过 RESTful API 编辑自定义消息](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#modify-a-text-or-custom-message)，消息接收方也通过 `ChatEventHandler#onMessageContentChanged` 回调接收编辑后的自定义消息。
 :::
 
 ```dart

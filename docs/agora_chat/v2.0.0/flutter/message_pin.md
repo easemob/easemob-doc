@@ -8,17 +8,12 @@
 
 同一会话可以同时置顶多条消息。应用可以从服务端获取指定会话的置顶消息列表，并通过消息置顶事件及时更新页面。对于单条消息，还可以读取置顶操作者和置顶时间等详细信息。
 
-## 功能开通
-
-使用消息置顶功能前，需要联系环信商务开通。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 完成 SDK 初始化并连接到服务器，详见[快速开始](quickstart.html)。
-- 已联系环信商务开通消息置顶功能。
-- 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 完成 SDK 初始化并连接到服务器，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 置顶消息
 
@@ -27,7 +22,7 @@
 同一条消息允许被多个用户重复置顶，但仅保留最近一次置顶操作的信息。因此，通过 `MessagePinInfo` 获取的操作者用户 ID 和置顶时间均对应最近一次置顶操作。
 
 需要注意的是，只有仍保存在服务端的消息才能置顶。如果消息仅存在于本地，但已因超过保存期限从服务端删除，置顶会失败。
-**单个会话默认最多置顶 20 条消息；如需提高上限，可联系环信商务调整，最高支持 100 条。**
+**单个会话默认最多置顶 20 条消息；如需提高上限，可 Contact [support@agora.io](mailto:support@agora.io) 调整，最高支持 100 条。**
 
 ```dart
 final String messageId = message.msgId;
@@ -140,7 +135,7 @@ ChatClient.getInstance.chatManager.addEventHandler(
 ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
 ```
 
-置顶失败时应检查功能是否开通、消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
+置顶失败时应检查消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
 
 ## 接口列表
 

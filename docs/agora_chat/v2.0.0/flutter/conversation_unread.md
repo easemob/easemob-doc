@@ -8,14 +8,14 @@
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 会话未读数清零流程
 
 会话未读数清零的核心流程如下：
 
-![](/images/android/conversation_unread_count_clear.png)
+![](../image/android/conversation_unread_count_clear.png)
 
 会话未读数清零的基本步骤如下：
 
@@ -109,7 +109,7 @@ try {
 
 ## 监听多设备上的未读数变化
 
-如需同步多设备上的会话未读数，需开通多端多设备服务，详见[在多个设备上登录](multi_device.html)。
+多设备上的会话未读数同步依赖多设备登录，详见[在多个设备上登录](multi_device.html)。
 
 假设当前用户同时登录设备 A 和设备 B：
 

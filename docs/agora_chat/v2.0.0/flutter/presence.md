@@ -2,21 +2,17 @@
 
 ## 功能说明
 
-用户在线状态（即 Presence）包含用户的在线、离线以及自定义状态。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+用户在线状态（即 Presence）包含用户的在线、离线以及自定义状态。
 
-本文介绍如何在即时通讯应用中发布、订阅和查询用户的在线状态。
+本文介绍如何在 Agora Chat 应用中发布、订阅和查询用户的在线状态。
 
-关于用户的在线、离线和自定义状态的定义、变更以及用户的实时感知，详见[用户在线状态管理](/product/product_user_presence.html)。
-
-## 功能开通
-
-使用在线状态订阅功能前，需要在环信控制台开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+关于用户的在线、离线和自定义状态的定义、变更以及用户的实时感知，详见[用户在线状态管理](https://docs.agora.io/en/realtime-media/im/build/build-core-messaging/presence)。
 
 ## 订阅流程
 
 订阅用户在线状态的基本工作流程如下：
 
-![img](/images/android/presence.png)
+![img](../image/android/presence.png)
 
 如上图所示，订阅用户在线状态的基本步骤如下：
 
@@ -24,17 +20,18 @@
 2. 用户 B 的在线状态发生变更；
 3. 用户 A 收到 `onPresenceStatusChanged` 回调。
 
-效果如下图：
-
-![img](/images/android/status.png)
-
 ## 前提条件
 
 使用在线状态功能前，请确保满足以下条件：
 
-- 完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
-- 已在[环信控制台](https://console.easemob.com/user/login)开通在线状态订阅功能。详见 [环信控制台文档](/product/console/basic_user.html#用户离在线状态实时同步)。
+- 完成 SDK 初始化并登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat API 的 [使用限制](limitation.html)。
+
+:::tip
+The presence feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+
+若已在 [Agora Console](https://console.agora.io/) 关闭 Presence，请在使用前重新启用。
+:::
 
 ## 订阅指定用户的在线状态
 

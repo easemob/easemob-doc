@@ -6,21 +6,21 @@
 
 ## 前提条件
 
-已注册有效的环信即时通讯 IM 开发者账号并创建应用，获取应用的 App Key。详见 [环信控制台的相关文档](/product/console/app_create.html)。
+已注册有效的 Agora Chat 开发者账号并创建项目，获取项目的 App ID。详见 [Agora Console](https://console.agora.io/)。
 
 ## 初始化 SDK
 
-使用 `ChatOptions.withAppKey` 创建初始化配置，传入 App Key，完成其他配置后，调用 `ChatClient.getInstance.init`。该方法返回 `Future<void>`，应使用 `await` 等待调用完成，再注册业务监听和执行后续操作。
+使用 `ChatOptions.withAppId` 创建初始化配置，传入 App ID，完成其他配置后，调用 `ChatClient.getInstance.init`。该方法返回 `Future<void>`，应使用 `await` 等待调用完成，再注册业务监听和执行后续操作。
 
 ```dart
 Future<void> initializeChatSdk() async {
   // 在 Flutter 插件调用前完成绑定初始化，适用于 runApp 前初始化 SDK。
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 使用控制台创建应用后获得的 App Key，替换示例值。
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your-org#your-app',
-    // 5.1.0 两端均默认同步会话，也可显式指定同步范围。
+  // 使用 Agora Console 创建项目后获得的 App ID，替换示例值。
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
+    // 两端均默认同步会话，也可显式指定同步范围。
     dataSyncType: ChatDataSyncType.conversations,
     // 根据业务需要继续设置其他初始化配置。
   );
@@ -30,21 +30,21 @@ Future<void> initializeChatSdk() async {
 }
 ```
 
-下表列出 `ChatOptions.withAppKey` 的常用参数，请在初始化 SDK 前完成配置。
+下表列出 `ChatOptions.withAppId` 的常用参数，请在初始化 SDK 前完成配置。
 
 | 参数名称 | 描述 |
 | :--- | :--- |
-| `appKey` | 必填位置参数，类型为 `String`。在环信控制台创建应用后获得的唯一标识，格式通常为 `orgName#appName`。 |
+| `appId` | 必填位置参数，类型为 `String`。在 Agora Console 创建项目后获得的 App ID。 |
 | `autoAcceptGroupInvitation` | 设置是否自动接受群组邀请。<br/> - `true`：自动接受群组邀请。<br/> -（默认）`false`：不自动接受群组邀请。 |
 | `acceptInvitationAlways` | 设置是否自动接受好友邀请。<br/> - `true`：自动接受好友邀请。<br/> -（默认）`false`：不自动接受好友邀请。 |
 | `deleteMessagesAsExitChatRoom` | 设置主动或被动退出聊天室时是否删除该聊天室的本地消息。<br/> -（默认）`true`：删除。<br/> - `false`：保留。 |
 | `deleteMessagesAsExitGroup` | 设置主动或被动退出群组时是否删除该群组的本地消息。<br/> -（默认）`true`：删除。<br/> - `false`：保留。 |
 | `isChatRoomOwnerLeaveAllowed` | 设置是否允许聊天室所有者离开聊天室。<br/> -（默认）`true`：允许；离开后所有者仍保留聊天室权限，但不再接收聊天室消息。<br/> - `false`：不允许。 |
 | `dataSyncType` | 设置登录后自动同步的数据类型，类型为 `int?`。通过 `ChatDataSyncType.conversations`、`contacts`、`joinedGroups` 按位或组合；`ChatDataSyncType.none` 表示不同步。默认 `null`，详见 [配置方式](#配置方式)。 |
-| `autoLoadConversations` | 自 5.1.0 起支持。设置是否自动将全部本地会话加载到内存，默认 `true`。使用本地会话分页前必须设为 `false`；仅在初始化前设置生效。详见 [分页获取本地会话](conversation_list.html#分页获取本地会话)。 |
-| `enableChatroomConversation` | 自 5.1.0 起支持。设置本地会话列表是否包含聊天室会话，默认 `false`；如需包含，设为 `true`。仅在初始化前设置生效。 |
+| `autoLoadConversations` | 设置是否自动将全部本地会话加载到内存，默认 `true`。使用本地会话分页前必须设为 `false`；仅在初始化前设置生效。详见 [分页获取本地会话](conversation_list.html#分页获取本地会话)。 |
+| `enableChatroomConversation` | 设置本地会话列表是否包含聊天室会话，默认 `false`；如需包含，设为 `true`。仅在初始化前设置生效。 |
 | `ntpServers` | 自定义 NTP 服务器列表，类型为 `List<String>?`。元素格式为 `host` 或 `host:port`，默认端口为 123，服务器需支持 NTPv4。仅在初始化时生效，运行时不可修改。详见 [设置 NTP 服务器](#设置-ntp-服务器)。 |
-| `disconnectNotifyThreshold` | 自 5.2.0 起支持。`int` 类型，单位为秒，默认 `10`，小于或等于 `0` 时关闭延迟。仅在初始化前设置生效，详见 [配置断线通知宽限期](connection.html#配置断线通知宽限期)。 |
+| `disconnectNotifyThreshold` | `int` 类型，单位为秒，默认 `10`，小于或等于 `0` 时关闭延迟。仅在初始化前设置生效，详见 [配置断线通知宽限期](connection.html#配置断线通知宽限期)。 |
 | `enableEmptyConversation` | 设置从本地数据库加载会话时是否包含空会话。<br/> - `true`：包含空会话。<br/> -（默认）`false`：不包含空会话。 |
 | `requireDeliveryAck` | 设置是否发送消息送达回执，默认 `false`。|
 | `enableUserInfo` | 设置是否开启用户信息自动管理，默认 `false`。详见 [用户信息自动管理](userinfo_provider.html)。 |
@@ -54,7 +54,7 @@ Future<void> initializeChatSdk() async {
 | `extSettings` | 可选扩展配置，类型为 `Map<String, dynamic>?`。例如，通过 `ExtSettings.kDisableIosEnterBackground` 控制 iOS 插件的生命周期事件转发，见下文。 |
 
 :::tip
-`autoLoadConversations` 控制本地数据库中的会话是否全量加载到内存，`dataSyncType` 控制登录后服务端数据是否同步到本地，两者相互独立。使用分页时关闭前者，不会关闭会话同步；新增的 `autoLoadConversations` 和 `enableChatroomConversation` 都必须在初始化前确定，初始化后修改 Flutter 配置对象不会更新原生 SDK。
+`autoLoadConversations` 控制本地数据库中的会话是否全量加载到内存，`dataSyncType` 控制登录后服务端数据是否同步到本地，两者相互独立。使用分页时关闭前者，不会关闭会话同步；`autoLoadConversations` 和 `enableChatroomConversation` 都必须在初始化前确定，初始化后修改 Flutter 配置对象不会更新原生 SDK。
 :::
 
 **iOS 生命周期事件转发**
@@ -67,8 +67,8 @@ Flutter SDK 支持通过 `ExtSettings.kDisableIosEnterBackground` 控制 Flutter
 如需关闭 Flutter iOS 插件的自动转发，可进行如下配置：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  appKey,
+final ChatOptions options = ChatOptions.withAppId(
+  appId,
   extSettings: <String, dynamic>{
     ExtSettings.kDisableIosEnterBackground: true,
   },
@@ -81,11 +81,11 @@ await ChatClient.getInstance.init(options);
 该配置仅对 iOS 生效，只控制插件是否自动转发生命周期事件，不会禁用系统的前后台切换。通常建议保持默认行为，仅在业务需要自行接管原生 SDK 生命周期处理时关闭自动转发。
 :::
 
-自 SDK 5.2.0 起，可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `ChatClient.getConnectionState`，详见 [连接状态](connection.html#获取连接状态)。
+可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `ChatClient.getConnectionState`，详见 [连接状态](connection.html#获取连接状态)。
 
 ## 初始化后设置监听
 
-初始化完成后，可以注册连接状态监听和消息监听，以感知 SDK 与 IM 服务器的连接变化及新消息。应在发起登录前完成注册，避免遗漏登录、数据库打开或数据同步事件。每个处理器使用业务自定义的唯一 ID 管理，使用相同 ID 再次添加时会覆盖此前的处理器。
+初始化完成后，可以注册连接状态监听和消息监听，以感知 SDK 与 Chat server 的连接变化及新消息。应在发起登录前完成注册，避免遗漏登录、数据库打开或数据同步事件。每个处理器使用业务自定义的唯一 ID 管理，使用相同 ID 再次添加时会覆盖此前的处理器。
 
 ```dart
 const String connectionHandlerId = 'connection_handler';
@@ -97,8 +97,8 @@ void addChatEventHandlers() {
     connectionHandlerId,
     ConnectionEventHandler(
       onConnected: () {
-        // SDK 已连接到 IM 服务器，不表示所有列表数据已经同步完成。
-        debugPrint('Connected to the IM server');
+        // SDK 已连接到 Chat server，不表示所有列表数据已经同步完成。
+        debugPrint('Connected to the Agora Chat server');
       },
       onDisconnected: (int? errorCode, LoginExtensionInfo? info) {
         // 根据断开原因区分网络中断与被登出，不能一律主动重登。
@@ -160,7 +160,7 @@ SDK 支持在初始化前通过 `ChatOptions.dataSyncType` 配置登录后自动
 
 配置规则如下：
 
-- 未设置 `dataSyncType` 或传入 `null` 时，Flutter 桥接不覆盖原生默认值。Flutter SDK 5.1.0 两端均默认同步会话列表。相较 5.0.0，Android 的默认值由不同步改为同步会话，iOS 默认值不变。
+- 未设置 `dataSyncType` 或传入 `null` 时，两端均默认同步会话列表。
 - 需要显式指定同步范围时，使用 `ChatDataSyncType` 常量；多个类型通过按位或运算符 `|` 组合。好友和已加入群组不在默认同步范围内，需要同步时应显式包含对应类型。
 - 传入 `ChatDataSyncType.none`（值为 `0`）表示不自动同步。`null` 不等同于 `none`，也不能使用 Android 的空集合写法。
 
@@ -170,8 +170,8 @@ SDK 支持在初始化前通过 `ChatOptions.dataSyncType` 配置登录后自动
 Future<void> initializeChatSdkWithDataSync() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final ChatOptions options = ChatOptions.withAppKey(
-    'your-org#your-app',
+  final ChatOptions options = ChatOptions.withAppId(
+    'your-app-id',
     // 按位或组合需要自动同步的数据类型。
     dataSyncType: ChatDataSyncType.conversations |
         ChatDataSyncType.contacts |
@@ -186,8 +186,8 @@ Future<void> initializeChatSdkWithDataSync() async {
 如果只需要同步会话列表，在创建初始化配置时仅传入 `conversations`：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  'your-org#your-app',
+final ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   dataSyncType: ChatDataSyncType.conversations,
 );
 ```
@@ -195,8 +195,8 @@ final ChatOptions options = ChatOptions.withAppKey(
 如果需要关闭登录后的自动列表数据同步，在初始化前配置 `none`：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  'your-org#your-app',
+final ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   dataSyncType: ChatDataSyncType.none,
 );
 ```
@@ -288,13 +288,13 @@ Future<void> readSynchronizedData(int type) async {
 
 ## 设置 NTP 服务器
 
-自 Flutter SDK 5.1.0 起，启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用 NTP 校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。该变化不改变业务服务器签发 Token 及应用处理续期、过期通知的流程。
+启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用 NTP 校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。业务服务器仍需签发 Token，应用仍需处理续期和过期通知。
 
 如需指定自定义 NTP 服务器，可在初始化前配置 `ChatOptions.ntpServers`。请将以下配置合并到应用统一的 SDK 初始化流程中，不要重复初始化。
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  'your-org#your-app',
+final ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   // 替换为实际可访问、支持 NTPv4 的服务器地址。
   ntpServers: ['ntp.example.com', 'ntp-backup.example.com:123'],
 );
@@ -307,10 +307,10 @@ await ChatClient.getInstance.init(options);
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`withAppKey`](#初始化-sdk) | `ChatOptions` | 使用 App Key 创建初始化配置。 |
+| [`withAppId`](#初始化-sdk) | `ChatOptions` | 使用 App ID 创建初始化配置。 |
 | [`init`](#初始化-sdk) | `ChatClient` | 初始化 Flutter SDK，返回 `Future<void>`。 |
 | [`autoLoadConversations`](#初始化-sdk) | `ChatOptions` | 控制是否自动全量加载本地会话，默认 `true`。 |
-| [`disconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 自 5.2.0 起配置断线通知宽限时间，需在初始化前设置。 |
+| [`disconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 配置断线通知宽限时间，需在初始化前设置。 |
 | [`enableChatroomConversation`](#初始化-sdk) | `ChatOptions` | 控制本地会话列表是否包含聊天室会话，默认 `false`。 |
 | [`ntpServers`](#设置-ntp-服务器) | `ChatOptions` | 在初始化时配置自定义 NTP 服务器列表。 |
 | [`dataSyncType`](#配置方式) | `ChatOptions` | 配置登录后自动同步的数据类型，必须在初始化前设置。 |

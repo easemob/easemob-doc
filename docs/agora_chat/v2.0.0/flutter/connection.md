@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-应用客户端成功连接到环信服务器后，才能使用即时通讯 SDK 的消息收发及需要访问服务器的相关功能。
+应用客户端成功连接到 Chat server 后，才能使用 Agora Chat SDK 的消息收发及需要访问服务器的相关功能。
 
 调用 `ChatClient.getInstance.loginWithToken` 登录后，SDK 会建立并维护长连接。连接运行期间，SDK 通过 `ConnectionEventHandler` 通知应用连接状态、异常退出、Token 生命周期、本地数据库打开、离线消息同步和登录后自动数据同步等状态变化。
 
@@ -12,15 +12,15 @@
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化，详见 [快速开始](quickstart.html)。
+- 已完成 SDK 初始化，详见 [初始化](initialization.html) 和 [登录](login.html)。
 - 已获取有效的用户 ID 和用户 Token。
-- 已了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 连接生命周期
 
 Flutter SDK 的连接生命周期通常包括以下阶段：
 
-1. 调用 `ChatClient.getInstance.init` 初始化 SDK。Flutter SDK 5.x 初始化后不会自动登录。
+1. 调用 `ChatClient.getInstance.init` 初始化 SDK。Flutter SDK 初始化后不会自动登录。
 2. 调用 `addConnectionEventHandler` 注册连接监听，建议在登录前完成注册。
 3. 调用 `loginWithToken` 登录 SDK 并建立长连接。
 4. 用户本地数据库打开后触发 `onDatabaseOpened`。该回调仅表示本地数据库可用，不表示在线连接成功或服务端数据同步完成。
@@ -54,13 +54,13 @@ try {
 
 ## 获取连接状态
 
-自 SDK 5.2.0 起，调用 `ChatClient.getConnectionState` 查询当前实际连接状态，返回三态枚举 `ChatConnectionState`。该方法异步返回查询时的状态，不会注册监听器。
+调用 `ChatClient.getConnectionState` 查询当前实际连接状态，返回三态枚举 `ChatConnectionState`。该方法异步返回查询时的状态，不会注册监听器。
 
 | 状态 | 说明 |
 | :--- | :--- |
 | `disconnected` | 未连接或已断开。 |
 | `connecting` | 正在建立连接。 |
-| `connected` | 已连接到 IM 服务器。 |
+| `connected` | 已连接到 Chat server。 |
 
 ```dart
 try {
@@ -82,7 +82,7 @@ try {
 }
 ```
 
-在 [断线通知宽限期](#配置断线通知宽限期) 内，实际连接状态仍即时变化；未收到 `onDisconnected` 不代表连接仍然可用。SDK 5.2.0 起，`isConnected` 标记为废弃。
+在 [断线通知宽限期](#配置断线通知宽限期) 内，实际连接状态仍即时变化；未收到 `onDisconnected` 不代表连接仍然可用。
 
 | API | 说明 |
 | :--- | :--- |
@@ -176,11 +176,11 @@ ChatClient.getInstance.removeConnectionEventHandler(connectionHandlerId);
 
 ## 配置断线通知宽限期
 
-自 SDK 5.2.0 起，初始化配置 `ChatOptions.disconnectNotifyThreshold` 可设置可恢复断线的通知宽限时间。单位为秒，默认 `10`；小于或等于 `0` 时立即通知。
+初始化配置 `ChatOptions.disconnectNotifyThreshold` 可设置可恢复断线的通知宽限时间。单位为秒，默认 `10`；小于或等于 `0` 时立即通知。
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  'your-org#your-app',
+final ChatOptions options = ChatOptions.withAppId(
+  'your-app-id',
   disconnectNotifyThreshold: 10,
 );
 await ChatClient.getInstance.init(options);
@@ -198,7 +198,7 @@ await ChatClient.getInstance.init(options);
 - 首次登录失败应处理登录接口的异步错误。被踢下线、账号失效等不可恢复原因不会等待可恢复断线宽限期；Token 过期仍通过 `onTokenDidExpire` 通知，不能只处理 `onDisconnected`。
 - 配置仅影响回调时机，不影响实际连接状态。应用可用 `getConnectionState` 即时查询状态，并按各 API 的调用结果处理业务。
 
-封装层未提供运行时更新该配置的接口。初始化后修改配置对象不会重新配置原生 SDK，不要照搬 Android 原生 `EMOptions` 的运行时设置方式。
+封装层未提供运行时更新该配置的接口。初始化后修改配置对象不会重新配置原生 SDK。
 
 ## 连接恢复与异常处理
 
@@ -206,7 +206,7 @@ await ChatClient.getInstance.init(options);
 
 登录成功后，如果因网络信号弱、网络切换或其他可恢复原因导致连接中断，SDK 会自动尝试重连，无需应用手动调用登录接口。
 
-重连成功后触发 `onConnected`。自 SDK 5.2.0 起，可恢复断开的 `onDisconnected` 通知时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应结合 `getConnectionState()`、连接回调和网络状态展示连接状态。
+重连成功后触发 `onConnected`。可恢复断开的 `onDisconnected` 通知时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应结合 `getConnectionState()`、连接回调和网络状态展示连接状态。
 
 以下情况不会仅靠自动重连恢复，应用需要根据回调错误码处理账号、Token、设备或服务限制：
 
@@ -217,7 +217,7 @@ await ChatClient.getInstance.init(options);
 
 ### 连接断开和异常退出处理
 
-Flutter SDK 5.x 将断开回调统一为 `onDisconnected(int? errorCode, LoginExtensionInfo? info)`。`errorCode` 与原生 SDK 错误码一致并原样透传，未列出的原因码也可能收到。
+Flutter SDK 将断开回调统一为 `onDisconnected(int? errorCode, LoginExtensionInfo? info)`。`errorCode` 与原生 SDK 错误码一致并原样透传，未列出的原因码也可能收到。
 
 `ChatDisconnectErrorCode` 将本版本已知原因分为两类：
 
@@ -294,7 +294,7 @@ ConnectionEventHandler(
 ```
 
 :::warning
-异常退出时，平台可能先派发事件、后完成底层登出，而且事件为异步派发。请勿在 `onDisconnected` 或 `onTokenDidExpire` 内依赖 `isConnected()`、`currentUserId` 等状态反推是否已退出，也不要在回调中发起依赖登录态的 API 调用。
+异常退出时，平台可能先派发事件、后完成底层登出，而且事件为异步派发。请勿在 `onDisconnected` 或 `onTokenDidExpire` 内依赖 `getConnectionState()`、`currentUserId` 等状态反推是否已退出，也不要在回调中发起依赖登录态的 API 调用。
 :::
 
 ### Token 生命周期
@@ -328,8 +328,8 @@ onTokenDidExpire: () {
 初始化时，可通过 `ChatOptions.dataSyncType` 显式配置同步范围：
 
 ```dart
-final options = ChatOptions.withAppKey(
-  appKey,
+final options = ChatOptions.withAppId(
+  appId,
   dataSyncType: ChatDataSyncType.conversations |
       ChatDataSyncType.contacts |
       ChatDataSyncType.joinedGroups,
@@ -338,13 +338,13 @@ await ChatClient.getInstance.init(options);
 ```
 
 :::warning
-Flutter SDK 5.1.0 未设置 `dataSyncType` 时，Android 和 iOS 均默认同步会话列表。如需同步好友或已加入群组，应显式包含相应类型；如需关闭自动同步，应设置 `ChatDataSyncType.none`。`loginWithToken` 返回成功也不表示业务数据已经同步完成；应结合 `onDatabaseOpened` 展示本地缓存，并在 `onDataSyncFinish` 成功后刷新最新数据。
+Flutter SDK 未设置 `dataSyncType` 时，Android 和 iOS 均默认同步会话列表。如需同步好友或已加入群组，应显式包含相应类型；如需关闭自动同步，应设置 `ChatDataSyncType.none`。`loginWithToken` 返回成功也不表示业务数据已经同步完成；应结合 `onDatabaseOpened` 展示本地缓存，并在 `onDataSyncFinish` 成功后刷新最新数据。
 :::
 
 ## 最佳实践
 
 - 在调用 `loginWithToken` 前注册 `ConnectionEventHandler`，避免遗漏连接、Token 和同步状态回调。
-- Flutter SDK 5.x 初始化后不会自动登录。应用应安全管理用户 ID 和 Token，并主动调用 `loginWithToken`。
+- Flutter SDK 初始化后不会自动登录。应用应安全管理用户 ID 和 Token，并主动调用 `loginWithToken`。
 - 弱网断开后不要立即重复调用登录接口；可恢复场景由 SDK 自动重连。
 - 使用 `getConnectionState()` 查询当前连接状态，并优先以回调驱动 UI。调用发送消息或加入群组、聊天室等 API 前无需手动判断连接状态，SDK 会执行连接校验并返回相应结果。
 - 同时处理 `onDisconnected` 中的退出原因和 `onTokenDidExpire`，避免遗漏退出场景。
@@ -358,7 +358,7 @@ Flutter SDK 5.1.0 未设置 `dataSyncType` 时，Android 和 iOS 均默认同步
 | [`init`](#连接生命周期) | `ChatClient` | 初始化 Flutter SDK。 |
 | [`loginWithToken`](#连接生命周期) | `ChatClient` | 使用用户 ID 和 Token 登录并建立连接。 |
 | [`logout`](#连接生命周期) | `ChatClient` | 主动登出并关闭当前连接。 |
-| [`getConnectionState`](#获取连接状态) | `ChatClient` | 自 5.2.0 起查询已断开、连接中或已连接状态。 |
+| [`getConnectionState`](#获取连接状态) | `ChatClient` | 查询已断开、连接中或已连接状态。 |
 | [`disconnectNotifyThreshold`](#配置断线通知宽限期) | `ChatOptions` | 初始化前设置可恢复断线通知宽限时间。 |
 | [`getCurrentUserId`](#获取连接状态) | `ChatClient` | 从原生 SDK 获取当前用户 ID；不能单独用于判断登录态。 |
 | [`addConnectionEventHandler`](#监听连接变化) | `ChatClient` | 添加连接事件监听。 |

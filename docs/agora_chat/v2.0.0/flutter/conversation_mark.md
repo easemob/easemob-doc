@@ -19,23 +19,18 @@ const Map<ConversationMarkType, String> markMapping =
 会话标记只用于会话分类和筛选，不会影响会话未读数、消息收发、置顶状态或消息已读状态。
 :::
 
-## 功能开通
-
-会话标记属于服务端会话列表功能的一部分。使用前，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。
-- 已开通[服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
-- 已了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见[初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 添加会话标记
 
 调用 `ChatManager#addRemoteAndLocalConversationsMark` 为一个或多个会话添加指定标记。该操作会同时更新服务端和本地的会话标记。单次最多可传入 20 个会话 ID。
 
-自 Flutter SDK 5.1.0 起，两端默认在登录后自动同步会话列表及其标记并写入本地。也可在初始化前通过 `ChatOptions.dataSyncType` 显式包含 `ChatDataSyncType.conversations`；传入 `ChatDataSyncType.none` 则关闭自动同步。同步完成后，可调用 `ChatManager#loadAllConversations` 获取本地会话列表，并通过 `ChatConversation.marks` 获取各会话的全部标记。
+两端默认在登录后自动同步会话列表及其标记并写入本地。也可在初始化前通过 `ChatOptions.dataSyncType` 显式包含 `ChatDataSyncType.conversations`；传入 `ChatDataSyncType.none` 则关闭自动同步。同步完成后，可调用 `ChatManager#loadAllConversations` 获取本地会话列表，并通过 `ChatConversation.marks` 获取各会话的全部标记。
 
 若服务端会话列表达到数量限制（默认最多 100 个会话），服务端可能根据会话活跃度移除不活跃会话。对应会话的标记也可能不再随服务端会话列表同步到本地。
 
@@ -93,8 +88,8 @@ try {
 初始化 SDK 前，在 `ChatOptions.dataSyncType` 中包含 `ChatDataSyncType.conversations`：
 
 ```dart
-final ChatOptions options = ChatOptions.withAppKey(
-  appKey,
+final ChatOptions options = ChatOptions.withAppId(
+  appId,
   dataSyncType: ChatDataSyncType.conversations,
 );
 
@@ -206,7 +201,7 @@ ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
 | :--- | :--- | :--- |
 | [`addRemoteAndLocalConversationsMark`](#添加会话标记) | `ChatManager` | 为一个或多个会话添加指定标记。 |
 | [`deleteRemoteAndLocalConversationsMark`](#移除会话标记) | `ChatManager` | 从一个或多个会话中移除指定标记。 |
-| [`withAppKey`](#按标记筛选会话列表) | `ChatOptions` | 使用 App Key 创建 SDK 配置。 |
+| [`withAppId`](#按标记筛选会话列表) | `ChatOptions` | 使用 App ID 创建 SDK 配置。 |
 | [`dataSyncType`](#按标记筛选会话列表) | `ChatOptions` | 设置登录成功后自动同步的数据类型。 |
 | [`init`](#按标记筛选会话列表) | `ChatClient` | 使用指定配置初始化 SDK。 |
 | [`loadAllConversations`](#按标记筛选会话列表) | `ChatManager` | 获取本地会话列表。 |

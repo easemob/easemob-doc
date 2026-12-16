@@ -2,18 +2,21 @@
 
 ## 功能说明
 
-消息话题是群组成员的子集，是支持多人沟通的即时通讯系统。使用消息话题功能前，你需要联系商务开通。
+消息话题是群组成员的子集，是支持多人沟通的 Agora Chat 系统。
 
-本文介绍如何使用环信即时通讯 IM Flutter SDK 在实时互动 app 中创建和管理消息话题，并实现消息话题相关功能。如需查看消息相关内容，参见 [消息话题中的消息管理](thread_message.html)。
+本文介绍如何使用 Agora Chat Flutter SDK 在实时互动 app 中创建和管理消息话题，并实现消息话题相关功能。如需查看消息相关内容，参见 [消息话题中的消息管理](thread_message.html)。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
-- 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
-- 了解消息话题和消息话题成员数量限制，详见 [使用限制](/product/limitation.html)。
-- 已联系商务开通消息话题功能。
+- 完成 SDK 初始化，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat API 的 [使用限制](limitation.html)。
+- 了解消息话题和消息话题成员数量限制，详见 [使用限制](limitation.html)。
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 创建消息话题
 
@@ -107,7 +110,7 @@ try {
 
 ### 被移出消息话题
 
-仅群主和群管理员可以可以调用 `removeMemberFromChatThread` 方法将指定成员（群管理员或普通成员）移出消息话题，被移出消息话题的成员将不再接收到消息话题中的消息。
+仅群主和群管理员可以调用 `removeMemberFromChatThread` 方法将指定成员（群管理员或普通成员）移出消息话题，被移出消息话题的成员将不再接收到消息话题中的消息。
 
 被移出消息话题的成员会收到 `ChatThreadEventHandler.onUserKickOutOfChatThread` 回调。多设备登录时，执行移出操作的成员的其他设备会同时收到 `ChatMultiDeviceEventHandler.onChatThreadEvent` 回调，回调事件为 `ChatMultiDevicesEvent.CHAT_THREAD_KICK`。
 

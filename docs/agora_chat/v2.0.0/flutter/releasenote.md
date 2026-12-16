@@ -1,4 +1,4 @@
-# AgoraChat Flutter SDK 2.0.0 更新汇总
+# Agora Chat Flutter SDK 2.0.0 更新汇总
 
 ## 新增功能
 
@@ -42,7 +42,7 @@
 - `ChatContact.addTimestamp`：好友添加时间。
 - `ChatContactEventHandler.onContactInfoUpdate`：好友用户信息更新通知。
 
-支持订阅非好友用户的属性变化，使用前需开通相应服务：
+支持订阅非好友用户的属性变化，使用前需 Contact [support@agora.io](mailto:support@agora.io) 开通相应服务：
 
 - `ChatUserInfoManager.subscribeUsersInfo` / `unsubscribeUsersInfo`：订阅与取消订阅。
 - `ChatUserInfoManager.fetchSubscribedUsers`：查询已订阅用户。
@@ -106,8 +106,8 @@
 
 本地未读数清理与发送已读回执相互独立：
 
-- `ChatManager.getUnreadMessageCount`：统计范围不再包含聊天室会话和免打扰会话。
-- `clearConversationUnreadMessageCount` / `clearAllConversationUnreadMessageCount`：清除指定 / 全部会话未读数，不再发送已读回执；清理结果同步到当前账号其他设备。
+- `ChatManager.getUnreadMessageCount`：统计范围包含单聊和群聊中推送通知方式为 `ChatPushRemindType.ALL` 的会话，不包含聊天室和消息话题。
+- `clearConversationUnreadMessageCount` / `clearAllConversationUnreadMessageCount`：清除指定 / 全部会话未读数，不发送已读回执；清理结果同步到当前账号其他设备。
 
 ### 推送凭证
 
@@ -118,7 +118,7 @@
 
 ### iOS 集成方式
 
-iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享同一套源码）；SPM 方式通过 Swift 包 `HyphenateChat_iOS` 依赖原生 SDK。最低支持 iOS 版本提升至 13.0。
+iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享同一套源码）；SPM 方式通过插件自动引入原生 Chat SDK。最低支持 iOS 13.0。
 
 ### 其他签名调整
 
@@ -223,7 +223,7 @@ iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享�
 - （iOS）修复多设备同步后会话免打扰设置不准确的问题。
 - 修复群组或聊天室解散后，成员收到回调仍从服务器获取详情的问题。
 - 修复更新群属性影响群头像的问题。
-- 修复群事件 `onGroupMembersJoined` / `onGroupMembersExited` 触发错误回调的问题。
+- 修复群事件 `onMembersJoinedFromGroup` / `onMembersExitedFromGroup` 触发错误回调的问题。
 
 ### Flutter 层
 

@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-即时通讯 IM 支持同一账号在多个设备上登录。使用该功能前，需要在 [环信控制台](https://console.easemob.com/user/login) 开通多端多设备服务。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
+By default, Agora Chat supports logging in to the same account from up to 4 mobile devices, 4 web devices, and 4 desktop devices at the same time. You can increase the limit for each device type to up to 10 in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Multi-Device**, select the limits for **Mobile devices**, **Web devices**, and **Desktop devices**, then click **Save**.
 
 Flutter SDK 在登录时会为当前设备生成登录资源标识，并将设备相关信息同步到服务器。服务器根据多端多设备策略维护当前账号的在线设备状态。当同一账号在其他设备上执行好友、群组、消息话题、会话或单向删除服务端历史消息等操作时，当前设备可以通过 `ChatMultiDeviceEventHandler` 接收相应的多设备事件。
 
@@ -12,10 +12,8 @@ Flutter SDK 在登录时会为当前设备生成登录资源标识，并将设�
 - 同步好友、群组、消息话题、会话以及单向删除服务端历史消息等操作；
 - 获取当前用户的其他已登录设备的登录 ID 列表；
 - 获取指定账号的在线登录设备列表；
-- 设置登录设备的名称、平台和扩展信息；
+- 设置登录设备的名称和扩展信息；
 - 强制指定账号从单个设备或所有设备下线。
-
-多端登录时，即时通讯 IM 每端默认最多支持 4 个设备同时在线。如需增加支持的设备数量，可以联系环信即时通讯 IM 的商务经理。你可以在环信控制台的 **功能配置 > 基础功能 > 用户** 页面，在弹出的对话框中设置各端设备的数量：
 
 ![img](/images/common/multidevice_device_count.png)
 
@@ -26,13 +24,12 @@ Flutter SDK 在登录时会为当前设备生成登录资源标识，并将设�
 | 单端/多端登录 | 互踢策略 |
 | :---: | :--- |
 | **单端登录** | 新登录的设备会将当前在线设备踢下线。 |
-| **多端登录** | 若一端的登录设备数量达到上限，最新登录的设备会将该端最早登录的设备踢下线。<br><br>即时通讯 IM 仅支持同端互踢，不支持各端之间互踢。 |
+| **多端登录** | 若一端的登录设备数量达到上限，最新登录的设备会将该端最早登录的设备踢下线。<br/>Agora Chat 仅支持同端互踢，不支持各端之间互踢。 |
 
 ## 前提条件
 
-- 已完成 SDK 初始化并使用 Token 登录，详见 [快速开始](quickstart.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通多端多设备功能。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
-- 登录设备的自定义名称和平台需在 SDK 初始化时通过 `ChatOptions` 设置。
+- 已完成 SDK 初始化并使用 Token 登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 登录设备的自定义名称需在 SDK 初始化时通过 `ChatOptions` 设置。
 
 ## 获取当前用户的其他登录设备的登录 ID 列表
 
@@ -61,8 +58,6 @@ try {
 
 - `userId`：当前用户的用户 ID。
 - `resource`：已登录设备对应的资源标识，用于区分该用户的具体登录设备。
-
-其中，`resource` 与服务端 [单设备下线接口](/document/server-side/account_offline_device_single.html) 中的 `resourceId` 参数，以及服务端 [获取指定账号在线设备列表](/document/server-side/account_online_device_obtain.html) 返回的 `res` 字段，在语义上是一致的。若业务需要调用服务端单设备下线接口，应从完整登录 ID 中提取 `/` 后面的 `resource`。
 
 ## 获取指定账号的在线登录设备列表
 
@@ -102,8 +97,8 @@ try {
 :::
 
 ```dart
-final options = ChatOptions.withAppKey(
-  appKey,
+final options = ChatOptions.withAppId(
+  appId,
   deviceName: '我的 iPad',
 );
 await ChatClient.getInstance.init(options);
@@ -121,30 +116,6 @@ ChatClient.getInstance.addConnectionEventHandler(
 );
 ```
 
-## 设置登录设备的平台
-
-你可以自定义登录设备的平台，例如将 Android 手机和 Android 平板电脑设置为两个平台，以便精细化控制同一平台的登录设备数量及平台间互踢行为。
-
-1. 在环信控制台的 **即时通讯 > 基础功能 > 用户** 页面，在 **多端多设备** 区域点击**设置**。在弹出的对话框中点击 **新增自定义平台**，设置 **设备平台** 和 **设备数量**。
-
-   **设备平台** 的取值范围为 [1,100]，**设备数量** 的取值范围为 [0,4]。
-
-   ![img](/images/common/multidevice_device_platform.png)
-
-2. 初始化 SDK 时，通过 `ChatOptions.osType` 设置登录设备的平台。`osType` 必须与环信控制台的 **添加自定义平台** 对话框中设置的 **设备平台** 的值相同。值相同。
-
-:::tip
-登录成功后，SDK 才会将该设置发送到服务器。
-:::
-
-```dart
-final options = ChatOptions.withAppKey(
-  appKey,
-  osType: 1,
-);
-await ChatClient.getInstance.init(options);
-```
-
 ## 设置登录设备的扩展信息
 
 登录设备的自定义扩展信息可用于传递附加标识，便于业务侧识别和管理设备，例如，若有设备被踢下线，被踢设备能获得该设备的自定义扩展信息。
@@ -158,8 +129,8 @@ await ChatClient.getInstance.init(options);
 :::
 
 ```dart
-final options = ChatOptions.withAppKey(
-  appKey,
+final options = ChatOptions.withAppId(
+  appId,
   loginExtension: '{"deviceId":"business-device-id"}',
 );
 await ChatClient.getInstance.init(options);
@@ -391,7 +362,7 @@ final handler = ChatMultiDeviceEventHandler(
         debugPrint('其他设备更新群成员属性：$groupId');
         break;
       case ChatMultiDevicesEvent.GROUP_UPDATE:
-        // 自 5.1.0 起，Android 和 iOS 均支持此事件（原生值 34）。
+        // Android 和 iOS 均支持此事件（原生值 34）。
         // 收到后可重新获取群组详情并刷新界面。
         // 同一账号在其他设备更新群组信息时，本端通过 ChatMultiDeviceEventHandler.onGroupEvent 接收 ChatMultiDevicesEvent.GROUP_UPDATE 事件。
         // 应用可根据回调中的群组 ID，调用 fetchGroupInfoFromServer 获取最新详情并刷新界面。群组详情变更通知则通过 ChatGroupEventHandler.onSpecificationDidUpdate 接收。
@@ -544,7 +515,6 @@ try {
 | [`getSelfIdsOnOtherPlatform`](#获取当前用户的其他登录设备的登录-id-列表) | `ChatContactManager` | 获取当前用户在其他设备上的登录 ID 列表。 |
 | [`fetchLoggedInDevices`](#获取指定账号的在线登录设备列表) | `ChatClient` | 使用用户 ID 和 Token 获取指定账号的在线设备列表。 |
 | [`deviceName`](#设置登录设备的名称) | `ChatOptions` | 设置当前登录设备的名称。 |
-| [`osType`](#设置登录设备的平台) | `ChatOptions` | 设置当前登录设备的平台编号。 |
 | [`loginExtension`](#设置登录设备的扩展信息) | `ChatOptions` | 设置当前登录设备的扩展信息。 |
 | [`kickDevice`](#强制指定账号从单个设备下线) | `ChatClient` | 将指定账号从指定设备踢下线。 |
 | [`kickAllDevices`](#强制指定账号从所有设备下线) | `ChatClient` | 将指定账号从所有设备踢下线。 |

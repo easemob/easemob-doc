@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-本文介绍环信即时通讯 IM Flutter SDK 如何将消息导入本地数据库，以及如何在本地会话中插入消息。
+本文介绍 Agora Chat Flutter SDK 如何将消息导入本地数据库，以及如何在本地会话中插入消息。
 
 这些操作仅更新当前设备上的本地消息和会话数据，不会将消息发送给会话对端，也不会向服务器上传消息或同步到当前账号的其他设备。常见使用场景包括迁移历史消息、恢复本地消息记录，以及插入撤回提示、入群通知等仅用于本地展示的消息。
 
@@ -19,8 +19,8 @@ Flutter SDK 提供以下方式：
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化，并已 [打开当前用户的本地数据库](initialization.html#设置登录后自动同步数据)，详见[快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化，并已 [打开当前用户的本地数据库](initialization.html#设置登录后自动同步数据)，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 批量导入消息到数据库
 
@@ -36,7 +36,7 @@ await ChatClient.getInstance.chatManager.importMessages(messages);
 ```
 
 :::tip
-`ChatOptions#regardImportMessagesAsRead` 不用于设置通过 `ChatManager#importMessages` 导入的本地消息是否已读。该配置适用于通过[服务端消息导入接口](/document/server-side/message_import_single.html)导入、之后由客户端从服务器拉取的历史消息。
+`ChatOptions#regardImportMessagesAsRead` 不用于设置通过 `ChatManager#importMessages` 导入的本地消息是否已读。该配置适用于通过 [服务端消息导入接口](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#import-a-one-to-one-chat-message)导入、之后由客户端从服务器拉取的历史消息。
 :::
 
 ## 插入消息

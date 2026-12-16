@@ -10,8 +10,8 @@
 
 开始前，请确保满足以下条件：
 
-- 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM 的相关使用限制，详见 [使用限制](/product/limitation.html)。
+- 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
+- 已了解 Agora Chat 的相关使用限制，详见 [使用限制](limitation.html)。
 
 ## 使用限制
 
@@ -31,8 +31,8 @@ Future<void> updateCurrentUserInfo() async {
     final ChatUserInfo userInfo =
         await ChatClient.getInstance.userInfoManager.updateUserInfo(
       // 设置昵称时参数名为 nickname，读取字段名为 ChatUserInfo.nickName。
-      nickname: 'easemob',
-      avatarUrl: 'https://www.easemob.com/avatar.png',
+      nickname: 'user1',
+      avatarUrl: 'https://example.com/avatar.png',
       mail: 'user@example.com',
       phone: '13333333333',
       // 显式设置性别，保留原性别时应传入已有值。
@@ -55,7 +55,7 @@ Future<void> updateCurrentUserInfo() async {
 }
 ```
 
-关于用户属性，客户端针对用户的昵称、头像 URL、联系方式、邮箱、性别、签名、生日和扩展字段默认使用以下键名。[调用 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除用户属性](/document/server-side/user_attribute_delete.html) 时，若要确保在客户端能够获取设置，请求中必须传以下键名与客户端保持一致，键值可根据实际使用场景确定。
+关于用户属性，客户端针对用户的昵称、头像 URL、联系方式、邮箱、性别、签名、生日和扩展字段默认使用以下键名。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，若要确保在客户端能够获取设置，请求中必须传以下键名与客户端保持一致，键值可根据实际使用场景确定。
 
 | 字段        | 类型   | 描述                                                                                              |
 | :---------- | :----- | :------------------------------------------------------------------------------------------------ |
@@ -193,7 +193,7 @@ Future<void> getLocalUsersInfo() async {
 
 开启[用户信息自动管理功能](userinfo_provider.html)后，接收方收到携带发送方用户信息的消息时，如果消息中的用户属性更新时间晚于本地缓存，SDK 会自动从服务端获取最新用户属性并更新本地缓存，该机制不受双方好友关系影响。
 
-如需 SDK 在登录成功后自动同步好友列表及好友信息，应在初始化前通过 `ChatOptions.withAppKey` 配置 `dataSyncType`，使其包含 `ChatDataSyncType.contacts`。在 `ConnectionEventHandler.onDataSyncFinish` 的 `type` 包含好友数据且 `error == null` 后，可通过 `ChatContactManager#getAllContacts`、`getContact` 或 `getAllContactIds` 读取本地好友数据。详见 [登录后自动同步好友列表](user_relationship.html#登录后自动同步好友列表)。
+如需 SDK 在登录成功后自动同步好友列表及好友信息，应在初始化前通过 `ChatOptions.withAppId` 配置 `dataSyncType`，使其包含 `ChatDataSyncType.contacts`。在 `ConnectionEventHandler.onDataSyncFinish` 的 `type` 包含好友数据且 `error == null` 后，可通过 `ChatContactManager#getAllContacts`、`getContact` 或 `getAllContactIds` 读取本地好友数据。详见 [登录后自动同步好友列表](user_relationship.html#登录后自动同步好友列表)。
 
 ## 订阅非好友用户的属性变更
 
@@ -206,7 +206,7 @@ SDK 支持订阅非好友用户的属性变更。订阅后，指定非好友用�
 - 群成员展示等场景中，需要维护指定非好友用户的最新用户属性。
 
 :::tip
-使用非好友用户属性变更订阅功能前，你需要联系环信商务开通该功能。
+使用非好友用户属性变更订阅功能前，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
 
 本功能只适用于非好友用户。关于当前用户、非好友用户和好友相关的用户属性变更通知详情，详见 [监听用户属性变更](#监听用户属性变更)。
 :::
@@ -302,7 +302,7 @@ Dart 层缓存与原生 SDK 本地数据相互独立。调用 `getLocalUserInfoB
 
 - **当前用户**：当前用户的属性变更通过 `onSelfUserInfoUpdate` 单独回调。
 - **好友信息**：好友数据可通过 [登录后自动同步好友列表](user_relationship.html#登录后自动同步好友列表) 维护，好友信息更新由 `ChatContactEventHandler#onContactInfoUpdate(ChatContact contact)` 通知。该事件属于好友关系管理，不是同步完成事件，也不能假定每次用户属性更新都会同时触发该事件和 `onUserInfoUpdate`。
-- 如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要联系环信商务开通该功能后方可使用。
+- 如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能后方可使用。
 
 调用 `ChatUserInfoManager.addEventHandler` 注册事件处理器。不再需要监听时，使用相同的处理器 ID 调用 `removeEventHandler`。
 
@@ -369,12 +369,12 @@ void unregisterUserInfoEventHandler() {
 如果已通过客户端或 RESTful API 设置用户昵称，但后续未能正确获取，请检查以下事项：
 
 - 调用 RESTful 接口设置用户昵称时，请求中必须使用 `nickname` 键名；SDK 中对应的读取字段为 `ChatUserInfo.nickName`。
-- RESTful API [获取用户详情](/document/server-side/account_detail_obtain_single.html) 和 [删除用户账户](/document/server-side/account_delete_single.html) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性昵称不同。建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
+- RESTful API [获取用户详情](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#querying-a-user) 和 [删除用户账户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-a-user) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性昵称不同。建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。
 
 SDK 可调用 `ChatPushManager.updatePushNickname(String nickname)` 更新推送昵称：
 
 ```dart
-await ChatClient.getInstance.pushManager.updatePushNickname('easemob');
+await ChatClient.getInstance.pushManager.updatePushNickname('user1');
 ```
 
 ### 为什么会返回错误码 4？
@@ -424,7 +424,7 @@ Future<void> sendUserCard(
 
 以上示例默认发送单聊名片消息；群聊时应在创建消息时设置 `chatType: ChatType.GroupChat`，并将 `targetId` 设为群组 ID。`await sendMessage` 返回表示消息已提交，最终发送成功或失败需通过 `ChatMessageEvent` 获取，详见 [发送消息统一流程](message_send.html#发送消息统一流程)。
 
-如需展示更多名片信息，可继续在 `params` 中扩展字符串键值对。Flutter 单群聊 UIKit 的源码可参考 [GitHub](https://github.com/easemob/easemob-uikit-flutter)。
+如需展示更多名片信息，可继续在 `params` 中扩展字符串键值对。
 
 ### 用户属性与用户信息
 
