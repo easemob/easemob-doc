@@ -4,14 +4,6 @@
 
 Agora Chat 提供消息表情回复功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
 
-- 添加 Reaction：
-
-![](../image/web/web_chat_reaction_add_reaction.png)
-
-- 查看 Reaction：
-
-![](../image/web/web_group_chat_reaction_detail_another_version.png)
-
 ## 使用限制
 
 - 同一用户对同一条消息上的同一个 Reaction 只能添加一次。

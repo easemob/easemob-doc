@@ -18,10 +18,6 @@
 2. 用户 B 的在线状态发生变更；
 3. 用户 A 收到 `onPresenceUpdated` 回调。
 
-效果如下图：
-
-![img](../image/android/status.png)
-
 ## 前提条件
 
 使用在线状态功能前，请确保满足以下条件：

@@ -12,12 +12,6 @@ Agora Chat SDK 支持通过 `ChatManager` 管理消息话题中的消息，包�
 
 客户端 A 在消息话题中发送消息。消息发送至 Chat server 后，服务器将消息投递给该消息话题内的其他成员。客户端 B 收到消息后，SDK 触发消息事件。客户端 B 监听该事件并获取消息内容。对于消息话题中的消息，消息对象中 `isChatThread` 为 `true`，并可能携带 `chatThread` 上下文；父群消息如果携带消息话题概览信息，则会通过 `chatThreadOverview` 返回。
 
-消息话题创建和查看如下图：
-
-![img](../image/web/web_group_chat_chreat_new_thread_step_01.png)
-
-![img](../image/web/web_group_chat_new_thread_created.png)
-
 ## 前提条件
 
 开始前，请确保满足以下条件：

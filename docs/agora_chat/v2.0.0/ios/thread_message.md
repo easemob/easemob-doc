@@ -12,10 +12,6 @@ Agora Chat iOS SDK 提供 `IAgoraChatManager` 协议以及 `AgoraChatMessage` �
 
 客户端 A 向客户端 B 发送消息。消息发送至 Chat server，服务器将消息传递给客户端 B。对于消息话题中的消息，服务器投递给消息话题内其他每一个成员。客户端 B 收到消息后，SDK 触发事件。客户端 B 监听事件并获取消息。
 
-消息话题创建和查看如下图：
-
-![img](../image/ios/threads.png)
-
 ## 前提条件
 
 开始前，请确保满足以下条件：

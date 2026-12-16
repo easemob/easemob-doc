@@ -4,10 +4,6 @@
 
 Agora Chat 提供消息表情回复（下称“Reaction”）功能。用户可以在单聊和群聊中对消息添加或删除表情。表情可以直观表达情绪；在群聊场景下，也可以结合不同表情的数量实现轻量投票、反馈收集等互动能力。
 
-Reaction 场景示例如下，分别展示如何添加 Reaction、群聊中 Reaction 的效果，以及查看 Reaction 列表。
-
-![img](../image/ios/reactions.png)
-
 ## 使用限制
 
  - Reaction 仅适用于单聊和群聊，聊天室暂不支持。
