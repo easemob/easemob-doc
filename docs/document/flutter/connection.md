@@ -294,7 +294,7 @@ ConnectionEventHandler(
 ```
 
 :::warning
-异常退出时，平台可能先派发事件、后完成底层登出，而且事件为异步派发。请勿在 `onDisconnected` 或 `onTokenDidExpire` 内依赖 `isConnected()`、`currentUserId` 等状态反推是否已退出，也不要在回调中发起依赖登录态的 API 调用。
+异常退出时，平台可能先派发事件、后完成底层登出，而且事件为异步派发。请勿在 `onDisconnected` 或 `onTokenDidExpire` 内依赖 `getConnectionState()`、`currentUserId` 等状态反推是否已退出，也不要在回调中发起依赖登录态的 API 调用。
 :::
 
 ### Token 生命周期
