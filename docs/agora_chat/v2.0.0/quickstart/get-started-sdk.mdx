@@ -573,6 +573,7 @@ Import the necessary classes, and add a method to show status updates to the use
     import io.agora.chat.ChatClient;
     import io.agora.chat.ChatMessage;
     import io.agora.chat.ChatOptions;
+    import io.agora.chat.LoginExtensionInfo;
     import io.agora.chat.TextMessageBody;
     ```
 
@@ -697,7 +698,7 @@ To implement this workflow in your app, take the following steps:
             }
 
             @Override
-            public void onLogout(int errorCode) {
+            public void onLogout(int errorCode, LoginExtensionInfo info) {
                 showLog("User logging out: " + errorCode);
             }
 
@@ -921,7 +922,7 @@ If Xcode does not recognize this import, click **File** &gt; **Packages** &gt; *
 
 ### Send and receive messages
 
-When a user opens the app, you instantiate and initialize a `ChatClient`. When the user taps the **Join** button, the app logs in to the Chat. When a user types a message in the text box and then presses **Send**, the typed message is sent to the Chat. When the app receives a message from the server, the message is displayed in the message list. This simple workflow enables you to rapidly build a Chat client with basic functionality.
+When a user opens the app, you instantiate and initialize an `AgoraChatClient`. When the user taps the **Join** button, the app logs in to the Chat. When a user types a message in the text box and then presses **Send**, the typed message is sent to the Chat. When the app receives a message from the server, the message is displayed in the message list. This simple workflow enables you to rapidly build a Chat client with basic functionality.
 
 To implement this workflow in your app, take the following steps:
 
@@ -960,6 +961,7 @@ To implement this workflow in your app, take the following steps:
         agoraChatClient = AgoraChatClient.shared()
         options.enableConsoleLog = true  // Enable printing logs on console
         agoraChatClient.initializeSDK(with: options)  // Initialize the AgoraChatClient
+        agoraChatClient.add(self, delegateQueue: nil)  // Adds the client delegate to receive connection events
         agoraChatClient.chatManager?.add(self, delegateQueue: nil)  // Adds the chat delegate to receive messages
     }
     ```
@@ -1030,25 +1032,23 @@ To implement this workflow in your app, take the following steps:
                 self.isJoined = false
             }
         } else {
-            let result: AgoraChatError? = agoraChatClient.login(withUsername: userId, token: token)
-            guard result == nil else {
-                if (result!.code.rawValue == 200) {  // Already joined
-                    isJoined = true
-                    showLog("Already signed in")
-                    DispatchQueue.main.async {
-                        self.btnJoinLeave.setTitle("Leave", for: .normal)
+            agoraChatClient.login(withUsername: userId, token: token) { _, error in
+                DispatchQueue.main.async {
+                    if let error = error {
+                        if error.code.rawValue == 200 {  // Already joined
+                            self.isJoined = true
+                            self.showLog("Already signed in")
+                            self.btnJoinLeave.setTitle("Leave", for: .normal)
+                        } else {
+                            self.showLog(error.errorDescription)
+                        }
+                        return
                     }
-                } else {
-                    showLog(result!.errorDescription)
+
+                    self.showLog("Signed in")
+                    self.isJoined = true
+                    self.btnJoinLeave.setTitle("Leave", for: .normal)
                 }
-                return
-            }
-
-            showLog("Signed in")
-            isJoined = true
-
-            DispatchQueue.main.async {
-                self.btnJoinLeave.setTitle("Leave", for: .normal)
             }
         }
     }
@@ -1120,7 +1120,7 @@ Copy the following code to the `App.jsx` file to implement the UI:
 ```jsx
 import { useEffect, useState, useRef } from "react";
 import "./App.css";
-import AgoraChat from "agora-chat";
+import { ChatClient, ChatManager } from "agora-chat";
 
 function App() {
   // Replaces <Your App ID> with your App ID.
@@ -1134,47 +1134,50 @@ function App() {
   const chatClient = useRef(null);
 
   // Logs into Agora Chat.
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (userId && token) {
-      chatClient.current.open({
-        user: userId,
-        // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
-        accessToken: token,
-      });
+      try {
+        await chatClient.current.login({ userId, token });
+      } catch (error) {
+        addLog(`Login failed: ${error.message}`);
+      }
     } else {
       addLog("Please enter userId and token");
     }
   };
 
   // Logs out.
-  const handleLogout = () => {
-    chatClient.current.close();
-    setIsLoggedIn(false);
-    setUserId("");
-    setToken("");
-    setPeerId("");
+  const handleLogout = async () => {
+    try {
+      await chatClient.current.logout();
+      setIsLoggedIn(false);
+      setUserId("");
+      setToken("");
+      setPeerId("");
+      addLog("Logged out");
+    } catch (error) {
+      addLog(`Logout failed: ${error.message}`);
+    }
   };
 
   // Sends a peer-to-peer message.
   const handleSendMessage = async () => {
-    if (message.trim()) {
+    if (peerId.trim() && message.trim()) {
       try {
-        const options = {
-          chatType: "singleChat", // Sets the chat type as a one-to-one chat.
-          type: "txt", // Sets the message type.
-          to: peerId, // Sets the recipient of the message with user ID.
-          msg: message, // Sets the message content.
-        };
-        let msg = AgoraChat.message.create(options);
+        const msg = chatClient.current.chatManager.createTextMessage({
+          conversationType: "singleChat", // Sets the conversation type.
+          conversationId: peerId, // Sets the recipient user ID.
+          content: message, // Sets the text content.
+        });
 
-        await chatClient.current.send(msg);
-        addLog(`Message send to ${peerId}: ${message}`);
+        await chatClient.current.chatManager.sendMessage(msg);
+        addLog(`Message sent to ${peerId}: ${message}`);
         setMessage("");
       } catch (error) {
         addLog(`Message send failed: ${error.message}`);
       }
     } else {
-      addLog("Please enter message content");
+      addLog("Please enter a recipient user ID and message content");
     }
   };
 
@@ -1185,25 +1188,26 @@ function App() {
 
   useEffect(() => {
     // Initializes the Web client.
-    chatClient.current = new AgoraChat.connection({
-      appId: appId,
-    });
+    const client = ChatClient.init({ appId }).use(ChatManager);
+    chatClient.current = client;
 
     // Adds the event handler.
-    chatClient.current.addEventHandler("connection&message", {
+    client.addEventHandler("connection&message", {
       // Occurs when the app is connected to Agora Chat.
       onConnected: () => {
         setIsLoggedIn(true);
-        addLog(`User ${userId} Connect success !`);
+        addLog("Connected to Agora Chat");
       },
       // Occurs when the app is disconnected from Agora Chat.
       onDisconnected: () => {
         setIsLoggedIn(false);
-        addLog(`User Logout!`);
+        addLog("Disconnected from Agora Chat");
       },
       // Occurs when a text message is received.
-      onTextMessage: (message) => {
-        addLog(`${message.from}: ${message.msg}`);
+      onMessage: (message) => {
+        if (message.type === "txt") {
+          addLog(`${message.from}: ${message.body.content}`);
+        }
       },
       // Occurs when the token is about to expire.
       onTokenWillExpire: () => {
@@ -1213,10 +1217,11 @@ function App() {
       onTokenExpired: () => {
         addLog("Token has expired");
       },
-      onError: (error) => {
-        addLog(`on error: ${error.message}`);
-      },
     });
+
+    return () => {
+      client.removeEventHandler("connection&message");
+    };
   }, []);
 
   return (
@@ -1499,7 +1504,6 @@ To implement this workflow in your app, take the following steps:
     void initState() {
       super.initState();
       setupChatClient();
-      setupListeners();
     }
     ```
 
@@ -1509,20 +1513,18 @@ To implement this workflow in your app, take the following steps:
 
     ```dart
     void setupChatClient() async {
-      ChatOptions options = ChatOptions.withAppId(
-        appId,
-        autoLogin: false,
-      );
+      ChatOptions options = ChatOptions.withAppId(appId);
       agoraChatClient = ChatClient.getInstance;
       await agoraChatClient.init(options);
-    // Notify the SDK that the Ul is ready. After the following method is executed, callbacks within ChatRoomEventHandler and ChatGroupEventHandler can be triggered.
-    await ChatClient.getlnstance.startCallback();
+      setupListeners();
+      // Notify the SDK that the UI and event handlers are ready.
+      await agoraChatClient.startCallback();
     }
     ```
 
 1.  **Handle and respond to Chat events**
 
-    To receive notification of Chat events such as connection, disconnection, and token expiration, you add a `ConnectionEventHandler`. To handle message delivery and new message notifications, you add a `ChatEventHandler`. When you receive the `onMessageReceived` notification, you display the message to the user.
+    To receive notification of Chat events such as connection, disconnection, and token expiration, you add a `ConnectionEventHandler`. To handle message delivery and new message notifications, you add a `ChatEventHandler`. When you receive the `onMessagesReceived` notification, you display the message to the user. Register a `ChatMessageEvent` once to receive message sending results, and remove it in `dispose`.
 
     In the `_MyHomePageState` class, add the following methods after `setupChatClient`:
 
@@ -1542,6 +1544,25 @@ To implement this workflow in your app, take the following steps:
       agoraChatClient.chatManager.addEventHandler(
         "MESSAGE_HANDLER",
         ChatEventHandler(onMessagesReceived: onMessagesReceived),
+      );
+
+      agoraChatClient.chatManager.addMessageEvent(
+        "MESSAGE_STATUS_HANDLER",
+        ChatMessageEvent(
+          onSuccess: (msgId, msg) {
+            showLog("Message sent successfully");
+            if (msg.body.type == MessageType.TXT) {
+              final body = msg.body as ChatTextMessageBody;
+              displayMessage(body.content, true);
+            }
+          },
+          onProgress: (msgId, progress) {
+            showLog("Message upload progress: $progress%");
+          },
+          onError: (msgId, msg, error) {
+            showLog("Message failed, code: ${error.code}, desc: ${error.description}");
+          },
+        ),
       );
     }
 
@@ -1565,7 +1586,7 @@ To implement this workflow in your app, take the following steps:
     void onTokenDidExpire() {
       // The token has expired
     }
-    void onDisconnected () {
+    void onDisconnected(int? errorCode, LoginExtensionInfo? info) {
       // Disconnected from the Chat server
     }
     void onConnected() {
@@ -1627,24 +1648,11 @@ To implement this workflow in your app, take the following steps:
         targetId: recipientId,
         content: messageContent,
       );
-      ChatClient.getInstance.chatManager.addMessageEvent(
-      "UNIQUE_HANDLER_ID",
-      ChatMessageEvent(
-      onSuccess: (msgId, msg) {
-      _addLogToConsole("on message succeed");
-      },
-      onProgress: (msgId, progress) {
-      _addLogToConsole("on message progress");
-      },
-      onError: (msgId, msg, error) {
-      _addLogToConsole(
-      "on message failed, code: ${error.code}, desc: ${error.description}",
-      );
-      },
-      ),
-      );
-      ChatClient.getInstance.chatManager.removeMessageEvent("UNIQUE_HANDLER_ID");
-      agoraChatClient.chatManager.sendMessage(msg);
+      try {
+        await agoraChatClient.chatManager.sendMessage(msg);
+      } on ChatError catch (error) {
+        showLog("Message failed, code: ${error.code}, desc: ${error.description}");
+      }
     }
     ```
 
@@ -1688,6 +1696,7 @@ To implement this workflow in your app, take the following steps:
     @override
     void dispose() {
       agoraChatClient.chatManager.removeEventHandler("MESSAGE_HANDLER");
+      agoraChatClient.chatManager.removeMessageEvent("MESSAGE_STATUS_HANDLER");
       agoraChatClient.removeConnectionEventHandler("CONNECTION_HANDLER");
       super.dispose();
     }
@@ -1778,12 +1787,10 @@ const App = () => {
           }
         },
         onCmdMessagesReceived: messages => {},
-        onMessagesRead: messages => {},
-        onGroupMessageRead: groupMessageAcks => {},
+        onMessageReadReceipts: receipts => {},
         onMessagesDelivered: messages => {},
-        onMessagesRecalled: messages => {},
+        onMessagesRecalledInfo: info => {},
         onConversationsUpdate: () => {},
-        onConversationRead: (from, to) => {},
       };
 
       chatManager.removeAllMessageListener();
@@ -1794,7 +1801,6 @@ const App = () => {
     // Initializes any interface before calling it.
     const init = () => {
       let o = ChatOptions.withAppId({
-        autoLogin: false,
         appId: appId,
       });
       chatClient.removeAllConnectionListener();
@@ -2229,12 +2235,13 @@ To implement this workflow in your app, take the following steps:
 
 1.  **Handle and respond to Chat events**
 
-     To receive notification of Chat events such as connection, disconnection, and token expiration, you use `IChatManagerDelegate` and `IConnectionDelegate`. When you receive the `onMessageReceived` notification, you display the message to the user. To implement these notifications in your app, do the following:
+     To receive notification of Chat events such as connection, disconnection, and token expiration, you use `IChatManagerDelegate` and `IConnectionDelegate`. When you receive the `OnMessagesReceived` notification, you display the message to the user. To implement these notifications in your app, do the following:
 
     1. In the `NewBehaviourScript` class, add the following at the end of `setupChatSDK`:
 
         ```csharp
         agoraChatClient.ChatManager.AddChatManagerDelegate(this);
+        agoraChatClient.AddConnectionDelegate(this);
         ```
 
     1. Implement the `IChatManagerDelegate` and `IConnectionDelegate` interfaces in the `NewBehaviourScript` class. In `NewBehaviourScript.cs`, add the following after `public class NewBehaviourScript : MonoBehaviour`:
@@ -2270,7 +2277,7 @@ To implement this workflow in your app, take the following steps:
         {
             // Occurs when a delivery receipt is received.
         }
-        public void OnMessagesRecalled(List<Message> messages)
+        public void OnMessagesRecalled(List<RecallMessageInfo> recallMessagesInfo)
         {
             // Occurs when a received message is recalled.
         }
@@ -2344,16 +2351,7 @@ To implement this workflow in your app, take the following steps:
         public void OnMessagePinChanged(string messageId, string conversationId, bool isPinned, string operatorId, long operationTime)
         {
         }
-        public void OnLoggedOtherDevice(string str)
-        {
-        }
         public void OnAppActiveNumberReachLimitation()
-        {
-        }
-        public void OnMessageContentChanged(Message msg, string operatorId, long operationTime)
-        {
-        }
-        public void OnMessagePinChanged(string messageId, string conversationId, bool isPinned, string operatorId, long operationTime)
         {
         }
         public void OnOfflineMessageSyncStart()
@@ -2387,8 +2385,7 @@ To implement this workflow in your app, take the following steps:
         }
         else
         {
-            // Use LoginWithToken to replace LoginWithAgoraToken for the SDK of v1.3.0 or later
-            agoraChatClient.LoginWithAgoraToken(userId, token, callback: new CallBack(
+            agoraChatClient.LoginWithToken(userId, token, callback: new CallBack(
             onSuccess: () =>
             {
                 Debug.Log("Login succeed");
@@ -2458,6 +2455,7 @@ To implement this workflow in your app, take the following steps:
     void OnApplicationQuit()
     {
         agoraChatClient.ChatManager.RemoveChatManagerDelegate(this);
+        agoraChatClient.DeleteConnectionDelegate(this);
         agoraChatClient.Logout(true, callback: new CallBack(
             onSuccess: () =>
             {
@@ -2866,7 +2864,7 @@ To implement this workflow in your app, take the following steps:
 
     }
 
-    public void OnMessagesRecalled(List<Message> messages)
+    public void OnMessagesRecalled(List<RecallMessageInfo> recallMessagesInfo)
     {
 
     }
@@ -3401,11 +3399,11 @@ The Agora Chat SDK for device provides the `PrivacyInfo.xcprivacy` file that con
 
 - [`AgoraChatClient.initializeSDKWithOptions`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#aa628257db8692884cc69e39cc6d7a58b)
 
-- [`AgoraChatClient.loginWithUsername:token:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#a504a9bef378815cb0da3f35a559db4a8)
+- [`AgoraChatClient.loginWithUsername:token:completion:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#ad1f4dbc685867ed236fcb57c2d29c2b0)
 
 - [`AgoraChatClient.logout`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#a71bb810fe29f67741fe820811370c809)
 
-- [`AgoraChatManager.sendMessage:progress:completion:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_i_agora_chat_manager-p.html#a78bad292be9cd44c08df18e557b9939a)
+- [`IAgoraChatManager.sendMessage:progress:completion:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_i_agora_chat_manager-p.html#a78bad292be9cd44c08df18e557b9939a)
 
 - [`AgoraChatManagerDelegate`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_agora_chat_manager_delegate-p.html)
 
@@ -3462,7 +3460,7 @@ For details, see the [sample code](https://github.com/AgoraIO/Agora-Chat-API-Exa
 
 - [`SDKClient.InitWithOptions`](https://api-ref.agora.io/en/chat-sdk/unity/1.x/class_agora_chat_1_1_s_d_k_client.html#a77b332d22c4a2318a15ea127fa2f66dc)
 
-- [`SDKClient.LoginWithAgoraToken()`](https://api-ref.agora.io/en/chat-sdk/unity/1.x/class_agora_chat_1_1_s_d_k_client.html#a66ed705ea3ab6e9af1c410393f297ac0)
+- [`SDKClient.LoginWithToken()`](https://api-ref.agora.io/en/chat-sdk/unity/1.x/class_agora_chat_1_1_s_d_k_client.html#aa679efc13ae96f334a41d76e9c2674af)
 
 - [`SDKClient.Logout()`](https://api-ref.agora.io/en/chat-sdk/unity/1.x/class_agora_chat_1_1_s_d_k_client.html#a98b67e590dbe9f6253449df9e82dd0c8)
 
@@ -3485,7 +3483,7 @@ For details, see the [sample code](https://github.com/AgoraIO/Agora-Chat-API-Exa
 
 - [`SDKClient.InitWithOptions()`](https://api-ref.agora.io/en/chat-sdk/windows/1.x/class_agora_chat_1_1_s_d_k_client.html#a77b332d22c4a2318a15ea127fa2f66dc)
 
-- [`SDKClient.LoginWithAgoraToken()`](https://api-ref.agora.io/en/chat-sdk/windows/1.x/class_agora_chat_1_1_s_d_k_client.html#a66ed705ea3ab6e9af1c410393f297ac0)
+- [`SDKClient.LoginWithToken()`](https://api-ref.agora.io/en/chat-sdk/windows/1.x/class_agora_chat_1_1_s_d_k_client.html#aa679efc13ae96f334a41d76e9c2674af)
 
 - [`SDKClient.Logout()`](https://api-ref.agora.io/en/chat-sdk/windows/1.x/class_agora_chat_1_1_s_d_k_client.html#a98b67e590dbe9f6253449df9e82dd0c8)
 
