@@ -235,7 +235,7 @@ console.log(result.hasMore);
 
 ### 上传群共享文件
 
-调用 `uploadSharedFile` 可上传文件到当前群组共享文件列表。单个群共享文件大小限制为 10 MB。上传共享文件后，其他群成员收到 `onSharedFileAdded` 事件。
+调用 `uploadSharedFile` 可上传文件到当前群组共享文件列表。单个群共享文件大小限制为 200 MB。上传共享文件后，其他群成员收到 `onSharedFileAdded` 事件。
 
 ```typescript
 await client.groupManager.getGroup('groupId').uploadSharedFile({

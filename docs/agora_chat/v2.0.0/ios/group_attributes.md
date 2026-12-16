@@ -233,7 +233,7 @@ AgoraChatClient.shared().groupManager?.getGroupAnnouncement(
 
 所有群成员均可以调用 `uploadGroupSharedFileWithId` 上传群共享文件。上传成功后，其他群成员会收到 `groupFileListDidUpdate` 回调。
 
-单个群共享文件大小限制为 10 MB。
+单个群共享文件大小限制为 200 MB。
 
 ```swift
 AgoraChatClient.shared().groupManager?.uploadGroupSharedFile(

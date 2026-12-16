@@ -305,7 +305,7 @@ ChatClient.getInstance()
 
 你可以调用 `asyncUploadGroupSharedFile` 上传群共享文件。文件上传后，群组所有成员都会收到 `onSharedFileAdded` 回调。
 
-单个群共享文件大小限制为 10 MB。
+单个群共享文件大小限制为 200 MB。
 
 ```java
 String groupId = "group_id";
