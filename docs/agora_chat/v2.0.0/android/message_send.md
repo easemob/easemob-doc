@@ -974,7 +974,6 @@ String webhookEnv = message.getWebhookEnv();
 | [`sendMessage`](#发送消息统一流程) | `ChatManager` | 发送消息。 |
 | [`downloadAndParseCombineMessage`](#发送合并消息) | `ChatManager` | 下载并解析合并消息附件。 |
 | [`setAutoTransferMessageAttachments`](#上传消息附件至自有服务器) | `ChatOptions` | 设置 SDK 是否自动上传和下载消息附件。 |
-| [`setUseReplacedMessageContents`](#发送消息前的内容审核) | `ChatOptions` | 设置发送方是否接收内容审核替换后的消息内容。 |
 
 
 

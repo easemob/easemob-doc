@@ -419,7 +419,6 @@ try {
 | [`asyncGetSelfIdsOnOtherPlatform`](#获取当前用户的其他登录设备的登录-id-列表) | `ContactManager` | 异步获取当前用户在其他设备上的登录 ID 列表。 |
 | [`fetchLoggedInDevicesFromServerWithToken`](#获取指定账号的在线登录设备列表) | `ChatClient` | 使用用户 ID 和 Token 异步获取指定账号的在线设备列表。 |
 | [`setCustomDeviceName`](#设置登录设备的名称) | `ChatOptions` | 设置当前登录设备的名称。 |
-| [`setCustomOSPlatform`](#设置登录设备的平台) | `ChatOptions` | 设置当前登录设备的平台编号。 |
 | [`setLoginCustomExt`](#设置登录设备的扩展信息) | `ChatOptions` | 设置当前登录设备的扩展信息。 |
 | [`kickDeviceWithToken`](#强制指定账号从单个设备下线) | `ChatClient` | 将指定账号从指定设备踢下线。 |
 | [`kickAllDevicesWithToken`](#强制指定账号从所有设备下线) | `ChatClient` | 将指定账号从所有设备踢下线。 |
