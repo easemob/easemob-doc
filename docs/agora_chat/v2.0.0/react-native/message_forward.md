@@ -4,7 +4,7 @@
 
 转发消息是指将当前会话中发送成功或接收到的消息转发至其他会话。例如，用户 A 向用户 B 发送一条消息后，用户 B 可以将该消息转发给用户 C、群组或聊天室。
 
-环信即时通讯 IM React Native SDK 支持以下转发方式：
+Agora Chat React Native SDK 支持以下转发方式：
 
 - **转发单条消息**：基于原消息的消息体创建一条新消息，按需复制扩展字段，再发送至目标单聊、群聊、聊天室或消息话题。支持文本、图片、语音、视频、文件、位置、透传、自定义及合并消息等消息类型。
 - **转发多条消息**：将多条消息合并为一条合并消息，再发送至目标会话。接收方可以展开合并消息，查看其中包含的消息内容。详见 [发送合并消息](message_send.html#发送合并消息)。
@@ -17,7 +17,7 @@
 
 - 已完成 SDK 初始化并登录，详见 [快速开始](quickstart.html)。
 - 原消息为发送成功或已收到的消息；转发附件时，原服务端附件仍可访问。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 转发单条消息
 
@@ -30,7 +30,7 @@
 
 #### 转发复合消息
 
-自 SDK 5.2.0 起，支持转发复合消息。转发时需创建独立的新消息，并根据消息体结构选择 `ChatMessage#createSendMessage` 的参数。
+支持转发复合消息。转发时需创建独立的新消息，并根据消息体结构选择 `ChatMessage#createSendMessage` 的参数。
 
 1. 调用 `ChatManager#getMessage` 获取原消息，确认 `contentType` 为 `ChatMessageType.MULTIBODY`，并读取完整、有序的 `bodies` 列表。
 2. 调用 `ChatMessage#createSendMessage`，通过 `bodies` 传入完整消息体列表，同时设置目标 `targetId` 和 `chatType`。`body` 与 `bodies` 选择其一，不要同时传入；仅复制 `body` 会丢失后续消息体。
@@ -96,11 +96,11 @@ async function forwardMessage(messageId: string): Promise<void> {
 }
 ```
 
-示例根据原消息的类型选择 `body` 或 `bodies` 创建新消息，适用于 SDK 5.2.0 及以上版本。发送状态与总上传进度的处理方式见 [发送过程回调](message_send.html#发送过程回调)。
+示例根据原消息的类型选择 `body` 或 `bodies` 创建新消息。发送状态与总上传进度的处理方式见 [发送过程回调](message_send.html#发送过程回调)。
 
 ## 转发多条消息
 
-环信即时通讯 IM 支持将多条消息合并后转发，详见 [发送合并消息](message_send.html#发送合并消息)。接收方调用 `ChatManager#fetchCombineMessageDetail` 下载并解析合并消息附件，详见 [接收合并消息](message_receive.html#接收合并消息)。
+Agora Chat 支持将多条消息合并后转发，详见 [发送合并消息](message_send.html#发送合并消息)。接收方调用 `ChatManager#fetchCombineMessageDetail` 下载并解析合并消息附件，详见 [接收合并消息](message_receive.html#接收合并消息)。
 
 ## 注意事项
 
@@ -122,11 +122,4 @@ async function forwardMessage(messageId: string): Promise<void> {
 | [`attributes`](#转发单条消息) | `ChatMessage` | 设置新消息的业务扩展字段。 |
 | [`sendMessage`](#转发单条消息) | `ChatManager` | 发送转发消息。 |
 | [`fetchCombineMessageDetail`](#转发多条消息) | `ChatManager` | 下载并解析合并消息。 |
-
-
-
-
-
-
-
 

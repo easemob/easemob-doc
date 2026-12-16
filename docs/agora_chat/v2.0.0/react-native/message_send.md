@@ -2,20 +2,17 @@
 
 ## 功能说明
 
-环信即时通讯 IM React Native SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义和合并消息，可用于单聊、群聊和聊天室。
+Agora Chat React Native SDK 通过 `ChatMessage` 创建消息，并通过 `ChatManager` 发送消息。SDK 支持文本、图片、GIF、语音、视频、文件、位置、透传、自定义、合并消息和复合消息，可用于单聊、群聊和聊天室。
 
-- 对于单聊，环信即时通讯 IM 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要 [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。
+- 对于单聊，Agora Chat 默认支持陌生人之间发送消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。
 - 对于群组和聊天室，用户每次只能向所属的单个群组和聊天室发送消息。
-- 关于消息发送控制，详见 [单聊](/product/message_single_chat.html#单聊消息发送控制)、[群组聊天](/product/message_group.html#群组消息发送控制) 和 [聊天室](/product/message_chatroom.html#聊天室消息发送控制) 的相关文档。
-
-自 SDK 5.2.0 起，还支持在一条 [复合消息](#发送复合消息) 中按顺序组合多个消息体。普通单消息体消息仍可沿用原有创建方式。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 发送消息统一流程
 
@@ -78,7 +75,7 @@ React Native SDK 通过 `ChatMessage` 的不同静态方法创建各类消息。
 | 参数或属性 | 类型 | 是否必需 | 适用场景 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `targetId` | `string` | 是 | 所有消息 | 目标会话 ID。单聊时为对端用户 ID，群聊时为群组 ID，聊天室时为聊天室 ID。 |
-| 消息内容参数 | 取决于消息类型 | 是 | 所有消息 | 例如文本内容或附件路径。自 5.2.0 起，`createSendMessage` 的 `body` 与 `bodies` 必须二选一，复合消息使用完整有序的 `bodies`。 |
+| 消息内容参数 | 取决于消息类型 | 是 | 所有消息 | 例如文本内容或附件路径。`createSendMessage` 的 `body` 与 `bodies` 必须二选一，复合消息使用完整有序的 `bodies`。 |
 | `chatType` | `ChatMessageChatType` | 群聊和聊天室必需 | 所有消息 | 单聊、群聊和聊天室分别为 `PeerChat`、`GroupChat` 和 `ChatRoom`。`createSendMessage` 必须显式传入；其他提供默认值的创建方法默认使用 `PeerChat`。 |
 | `attributes` | `Record<string, any>` | 否 | 所有消息 | 添加业务自定义信息。支持字符串、布尔值、数值、JSON 对象和 JSON 数组等可序列化类型；扩展字段会计入消息大小限制。不要传入函数或 `symbol`。 |
 | `deliverOnlineOnly` | `boolean` | 否 | 单聊和群聊的各类消息 | 设置为 `true` 时，消息仅投递给在线用户；接收方离线时消息会被丢弃。该功能不适用于聊天室，适用于输入状态、瞬时控制信息等场景。默认值为 `false`。 |
@@ -90,7 +87,7 @@ React Native SDK 通过 `ChatMessage` 的不同静态方法创建各类消息。
 
 ## 接口频率限制
 
-默认情况下，SDK 不限制单个用户发送消息的频率。如果已联系环信商务配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`。
+默认情况下，SDK 不限制单个用户发送消息的频率。如果已 Contact [support@agora.io](mailto:support@agora.io) 配置单用户发送频率限制，当用户在单聊、群聊或聊天室中的发送频率超过上限时，SDK 会返回错误码 `509`。
 
 ## 发送文本消息
 
@@ -221,11 +218,11 @@ await sendMessageWithCallback(groupMessage);
 发送附件消息分为以下两步：
 
 1. 创建和发送附件类型消息。
-2. SDK 将附件上传到环信服务器。另外，你也可以 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
+2. SDK 将附件上传到 Chat server。另外，你也可以 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
 #### 资源处理说明
 
-默认情况下，调用 `ChatManager#sendMessage` 后，SDK 会自动将本地附件上传至环信服务器；接收方也可由 SDK 自动下载附件。你可以通过 `ChatOptions#serverTransfer` 控制附件是否由 SDK 自动传输，默认值为 `true`。消息附件大小和存储限制，详见 [消息附件限制说明](/product/limitation.html#消息存储)。
+默认情况下，调用 `ChatManager#sendMessage` 后，SDK 会自动将本地附件上传至 Chat server；接收方也可由 SDK 自动下载附件。你可以通过 `ChatOptions#serverTransfer` 控制附件是否由 SDK 自动传输，默认值为 `true`。消息附件大小和存储限制，详见 [消息附件限制说明](limitation.html#消息存储)。
 
 :::tip
 附件路径必须在消息发送完成前持续可被原生层访问。对于相册、文件选择器或临时目录返回的资源，应确认访问权限和文件生命周期；不要把仅能在 JavaScript 层解析的资源标识直接作为附件路径。
@@ -237,7 +234,7 @@ await sendMessageWithCallback(groupMessage);
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 #### 发送流程
 
@@ -318,7 +315,7 @@ GIF 图片消息是一种特殊的图片消息，与普通图片消息不同，*
 发送 GIF 图片消息的过程如下：
 
 1. 发送方调用 `ChatMessage#createImageMessage` 创建 GIF 图片消息，传入真实的 GIF 文件路径，并设置 `isGif: true` 和 `sendOriginalImage: true`。
-2. 发送方调用 `ChatManager#sendMessage` 发送 GIF 图片消息。SDK 会将图片上传至环信服务器，服务器自动生成图片缩略图。
+2. 发送方调用 `ChatManager#sendMessage` 发送 GIF 图片消息。SDK 会将图片上传至 Chat server，服务器自动生成图片缩略图。
 
 创建和发送 GIF 图片消息的示例代码如下所示：
 
@@ -345,7 +342,7 @@ try {
 ```
 
 :::tip
-React Native SDK 5.x 的 Android 桥接会将 `isGif` 显式传给底层 SDK；iOS 桥接通过本地文件创建图片消息体，不单独传递该标记。请确保 iOS 侧传入的文件本身是有效的 GIF 文件，并在双端验证动画展示效果。
+React Native SDK 的 Android 桥接会将 `isGif` 显式传给底层 SDK；iOS 桥接通过本地文件创建图片消息体，不单独传递该标记。请确保 iOS 侧传入的文件本身是有效的 GIF 文件，并在双端验证动画展示效果。
 :::
 
 #### 关键参数
@@ -365,7 +362,7 @@ React Native SDK 5.x 的 Android 桥接会将 `isGif` 显式传给底层 SDK；i
 
 1. 发送语音消息前，在应用层录制语音文件。
 2. 发送方调用 `ChatMessage#createVoiceMessage`，传入接收方用户 ID、语音文件的本地路径、会话类型和语音时长，创建语音消息。群聊或聊天室分别传入群组 ID 或聊天室 ID。
-3. 发送方调用 `ChatManager#sendMessage` 发送消息。SDK 会将语音文件上传至环信服务器。
+3. 发送方调用 `ChatManager#sendMessage` 发送消息。SDK 会将语音文件上传至 Chat server。
 
 创建和发送语音消息的示例代码如下所示：
 
@@ -468,7 +465,7 @@ try {
 #### 发送流程
 
 1. 发送方调用 `ChatMessage#createFileMessage`，传入目标会话 ID、文件的本地路径和会话类型，创建文件消息。单聊传入接收方用户 ID；群聊或聊天室分别传入群组 ID 或聊天室 ID。
-2. 发送方调用 `ChatManager#sendMessage` 发送文件消息。SDK 将文件上传至环信服务器。
+2. 发送方调用 `ChatManager#sendMessage` 发送文件消息。SDK 将文件上传至 Chat server。
 
 创建和发送文件消息的示例代码如下所示：
 
@@ -504,7 +501,7 @@ try {
 
 ### 上传消息附件至自有服务器
 
-发消息时，若要将消息附件上传至你自己的服务器（而非环信服务器），需执行以下操作：
+发消息时，若要将消息附件上传至你自己的服务器（而非 Chat server），需执行以下操作：
 
 1. 在 SDK 初始化时将 `ChatOptions#serverTransfer` 设置为 `false`，使 SDK **不再自动上传或下载附件**。设置后，`ChatManager#sendMessage` 将不再处理图片、视频等普通附件的自动处理与上传逻辑。
 2. 图片上传到你的服务器后，将附件 URL 填入消息体，然后发送消息。
@@ -515,8 +512,8 @@ try {
 
 ```typescript
 // 1) 首次初始化 SDK 时关闭自动附件传输
-const options = ChatOptions.withAppKey({
-  appKey: '<your_app_key>',
+const options = ChatOptions.withAppId({
+  appId: '<your-app-id>',
   serverTransfer: false,
 });
 
@@ -563,7 +560,7 @@ async function sendPrivateUrlImage(
 :::
 
 :::warning
-关闭 `serverTransfer` 后，SDK 不再替应用完成普通附件的自动传输。自有服务器 URL 不应包含永久有效的敏感凭据；应用还需要处理访问授权、URL 过期、下载失败和隐私保护。合并消息附件仍会上传至环信服务器，不受该配置影响。
+关闭 `serverTransfer` 后，SDK 不再替应用完成普通附件的自动传输。自有服务器 URL 不应包含永久有效的敏感凭据；应用还需要处理访问授权、URL 过期、下载失败和隐私保护。合并消息附件仍会上传至 Chat server，不受该配置影响。
 :::
 
 ## 发送位置消息
@@ -714,7 +711,7 @@ try {
 
 ## 发送合并消息
 
-环信即时通讯 IM 支持将多个消息合并在一起进行转发。
+Agora Chat 支持将多个消息合并在一起进行转发。
 
 #### 发送流程
 
@@ -777,7 +774,7 @@ try {
 
 :::tip
 1. 合并转发最多支持 10 层嵌套，每层最多包含 300 条消息。
-2. 无论 `ChatOptions#serverTransfer` 为 `true` 还是 `false`，SDK 都会将合并消息附件上传至环信服务器。
+2. 无论 `ChatOptions#serverTransfer` 为 `true` 还是 `false`，SDK 都会将合并消息附件上传至 Chat server。
 3. 转发一条已有的合并消息时，使用 [转发单条消息](message_forward.html#转发单条消息) 的方式。
 4. 本地消息内容搜索支持匹配合并消息的标题和摘要，不会展开合并消息附件并搜索其中原始消息的内容。
 :::
@@ -790,7 +787,7 @@ React Native 接收端可调用 `ChatManager#fetchCombineMessageDetail(message)`
 
 ## 发送复合消息
 
-自 SDK 5.2.0 起，一条消息可以按顺序组合多个文本、图片、语音、视频、文件、位置或自定义消息体，用于图文混排、多图等场景。复合消息不是 [合并消息](#发送合并消息)：前者组合多个消息体，后者封装多条已有消息用于聊天记录转发。
+一条消息可以按顺序组合多个文本、图片、语音、视频、文件、位置或自定义消息体，用于图文混排、多图等场景。复合消息不是 [合并消息](#发送合并消息)：前者组合多个消息体，后者封装多条已有消息用于聊天记录转发。
 
 #### 使用限制
 
@@ -899,7 +896,7 @@ async function sendCompositeMessage(
 
 消息发送失败后，先排除失败原因，再将原失败消息传给 `ChatManager.resendMessage`。不要用已成功发送的消息执行失败重发；转发到其他会话应创建新消息，见 [转发单条消息](message_forward.html#转发单条消息)。
 
-自 SDK 5.2.0 起，复合消息重发同样需要保留完整的 `bodies`。确认消息体数量和组合有效，需上传的本地附件仍可读取；有效的服务端附件地址可供原生 SDK 复用。调用异常与发送最终结果分别处理，结果回调注册方式见 [发送过程回调](#发送过程回调)。
+复合消息重发同样需要保留完整的 `bodies`。确认消息体数量和组合有效，需上传的本地附件仍可读取；有效的服务端附件地址可供原生 SDK 复用。调用异常与发送最终结果分别处理，结果回调注册方式见 [发送过程回调](#发送过程回调)。
 
 ```typescript
 async function resendFailedMessage(
@@ -973,7 +970,7 @@ try {
 
 #### 聊天室消息优先级与消息丢弃逻辑
 
-对于聊天室消息，环信即时通讯 IM 支持高、普通和低三种消息优先级。你可以通过 `ChatMessage#messagePriority` 设置单条聊天室消息的优先级。
+对于聊天室消息，Agora Chat 支持高、普通和低三种消息优先级。你可以通过 `ChatMessage#messagePriority` 设置单条聊天室消息的优先级。
 
 - `ChatRoomMessagePriority.PriorityHigh`：高优先级。
 - `ChatRoomMessagePriority.PriorityNormal`：普通优先级，默认值。
@@ -1149,47 +1146,15 @@ try {
 `onProgress` 用于通知附件上传进度。文本、位置、透传和自定义消息不涉及附件上传，通常不会触发该回调。
 :::
 
-#### 发送消息前的内容审核
-
-- 内容审核关注消息 body
-
-[内容审核服务会关注消息 body 中指定字段的内容，不同类型的消息审核不同的字段](/value-added/moderation/moderation_mechanism.html)，若创建消息时在这些字段中传入了很多业务信息，可能会影响审核效果。因此，创建消息时需要注意内容审核的字段不涉及业务信息，建议业务信息放在扩展字段中。
-
-- 设置发送方收到内容审核替换后的内容
-
-默认情况下，内容审核替换后的内容仅下发至接收方。发送方如需同步接收替换内容，需 **联系环信商务开通权限**，并在初始化 SDK 时将 `ChatOptions#useReplacedMessageContents` 参数设为 `true`。开启后，发送方将在消息被审核替换时收到新内容；若开关关闭（默认状态），则发送方仍保留原始发送内容，不会感知替换结果。
-
-```typescript
-const optionsWithModerationResult = ChatOptions.withAppKey({
-  appKey: '<your_app_key>',
-  useReplacedMessageContents: true, // 发送方同步接收内容审核替换后的消息内容
-});
-
-// 在首次初始化 SDK 时设置，勿在发送消息前重复初始化
-try {
-  await ChatClient.getInstance().init(optionsWithModerationResult);
-} catch (error: unknown) {
-  console.error('初始化失败：', error);
-}
-```
-
-#### 消息大小和存储限制
-
-各类消息的大小和存储限制，详见 [消息限制说明](/product/limitation.html#消息大小)。`ChatMessage#attributes` 也会计入消息大小。
-
 #### 发消息时设置回调路由
 
-回调路由允许你在同一个 App Key 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），环信服务器收到消息后，根据该字段匹配控制台中配置的 [回调路由规则](/product/console/basic_webhook.html#配置消息回调规则)，并将当前消息回调至对应的 [发送前回调](/document/server-side/callback_presending.html) 或 [发送后回调](/document/server-side/callback_postsending.html) 地址。
-
-:::tip
-目前，该功能仅面向国内 1 区和国内 2 区开放。
-:::
+回调路由允许你在同一个 App ID 下，将不同消息按回调环境维度分别投递到不同的回调地址。发送消息时，你可以在消息中携带回调环境字段（如 `dev`、`test`、`prod`），Chat server 收到消息后，根据该字段匹配控制台中配置的 [回调路由规则](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks)，并将当前消息回调至对应的 [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) 或 [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) 地址。
 
 **适用场景**
 
 | 场景 | 说明 |
 | :--- | :--- |
-| 多环境隔离 | 同一 App Key 下区分开发、测试、生产环境，消息分别回调至各自的服务地址。 |
+| 多环境隔离 | 同一 App ID 下区分开发、测试、生产环境，消息分别回调至各自的服务地址。 |
 | 灰度发布 | 部分消息回调至新链路验证，其余消息仍走旧链路。 |
 | 多业务线分流 | 不同业务模块的消息回调至各自的审核、风控或同步服务。 |
 | 降低发送前时延 | 避免消息先统一回调至一个入口，再由业务服务器二次转发。 |
@@ -1198,14 +1163,14 @@ try {
 
 | 回调类型 | 生效范围 | 说明 |
 | :--- | :--- | :--- |
-| [发送前回调](/document/server-side/callback_presending.html) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
-| [发送后回调](/document/server-side/callback_postsending.html) | 对 **SDK 和 REST API 发送的消息** 均生效。 | 消息成功发送后，通知你的服务器。 |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 仅对 **SDK 发送的消息** 生效（不支持群组/聊天室的定向消息）。 | 消息下发给目标用户前，你的服务器可判断是否拦截或修改消息内容。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks) | 对 **SDK 和 REST API 发送的消息** 均生效。 | 消息成功发送后，通知你的服务器。 |
 
 **工作流程**
 
-1. 在控制台为发送前回调或发送后回调 [配置回调路由](/product/console/basic_webhook.html#配置消息回调规则)。
+1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card. In the Chat Console sidebar, click **Callback**. Add a callback rule for pre-delivery or post-delivery callbacks.
 2. 客户端发送消息时，设置回调环境值。
-3. 环信服务器收到消息后，根据消息中的回调环境值匹配当前阶段的回调地址。
+3. Chat server 收到消息后，根据消息中的回调环境值匹配当前阶段的回调地址。
 4. 命中有效路由后，服务器将回调请求发送到对应地址。
 
 **示例代码**
@@ -1258,10 +1223,10 @@ const webhookEnv = routedMessage.webhookEnv;
 ## 注意事项
 
 - `sendMessage` 的 `Promise` 与消息最终发送回调是两个阶段。不要只根据 `Promise` 完成更新消息状态。
-- React Native SDK 5.0.0 的 `ChatMessage#isNeedReadReceipt` 默认为 `false`。需要已读回执时，应在发送前显式设为 `true`。
+- React Native SDK 的 `ChatMessage#isNeedReadReceipt` 默认为 `false`。需要已读回执时，应在发送前显式设为 `true`。
 - 群聊和聊天室消息必须使用正确的 `ChatMessageChatType`，且当前用户需已加入目标群组或聊天室。
 - 附件路径必须能被原生层访问，并在最终回调返回前保持有效。临时文件被清理或权限失效会导致上传失败。
-- 定向消息、内容审核、回调路由和发送频率限制可能依赖控制台配置或商务开通。接入前应确认服务端能力。
+- 定向消息、回调路由和发送频率限制可能依赖 Agora Console 配置或支持团队开通。接入前应确认服务端能力。
 - 不要在消息正文、扩展字段、日志或示例代码中写入 App Secret、长期有效 Token 或其他敏感信息。
 
 ## 常见错误与排查
@@ -1275,7 +1240,7 @@ React Native SDK 通过 `ChatError#code` 和 `ChatError#description` 返回错�
 | `110` | `INVALID_PARAM` | 参数无效。 | 目标 ID、消息内容、坐标、消息 ID 列表或其他参数为空或格式错误。 | 记录 `description`，核对当前消息创建方法的必需参数和会话类型。 |
 | `201` | `USER_NOT_LOGIN` | 用户未登录。 | Token 登录未完成、登录态已失效，或断线退出后继续发送。 | 确认登录成功；若登录态失效，获取新 Token 后重新登录。 |
 | `402` | `FILE_UPLOAD_FAILED` | 附件上传失败。 | 网络异常、附件路径不可访问、临时文件被删除或自定义附件配置错误。 | 检查网络、原生文件访问权限、文件生命周期和 `serverTransfer` 配置。 |
-| `405` | `FILE_TOO_LARGE` | 附件超过大小限制。 | 图片、语音、视频或文件超过当前 App 的附件限制。 | 压缩或重新选择文件，并核对 [消息附件限制](/product/limitation.html#消息存储)。 |
+| `405` | `FILE_TOO_LARGE` | 附件超过大小限制。 | 图片、语音、视频或文件超过当前 App 的附件限制。 | 压缩或重新选择文件，并核对 [消息附件限制](limitation.html#消息存储)。 |
 | `500` | `MESSAGE_INVALID` | 消息无效。 | 消息对象、消息体、发送方或目标会话信息不合法。 | 重新检查消息创建流程，不要手工构造缺少必需字段的消息对象。 |
 | `507` | `MESSAGE_ILLEGAL_WHITELIST` | 当前用户无权发送消息。 | 群组或聊天室已全员禁言，且当前用户不在白名单中。 | 检查群组或聊天室禁言状态、成员角色和白名单配置。 |
 | `508` | `MESSAGE_EXTERNAL_LOGIC_BLOCKED` | 消息被发送前回调拦截。 | 业务服务器的发送前回调规则拒绝该消息。 | 查看发送前回调日志和拦截规则，按业务提示修改消息内容。 |
@@ -1331,4 +1296,3 @@ React Native SDK 通过 `ChatError#code` 和 `ChatError#description` 返回错�
 | [`messagePriority`](#聊天室消息优先级与消息丢弃逻辑) | `ChatMessage` | 设置聊天室消息优先级。 |
 | [`webhookEnv`](#发消息时设置回调路由) | `ChatMessage` | 设置消息回调路由环境。 |
 | [`serverTransfer`](#上传消息附件至自有服务器) | `ChatOptions` | 设置是否由 SDK 自动传输普通消息附件。 |
-| [`useReplacedMessageContents`](#发送消息前的内容审核) | `ChatOptions` | 设置发送方是否接收内容审核替换后的消息内容。 |

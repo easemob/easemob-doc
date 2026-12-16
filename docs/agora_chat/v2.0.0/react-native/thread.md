@@ -2,18 +2,21 @@
 
 ## 功能说明
 
-消息话题是群组成员的子集，是支持多人沟通的即时通讯系统。使用消息话题功能前，你需要联系商务开通。
+消息话题是群组成员的子集，是支持多人沟通的 Agora Chat 系统。
 
-本文介绍如何使用环信即时通讯 IM React Native SDK 在实时互动 app 中创建和管理消息话题，并实现消息话题相关功能。如需查看消息相关内容，参见 [消息话题中的消息管理](thread_message.html)。
+本文介绍如何使用 Agora Chat React Native SDK 在实时互动 app 中创建和管理消息话题，并实现消息话题相关功能。如需查看消息相关内容，参见 [消息话题中的消息管理](thread_message.html)。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并登录成功，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM API 的 [使用限制](/product/limitation.html)。
-- 了解消息话题和消息话题成员数量限制，详见 [使用限制](/product/limitation.html)。
-- 已联系商务开通消息话题功能。
+- 了解 Agora Chat API 的 [使用限制](limitation.html)。
+- 了解消息话题和消息话题成员数量限制，详见 [使用限制](limitation.html)。
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 创建消息话题
 
@@ -22,7 +25,7 @@
 单设备登录时，消息话题所属群组的所有成员均会收到 `ChatMessageEventListener#onChatMessageThreadCreated` 回调；Android 端多设备登录时，其他设备会同时收到 `ChatMultiDeviceEventListener#onThreadEvent` 回调，回调事件为 `ChatMultiDeviceEvent.THREAD_CREATE`。
 
 :::tip
-React Native SDK 5.x 的 iOS 端无法正常将消息话题多设备事件转发至 `ChatMultiDeviceEventListener#onThreadEvent`，请勿依赖该回调刷新消息话题界面。应用可按需重新查询消息话题列表或详情。此限制不影响 `ChatMessageEventListener` 中的消息话题事件回调。
+React Native SDK 的 iOS 端无法正常将消息话题多设备事件转发至 `ChatMultiDeviceEventListener#onThreadEvent`，请勿依赖该回调刷新消息话题界面。应用可按需重新查询消息话题列表或详情。此限制不影响 `ChatMessageEventListener` 中的消息话题事件回调。
 :::
 
 示例代码如下：
@@ -132,7 +135,7 @@ try {
 被踢出消息话题的成员会收到 `ChatMessageEventListener#onChatMessageThreadUserRemoved` 回调。Android 端多设备登录时，执行踢人操作的成员的其他设备会同时收到 `ChatMultiDeviceEventListener#onThreadEvent` 回调，回调事件为 `ChatMultiDeviceEvent.THREAD_KICK`。
 
 :::tip
-React Native SDK 5.x 的 iOS 端未正确传递消息话题 ID 和成员用户 ID，不能按该接口的公开参数顺序正常完成移除操作。当前版本的 iOS 应用可通过业务服务器调用 [移出消息话题成员接口](/document/server-side/group_thread_member_remove.html) 完成操作。不要通过交换公开接口参数规避该问题。
+React Native SDK 的 iOS 端未正确传递消息话题 ID 和成员用户 ID，不能按该接口的公开参数顺序正常完成移除操作。当前版本的 iOS 应用可通过业务服务器调用 [移出消息话题成员接口](https://docs.agora.io/en/api-reference/api-ref/im/thread-management/manage-thread-members#removing-multiple-thread-members) 完成操作。不要通过交换公开接口参数规避该问题。
 :::
 
 以下示例适用于 Android 端：

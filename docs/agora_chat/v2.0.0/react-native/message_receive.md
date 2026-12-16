@@ -2,16 +2,16 @@
 
 ## 功能说明
 
-环信即时通讯 IM React Native SDK 通过 `ChatMessageEventListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在回调中识别消息类型，读取消息体并按需展示或处理。
+Agora Chat React Native SDK 通过 `ChatMessageEventListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在回调中识别消息类型，读取消息体并按需展示或处理。
 
-自 SDK 5.2.0 起，普通消息接收回调还支持 [复合消息](#接收复合消息)。应通过 `contentType` 判断整条消息的类型，再遍历 `bodies` 读取完整内容；`body` 只返回首个消息体。
+普通消息接收回调还支持 [复合消息](#接收复合消息)。应通过 `contentType` 判断整条消息的类型，再遍历 `bodies` 读取完整内容；`body` 只返回首个消息体。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并登录，详见 [初始化](initialization.html) 和 [登录](login.html)。
-- 已了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的 [使用限制](limitation.html)。
 
 ## 监听消息事件
 
@@ -118,7 +118,7 @@ function readVoicePaths(message: ChatMessage): void {
 
 - 原图：发送方本地选择的原始图片文件，通常用于查看或保存原图。
 - 大图：原生 SDK 客户端基于原图进行等比压缩后上传的图片。压缩规则为：若图片短边大于 720 像素，则等比压缩至短边为 720 像素；若短边小于等于 720 像素，则保留原图尺寸，不做放大处理。此类图片通常用于聊天详情页展示。
-- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [控制台进行配置](/product/console/basic_message.html#图片消息缩略图)。此类图片通常用于会话列表、聊天列表等轻量展示场景。
+- 缩略图：服务端基于原图进行等比压缩后的图片。压缩规则为：默认情况下，若图片短边大于 170 像素，则等比压缩至短边为 170 像素；若短边小于等于 170 像素，则保留原图尺寸，不做放大处理。缩略图的压缩方式和尺寸可在 [Agora Console](https://console.agora.io/) 配置。此类图片通常用于会话列表、聊天列表等轻量展示场景。
 
 收到图片消息后，SDK 会根据配置自动下载缩略图。若业务需要显示更清晰的图片，可再按需下载大图或原图。
 
@@ -129,8 +129,8 @@ function readVoicePaths(message: ChatMessage): void {
 ```typescript
 async function initializeSdk(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<org_name>#<app_name>',
+    const options = ChatOptions.withAppId({
+      appId: '<org_name>#<app_name>',
       isAutoDownload: false,
     });
     await ChatClient.getInstance().init(options);
@@ -238,7 +238,7 @@ function readImagePaths(message: ChatMessage): void {
 GIF 消息仍为 `ChatMessageType.IMAGE`，缩略图和附件下载方法与普通图片相同，详见 [接收图片消息](#接收图片消息)。
 
 :::tip
-虽然 `ChatImageMessageBody` 声明了可选属性 `isGif`，React Native SDK 5.x 的 Android 和 iOS 图片消息序列化都未将原生 GIF 标记回传给 JavaScript；缺失时模型默认设为 `false`。因此不能仅凭 `body.isGif === false` 判断消息不是 GIF。
+虽然 `ChatImageMessageBody` 声明了可选属性 `isGif`，React Native SDK 的 Android 和 iOS 图片消息序列化都未将原生 GIF 标记回传给 JavaScript；缺失时模型默认设为 `false`。因此不能仅凭 `body.isGif === false` 判断消息不是 GIF。
 :::
 
 业务需要可靠区分 GIF 时，可在发送时通过 `attributes` 约定资源格式，或在下载后检查文件格式。文件扩展名只能作为提示，不应当作可靠的格式校验。以下示例读取业务侧约定的字段，字段不是 SDK 自动生成：
@@ -271,7 +271,7 @@ ChatClient.getInstance().chatManager.addMessageListener(messageListener);
 2. 接收方在 `onMessagesReceived` 中识别 `ChatMessageType.VIDEO`。接收方可根据业务需要选择使用缩略图，或进一步下载视频原文件。
    - 如果只需要在会话列表或聊天界面展示预览图，可优先使用缩略图。
    - 如果需要播放视频，调用 `downloadAttachment`。
-  
+
 3. 为避免重复下载，建议优先检查本地是否已存在对应的视频文件或缩略图；如果本地已有可用资源，可直接复用。
 
 以下示例演示下载视频文件，并通过 `callback` 处理下载结果：
@@ -466,7 +466,7 @@ ChatClient.getInstance().chatManager
 
 ## 接收复合消息
 
-自 SDK 5.2.0 起，复合消息通过 `onMessagesReceived` 接收，无需注册额外的接收监听器。
+复合消息通过 `onMessagesReceived` 接收，无需注册额外的接收监听器。
 
 以下示例定义了一个复合消息处理函数，主要完成以下操作：
 
@@ -600,11 +600,11 @@ async function downloadCompositeAttachments(message: ChatMessage): Promise<void>
 
 ### 判断消息是否为聊天室广播消息
 
-对于聊天室消息，可通过 `ChatMessage#isBroadcast` 判断是否为 [REST API 发送的聊天室全局广播消息](/document/server-side/broadcast_to_chatrooms.html)。
+对于聊天室消息，可通过 `ChatMessage#isBroadcast` 判断是否为 [REST API 发送的聊天室全局广播消息](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#send-a-broadcast-message-to-all-chat-rooms-under-an-app)。
 
 ### 消息附件下载鉴权
 
-环信即时通讯 IM 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需联系环信商务。该功能开通后，用户必须调用 SDK 的 `ChatManager#downloadAttachment(message, callback)` 等下载接口下载消息附件。
+Agora Chat 支持消息附件下载鉴权功能。该功能默认关闭，如要开通需 Contact [support@agora.io](mailto:support@agora.io)。该功能开通后，用户必须调用 SDK 的 `ChatManager#downloadAttachment(message, callback)` 等下载接口下载消息附件。
 
 下载失败时，应检查功能开通与鉴权要求、连接状态、附件是否已过期或被撤回，以及本地文件访问权限；先区分调用异常与下载结果回调，再按需重试。
 

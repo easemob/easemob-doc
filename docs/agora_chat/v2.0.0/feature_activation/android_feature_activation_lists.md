@@ -1,7 +1,5 @@
 # Android 功能开通分类列表
 
-核查日期：2026-12-14。来源：`../android/` 当前全部 46 篇 Markdown 文档。以下按功能去重，分为联系支持开通、Agora Console 手动开通、启用 Chat 后默认开通三类；每项均附原文出处和核查时的行号。仅汇总当前文档，不修改 Android 原文。
-
 ## 一、需要 Contact [support@agora.io](mailto:support@agora.io) 开通
 
 ### 功能及扩展能力开通（14 项）

@@ -15,7 +15,7 @@ SDK 支持单向删除服务端的消息：
 
 - 完成 SDK 初始化，且当前用户的本地数据库已打开，详见 [快速开始](quickstart.html)。
 - 删除服务端数据时，当前用户已登录并连接到服务器。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 :::warning
 删除前应确认目标账号、会话和消息范围。删除服务端数据后，当前用户不能再通过消息漫游恢复这些数据；不要通过反复重试扩大删除范围。
@@ -51,7 +51,7 @@ ChatClient.getInstance().chatManager
 
 :::tip
 1. 删除成功后应刷新业务消息列表，不要继续使用删除前的消息数组。底层 SDK 负责其支持范围内的本地缓存处理，业务侧不应假定所有已加载消息对象会自动失效。
-2. 聊天室消息漫游默认关闭，如需使用，需联系环信商务开通。
+2. 聊天室消息漫游默认关闭。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with the methods on this page.
 :::
 
 以下为两种独立的删除方式，按业务需求选择，不要为同一操作重复调用：

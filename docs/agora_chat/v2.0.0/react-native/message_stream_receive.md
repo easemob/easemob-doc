@@ -2,9 +2,9 @@
 
 ## 功能说明
 
-即时通讯 IM 支持在单聊和群组聊天中接收流式消息。流式消息是一种边生成、边发送、边接收的实时消息传输机制，适用于长文本逐段输出的场景，例如 AI 对话、实时协作写作和分段生成内容展示等。
+Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是一种边生成、边发送、边接收的实时消息传输机制，适用于长文本逐段输出的场景，例如 AI 对话、实时协作写作和分段生成内容展示等。
 
-流式消息由业务服务端生成并通过 [RESTful API](/document/server-side/message_stream_send_single.html) 发送，React Native SDK 负责接收、排序、合并和回调，不提供客户端主动发送流式消息的能力。
+流式消息由业务服务端生成并通过 [RESTful API](message_stream_send_single.html) 发送，React Native SDK 负责接收、排序、合并和回调，不提供客户端主动发送流式消息的能力。
 
 ## 核心概念
 
@@ -22,10 +22,10 @@
 
 - 会话类型：仅支持单聊和群聊，不支持聊天室。
 - 消息类型：仅支持文本类型的流式消息。
-- 发送方式：仅支持通过 [服务端 RESTful API](/document/server-side/message_stream_send_single.html) 发送。
+- 发送方式：仅支持通过 [服务端 RESTful API](message_stream_send_single.html) 发送。
 - 客户端能力：SDK 仅支持接收，不支持发送。
 - 消息标识：`msgId` 标识整条流式消息。
-- 消息限制：消息总长度、分片发送间隔、总传输时长等限制以 [服务端 API 文档](/document/server-side/message_stream_send_single.html#支持范围与限制) 为准。
+- 消息限制：消息总长度、分片发送间隔、总传输时长等限制以 [服务端 API 文档](message_stream_send_single.html#支持范围与限制) 为准。
 
 ## 前提条件
 
@@ -33,13 +33,13 @@
 
 - 已完成 SDK 初始化，详见 [初始化文档](initialization.html)。
 - 已登录并建立连接，详见 [登录文档](login.html)。
-- 已了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的 [使用限制](limitation.html)。
 
 ## 技术原理
 
-流式消息由业务服务端生成，并通过环信 IM 服务端按分片方式下发至客户端 SDK。SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
+流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
 
-![img](/images/server-side/message_stream_flowchart.png)
+![img](../image/android/message_stream_flowchart.png)
 
 ## 接入流程与示例
 
@@ -179,7 +179,7 @@ UI 使用建议如下：
 
 ### 扩展字段
 
-流式消息的服务端 `ext` 对应消息对象的 `ChatMessage.attributes`。自 SDK 5.2.0 起，原生 SDK 会使用最新处理的分片或完整消息更新中的扩展字段，整体替换本地旧值，并写入数据库。
+流式消息的服务端 `ext` 对应消息对象的 `ChatMessage.attributes`。原生 SDK 会使用最新处理的分片或完整消息更新中的扩展字段，整体替换本地旧值，并写入数据库。
 
 - 分片按顺序处理，以最新处理的分片为准，而非按网络到达顺序直接覆盖。
 - 扩展字段采用整体替换，不会按字段合并；新更新没有携带的旧字段不会保留。
@@ -187,8 +187,6 @@ UI 使用建议如下：
 - 处理后续分片和完整消息更新时，应用应按消息 ID 更新同一条消息，并重新读取该次返回的 `attributes`。
 
 例如，本地 `attributes` 为 `{"requestId":"123","status":"generating"}`，后续处理的分片携带 `{"status":"complete"}`，更新后仅保留 `{"status":"complete"}`，不再保留 `requestId`。
-
-SDK 5.2.0 之前，本地保留消息首次入库时的扩展字段，后续分片或完整消息更新不会同步更新这些字段。升级时，请确认服务端在各次更新中携带完整的业务扩展信息，避免旧字段因整体替换而丢失。
 
 ### 传输状态与错误处理
 
@@ -212,13 +210,13 @@ SDK 5.2.0 之前，本地保留消息首次入库时的扩展字段，后续分�
 
 | 功能 | 是否支持 | 基本说明 |
 | :--- | :--- | :--- |
-| [发送消息](/document/server-side/message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
+| [发送消息](message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
 | [接收消息](message_stream_receive.html) | 支持 | 客户端接收通过服务端接口发送的流式消息。 |
 | [消息漫游](message_retrieve.html#从服务器获取指定会话的消息) | 支持 | 从服务端获取历史消息。 |
 | [消息扩展](message_extension.html)  | 支持 | 为消息携带自定义扩展字段。 |
 | [定向发送](message_target.html) | 不支持 | 仅向群组中的指定成员投递消息。 |
 | [消息已读回执](message_receipt.html) | 不支持 | 接收方回传已读状态。 |
-| [消息输入状态](typing_indication.html) | 不支持 | 通知对方“正在输入”状态。 |
+| 消息输入状态 | 不支持 | 通知对方“正在输入”状态。 |
 | [消息表情回复（Reaction）](reaction.html)  | 支持 | 对消息添加回复表情。 |
 | [消息置顶](message_pin.html) | 支持 | 将消息置顶到会话中。 |
 | [消息撤回](message_recall.html) | 支持 | 撤回已发送消息。 |
@@ -227,19 +225,19 @@ SDK 5.2.0 之前，本地保留消息首次入库时的扩展字段，后续分�
 | [消息搜索](message_search_local.html) | 支持 | 在本地或会话中搜索消息。 |
 | [会话未读数](conversation_unread.html) | 支持 | 将消息计入会话未读数。 |
 | 会话最后一条消息 | 支持 | 作为会话最后一条消息展示。 |
-| [离线推送](/document/react-native/push/push_overview.html) | 支持 | 用户离线时进行消息推送提醒。 |
-| [内容审核](/value-added/moderation/moderation_overview.html) | 不支持 | 对消息内容进行审核拦截。 |
-| [消息翻译](/value-added/translation/message_translation_react-native.html) | 支持 | 对消息内容进行翻译。 |
-| [发送前回调](/document/server-side/callback_presending.html) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
-| [发送后回调](/document/server-side/callback_postsending.html)  | 不支持 | 消息发送后触发服务端回调，可用于 app 后台实现必要的数据同步。 |
+| [离线推送](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview) | 支持 | 用户离线时进行消息推送提醒。 |
+| [内容审核](https://docs.agora.io/en/realtime-media/im/build/moderate-and-manage-client-behavior/moderation-mechanism) | 不支持 | 对消息内容进行审核拦截。 |
+| [消息翻译](message_translation.html) | 支持 | 对消息内容进行翻译。 |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks)  | 不支持 | 消息发送后触发服务端回调，可用于 app 后台实现必要的数据同步。 |
 | 消息发送成功后在发送方多客户端同步 | 不支持 | 消息发送成功后同步到发送方其他设备。 |
-| [接收方的本地数据库存储](/product/limitation.html#消息存储) | 支持 | 将接收到的流式消息存储在本地数据库中。 |
+| [接收方的本地数据库存储](limitation.html#消息存储) | 支持 | 将接收到的流式消息存储在本地数据库中。 |
 
 ## 常见问题
 
 #### 1. SDK 能否主动发送流式消息？
 
-不支持。流式消息 [仅支持通过服务端 RESTful API 发送](/document/server-side/message_stream_send_single.html)，SDK 只负责接收。
+不支持。流式消息 [仅支持通过服务端 RESTful API 发送](message_stream_send_single.md)，SDK 只负责接收。
 
 #### 2. `text` 和 `content` 有何区别？
 
@@ -258,7 +256,7 @@ SDK 5.2.0 之前，本地保留消息首次入库时的扩展字段，后续分�
 
 #### 4. 后续分片中的扩展字段是否会更新到本地？
 
-自 SDK 5.2.0 起会更新。本地 `attributes` 以最新处理的分片或完整消息更新为准，整体替换旧值；新值为空时清空原值，不与旧字段合并。此前版本保留首次入库时的扩展字段，详见 [扩展字段](#扩展字段)。
+本地 `attributes` 以最新处理的分片或完整消息更新为准，整体替换旧值；新值为空时清空原值，不与旧字段合并。详见 [扩展字段](#扩展字段)。
 
 #### 5. 是否需自行合并分片？
 

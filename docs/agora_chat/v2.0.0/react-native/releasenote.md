@@ -1,4 +1,4 @@
-# AgoraChat React Native SDK 2.0.0 更新汇总
+# Agora Chat React Native SDK 2.0.0 更新汇总
 
 ## 新增功能
 

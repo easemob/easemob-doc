@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-群组是支持多人沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM React Native SDK 获取和管理群组详情、名称、描述、头像、公告、共享文件及扩展字段。
+群组是支持多人沟通的 Agora Chat 场景。本文介绍如何使用 Agora Chat React Native SDK 获取和管理群组详情、名称、描述、头像、公告、共享文件及扩展字段。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已登录并连接到 IM 服务器。
-- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](/product/limitation.html)。
+- 已登录并连接到 Chat server。
+- 已了解接口调用频率、群组及群成员数量限制，详见 [使用限制](limitation.html)。
 
 ## 获取群组详情
 
@@ -92,7 +92,7 @@ try {
 群成员会通过 `ChatGroupEventListener#onDetailChanged` 收到群组详情更新回调。回调中的 `ChatGroup` 表示更新后的群组信息。为确保获取完整且最新的配置，建议在回调中调用 `ChatGroupManager#fetchGroupInfoWithoutMembersFromServer` 从服务器获取群组详情。
 
 :::tip
-React Native SDK 5.x 的 Android 端返回的群对象未包含 `configs.inviteNeedConfirm`，该字段会被填充为 `false`，不能将其作为服务端实际配置。详情变更回调中的对象也不能据此判断该配置。
+Android 和 iOS 均可通过 `group.configs?.inviteNeedConfirm` 读取群组实际的邀请确认配置。需要最新配置时先调用 `fetchGroupInfoWithoutMembersFromServer`；群组或配置缺失时应处理 `undefined`。
 :::
 
 ## 修改群组名称
@@ -109,7 +109,6 @@ try {
 }
 ```
 
-
 ## 修改群组描述
 
 仅群主和群管理员可以调用 `ChatGroupManager#changeGroupDescription` 修改群组描述。修改成功后，其他群成员会收到 `ChatGroupEventListener#onDetailChanged` 回调。群描述的长度限制为 2048 个字符。
@@ -123,7 +122,6 @@ try {
   console.error('修改群组描述失败：', error);
 }
 ```
-
 
 ## 管理群组头像
 
@@ -204,7 +202,6 @@ try {
 }
 ```
 
-
 ## 获取群公告
 
 所有群成员均可以调用 `ChatGroupManager#fetchAnnouncementFromServer` 从服务器获取群公告。
@@ -219,7 +216,6 @@ try {
 }
 ```
 
-
 ## 管理共享文件
 
 群成员可以上传、下载、获取和删除群共享文件。普通成员只能删除自己上传的文件，群主和群管理员可以删除群组中的任意共享文件。
@@ -228,7 +224,7 @@ try {
 
 你可以调用 `ChatGroupManager#uploadGroupSharedFile` 上传群共享文件。文件上传后，群组所有成员都会收到 `onSharedFileAdded` 回调。
 
-单个群共享文件大小限制为 10 MB。
+单个群共享文件大小限制为 200 MB。
 
 ```typescript
 const groupId = '<group_id>';
@@ -324,7 +320,6 @@ try {
 }
 ```
 
-
 ### 从服务器获取共享文件
 
 所有群成员均可以调用 `ChatGroupManager#fetchGroupFileListFromServer` 从服务器分页获取群共享文件列表。
@@ -343,7 +338,6 @@ try {
   console.error('获取共享文件列表失败：', error);
 }
 ```
-
 
 ## 更新群扩展字段
 

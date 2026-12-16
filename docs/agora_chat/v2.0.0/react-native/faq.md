@@ -35,7 +35,7 @@ function formatLocalImagePath(path: string | null | undefined): string | undefin
 // 使用示例
 <Image
   source={{
-    uri: formatLocalImagePath("/storage/emulated/0/.../easemob#easeim/..."),
+    uri: formatLocalImagePath("/storage/emulated/0/.../chat#sample/..."),
   }}
   style={{ width: 200, height: 200 }}
 />;
@@ -45,11 +45,11 @@ function formatLocalImagePath(path: string | null | undefined): string | undefin
 
 ```typescript
 const originalPath =
-  "/storage/emulated/0/Android/data/com.example/easemob#easeim/file.jpg";
+  "/storage/emulated/0/Android/data/com.example/chat#sample/file.jpg";
 const formattedPath = formatLocalImagePath(originalPath);
 
-console.log("原始路径:", originalPath); // /storage/emulated/0/Android/data/com.example/easemob#easeim/file.jpg
-console.log("格式化后:", formattedPath); // file:///storage/emulated/0/Android/data/com.example/easemob%23easeim/file.jpg
+console.log("原始路径:", originalPath); // /storage/emulated/0/Android/data/com.example/chat#sample/file.jpg
+console.log("格式化后:", formattedPath); // file:///storage/emulated/0/Android/data/com.example/chat%23sample/file.jpg
 ```
 
 ## 5. 初始化项目后找不到 node_modules 怎么办？

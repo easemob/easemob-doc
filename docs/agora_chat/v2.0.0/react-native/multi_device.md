@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-即时通讯 IM 支持同一账号在多个设备上登录。使用该功能前，需要在 [环信控制台](https://console.easemob.com/user/login) 开通多端多设备服务。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
+By default, Agora Chat supports logging in to the same account from up to 4 mobile devices, 4 web devices, and 4 desktop devices at the same time. You can increase the limit for each device type to up to 10 in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Multi-Device**, select the limits for **Mobile devices**, **Web devices**, and **Desktop devices**, then click **Save**.
 
 React Native SDK 在登录时会为当前设备生成登录资源标识，并将设备相关信息同步到服务器。服务器根据多端多设备策略维护当前账号的在线设备状态。当同一账号在其他设备上执行好友、群组、消息话题、会话或单向删除服务端历史消息等操作时，当前设备可以通过 `ChatClient#addMultiDeviceListener` 注册的 `ChatMultiDeviceEventListener` 接收相应的多设备事件。
 
@@ -11,14 +11,11 @@ React Native SDK 在登录时会为当前设备生成登录资源标识，并将
 - 接收当前账号其他设备触发的多设备事件；
 - 同步好友、群组、消息话题、会话以及单向删除服务端历史消息等操作；
 - 获取当前用户的其他已登录设备的登录 ID 列表；
-- 获取指定账号的在线登录设备列表；  
+- 获取指定账号的在线登录设备列表；
 - 设置登录设备的名称；
-- 设置登录设备的平台；
 - 强制指定账号从单个设备下线；
 - 强制指定账号从所有设备下线；
 - 获取其他设备的好友或者群组操作。
-
-多端登录时，即时通讯 IM 每端默认最多支持 4 个设备同时在线。如需增加支持的设备数量，可以联系环信即时通讯 IM 的商务经理。你可以在环信控制台的 **功能配置 > 基础功能** > **用户** 页面，在弹出的对话框中设置各端设备的数量：
 
 ![img](/images/common/multidevice_device_count.png)
 
@@ -29,12 +26,11 @@ React Native SDK 在登录时会为当前设备生成登录资源标识，并将
 | 单端/多端登录 | 互踢策略 |
 | :---: | :--- |
 | **单端登录** | 新登录的设备会将当前在线设备踢下线。 |
-| **多端登录** | 若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。<br><br>即时通讯 IM 仅支持同端互踢，不支持各端之间互踢。 |
+| **多端登录** | 若一端的登录设备数量达到了上限，最新登录的设备会将该端最早登录的设备踢下线。<br/>Agora Chat 仅支持同端互踢，不支持各端之间互踢。 |
 
 ## 前提条件
 
 - 开始前，确保将 SDK 初始化，连接到服务器。详见 [快速开始](quickstart.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通多端多设备功能。详见 [环信控制台文档](/product/console/basic_user.html#多端多设备)。
 - 设置登录设备的自定义名称和平台需在 SDK 初始化时完成。
 
 ## 获取当前用户的其他登录设备的登录 ID 列表
@@ -81,8 +77,6 @@ async function sendToOtherDevice(content: string): Promise<void> {
 - `userId`：当前用户的用户 ID。
 - `resource`：已登录设备对应的资源标识，用于区分该用户的具体登录设备。
 
-其中，`resource` 与服务端 [单设备下线接口](/document/server-side/account_offline_device_single.html)中的 `resourceId` 参数，以及服务端 [获取指定账号在线设备列表](/document/server-side/account_online_device_obtain.html)返回的 `res` 字段，在语义上是一致的，均用于标识用户的某个登录设备。
-
 React Native 客户端接口返回完整的 `userId/resource` 登录 ID；服务端相关接口通常只需要 `/` 后面的 `resource`。因此，若业务需要调用服务端单设备下线接口，应先从登录 ID 中提取 `resource`，再将其作为 `resourceId` 传入。
 
 ## 获取指定账号的在线登录设备列表
@@ -108,7 +102,7 @@ async function getLoggedInDevices(userId: string, token: string): Promise<void> 
 
 ## 设置登录设备的名称
 
-环信即时通讯 IM 支持自定义设置设备名称，这样在多设备场景下，若有设备被踢下线，被踢设备就能知道是被哪个设备挤下线的。
+Agora Chat 支持自定义设置设备名称，这样在多设备场景下，若有设备被踢下线，被踢设备就能知道是被哪个设备挤下线的。
 
 初始化 SDK 时，你可以通过 `ChatOptions#customDeviceName` 设置登录设备的名称。设置后，若因达到了登录设备数量限制而导致在已登录的设备上强制退出时（`206` 错误，`ChatDisconnectErrorCode.USER_LOGIN_FROM_OTHER_DEVICE`），被踢设备可从 `ChatConnectEventListener#onDisconnected` 回调的 `info.deviceName` 中读取导致该设备被踢下线的新登录设备的自定义设备名称。`info` 或 `deviceName` 可能缺失，应用应兼容未提供设备名称的情况。
 
@@ -128,8 +122,8 @@ const deviceNameListener: ChatConnectEventListener = {
 
 async function initializeWithDeviceName(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<org_name>#<app_name>',
+    const options = ChatOptions.withAppId({
+      appId: '<org_name>#<app_name>',
       // 设置登录设备的自定义名称
       customDeviceName: '你的自定义设备名称',
     });
@@ -147,42 +141,9 @@ function removeDeviceNameListener(): void {
 }
 ```
 
-## 设置登录设备的平台
-
-环信即时通讯 IM 支持自定义设置登录设备的平台，例如将 Android 手机和 Android 系统的平板电脑设置为两个单独的平台，方便用户精细化控制同一平台的登录设备数量及平台间互踢等行为。
-
-你可以按照以下步骤设置登录设备所属的平台：
-
-1. 在环信控制台的 **即时通讯** > **基础功能** > **用户** 页面，在**多端多设备** 区域，点击 **设置**。在弹出的对话框中点击 **新增自定义平台**，在 **添加自定义平台** 对话框中设置 **设备平台** 和 **设备数量**。
-
-**设备平台**的取值范围为 [1,100]，**设备数量**的取值范围为 [0,4]。
-
-![img](/images/common/multidevice_device_platform.png)
-
-2. 初始化 SDK 时，通过 `ChatOptions.customOSType` 自定义设置登录设备的平台。确保该属性的值与环信控制台的 **添加自定义平台** 对话框中设置的 **设备平台** 的值相同。省略该属性时，不配置自定义平台，使用 SDK 的默认设备平台。
-
-:::tip
-登录成功后才会将该设置发送到服务器。
-:::
-
-```typescript
-async function initializeWithCustomPlatform(): Promise<void> {
-  try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<org_name>#<app_name>',
-      // 设置登录设备的自定义平台，与控制台配置保持一致
-      customOSType: 1,
-    });
-    await ChatClient.getInstance().init(options);
-  } catch (error: unknown) {
-    console.error('初始化 SDK 失败：', error);
-  }
-}
-```
-
 ## 设置登录设备的扩展信息
 
-环信即时通讯 IM 支持为登录设备设置自定义扩展信息。在多设备登录场景下，该能力可用于传递当前登录设备的附加标识信息，便于业务侧进行设备识别和管理，例如，若有设备被踢下线，被踢设备能获得该设备的自定义扩展信息。
+Agora Chat 支持为登录设备设置自定义扩展信息。在多设备登录场景下，该能力可用于传递当前登录设备的附加标识信息，便于业务侧进行设备识别和管理，例如，若有设备被踢下线，被踢设备能获得该设备的自定义扩展信息。
 
 初始化 SDK 时，你可以通过 `ChatOptions.loginExtraInfo` 设置登录设备的自定义扩展信息（最大长度为 1024 个字符）。设置后，若因达到了登录设备数量限制而导致在已登录的设备上强制退出时（`206` 错误，`ChatDisconnectErrorCode.USER_LOGIN_FROM_OTHER_DEVICE`），被踢设备可从 `ChatConnectEventListener#onDisconnected` 回调的 `info.ext` 中读取导致该设备被踢下线的新登录设备的自定义扩展信息。`info` 或 `ext` 可能缺失，应用应兼容未提供扩展信息的情况。
 
@@ -204,8 +165,8 @@ const deviceExtListener: ChatConnectEventListener = {
 
 async function initializeWithDeviceExt(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<org_name>#<app_name>',
+    const options = ChatOptions.withAppId({
+      appId: '<org_name>#<app_name>',
       // 设置登录设备的自定义扩展信息
       loginExtraInfo: JSON.stringify({ deviceLabel: '办公设备' }),
     });
@@ -287,7 +248,7 @@ async function kickAllDevices(userId: string, token: string): Promise<void> {
 多设备事件不包含聊天室操作相关事件，仅支持聊天室中发送和接收消息的同步。
 
 :::tip
-React Native SDK 5.x 的 iOS 桥接层因回调方法名与原生协议不匹配，未能将消息话题多设备事件转发至 `ChatMultiDeviceEventListener#onThreadEvent`。请勿依赖该回调刷新 iOS 消息话题界面，可按需重新查询消息话题列表或详情，详见 [管理消息话题](thread.html)。Android 端可正常使用该回调。
+React Native SDK 的 iOS 桥接层因回调方法名与原生协议不匹配，未能将消息话题多设备事件转发至 `ChatMultiDeviceEventListener#onThreadEvent`。请勿依赖该回调刷新 iOS 消息话题界面，可按需重新查询消息话题列表或详情，详见 [管理消息话题](thread.html)。Android 端可正常使用该回调。
 :::
 
 回调的参数均为可选参数，应按实际返回值处理。`onContactEvent` 的 `target` 为好友的用户 ID，`ext` 为事件扩展信息；`onGroupEvent` 的 `target` 为群组 ID；`onThreadEvent` 的 `target` 为消息话题 ID，不能按群组 ID 使用。`onGroupEvent` 和 `onThreadEvent` 的第三个参数 `usernames` 为与操作相关的用户 ID 列表。`onConversationEvent` 的 `convId` 和 `convType` 分别为会话 ID 和会话类型。
@@ -386,7 +347,7 @@ const multiDeviceListener: ChatMultiDeviceEventListener = {
       case ChatMultiDeviceEvent.GROUP_METADATA_CHANGED:
         break;
       case ChatMultiDeviceEvent.GROUP_UPDATE:
-        // 自 5.1.0 起，Android 和 iOS 均支持此事件（原生值 34）。
+        // Android 和 iOS 均支持此事件（原生值 34）。
         // 同一账号在其他设备更新群组信息时，通过 ChatMultiDeviceEventListener.onGroupEvent 接收此事件。
         // 根据回调中的 groupId，调用 fetchGroupInfoWithoutMembersFromServer 获取最新详情并刷新界面。
         // 群组详情变更通知通过 ChatGroupEventListener.onDetailChanged 接收。
@@ -490,7 +451,6 @@ async function readOtherDeviceIds(): Promise<void> {
 | [`getSelfIdsOnOtherPlatform`](#获取当前用户的其他登录设备的登录-id-列表) | `ChatContactManager` | 异步获取当前用户在其他设备上的登录 ID 列表。 |
 | [`getLoggedInDevicesFromServer`](#获取指定账号的在线登录设备列表) | `ChatClient` | 使用用户 ID 和 Token 异步获取指定账号的在线设备列表。 |
 | [`customDeviceName`](#设置登录设备的名称) | `ChatOptions` | 当前登录设备的自定义名称。 |
-| [`customOSType`](#设置登录设备的平台) | `ChatOptions` | 当前登录设备的自定义平台编号。 |
 | [`loginExtraInfo`](#设置登录设备的扩展信息) | `ChatOptions` | 当前登录设备的自定义扩展信息。 |
 | [`kickDevice`](#强制指定账号从单个设备下线) | `ChatClient` | 将指定账号从指定设备踢下线。 |
 | [`kickAllDevices`](#强制指定账号从所有设备下线) | `ChatClient` | 将指定账号从所有设备踢下线。 |

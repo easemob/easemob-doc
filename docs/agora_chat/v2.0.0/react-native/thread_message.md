@@ -2,31 +2,26 @@
 
 ## 功能说明
 
-消息话题中的消息类型属于群聊消息类型，与普通群组消息的区别是需要添加 `isChatThread` 标记。使用消息话题中的消息功能前，你需要联系商务开通。
+消息话题中的消息类型属于群聊消息类型，与普通群组消息的区别是需要添加 `isChatThread` 标记。
 
-本文介绍环信即时通讯 IM React Native SDK 如何发送、接收以及撤回消息话题中的消息。
+本文介绍 Agora Chat React Native SDK 如何发送、接收以及撤回消息话题中的消息。
 
 ## 消息收发流程
 
 消息收发流程如下：
 
-客户端 A 向客户端 B 发送消息。消息发送至即时通讯 IM 服务器，服务器将消息传递给客户端 B。对于消息话题中的消息，服务器投递给消息话题内其他每一个成员。客户端 B 收到消息后，SDK 触发事件。客户端 B 监听事件并获取消息。
-
-消息话题创建和查看如下图所示（以 Android 端界面为例）：
-
-![img](/images/android/threads.png)
-
-## 功能开通
-
-使用消息话题功能前，你需要联系商务开通该功能。
+客户端 A 向客户端 B 发送消息。消息发送至 Chat server，服务器将消息传递给客户端 B。对于消息话题中的消息，服务器投递给消息话题内其他每一个成员。客户端 B 收到消息后，SDK 触发事件。客户端 B 监听事件并获取消息。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并登录成功，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-- 已联系商务开通消息话题功能。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
+
+:::tip
+The thread feature is supported by all types of [Pricing Plans](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details) and is enabled by default once you have enabled Chat in [Agora Console](https://console.agora.io/).
+:::
 
 ## 发送消息话题中的消息
 

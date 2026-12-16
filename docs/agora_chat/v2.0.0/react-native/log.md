@@ -1,7 +1,7 @@
 
 # SDK 日志
 
-环信即时通讯 IM 日志记录 SDK 相关的信息和事件。环信技术支持团队帮你排查问题时可能会请你发送 SDK 日志。
+Agora Chat 日志记录 SDK 相关的信息和事件。Agora Chat 技术支持团队帮你排查问题时可能会请你发送 SDK 日志。
 
 ## 开启调试日志
 
@@ -10,8 +10,8 @@
 ```typescript
 async function initializeSdk(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<your appKey>',
+    const options = ChatOptions.withAppId({
+      appId: 'your-app-id',
       // 开启调试日志输出
       debugModel: true,
     });

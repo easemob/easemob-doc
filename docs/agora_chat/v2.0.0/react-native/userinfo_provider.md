@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-环信即时通讯 IM 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步与本地缓存更新，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
+Agora Chat 提供用户信息自动管理功能。开启该功能后，SDK 可自动维护用户信息的同步与本地缓存更新，帮助开发者减少手动拉取、存储和更新用户信息的工作量。
 
 该功能适用于会话列表、消息列表、群聊页面等需要展示用户昵称、头像、好友备注和群成员名片的场景。
 
@@ -26,14 +26,14 @@
 
 刷新界面时，请使用回调中的最新信息，或重新查询消息后读取发送方信息。先前持有的 JavaScript 消息对象不会自动更新。
 
-![img](/images/android/memory_update_userinfo_mgmt.png)
+![img](../image/android/memory_update_userinfo_mgmt.png)
 
 ## 前提条件
 
 开始接入前，请确保满足以下条件：
 
 - 已完成 SDK 初始化和登录。详见[快速开始](quickstart.html)。
-- 已了解即时通讯 IM 的相关使用限制。详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的相关使用限制。详见 [使用限制](limitation.html)。
 
 ## 开启用户信息自动管理
 
@@ -41,8 +41,8 @@
 
 ```typescript
 try {
-  const options = ChatOptions.withAppKey({
-    appKey: 'your-org#your-app',
+  const options = ChatOptions.withAppId({
+    appId: 'your-app-id',
     // 开启用户信息自动管理
     enableUserInfo: true,
   });
@@ -90,7 +90,7 @@ SDK 提供 `ChatUserInfoEventListener`，用于监听用户属性更新事件，
 **建议在 SDK 初始化成功后、登录前完成监听注册，以便及时接收登录后的初始同步、消息触发或主动拉取产生的事件。** 不再需要监听时，应移除同一个监听器对象。关于其他场景下用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 
 :::tip
-如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先联系环信商务开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
+如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通相应功能。详见 [监听用户属性变更](userprofile.html#监听用户属性变更) 和 [订阅非好友用户的属性变更](userprofile.html#订阅非好友用户的属性变更)。
 :::
 
 ```typescript
@@ -271,7 +271,7 @@ try {
 | API 名称 | 所属模块/类 | 类型或返回类型 | 说明 |
 | :--- | :--- | :--- | :--- |
 | [`enableUserInfo`](#开启用户信息自动管理) | `ChatOptions` | `boolean` | 开启或关闭用户信息自动管理功能，默认值为 `false`。 |
-| [`withAppKey`](#开启用户信息自动管理) / [`withAppId`](#开启用户信息自动管理) | `ChatOptions` | `ChatOptions` | 使用 App Key 或 App ID 创建 SDK 初始化配置。 |
+| [`withAppId`](#开启用户信息自动管理) / [`withAppId`](#开启用户信息自动管理) | `ChatOptions` | `ChatOptions` | 使用 App ID 或 App ID 创建 SDK 初始化配置。 |
 | [`init`](#开启用户信息自动管理) | `ChatClient` | `Promise<void>` | 使用指定配置初始化 SDK。 |
 | [`addUserInfoListener`](#监听用户属性更新) | `ChatUserInfoManager` | `void` | 添加用户属性事件监听器。 |
 | [`removeUserInfoListener`](#监听用户属性更新) | `ChatUserInfoManager` | `void` | 移除指定的用户属性事件监听器。 |

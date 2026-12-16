@@ -8,14 +8,14 @@
 
 消息送达回执和已读回执的效果示例，如下图所示：
 
-![消息送达和已读状态](/images/android/message_receipt.png)
+![消息送达和已读状态](../image/android/message_receipt.png)
 
 ## 使用限制
 
 - 单聊会话支持消息送达回执和消息已读回执。
 - 群聊会话支持消息已读回执，不支持消息送达回执。
 - 聊天室暂不支持消息送达回执和消息已读回执。
-- **群聊消息已读回执需要在 [环信控制台开通该功能](/product/console/basic_message.html#群聊消息已读回执)。**
+- **群聊消息已读回执需要先 Contact [support@agora.io](mailto:support@agora.io) 开通。**
 
 ## 技术原理
 
@@ -23,7 +23,7 @@
 
 实现单聊消息送达回执的流程如下：
 
-![单聊消息送达回执流程](/images/android/message_delivery_receipt.png)
+![单聊消息送达回执流程](../image/android/message_delivery_receipt.png)
 
 实现该功能的基本步骤如下：
 
@@ -32,7 +32,7 @@
 3. 消息接收方收到单聊消息时，由 SDK 自动回发送达回执，无需业务侧调用发送接口。
 4. 消息发送方收到回调后，可读取消息的 `hasDeliverAck` 并更新送达状态。
 
-:::tip 
+:::tip
 消息送达回执仅支持单聊，不支持群聊和聊天室。
 :::
 
@@ -40,7 +40,7 @@
 
 实现消息已读回执的基本流程如下：
 
-![消息已读回执流程](/images/android/message_read_receipt.png)
+![消息已读回执流程](../image/android/message_read_receipt.png)
 
 React Native SDK 通过 `ChatManager#sendMessageReadReceipts` 统一发送单聊和群聊消息的已读回执，通过 `onMessageReadReceipts` 统一监听回执：
 
@@ -56,8 +56,8 @@ React Native SDK 通过 `ChatManager#sendMessageReadReceipts` 统一发送单聊
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
-- 使用群消息已读回执前，已在 [环信控制台](/product/console/basic_message.html#群聊消息已读回执) 开通该功能。
+- 已了解 Agora Chat 的 [使用限制](limitation.html)。
+- 使用群消息已读回执前，已 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
 
 ## 单聊消息送达回执
 
@@ -68,8 +68,8 @@ React Native SDK 通过 `ChatManager#sendMessageReadReceipts` 统一发送单聊
 ```typescript
 async function initializeSdk(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: '<org_name>#<app_name>',
+    const options = ChatOptions.withAppId({
+      appId: '<org_name>#<app_name>',
       requireDeliveryAck: true,
     });
     await ChatClient.getInstance().init(options);
@@ -102,24 +102,23 @@ manager.addMessageListener(listener);
 
 ## 单聊和群聊消息已读回执
 
-单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前将 `isNeedReadReceipt` 设为 `true`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
-
+单聊消息和群聊消息均支持已读回执功能。单聊消息已读回执功能默认开启，但发送方仍需在发送消息前将 `isNeedReadReceipt` 设为 `true`。单聊消息的已读回执有效期与消息在服务端的存储时间一致，即在服务器存储消息期间均可发送已读回执。消息在服务端的存储时间与你订阅的套餐包有关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 群消息已读回执还受以下服务端限制：
 
 | 使用限制 | 默认设置 | 说明 |
 | :--- | :--- | :--- |
-| 功能开通 | 关闭 | 在控制台 **即时通讯 > 基础功能 > 单聊与群聊** 页面开通 **群聊消息已读回执**。 |
-| 使用权限 | 所有群成员 | 如需仅群主和管理员可要求回执，请联系环信商务调整。 |
+| 功能开通 | 关闭 | 使用前需 Contact [support@agora.io](mailto:support@agora.io) 开通群聊消息已读回执。 |
+| 使用权限 | 所有群成员 | 如需仅群主和管理员可要求回执，请 Contact [support@agora.io](mailto:support@agora.io) 调整。 |
 | 已读回执有效期 | 3 天 | 超过有效期后，服务端不再记录阅读成员，也不再发送该消息的已读回执。 |
 | 群规模 | 200 人 | 超过 200 人的群组不返回群消息已读回执，该上限目前无法提升。 |
-| 查看已读人数 | 消息发送方 | 如需所有成员均可查看，请联系环信商务开通。 |
+| 查看已读人数 | 消息发送方 | 如需所有成员均可查看，请 Contact [support@agora.io](mailto:support@agora.io) 开通。 |
 
 #### 步骤 1：设置消息需要已读回执
 
 发送单聊或群聊消息前，设置 `isNeedReadReceipt = true` 为需要消息已读回执。该属性对单聊和群聊均有效。
 
-单聊消息已读回执无需额外开通。群聊消息已读回执需先在环信控制台开通功能，再设置该属性。
+单聊消息已读回执无需额外开通。群聊消息已读回执需先 Contact [support@agora.io](mailto:support@agora.io) 开通功能，再设置该属性。
 
 ```typescript
 const message = ChatMessage.createTextMessage(
@@ -227,7 +226,7 @@ ChatClient.getInstance().chatManager.getGroupMessageReadReceipts([
 
 ### 获取单条群消息的回执成员详情
 
-调用 `ChatManager#fetchGroupMessageReadReceipts` 可从服务端分页获取指定群消息的已读回执详情，包括发送回执的成员信息、回执时间等。目标消息必须是需要已读回执的群聊消息。**使用 React Native SDK 5.0.0 的 Android 端时，请在调用前通过 `ChatManager#getMessage` 确认目标消息在本地存在，并在查询完成前保留该本地消息。**
+调用 `ChatManager#fetchGroupMessageReadReceipts` 可从服务端分页获取指定群消息的已读回执详情，包括发送回执的成员信息、回执时间等。目标消息必须是需要已读回执的群聊消息。**使用 React Native SDK 的 Android 端时，请在调用前通过 `ChatManager#getMessage` 确认目标消息在本地存在，并在查询完成前保留该本地消息。**
 
 接口返回 `Promise<ChatCursorResult<ChatGroupReadReceipt>>`，其中 `list` 为当前页的已读回执列表，`totalCount` 表示已读回执总数，仅 iOS 提供，Android 为 undefined，不作为通用分页依据。`list` 中的每个 `ChatGroupReadReceipt` 对象包含以下属性：
 
@@ -258,7 +257,6 @@ ChatClient.getInstance().chatManager.getGroupMessageReadReceipts([
 | `isNeedReadReceipt` | 单聊、群聊 | 查询该消息是否需要已读回执，发送前设置。 |
 
 ## 消息已读回执与会话未读数清零
-
 
 发送消息已读回执和清零会话未读数是两个独立操作：
 

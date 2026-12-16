@@ -2,20 +2,16 @@
 
 ## 功能说明
 
-- **本地会话列表：** 对于单聊、群组聊天和聊天室会话，用户收发消息时，SDK 会在本地创建或更新对应会话，并将其维护在本地会话列表缓存中。应用可从本地内存或数据库读取会话列表，用于展示会话名称、头像、最后一条消息、未读数、置顶状态和会话标记等信息。自 5.1.0 起，本地会话列表默认不包含聊天室会话；如需包含，必须在初始化前将 `ChatOptions.enableChatroomConversation` 设置为 `true`。
-- **服务端与本地数据：** 环信服务器和 SDK 本地均可维护会话列表数据：服务端保存当前用户的会话状态，SDK 本地缓存用于客户端快速读取和展示会话列表。完成 SDK 初始化并成功登录后，SDK 会自动维护本地会话列表；会话同步、收发消息、删除会话、清空未读数、设置或取消置顶、添加或移除会话标记等操作均可能更新本地列表。
-- **同步与变更通知：** 自 5.1.0 起，两端均默认在登录后同步服务端会话数据。应用也可在初始化前通过 `ChatOptions.dataSyncType` 显式指定同步范围。当前账号的本地数据库成功打开后，即可读取已有的本地会话列表；如需本次从服务端同步的最新数据，应等待会话同步成功后再读取。本地会话新增或删除时，SDK 会通过会话列表更新事件通知应用；同一账号在其他设备上设置或取消会话置顶时，当前设备也可通过多设备事件感知该变更。
-
-## 功能开通
-
-如需将服务端会话列表同步到本地，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
+- **本地会话列表：** 对于单聊、群组聊天和聊天室会话，用户收发消息时，SDK 会在本地创建或更新对应会话，并将其维护在本地会话列表缓存中。应用可从本地内存或数据库读取会话列表，用于展示会话名称、头像、最后一条消息、未读数、置顶状态和会话标记等信息。本地会话列表默认不包含聊天室会话；如需包含，必须在初始化前将 `ChatOptions.enableChatroomConversation` 设置为 `true`。
+- **服务端与本地数据：** Chat server 和 SDK 本地均可维护会话列表数据：服务端保存当前用户的会话状态，SDK 本地缓存用于客户端快速读取和展示会话列表。完成 SDK 初始化并成功登录后，SDK 会自动维护本地会话列表；会话同步、收发消息、删除会话、清空未读数、设置或取消置顶、添加或移除会话标记等操作均可能更新本地列表。
+- **同步与变更通知：** 两端均默认在登录后同步服务端会话数据。应用也可在初始化前通过 `ChatOptions.dataSyncType` 显式指定同步范围。当前账号的本地数据库成功打开后，即可读取已有的本地会话列表；如需本次从服务端同步的最新数据，应等待会话同步成功后再读取。本地会话新增或删除时，SDK 会通过会话列表更新事件通知应用；同一账号在其他设备上设置或取消会话置顶时，当前设备也可通过多设备事件感知该变更。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。本地数据接口需在当前账号的数据库打开后调用。
-- 了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 获取会话列表
 
@@ -23,13 +19,17 @@
 
 ### 登录后自动同步会话列表
 
-React Native SDK 5.1.0 在 Android 和 iOS 上均默认同步会话列表。也可在调用 `ChatClient#init` 前，通过 `ChatOptions.dataSyncType` 显式配置 `ChatDataSyncType.Conversations` 或其他同步类型：
+React Native SDK 在 Android 和 iOS 上均默认同步会话列表。也可在调用 `ChatClient#init` 前，通过 `ChatOptions.dataSyncType` 显式配置 `ChatDataSyncType.Conversations` 或其他同步类型。
+
+对于每个终端用户，Chat server 默认保存最新的 100 条会话。超过此限制时，新创建的会话会覆盖最早的旧会话。空会话会占用服务端会话列表名额；若希望不拉取空会话且不占用名额，请 Contact [support@agora.io](mailto:support@agora.io)。
+
+通过 RESTful 接口发送的消息默认不创建或写入会话；如需将这类消息写入会话列表，请 Contact [support@agora.io](mailto:support@agora.io) 开通相关配置。
 
 ```typescript
 async function initializeForConversations(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: 'your-org#your-app',
+    const options = ChatOptions.withAppId({
+      appId: 'your-app-id',
       // 登录成功后自动同步会话列表
       dataSyncType: ChatDataSyncType.Conversations,
     });
@@ -40,7 +40,7 @@ async function initializeForConversations(): Promise<void> {
 }
 ```
 
-若还需要同步好友列表或已加入的群组列表，可以使用按位或组合 `ChatDataSyncType.Contacts` 或 `ChatDataSyncType.JoinedGroups`。`ChatDataSyncType.None` 表示关闭自动数据同步。未设置 `dataSyncType` 时使用原生默认配置，不等同于 `None`；从 5.0.0 升级到 5.1.0 及以上版本时，需注意 Android 的默认值已经改变。
+若还需要同步好友列表或已加入的群组列表，可以使用按位或组合 `ChatDataSyncType.Contacts` 或 `ChatDataSyncType.JoinedGroups`。`ChatDataSyncType.None` 表示关闭自动数据同步。未设置 `dataSyncType` 时使用原生默认配置，不等同于 `None`。
 
 ### 监听会话列表同步状态
 
@@ -50,10 +50,10 @@ async function initializeForConversations(): Promise<void> {
 const client = ChatClient.getInstance();
 const connectionListener: ChatConnectEventListener = {
   onConnected(): void {
-    // SDK 已成功连接到 IM 服务器
+    // SDK 已成功连接到 Chat server
   },
   onDisconnected(errorCode): void {
-    // SDK 与 IM 服务器断开连接，可根据 errorCode 判断原因
+    // SDK 与 Chat server 断开连接，可根据 errorCode 判断原因
   },
   onDataSyncStart(type): void {
     if ((type & ChatDataSyncType.Conversations) !== 0) {
@@ -86,15 +86,15 @@ client.addConnectionListener(connectionListener);
 
 | 选项 | 描述 |
 | :--- | :--- |
-| `dataSyncType` | 设置登录成功后自动同步的数据类型。必须在初始化 SDK 前设置。<br/> - 包含 `ChatDataSyncType.Conversations`：同步会话列表。<br/> - `ChatDataSyncType.None`：关闭自动数据同步。<br/> - 未设置：5.1.0 两端均默认同步会话列表。 |
-| `enableChatroomConversation` | 自 5.1.0 起支持。设置本地会话列表是否包含聊天室会话。<br/> - `true`：包含。<br/> -（默认）`false`：不包含。仅在初始化时生效。 |
-| `autoLoadConversations` | 自 5.1.0 起支持。设置是否自动将全部本地会话加载到内存。<br/> -（默认）`true`：自动全量加载。<br/> - `false`：按需加载，调用 `getConversationsFromDB` 前必须设置。仅在初始化时生效。 |
+| `dataSyncType` | 设置登录成功后自动同步的数据类型。必须在初始化 SDK 前设置。<br/> - 包含 `ChatDataSyncType.Conversations`：同步会话列表。<br/> - `ChatDataSyncType.None`：关闭自动数据同步。<br/> - 未设置：两端均默认同步会话列表。 |
+| `enableChatroomConversation` | 设置本地会话列表是否包含聊天室会话。<br/> - `true`：包含。<br/> -（默认）`false`：不包含。仅在初始化时生效。 |
+| `autoLoadConversations` | 设置是否自动将全部本地会话加载到内存。<br/> -（默认）`true`：自动全量加载。<br/> - `false`：按需加载，调用 `getConversationsFromDB` 前必须设置。仅在初始化时生效。 |
 | `deleteMessagesAsExitChatRoom` | 设置主动或被动退出聊天室时是否删除该聊天室的本地消息。<br/> - （默认）`true`：删除本地消息。<br/> - `false`：保留本地消息。 |
 | `enableEmptyConversation` | 设置从本地数据库加载会话时是否包含空会话。必须在初始化 SDK 前设置。<br/> - `true`：包含空会话。<br/> - （默认）`false`：不包含空会话。 |
 
 ### 分页获取本地会话
 
-自 React Native SDK 5.1.0 起，可从本地数据库按需分页读取会话，减少首次加载的数据量。调用 `ChatManager#getConversationsFromDB` 前，必须在初始化时将 `ChatOptions.autoLoadConversations` 设置为 `false`，关闭本地会话自动全量加载。该配置与登录后自动同步服务端数据相互独立。
+可从本地数据库按需分页读取会话，减少首次加载的数据量。调用 `ChatManager#getConversationsFromDB` 前，必须在初始化时将 `ChatOptions.autoLoadConversations` 设置为 `false`，关闭本地会话自动全量加载。该配置与登录后自动同步服务端数据相互独立。
 
 会话按以下优先级依次排序：
 
@@ -105,8 +105,8 @@ client.addConnectionListener(connectionListener);
 先在应用统一的 SDK 初始化流程中配置，以下初始化示例与其他章节的初始化示例按需合并，不要重复初始化：
 
 ```typescript
-const options = ChatOptions.withAppKey({
-  appKey: 'your-org#your-app',
+const options = ChatOptions.withAppId({
+  appId: 'your-app-id',
   autoLoadConversations: false,
   // 如需在本地会话列表中包含聊天室会话，可设为 true。
   enableChatroomConversation: false,
@@ -165,7 +165,7 @@ async function loadNextConversationPage(
 
 ### 一次性获取本地所有会话
 
-调用 `ChatManager#getAllConversations` 可以获取本地会话列表。SDK 优先读取内存，内存中无会话时读取本地数据库。该接口返回 `Promise<ChatConversation[]>`，不会主动向服务器请求会话列表。自 5.1.0 起，`isSort` 默认为 `true`，排序规则如下：
+调用 `ChatManager#getAllConversations` 可以获取本地会话列表。SDK 优先读取内存，内存中无会话时读取本地数据库。该接口返回 `Promise<ChatConversation[]>`，不会主动向服务器请求会话列表。`isSort` 默认为 `true`，排序规则如下：
 
 - 置顶会话排在非置顶会话之前。
 - 置顶状态相同时，按最新一条消息的时间戳倒序排列。
@@ -224,7 +224,7 @@ const conversationAvatar = conversation.displayAvatar;
 | 合并 | 优先使用消息体的摘要或标题，也可展示“[聊天记录]”。 |
 | 复合 | “[复合消息]”，或按 `bodies` 顺序组合文本和类型标签，例如“你好 [图片]”。 |
 
-透传消息是业务指令，不作为普通会话摘要展示。自 SDK 5.2.0 起，用 `contentType` 判断整条消息的类型，不能仅用 `body.type` 将复合消息误判为首个消息体的类型。
+透传消息是业务指令，不作为普通会话摘要展示。SDK 用 `contentType` 判断整条消息的类型，不能仅用 `body.type` 将复合消息误判为首个消息体的类型。
 
 以下示例读取最后一条消息，处理空会话，并优先使用合并消息自带的摘要：
 
@@ -300,17 +300,17 @@ manager.addMessageListener(conversationListener);
 
 | 场景 | 推荐做法 |
 | :--- | :--- |
-| 获取最新会话列表 | 使用 5.1.0 默认会话同步配置，或在初始化前显式指定 `ChatDataSyncType.Conversations`；在会话同步成功后读取本地数据。 |
+| 获取最新会话列表 | 使用默认会话同步配置，或在初始化前显式指定 `ChatDataSyncType.Conversations`；在会话同步成功后读取本地数据。 |
 | 展示会话列表 | 全量读取使用默认排序的 `getAllConversations()`；自行排序时传入 `false`；按需分页时在初始化设置 `autoLoadConversations: false`，再调用 `getConversationsFromDB`。 |
 | 响应会话变化 | 注册 `ChatMessageEventListener`；收到 `ChatMessageEventListener#onConversationsUpdate` 后，按当前全量或分页模式重新读取并刷新 UI。 |
 | 管理监听器 | 页面或组件销毁时移除 `ChatConnectEventListener` 和 `ChatMessageEventListener`，避免重复回调和内存泄漏。 |
-| 释放并恢复会话内存 | 5.1.0 可通过 `autoLoadConversations: false` 和分页接口按需加载；未提供会话缓存清理及自定义数据库筛选的公开接口，不使用会话删除代替内存清理。 |
+| 释放并恢复会话内存 | 可通过 `autoLoadConversations: false` 和分页接口按需加载；未提供会话缓存清理及自定义数据库筛选的公开接口，不使用会话删除代替内存清理。 |
 
 ## 接口列表
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`withAppKey`](#登录后自动同步会话列表) | `ChatOptions` | 使用应用的 App Key 创建初始化配置。 |
+| [`withAppId`](#登录后自动同步会话列表) | `ChatOptions` | 使用应用的 App ID 创建初始化配置。 |
 | [`dataSyncType`](#登录后自动同步会话列表) | `ChatOptions` | 设置登录成功后自动同步的数据类型。 |
 | [`enableEmptyConversation`](#会话相关选项) | `ChatOptions` | 设置从本地数据库加载会话时是否包含空会话。 |
 | [`deleteMessagesAsExitChatRoom`](#会话相关选项) | `ChatOptions` | 设置退出聊天室时是否删除该聊天室的本地消息。 |

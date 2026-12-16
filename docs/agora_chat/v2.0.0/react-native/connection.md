@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-应用客户端成功连接到环信服务器后，才能使用即时通讯 SDK 的消息收发及需要访问服务器的相关功能。
+应用客户端成功连接到 Chat server 后，才能使用 Agora Chat SDK 的消息收发及需要访问服务器的相关功能。
 
 调用 `ChatClient#loginWithToken` 登录后，SDK 会建立并维护长连接。连接运行期间，SDK 通过 `ChatConnectEventListener` 通知应用连接状态、异常登出、Token 生命周期、本地数据库打开、离线消息同步和登录后自动数据同步等状态变化。
 
@@ -14,13 +14,13 @@
 
 - 已完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - 已获取有效的用户 ID 和用户 Token。
-- 已了解环信即时通讯 IM API 的使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 连接生命周期
 
 React Native SDK 的连接生命周期通常包括以下阶段：
 
-1. 调用 `ChatClient#init` 初始化 SDK。SDK 5.x 初始化后不会自动登录。
+1. 调用 `ChatClient#init` 初始化 SDK。SDK 初始化后不会自动登录。
 2. 调用 `ChatClient#addConnectionListener` 注册连接监听器，建议在登录前完成注册。
 3. 调用 `ChatClient#loginWithToken` 登录 SDK 并建立长连接。
 4. 用户本地数据库打开后触发 `ChatConnectEventListener#onDatabaseOpened`；`errorCode === 0` 表示本地数据库可用，不表示在线连接成功。
@@ -55,25 +55,25 @@ try {
 
 ## 获取连接状态
 
-自 SDK 5.2.0 起，调用 `ChatClient.getConnectionState` 查询当前实际连接状态，返回三态枚举 `ChatConnectionState`。该方法异步返回查询时的状态，不会注册监听器。
+调用 `ChatClient.getConnectionState` 查询当前实际连接状态，返回三态枚举 `ChatConnectionState`。该方法异步返回查询时的状态，不会注册监听器。
 
 | 状态 | 说明 |
 | :--- | :--- |
-| `disconnected` | 未连接或已断开。 |
-| `connecting` | 正在建立连接。 |
-| `connected` | 已连接到 IM 服务器。 |
+| `DISCONNECTED` | 未连接或已断开。 |
+| `CONNECTING` | 正在建立连接。 |
+| `CONNECTED` | 已连接到 Chat server。 |
 
 ```typescript
 try {
   const state = await ChatClient.getInstance().getConnectionState();
   switch (state) {
-    case ChatConnectionState.disconnected:
+    case ChatConnectionState.DISCONNECTED:
       console.log('未连接');
       break;
-    case ChatConnectionState.connecting:
+    case ChatConnectionState.CONNECTING:
       console.log('正在连接');
       break;
-    case ChatConnectionState.connected:
+    case ChatConnectionState.CONNECTED:
       console.log('已连接');
       break;
   }
@@ -82,7 +82,7 @@ try {
 }
 ```
 
-在 [断线通知宽限期](#配置断线通知宽限期) 内，实际连接状态仍即时变化；未收到 `onDisconnected` 不代表连接仍然可用。SDK 5.2.0 起，`isConnected` 标记为废弃，现有调用仍可使用，但它只能区分已连接与未连接。
+在 [断线通知宽限期](#配置断线通知宽限期) 内，实际连接状态仍即时变化；未收到 `onDisconnected` 不代表连接仍然可用。
 
 | API | 说明 |
 | :--- | :--- |
@@ -171,11 +171,11 @@ SDK 通过 JavaScript 回调通知连接状态，无需添加 Android 原生线�
 
 ## 配置断线通知宽限期
 
-自 SDK 5.2.0 起，初始化配置 `ChatOptions.disconnectNotifyThreshold` 可设置可恢复断线的通知宽限时间。单位为秒，默认 `10`；小于或等于 `0` 时立即通知。
+初始化配置 `ChatOptions.disconnectNotifyThreshold` 可设置可恢复断线的通知宽限时间。单位为秒，默认 `10`；小于或等于 `0` 时立即通知。
 
 ```typescript
-const options = ChatOptions.withAppKey({
-  appKey: 'your-org#your-app',
+const options = ChatOptions.withAppId({
+  appId: 'your-app-id',
   disconnectNotifyThreshold: 10,
 });
 await ChatClient.getInstance().init(options);
@@ -193,7 +193,7 @@ await ChatClient.getInstance().init(options);
 - 首次登录失败应处理登录接口的异步错误。被踢下线、账号失效等不可恢复原因不会等待可恢复断线宽限期；Token 过期仍通过 `onTokenDidExpire` 通知，不能只处理 `onDisconnected`。
 - 配置仅影响回调时机，不影响实际连接状态。应用可用 `getConnectionState` 即时查询状态，并按各 API 的调用结果处理业务。
 
-封装层未提供运行时更新该配置的接口。初始化后修改配置对象不会重新配置原生 SDK，不要照搬 Android 原生 `EMOptions` 的运行时设置方式。
+封装层未提供运行时更新该配置的接口。初始化后修改配置对象不会重新配置原生 SDK。
 
 ## 连接恢复与异常处理
 
@@ -201,7 +201,7 @@ await ChatClient.getInstance().init(options);
 
 登录成功后，如果因网络信号弱、网络切换或其他可恢复原因导致连接中断，SDK 会自动尝试重连，无需应用手动调用登录接口。
 
-重连成功后触发 `onConnected`。自 SDK 5.2.0 起，可恢复断开的 `onDisconnected` 通知时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应结合 `getConnectionState`、连接回调和网络状态展示连接状态。
+重连成功后触发 `onConnected`。可恢复断开的 `onDisconnected` 通知时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应结合 `getConnectionState`、连接回调和网络状态展示连接状态。
 
 以下情况不会仅靠自动重连恢复，应用需要根据回调错误码处理账号、Token、设备或服务限制：
 
@@ -212,7 +212,7 @@ await ChatClient.getInstance().init(options);
 
 ### 连接断开和异常登出处理
 
-`ChatConnectEventListener#onDisconnected` 表示连接已断开，但不一定表示用户已退出登录。React Native SDK 5.x 不提供独立的 `onLogout` 回调，账号、设备或服务限制等异常登出也通过 `onDisconnected(errorCode?, info?)` 通知。
+`ChatConnectEventListener#onDisconnected` 表示连接已断开，但不一定表示用户已退出登录。React Native SDK 不提供独立的 `onLogout` 回调，账号、设备或服务限制等异常登出也通过 `onDisconnected(errorCode?, info?)` 通知。
 
 处理该回调时，应区分以下情况：
 
@@ -234,14 +234,14 @@ await ChatClient.getInstance().init(options);
 | 用户修改密码后被踢下线 | `ChatDisconnectErrorCode.USER_KICKED_BY_CHANGE_PASSWORD`（216） | 重新获取 Token 后登录。 |
 | 用户被其他设备、API 或控制台强制退出 | `ChatDisconnectErrorCode.USER_KICKED_BY_OTHER_DEVICE`（217） | 提示用户，并按业务策略重新登录。 |
 | 登录设备发生变化 | `ChatDisconnectErrorCode.USER_DEVICE_CHANGED`（220） | 根据设备策略处理后重新登录。 |
-| DAU 或 MAU 达到上限 | `ChatDisconnectErrorCode.APP_ACTIVE_NUMBER_REACH_LIMIT`（8） | 检查应用配额或联系商务。 |
+| DAU 或 MAU 达到上限 | `ChatDisconnectErrorCode.APP_ACTIVE_NUMBER_REACH_LIMIT`（8） | 检查应用配额或 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 服务被限制 | `ChatDisconnectErrorCode.SERVER_SERVICE_RESTRICTED`（305） | 检查服务开通和配额状态。 |
 
 当 `onDisconnected` 的错误码为 `ChatDisconnectErrorCode.USER_LOGIN_FROM_OTHER_DEVICE` 时，`info` 可提供将当前设备踢下线的新设备名称 `deviceName` 和扩展信息 `ext`，应用可用于展示更明确的提示。`info` 及其中的字段均为可选值。
 
 ### Token 生命周期
 
-自 5.1.0 起，原生 SDK 使用 NTP 校准后的时间判断 Token 是否过期，iOS 需开启 NTP 对时。自定义 NTP 服务器及续期流程详见 [Token 续期](login.html#token-续期)。SDK 会根据登录 Token 的有效期触发以下回调：
+原生 SDK 使用 NTP 校准后的时间判断 Token 是否过期，iOS 需开启 NTP 对时。自定义 NTP 服务器及续期流程详见 [Token 续期](login.html#token-续期)。SDK 会根据登录 Token 的有效期触发以下回调：
 
 - `ChatConnectEventListener#onTokenWillExpire`：Token 即将过期。SDK 通常在 Token 有效期达到约 80% 时触发该回调。
 - `ChatConnectEventListener#onTokenDidExpire`：Token 已过期，SDK 会退出登录。
@@ -267,9 +267,9 @@ try {
 
 会话、好友和已加入群组等数据的登录后自动同步状态，则通过 `ChatConnectEventListener#onDataSyncStart` 和 `ChatConnectEventListener#onDataSyncFinish` 监听。两类同步回调含义不同，不应混用。
 
-React Native SDK 5.1.0 两端均默认在登录后同步会话列表。应用也可在 `ChatClient#init` 前通过 `ChatOptions.dataSyncType` 显式配置需要自动同步的数据类型。`ChatDataSyncType` 为位掩码：`None`（0）表示不同步，`Conversations`（1）、`Contacts`（2）和 `JoinedGroups`（4）分别表示自动同步会话、好友和已加入群组，可通过按位或运算组合。
+React Native SDK 两端均默认在登录后同步会话列表。应用也可在 `ChatClient#init` 前通过 `ChatOptions.dataSyncType` 显式配置需要自动同步的数据类型。`ChatDataSyncType` 为位掩码：`None`（0）表示不同步，`Conversations`（1）、`Contacts`（2）和 `JoinedGroups`（4）分别表示自动同步会话、好友和已加入群组，可通过按位或运算组合。
 
-未设置 `dataSyncType` 时，两端均使用原生 SDK 5.1.0 默认的会话同步配置。如需同步好友或已加入群组，应显式包含对应类型；如需关闭自动同步，应设置 `ChatDataSyncType.None`。收到相应类型的 `onDataSyncFinish` 且 `errorCode === 0` 后，再从本地接口读取同步结果。本地数据库打开或登录 Promise 成功完成均不表示业务数据已经同步完成。
+未设置 `dataSyncType` 时，两端均使用原生 SDK 默认的会话同步配置。如需同步好友或已加入群组，应显式包含对应类型；如需关闭自动同步，应设置 `ChatDataSyncType.None`。收到相应类型的 `onDataSyncFinish` 且 `errorCode === 0` 后，再从本地接口读取同步结果。本地数据库打开或登录 Promise 成功完成均不表示业务数据已经同步完成。
 
 ## 最佳实践
 
@@ -289,7 +289,7 @@ React Native SDK 5.1.0 两端均默认在登录后同步会话列表。应用也
 | [`init`](#连接生命周期) | `ChatClient` | 初始化 React Native SDK。 |
 | [`loginWithToken`](#连接生命周期) | `ChatClient` | 使用用户 ID 和 Token 登录并建立连接。 |
 | [`logout`](#连接生命周期) | `ChatClient` | 主动登出并关闭当前连接。 |
-| [`getConnectionState`](#获取连接状态) | `ChatClient` | 自 5.2.0 起查询已断开、连接中或已连接状态。 |
+| [`getConnectionState`](#获取连接状态) | `ChatClient` | 查询已断开、连接中或已连接状态。 |
 | [`disconnectNotifyThreshold`](#配置断线通知宽限期) | `ChatOptions` | 初始化前设置可恢复断线通知宽限时间。 |
 | [`renewToken`](#token-生命周期) | `ChatClient` | 更新当前登录使用的 Token。 |
 | [`addConnectionListener`](#监听连接变化) | `ChatClient` | 注册连接监听器。 |

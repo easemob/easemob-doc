@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-聊天室是支持大量用户实时互动的即时通讯场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请联系环信商务经理。
+聊天室是支持大量用户实时互动的 Chat 场景，常用于直播互动、消息广播和开放讨论等业务。聊天室成员没有固定关系，用户离线后通常不会继续接收聊天室消息；除聊天室白名单成员外，普通成员离线超过约 2 分钟会自动退出聊天室。如需调整自动退出时间，请 Contact [support@agora.io](mailto:support@agora.io)。
 
 聊天室成员角色如下表所示：
 
@@ -12,7 +12,7 @@
 | 聊天室管理员 | 由聊天室所有者设置，协助管理聊天室。 | 可以移除成员、管理禁言列表、白名单、黑名单和聊天室公告等。 |
 | 聊天室所有者 | 聊天室创建者或被转让所有权的用户。 | 拥有聊天室最高管理权限，可解散聊天室、添加或移除管理员、修改聊天室信息等。 |
 
-本文介绍如何创建、解散、加入、退出和管理聊天室，并监听聊天室相关事件。聊天室消息的发送、接收和管理，参见 [消息管理](message_overview.html)。
+本文介绍如何创建、解散、加入、退出和管理聊天室，并监听聊天室相关事件。聊天室消息的发送、接收和管理，参见 [消息管理](message_send.html)。
 
 :::tip
 聊天室所有者和管理员的数量之和不能超过 100，即管理员最多可添加 99 个。
@@ -23,17 +23,17 @@
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
-- 了解环信即时通讯 IM 不同版本的聊天室相关数量限制，详见 [环信即时通讯 IM 价格](https://www.easemob.com/pricing/im)。
-- 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](/document/server-side/chatroom_superadmin_add.html)。
+- 了解 Agora Chat 的 [使用限制](limitation.html)。
+- 了解 Agora Chat 不同版本的聊天室相关数量限制，详见 [Agora Chat 价格](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
+- 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatroom-admins?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#adding-a-chat-room-super-admin)。
 
 ## 创建聊天室
 
-创建聊天室需调用服务端 REST API [从服务端创建聊天室](/document/server-side/chatroom_create.html)。创建成功后，客户端可以 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](room_attributes.html#获取聊天室详情)。
+创建聊天室需调用服务端 REST API [从服务端创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room)。创建成功后，客户端可以 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](room_attributes.html#获取聊天室详情)。
 
 ## 解散聊天室
 
-解散聊天室需调用服务端 REST API [解散聊天室](/document/server-side/chatroom_delete.html)。聊天室解散后，聊天室内其他在线成员会收到 `ChatRoomEventListener#onDestroyed` 事件，并被移出该聊天室。
+解散聊天室需调用服务端 REST API [解散聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-the-specified-chat-room)。聊天室解散后，聊天室内其他在线成员会收到 `ChatRoomEventListener#onDestroyed` 事件，并被移出该聊天室。
 
 ## 加入聊天室
 
@@ -121,8 +121,8 @@ function removeJoinListener(): void {
 示例代码如下：
 
 ```typescript
-const options = ChatOptions.withAppKey({
-  appKey: '<org_name>#<app_name>',
+const options = ChatOptions.withAppId({
+  appId: '<org_name>#<app_name>',
   // 退出聊天室时保留本地消息，默认值为 true
   deleteMessagesAsExitChatRoom: false,
 });
@@ -181,12 +181,12 @@ try {
 
 ### 离线后自动退出
 
-由于网络等原因，聊天室中的成员离线超过 2 分钟会自动退出聊天室。若需调整该时间，需联系环信商务。
+由于网络等原因，聊天室中的成员离线超过 2 分钟会自动退出聊天室。若需调整该时间，需 Contact [support@agora.io](mailto:support@agora.io)。
 
 以下两类成员即使离线也不会退出聊天室：
 
 - 聊天室白名单中的成员（聊天室所有者和管理员默认加入白名单）。
-- [调用 RESTful API 创建聊天室](/document/server-side/chatroom_create.html) 时拉入的用户从未登录过。
+- [调用 RESTful API 创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room) 时拉入的用户从未登录过。
 
 若开启了聊天室多端多设备功能，聊天室白名单中的成员在一台设备上离线重连后，无法收到聊天室的消息。若使该设备收到收到聊天室的消息，需要登录后手动调用 API 加入聊天室。
 
@@ -318,7 +318,7 @@ function removeRoomListener(): void {
 ```
 
 :::tip
-React Native SDK 5.x 的以下事件字段存在使用限制：
+React Native SDK 的以下事件字段存在使用限制：
 
 - `ChatRoomEventListener#onMemberRemoved` 的 `reason` 声明为可选字符串，但原生端实际传入数值，SDK 未导出对应原因枚举，不应按字符串或其他平台枚举判断。
 - Android 端 `ChatRoomEventListener#onAllowListAdded` 和 `ChatRoomEventListener#onAllowListRemoved` 的 `members` 字段可能缺失，可将事件作为通知，再查询白名单或自身白名单状态。

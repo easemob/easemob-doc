@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用环信即时通讯 IM React Native SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
+群组是支持多人实时沟通的 Agora Chat 场景。本文介绍如何使用 Agora Chat React Native SDK 创建、加入、退出、解散和管理群组，并监听群组事件。
 
 ### 群组分类
 
@@ -31,14 +31,12 @@ React Native SDK 使用 `ChatGroupConfigs` 的多个字段定义群组类型：
 | 群管理员 | 由群主设置，具备部分群管理权限。例如，审批入群申请、邀请或移出成员，以及管理禁言、白名单和黑名单等。 |
 | 普通成员 | 可以在权限允许的范围内收发群消息、退出群组，以及在私有群允许邀请时邀请其他用户。 |
 
-如需了解群组消息相关能力，参见[消息管理](message_overview.html)。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](/product/limitation.html)。
+- 已了解接口调用频率、群组数量及群成员数量限制，详见[使用限制](limitation.html)。
 
 ## 创建群组
 
@@ -89,7 +87,6 @@ try {
 }
 ```
 
-
 ## 解散群组
 
 仅群主可以调用 `ChatGroupManager#destroyGroup` 解散群组。群组解散后，其他成员会收到 `ChatGroupEventListener#onDestroyed` 回调并被移出群组。
@@ -131,7 +128,7 @@ React Native SDK 中，群主和管理员可调用 `ChatGroupManager#addMembers`
 
 邀请流程如下：
 
-![](/images/android/goup_member_invite.png)
+![](../image/android/goup_member_invite.png)
 
 群主和群管理员可以调用 `ChatGroupManager#addMembers` 添加一个或多个用户；允许邀请的私有群普通成员可以调用 `ChatGroupManager#inviteUser` 发出邀请。
 
@@ -173,8 +170,8 @@ async function inviteGroupUsers(): Promise<void> {
 ```typescript
 try {
   // 在 SDK 初始化时配置邀请处理方式
-  const options = ChatOptions.withAppKey({
-    appKey: 'your-org#your-app',
+  const options = ChatOptions.withAppId({
+    appId: 'your-app-id',
     // 由用户手动处理群组邀请
     autoAcceptGroupInvitation: false,
   });
@@ -184,7 +181,7 @@ try {
 }
 ```
 
-自 React Native SDK 5.1.0 起，Android 和 iOS 均可读取群组实际的邀请确认配置。先获取最新群组详情，再通过 `group.configs?.inviteNeedConfirm` 判断是否需要被邀请人确认，不再使用 Android 5.0.0 固定返回的 `false`。群组或配置缺失时，应兼容 `undefined`，不要直接当作 `false`：
+Android 和 iOS 均可读取群组实际的邀请确认配置。先获取最新群组详情，再通过 `group.configs?.inviteNeedConfirm` 判断是否需要被邀请人确认。群组或配置缺失时，应兼容 `undefined`，不要直接当作 `false`：
 
 ```typescript
 async function readGroupInvitationConfig(groupId: string): Promise<void> {
@@ -204,7 +201,7 @@ async function readGroupInvitationConfig(groupId: string): Promise<void> {
 ```
 
 :::tip
-React Native SDK 5.x 的 Android 端调用 `ChatGroupManager#declineInvitation` 时，邀请者 ID 未传递至原生接口。使用手动拒绝邀请流程前，请验证目标版本能否正确拒绝邀请并通知邀请人。
+React Native SDK 的 Android 端调用 `ChatGroupManager#declineInvitation` 时，邀请者 ID 未传递至原生接口。使用手动拒绝邀请流程前，请验证目标版本能否正确拒绝邀请并通知邀请人。
 :::
 
 手动接受或拒绝邀请时，需传入 `onInvitationReceived` 回调返回的群组 ID 和邀请者 ID。示例如下：
@@ -241,7 +238,7 @@ async function declineGroupInvitation(groupId: string, inviter: string): Promise
 
 公开群支持用户主动申请加入，私有群不支持用户主动申请加入。
 
-![](/images/android/group_member_apply.png)
+![](../image/android/group_member_apply.png)
 
 具体调用方式由 `ChatGroupConfigs.joinApprovalRequired` 决定：
 
@@ -354,8 +351,8 @@ try {
 ```typescript
 try {
   // 配置登录后自动同步的数据类型
-  const options = ChatOptions.withAppKey({
-    appKey: 'your-org#your-app',
+  const options = ChatOptions.withAppId({
+    appId: 'your-app-id',
     // 登录后自动同步已加入群组数据
     dataSyncType: ChatDataSyncType.JoinedGroups,
   });
@@ -395,7 +392,7 @@ function removeGroupSyncListener(): void {
 
 调用 `ChatGroupManager#fetchJoinedGroupCount` 从服务器获取当前用户已加入的群组数量。
 
-单个用户可加入的群组数量上限取决于订阅的即时通讯套餐包，详见 [IM 套餐包功能详情](/product/product_package_feature.html)。
+单个用户可加入的群组数量上限取决于订阅的 Agora Chat 套餐包，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ```typescript
 try {
@@ -574,7 +571,7 @@ function removeGroupListener(): void {
 ```
 
 :::tip
-- React Native SDK 5.x 的 Android 端白名单变更事件未提供 `members` 字段。请将回调作为变更通知，按需重新查询白名单。
+- React Native SDK 的 Android 端白名单变更事件未提供 `members` 字段。请将回调作为变更通知，按需重新查询白名单。
 - `ChatGroupEventListener#onSharedFileAdded` 的 `sharedFile` 声明为 `string`，但双端实际返回文件信息对象。请通过 [共享文件列表接口](group_attributes.html#从服务器获取共享文件) 获取文件信息，不将该字段直接作为文件 ID。
 - iOS 端邀请事件的 `reason`、自动入群事件的 `inviteMessage` 可能缺失；`onRequestToJoinAccepted` 的 `accepter` 为群主 ID，不应据此判断实际审批人。
 - 群成员名片被清除时，iOS 端的 `namecard` 可能为 `null`，处理时请兼容空值。

@@ -2,13 +2,13 @@
 
 <Toc />
 
-本文介绍如何极简集成环信即时通讯 React-Native SDK，在你的 app 中实现发送和接收单聊文本消息。
+本文介绍如何极简集成 Agora Chat React-Native SDK，在你的 app 中实现发送和接收单聊文本消息。
 
 ## 实现原理
 
 下图展示在客户端发送和接收一对一文本消息的工作流程。
 
-![img](/images/android/sendandreceivemsg.png)
+![img](../image/web/sendandreceivemsg.png)
 
 ## 前提条件
 
@@ -39,11 +39,11 @@
 
 ### 其他要求
 
-有效的环信即时通讯 IM 开发者账号和 App key，详见 [环信控制台文档](/product/console/app_manage.html#管理应用)。
+已注册有效的 Agora Chat 开发者账号并创建项目，获取项目的 App ID。详见 [Agora Console](https://console.agora.io/)。
 
 ## 项目设置
 
-创建一个 React Native 项目，集成 IM SDK：
+创建一个 React Native 项目，集成 Agora Chat SDK：
 
 1. 根据开发系统和目标平台准备开发环境；
 2. 打开终端，进入需要创建项目的目录，输入命令创建 React Native 项目：
@@ -67,12 +67,12 @@ yarn
 3. 在终端命令行，输入以下命令添加依赖:
 
 ```sh
-yarn add react-native-chat-sdk
+yarn add react-native-agora-chat@2.0.0
 ```
 
 4. native 部分初始化
 
-iOS 平台需要使用 `cocoapods` 进行初始化。以下命令通过 CocoaPods 安装原生依赖，该方式在 SDK 5.x 中仍受支持；如需使用推荐的 SPM 方式，请参见 [添加依赖](integration.html#ios-原生依赖)。
+iOS 平台需要使用 `cocoapods` 进行初始化。以下命令通过 CocoaPods 安装原生依赖；如需使用推荐的 SPM 方式，请参见 [添加依赖](integration.html#ios-原生依赖)。
 
 ```sh
 bundle install
@@ -81,9 +81,9 @@ cd ios && bundle exec pod install && cd ..
 
 ## 创建用户
 
-在 [环信控制台](https://console.easemob.com/user/login) 创建用户，获取用户 ID 和用户 token 用于登录。详见 [创建用户文档](/product/console/operation_user.html#创建用户)。
+在 [Agora Console](https://console.agora.io/) 创建用户，获取用于登录的用户 ID，并生成用户 Token。For details, see [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token).
 
-在生产环境中，为了安全考虑，你需要在你的应用服务器集成 [获取 App Token API](/document/server-side/easemob_app_token.html) 和 [获取用户 Token API](/document/server-side/easemob_user_token.html) 实现获取 Token 的业务逻辑，使你的用户从你的应用服务器获取 Token。
+生产环境中，在应用服务器实现 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端向应用服务器请求用户 Token。
 
 ## 实现发送和接收单聊消息
 
@@ -108,14 +108,14 @@ import {
   ChatOptions,
   ChatMessageChatType,
   ChatMessage,
-} from 'react-native-chat-sdk';
+} from 'react-native-agora-chat';
 
 // Defines the App object.
 const App = () => {
   // Defines the variable.
   const title = 'ChatQuickstart';
-  // Replaces <your appKey> with your app key.
-  const appKey = '<your appKey>';
+  // Replaces your-app-id with your App ID.
+  const appId = 'your-app-id';
   // Replaces <your userId> with your user ID.
   const [username, setUsername] = React.useState('<your userId>');
   // Replaces <your token> with your token.
@@ -125,7 +125,6 @@ const App = () => {
   const [logText, setWarnText] = React.useState('Show log area');
   const chatClient = ChatClient.getInstance();
   const chatManager = chatClient.chatManager;
-
 
   // Outputs console logs.
   useEffect(() => {
@@ -189,8 +188,8 @@ const App = () => {
     // Initializes the SDK.
     // 先初始化 SDK，再调用登录等接口
     const init = () => {
-      let o = ChatOptions.withAppKey({
-        appKey: appKey,
+      let o = ChatOptions.withAppId({
+        appId: appId,
       });
       chatClient
         .init(o)
@@ -217,7 +216,7 @@ const App = () => {
       chatManager.removeMessageListener(msgListener);
       chatClient.removeConnectionListener(listener);
     };
-  }, [chatClient, chatManager, appKey]);
+  }, [chatClient, chatManager, appId]);
 
   // Logs in with an account ID and a token.
   const login = () => {
@@ -438,13 +437,13 @@ yarn run start
 
 下图为 Android 和 iOS 平台的效果展示：
 
-| Android        | iOS   | 
+| Android        | iOS   |
 | :--------- | :----- |
-| <img src=/images/react-native/android-1.png  width="300" height="700"/>      |  <img src=/images/react-native/ios-1.png  width="300" height="700"/>  | 
+| <img src=/images/react-native/android-1.png  width="300" height="700"/>      |  <img src=/images/react-native/ios-1.png  width="300" height="700"/>  |
 
 ## 测试你的 app
 
-使用已在环信控制台创建的账号，参考以上示例测试登录、发送和接收消息。
+使用已在[Agora Console](https://console.agora.io/)创建的账号，参考以上示例测试登录、发送和接收消息。
 
 1. 日志显示 `init success` 后，输入用户名和 token，点击 **SIGN IN**；显示 `onConnected` 后即可发送消息。
 2. 在另外设备可以登录另外一个用户。
@@ -454,4 +453,4 @@ _同时，你可以在下方查看日志，检查登录、发送和接收消息�
 
 ## 更多操作
 
-在生产环境中，为了安全考虑，你需要在你的应用服务器集成[获取 App Token API](/document/server-side/easemob_app_token.html) 和[获取用户 Token API](/document/server-side/easemob_user_token.html) 实现获取 Token 的业务逻辑，使你的用户从你的应用服务器获取 Token。
+生产环境中，在应用服务器实现 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端向应用服务器请求用户 Token。

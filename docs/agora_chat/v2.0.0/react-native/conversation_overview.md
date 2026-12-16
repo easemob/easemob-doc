@@ -11,8 +11,7 @@ React Native SDK 支持在初始化前通过 `ChatOptions.dataSyncType` 配置 [
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。本地数据接口需在当前账号的数据库打开后调用，详见 [监听会话列表同步状态](conversation_list.html#监听会话列表同步状态)。
-- 已了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
-- 如需使用服务端会话列表、会话置顶或会话标记等增值功能，已在环信控制台开通相应功能。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 会话模型
 
@@ -57,7 +56,7 @@ SDK 通过会话类型和会话 ID 标识会话：
 
 - 单聊消息：根据对端用户 ID 创建或更新单聊会话。
 - 群聊消息：根据群组 ID 创建或更新群聊会话。
-- 聊天室消息：根据聊天室 ID 创建或更新聊天室会话。自 5.1.0 起，本地会话列表默认不包含聊天室会话；如需包含，应在初始化前将 `ChatOptions.enableChatroomConversation` 设置为 `true`。
+- 聊天室消息：根据聊天室 ID 创建或更新聊天室会话。本地会话列表默认不包含聊天室会话；如需包含，应在初始化前将 `ChatOptions.enableChatroomConversation` 设置为 `true`。
 
 收到在线消息后，SDK 会更新会话的最近一条消息、排序和未读数等本地状态。命令消息（透传消息）不会保存到 SDK 的本地数据库或内存消息缓存中。发送命令消息时，SDK 也不会为其创建本地会话。该限制不影响命令消息通过 `ChatCmdMessageBody` 和命令消息回调正常发送与接收。
 
@@ -81,13 +80,13 @@ React Native SDK 的 `convId` 和 `convType` 均为必需参数，`createIfNeed`
 
 ### 通过服务端同步更新会话列表
 
-自 React Native SDK 5.1.0 起，两端均默认在登录后自动同步服务端会话数据并写入本地。也可在调用 `ChatClient#init` 前，通过 `ChatOptions.dataSyncType` 显式指定同步范围；传入 `ChatDataSyncType.None` 可关闭自动数据同步。
+两端均默认在登录后自动同步服务端会话数据并写入本地。也可在调用 `ChatClient#init` 前，通过 `ChatOptions.dataSyncType` 显式指定同步范围；传入 `ChatDataSyncType.None` 可关闭自动数据同步。
 
 ```typescript
 async function initializeConversationSync(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: 'your-org#your-app',
+    const options = ChatOptions.withAppId({
+      appId: 'your-app-id',
       // 登录成功后自动同步会话列表
       dataSyncType: ChatDataSyncType.Conversations,
     });
@@ -106,7 +105,7 @@ SDK 提供以下本地会话列表读取方式：
 
 | 方式 | API | 说明 |
 | :--- | :--- | :--- |
-| 全量读取 | `ChatManager#getAllConversations(isSort = true)` | 返回 `Promise<ChatConversation[]>`。5.1.0 两端默认均置顶优先、按最近消息时间倒序排列；传入 `false` 时不保证顺序。 |
+| 全量读取 | `ChatManager#getAllConversations(isSort = true)` | 返回 `Promise<ChatConversation[]>`。两端默认均置顶优先、按最近消息时间倒序排列；传入 `false` 时不保证顺序。 |
 | 分页读取 | `ChatManager#getConversationsFromDB({ cursor, pageSize })` | 返回 `Promise<ChatCursorResult<ChatConversation>>`。当前页通过 `list` 读取，`cursor` 为空字符串表示结束；调用前必须在初始化时设置 `autoLoadConversations: false`。 |
 
 分页参数、排序规则及完整示例详见 [会话列表](conversation_list.html)。关于本地会话列表是否包含聊天室会话以及是否包含空会话，详见 [会话相关选项](conversation_list.html#会话相关选项)。
@@ -118,8 +117,8 @@ SDK 提供以下本地会话列表读取方式：
 ```typescript
 async function initializeIncludingEmptyConversations(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: 'your-org#your-app',
+    const options = ChatOptions.withAppId({
+      appId: 'your-app-id',
       // 从本地数据库加载会话时包含空会话
       enableEmptyConversation: true,
     });
@@ -213,7 +212,7 @@ manager.addMessageListener(conversationListener);
 
 ## 最佳实践
 
-- 使用 5.1.0 默认会话同步配置，或在初始化前显式配置 `ChatDataSyncType.Conversations`。当前账号的本地数据库成功打开后，即可读取已有的本地会话列表；如需本次从服务端同步的最新数据，应等待会话同步成功后再读取。如需关闭自动同步，显式配置 `ChatDataSyncType.None`。
+- 使用默认会话同步配置，或在初始化前显式配置 `ChatDataSyncType.Conversations`。当前账号的本地数据库成功打开后，即可读取已有的本地会话列表；如需本次从服务端同步的最新数据，应等待会话同步成功后再读取。如需关闭自动同步，显式配置 `ChatDataSyncType.None`。
 - 注册 `ChatMessageEventListener`；收到 `ChatMessageEventListener#onConversationsUpdate` 后重新读取会话列表并刷新界面。
 - 页面或组件销毁时移除 `ChatMessageEventListener`、`ChatConnectEventListener` 和 `ChatMultiDeviceEventListener`，避免重复回调和内存泄漏。
 - 会话未读数清零与消息已读回执是两个独立功能：前者更新当前账号的会话未读状态，后者通知原消息发送方消息已读。
@@ -226,7 +225,7 @@ manager.addMessageListener(conversationListener);
 | [`getUnreadCount` / `getLatestMessage`](#会话对象) | `ChatConversation` | 获取会话未读数和最近一条消息。 |
 | [`setConversationExtension`](#会话对象) | `ChatManager` | 设置会话的本地扩展字段。 |
 | [`getConversation`](#通过接口创建本地会话) | `ChatManager` | 查找本地会话，并可按参数在会话不存在时创建。 |
-| [`withAppKey`](#通过服务端同步更新会话列表) | `ChatOptions` | 使用应用的 App Key 创建初始化配置。 |
+| [`withAppId`](#通过服务端同步更新会话列表) | `ChatOptions` | 使用应用的 App ID 创建初始化配置。 |
 | [`dataSyncType`](#通过服务端同步更新会话列表) | `ChatOptions` | 设置登录成功后自动同步的数据类型。 |
 | [`init`](#通过服务端同步更新会话列表) | `ChatClient` | 使用指定配置初始化 SDK。 |
 | [`getAllConversations`](#会话列表与空会话) | `ChatManager` | 全量读取本地会话，默认排序。 |

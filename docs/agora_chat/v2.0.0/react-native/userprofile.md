@@ -13,7 +13,7 @@ React Native SDK 通过 `ChatUserInfoManager` 管理用户属性，并使用 `Ch
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 已了解即时通讯 IM 的相关使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的相关使用限制，详见 [使用限制](limitation.html)。
 
 ## 使用限制
 
@@ -31,7 +31,7 @@ React Native SDK 通过 `ChatUserInfoManager` 管理用户属性，并使用 `Ch
 try {
   // 设置当前登录用户的多个属性
   await ChatClient.getInstance().userManager.updateOwnUserInfo({
-    nickName: 'easemob',
+    nickName: 'user1',
     avatarUrl: '<avatar_url>',
     birth: '2000.10.10',
     sign: 'hello world',
@@ -46,7 +46,7 @@ try {
 }
 ```
 
-客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](/document/server-side/user_attribute_set.html) 或 [删除用户属性](/document/server-side/user_attribute_delete.html) 时，若希望客户端可正常读取，请保持键名一致。
+客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，若希望客户端可正常读取，请保持键名一致。
 
 下表为服务端存储键名。SDK 的参数和 `ChatUserInfo` 属性使用 `nickName`、`avatarUrl`，分别对应表中的 `nickname`、`avatarurl`；其余字段名称相同。
 
@@ -200,7 +200,7 @@ SDK 支持订阅非好友用户的属性变更。订阅后，指定非好友用�
 - 群成员展示等场景中，需要维护指定非好友用户的最新用户属性。
 
 :::tip
-使用非好友用户属性变更订阅功能前，你需要联系环信商务开通该功能。
+使用非好友用户属性变更订阅功能前，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。
 
 该订阅功能只适用于非好友用户。当前用户、非好友用户和好友的属性变更通知方式不同，详见 [监听用户属性变更](#监听用户属性变更)。
 :::
@@ -283,7 +283,7 @@ React Native SDK 通过 `ChatUserInfoEventListener` 提供以下用户属性事�
 
 - **当前用户**：当前登录用户的属性变更通过 `onSelfUserInfoUpdate` 单独回调。
 - **好友用户**：SDK 通过 `ChatContactEventListener#onContactInfoUpdate(contact: ChatContact)` 通知好友信息变更。该事件属于好友关系模块，与 `ChatUserInfoEventListener#onUserInfoUpdate` 区分；登录后读取最新好友数据的配置见 [登录后自动同步好友列表](user_relationship.html#登录后自动同步好友列表)。
-- 如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要联系环信商务开通该功能后方可使用。
+- 如需接收好友的用户属性变更通知，或订阅非好友用户的属性变更通知，你需要 Contact [support@agora.io](mailto:support@agora.io) 开通该功能后方可使用。
 
 建议在 SDK 初始化成功后、登录前注册监听器；不再需要监听时，应移除同一个监听器对象。
 
@@ -319,7 +319,7 @@ function removeUserInfoListener(): void {
 如果已通过客户端或 RESTful API 设置用户昵称，但后续未能正确获取，通常需要检查以下两点：
 
 - 调用 RESTful 接口设置用户昵称时，请求中必须使用 `nickname` 键名，否则客户端无法正确读取该属性。
-- RESTful API [获取用户详情](/document/server-side/account_detail_obtain_single.html) 和 [删除用户账户](/document/server-side/account_delete_single.html) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。React Native SDK 可调用 `ChatPushManager#updatePushNickname(nickname)` 更新推送昵称，详见 [离线推送通知的显示属性配置](/document/server-side/push_nickname_set_single.html)。
+- RESTful API [获取用户详情](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#querying-a-user) 和 [删除用户账户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-a-user) 返回的 `nickname` 表示推送昵称，即离线推送通知中显示的昵称，与用户属性中的昵称不同。建议两者保持一致；修改其中一个昵称时，也同步更新另一个昵称。React Native SDK 可调用 `ChatPushManager#updatePushNickname(nickname)` 更新推送昵称，详见 [离线推送通知的显示属性配置](https://docs.agora.io/en/api-reference/api-ref/im/offline-push/offline-push-configuration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#set-the-display-name-in-push-notifications)。
 
 #### 为什么会返回错误码 4？
 

@@ -2,15 +2,15 @@
 
 ## 功能说明
 
-聊天室是支持多人沟通的即时通讯系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
+聊天室是支持多人沟通的 Chat 系统。聊天室属性可分为聊天室名称、描述和公告等基本属性和自定义属性（key-value）。若聊天室基本属性不满足业务要求，用户可增加自定义属性并同步给所有成员。利用自定义属性可以存储直播聊天室的类型、狼人杀等游戏中的角色信息和游戏状态以及实现语聊房的麦位管理和同步等。聊天室自定义属性以键值对（key-value）形式存储，key 和 value 均为字符串，属性信息变更会实时同步给聊天室成员。
 
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)；
-- 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)；
-- 了解聊天室的数量限制，详见 [套餐包详情](https://www.easemob.com/pricing/im)。
+- 了解 Agora Chat 的 [使用限制](limitation.html)；
+- 了解聊天室的数量限制，详见 [套餐包详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ## 管理聊天室基本属性
 
@@ -384,7 +384,7 @@ try {
 
 ## 监听聊天室事件
 
-详见 [监听聊天室事件](room_manage.html#监听聊天室事件)。React Native SDK 5.0.0 的 `ChatRoomEventListener#onAttributesUpdated` 不能直接按属性名读取 `attributes`，请将回调作为变更通知，再通过 `ChatRoomManager#fetchChatRoomAttributes` 查询当前属性。
+详见 [监听聊天室事件](room_manage.html#监听聊天室事件)。React Native SDK 的 `ChatRoomEventListener#onAttributesUpdated` 不能直接按属性名读取 `attributes`，请将回调作为变更通知，再通过 `ChatRoomManager#fetchChatRoomAttributes` 查询当前属性。
 
 ## 接口列表
 

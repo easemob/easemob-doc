@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-群组是支持多人实时沟通的即时通讯场景。本文介绍如何使用 React Native SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
+群组是支持多人实时沟通的 Agora Chat 场景。本文介绍如何使用 React Native SDK 管理群组成员，包括查询成员列表、管理成员自定义属性、群主和管理员、白名单、黑名单及禁言等功能。用户入群、退出和移出群组的操作详见 [创建和管理群组](group_manage.html#加入群组)。
 
 ## 前提条件
 
@@ -10,7 +10,7 @@
 
 - 已完成 [SDK 初始化](initialization.html) 并 [登录成功](login.html)。
 - 已了解群成员角色及其权限，详见 [群组概述](group_overview.html)。
-- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见[使用限制](/product/limitation.html)。
+- 已了解群成员数量、接口调用频率和群成员属性大小等限制，详见[使用限制](limitation.html)。
 
 ## 获取群成员列表
 
@@ -33,7 +33,7 @@ try {
   // cursor：首次请求传空字符串；后续传入上一次结果中的游标
   // 当返回的游标为空时，表示已到最后一页
   const cursor = '';
-  // limit：每页期望返回的群成员数量，默认 200，上限取决于服务端，详见 [获取群成员列表](/document/server-side/group_member_list_obtain.html#请求-url)。
+  // limit：每页期望返回的群成员数量，默认 200，上限取决于服务端，详见 [获取群成员列表](https://docs.agora.io/en/api-reference/api-ref/im/chat-group-management/manage-group-members#retrieving-group-members)。
   const result = await ChatClient.getInstance().groupManager
     .fetchMemberInfoListFromServer(groupId, cursor, 50);
   const members = result.list ?? [];
@@ -253,7 +253,7 @@ try {
 ```
 
 :::tip
-React Native SDK 5.x 在 Android 端的白名单变更回调中无法正确返回 `members`。请将 `ChatGroupEventListener#onAllowListAdded` 和 `ChatGroupEventListener#onAllowListRemoved` 作为变更通知，按需重新查询白名单；iOS 端可正常读取该字段。
+React Native SDK 在 Android 端的白名单变更回调中无法正确返回 `members`。请将 `ChatGroupEventListener#onAllowListAdded` 和 `ChatGroupEventListener#onAllowListRemoved` 作为变更通知，按需重新查询白名单；iOS 端可正常读取该字段。
 :::
 
 ### 查询当前用户是否在白名单中
@@ -290,7 +290,7 @@ try {
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `ChatGroupEventListener#onMemberRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请联系商务开通。
+仅群主或群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `ChatGroupEventListener#onMemberRemoved` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 

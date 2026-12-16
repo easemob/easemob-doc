@@ -1,34 +1,26 @@
 # 登录
 
-初始化 React Native SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 IM 服务器后，才能调用需要访问服务器的即时通讯功能。
+初始化 React Native SDK 后，应用需要使用用户 ID 和用户 Token 登录。登录成功并连接到 Chat server 后，才能调用需要访问服务器的 Agora Chat 功能。
 
 ## 用户注册
 
-登录 SDK 前，你需要先创建环信 IM 用户。创建用户前，需先在 [环信控制台](https://console.easemob.com/user/login) 的 **即时通讯 > 基础功能** > **用户** 页面设置用户注册模式。
-
-用户注册模式分为以下两种：
-
-- **授权注册**：通过环信提供的 REST API 注册用户。该方式适用于正式生产环境，注册成功后，你可以将用户账号保存到你的应用服务器或返回给客户端。
-- **开放注册**：允许通过 REST API 注册用户。该方式一般用于体验 Demo 和测试环境，正式环境不推荐使用。React Native SDK 5.x 不提供客户端注册接口。
-
-设置注册模式后，你可以通过以下方式创建用户：
+登录 SDK 前，你可以通过以下方式创建 Agora Chat 用户：
 
 1. **调用 REST API 创建用户**
 
-   - 授权注册：调用 [授权注册单个用户](/document/server-side/account_register_authorized_single.html) 或 [批量授权注册用户](/document/server-side/account_register_authorized_batch.html) 接口创建用户。
-   - 开放注册：开启开放注册后，可通过 [REST API 开放注册用户](/document/server-side/account_register_open.html) 创建用户。
+   调用 [注册单个用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration#registering-a-user) 或 [批量注册用户](https://docs.agora.io/en/api-reference/api-ref/im/user-system-registration#registering-multiple-users) 接口创建用户。
 
-2. **通过环信控制台创建用户**
+2. **通过 Agora Console 创建用户**
 
-   你可以在 [环信控制台](https://console.easemob.com/user/login) 创建正式环境或测试环境下的用户，详见 [创建用户](/product/console/operation_user.html#创建用户)。
+   For details, see [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) in the [Enable Chat document](https://docs.agora.io/en/realtime-media/im/get-started/enable).
 
 ## 登录
 
-SDK 通过用户 ID 和 IM Token 登录。调用 `ChatClient#loginWithToken` 时，需传入 `userId` 和 `token`。登录成功后，SDK 会建立到消息服务的长连接。
+SDK 通过用户 ID 和 Agora Chat Token 登录。调用 `ChatClient#loginWithToken` 时，需传入 `userId` 和 `token`。登录成功后，SDK 会建立到消息服务的长连接。
 
-测试环境下，你在 [环信控制台](https://console.easemob.com/user/login) 创建用户后，环信服务器会自动为这些用户分配用户 Token，详见 [创建用户](/product/console/operation_user.html#创建用户)。
+In test environments, you can generate an app token and user tokens on [Agora Console](https://console.agora.io/). For details, see [Generate an app token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-an-app-token) and [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token).
 
-生产环境中，建议在你的应用服务器集成 [获取 App Token API](/document/server-side/easemob_app_token.html) 和 [获取用户 Token API](/document/server-side/easemob_user_token.html)，由客户端从你的应用服务器获取用户 Token 后再登录 SDK。
+生产环境中，建议在应用服务器集成 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端从应用服务器获取用户 Token 后再登录 SDK。
 
 ```typescript
 try {
@@ -42,7 +34,7 @@ try {
 ```
 
 :::tip
-1. 自 SDK 5.2.0 起，应用可以通过 `ChatClient#getConnectionState` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
+1. 应用可以通过 `ChatClient#getConnectionState` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
 2. 应用应结合登录、登出的调用结果与连接回调管理登录状态。
 :::
 
@@ -55,7 +47,7 @@ SDK 支持在在线登录完成前使用本地数据库。应用初始化 SDK �
 ```typescript
 const connectionListener: ChatConnectEventListener = {
   onConnected(): void {
-    // 已成功连接到 IM 服务器，可以调用需要联网的接口
+    // 已成功连接到 Chat server，可以调用需要联网的接口
   },
   onDisconnected(errorCode?: number): void {
     // 收到断开通知；可恢复断开可能延迟，按 errorCode 处理
@@ -107,7 +99,7 @@ ChatClient.getInstance().removeConnectionListener(connectionListener);
 - `onTokenWillExpire`：Token 即将过期时触发。应用应从业务服务器获取新 Token，并调用 `ChatClient#renewToken` 更新。
 - `onTokenDidExpire`：Token 已过期时触发。SDK 会退出登录，应用应获取新 Token，并重新调用 `ChatClient#loginWithToken` 登录。
 
-收到 `onTokenWillExpire` 回调后，应用应从自己的业务服务器获取新的 IM Token，并调用 `ChatClient#renewToken` 更新 Token。该方法返回 `Promise<void>`：Promise 成功完成表示更新成功；Promise 拒绝表示更新失败，可根据错误信息进行处理。
+收到 `onTokenWillExpire` 回调后，应用应从自己的业务服务器获取新的 Agora Chat Token，并调用 `ChatClient#renewToken` 更新 Token。该方法返回 `Promise<void>`：Promise 成功完成表示更新成功；Promise 拒绝表示更新失败，可根据错误信息进行处理。
 
 以下示例中的 `getNewTokenFromAppServer` 为业务侧提供的异步函数，返回 `Promise<string>`，用于从应用服务器获取新 Token，并非 SDK 接口：
 
@@ -133,7 +125,7 @@ const connectionListener: ChatConnectEventListener = {
 ChatClient.getInstance().addConnectionListener(connectionListener);
 ```
 
-自 React Native SDK 5.1.0 起，启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。该优化不改变业务服务器签发 Token 以及应用处理续期、过期通知的流程。关于 NTP 服务器的设置，详见 [初始化文档](initialization.html#设置-ntp-服务器)。
+启用 NTP 对时后，Android 和 iOS 原生 SDK 均使用校准后的时间判断用户 Token 是否过期，减少设备本地时间偏差造成的误判。该优化不改变业务服务器签发 Token 以及应用处理续期、过期通知的流程。关于 NTP 服务器的设置，详见 [初始化文档](initialization.html#设置-ntp-服务器)。
 
 不再需要监听时，应使用 `ChatClient#removeConnectionListener` 移除同一个监听器对象。
 
@@ -154,13 +146,13 @@ try {
 
 ## 获取登录状态
 
-自 SDK 5.2.0 起，调用 `ChatClient#getConnectionState` 区分 SDK 已断开、连接中和已连接三种状态，详见 [获取连接状态](connection.html#获取连接状态)。登录状态与连接状态含义不同，例如，网络断开时，用户可能仍处于登录状态，但当前未连接到服务器。
+调用 `ChatClient#getConnectionState` 区分 SDK 已断开、连接中和已连接三种状态，详见 [获取连接状态](connection.html#获取连接状态)。登录状态与连接状态含义不同，例如，网络断开时，用户可能仍处于登录状态，但当前未连接到服务器。
 
 要查询登录状态，应用应结合 `ChatClient#loginWithToken`、`ChatClient#logout` 的调用结果，以及 `ChatConnectEventListener#onDisconnected` 的断开原因和 `onTokenDidExpire` 回调管理登录状态，不要仅根据连接状态或缓存的用户 ID 判断用户是否已登录。
 
 ```typescript
 try {
-  // 查询当前是否已连接到 IM 服务器
+  // 查询当前是否已连接到 Chat server
   const state = await ChatClient.getInstance().getConnectionState();
 } catch (error: unknown) {
   console.error('获取连接状态失败：', error);
@@ -191,10 +183,10 @@ try {
 
 如果应用集成了 FCM 等第三方推送，退出登录时建议将 `logout` 方法的 `unbindDeviceToken` 参数设置为 `true`，使 SDK 同时解绑当前设备的推送 Token。否则，退出登录后仍可能收到当前账号的离线推送通知。
 
-如果因网络异常导致推送 Token 解绑失败，`logout` 会返回失败。应用可以提示用户解绑失败及继续退出后可能仍收到推送的风险。若用户确认继续退出，可以将 `unbindDeviceToken` 设置为 `false`，再次调用 `logout`，仅退出 IM 账号而不解绑推送 Token。网络恢复后，应在适当时机处理遗留的推送 Token 解绑问题，不建议通过后台线程无限重试。
+如果因网络异常导致推送 Token 解绑失败，`logout` 会返回失败。应用可以提示用户解绑失败及继续退出后可能仍收到推送的风险。若用户确认继续退出，可以将 `unbindDeviceToken` 设置为 `false`，再次调用 `logout`，仅退出 Agora Chat 账号而不解绑推送 Token。网络恢复后，应在适当时机处理遗留的推送 Token 解绑问题，不建议通过后台线程无限重试。
 
-:::tip 
-React Native SDK 5.x 的 iOS 端在未配置 `ChatOptions#apnsCertName` 时，会按不解绑推送 Token 的方式退出，即使 `unbindDeviceToken` 为 `true`。若仅集成 PushKit 推送且需要解绑 Token，应在退出前调用 `ChatClient#unbindPushKitToken`，确认成功后再退出登录。
+:::tip
+React Native SDK 的 iOS 端在未配置 `ChatOptions#apnsCertName` 时，会按不解绑推送 Token 的方式退出，即使 `unbindDeviceToken` 为 `true`。若仅集成 PushKit 推送且需要解绑 Token，应在退出前调用 `ChatClient#unbindPushKitToken`，确认成功后再退出登录。
 :::
 
 **退出结果处理**
@@ -222,8 +214,8 @@ SDK 可以通过以下 `ChatOptions` 属性配置当前登录设备的信息：
 示例代码如下：
 
 ```typescript
-const options = ChatOptions.withAppKey({
-  appKey: 'your-org#your-app',
+const options = ChatOptions.withAppId({
+  appId: 'your-app-id',
   // 以下设备信息需要在初始化 SDK 前设置
   customOSType: 10,
   customDeviceName: 'react-native-custom-device',
@@ -241,7 +233,7 @@ try {
 }
 ```
 
-React Native SDK 5.0.0 仅在 `ChatClient#init` 时向原生 SDK 传入这些配置。初始化完成后修改原 `options` 对象或 `ChatClient.options` 中的属性，不会更新原生配置。
+React Native SDK 仅在 `ChatClient#init` 时向原生 SDK 传入这些配置。初始化完成后修改原 `options` 对象或 `ChatClient.options` 中的属性，不会更新原生配置。
 
 **设备互踢**
 
@@ -304,7 +296,7 @@ ChatClient.getInstance().addConnectionListener(connectionListener);
 
 **获取其他设备的登录 ID**
 
-调用 `ChatContactManager#getSelfIdsOnOtherPlatform` 可以从服务器获取当前账号在其他设备上的登录 ID。调用该接口前，用户应已登录并连接到 IM 服务器。
+调用 `ChatContactManager#getSelfIdsOnOtherPlatform` 可以从服务器获取当前账号在其他设备上的登录 ID。调用该接口前，用户应已登录并连接到 Chat server。
 
 ```typescript
 try {
@@ -330,7 +322,7 @@ try {
 
 ### 登录被封禁账号的提示
 
-若用户账号已通过环信控制台或 REST API 被禁用，调用 `ChatClient#loginWithToken` 登录时，返回的 Promise 会拒绝，并通过 `ChatError.code` 返回错误码 `305`。该错误码表示 IM 服务或当前应用功能被限制。应用应结合服务配置和服务端返回的错误信息进行处理，不建议依赖 `"service is disabled"` 等错误文本进行判断。
+若用户账号已通过[Agora Console](https://console.agora.io/)或 REST API 被禁用，调用 `ChatClient#loginWithToken` 登录时，返回的 Promise 会拒绝，并通过 `ChatError.code` 返回错误码 `305`。该错误码表示 Agora Chat 服务或当前应用功能被限制。应用应结合服务配置和服务端返回的错误信息进行处理，不建议依赖 `"service is disabled"` 等错误文本进行判断。
 
 ## 接口列表
 
@@ -343,7 +335,7 @@ try {
 | [`getCurrentUsername`](#获取当前登录的用户) | `ChatClient` | 获取当前登录用户的用户 ID。 |
 | [`getConnectionState`](#获取登录状态) | `ChatClient` | 查询当前连接状态，不能替代登录状态。 |
 | [`logout`](#退出登录) | `ChatClient` | 退出当前账号，并按参数决定是否解绑设备推送 Token。 |
-| [`withAppKey`](#多设备登录) | `ChatOptions` | 使用 App Key 和指定配置创建初始化选项。 |
+| [`withAppId`](#多设备登录) | `ChatOptions` | 使用 App ID 和指定配置创建初始化选项。 |
 | [`customOSType`](#多设备登录) | `ChatOptions` | 登录设备的自定义平台编号。 |
 | [`customDeviceName`](#多设备登录) | `ChatOptions` | 当前设备的自定义名称。 |
 | [`loginExtraInfo`](#多设备登录) | `ChatOptions` | 当前设备的登录扩展信息。 |

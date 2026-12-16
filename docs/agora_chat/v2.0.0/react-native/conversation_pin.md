@@ -4,17 +4,12 @@
 
 会话置顶用于将重要的单聊、群聊会话固定在会话列表靠前位置，方便用户快速找到高频或重点会话；不支持聊天室会话。置顶状态会保存到服务端，并同步到当前用户的其他设备和本地会话数据。
 
-## 功能开通
-
-会话置顶属于服务端会话列表功能的一部分。使用前，需要在 [环信控制台](/product/console/basic_conversation_group_chatroom.html#服务端会话列表) 开通服务端会话列表功能。
-
 ## 前提条件
 
 开始前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见[快速开始](quickstart.html)。本地数据接口需在当前账号的数据库打开后调用。
-- 已开通[服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
-- 已了解环信即时通讯 IM API 的使用限制，详见[使用限制](/product/limitation.html)。
+- 已了解 Agora Chat API 的使用限制，详见[使用限制](limitation.html)。
 
 ## 设置或取消置顶会话
 
@@ -78,8 +73,8 @@ async function readPinnedState(
 ```typescript
 async function initializePinSync(): Promise<void> {
   try {
-    const options = ChatOptions.withAppKey({
-      appKey: 'your-org#your-app',
+    const options = ChatOptions.withAppId({
+      appId: 'your-app-id',
       // 登录成功后自动同步会话列表及置顶状态
       dataSyncType: ChatDataSyncType.Conversations,
     });
@@ -195,7 +190,7 @@ client.addMultiDeviceListener(multiDeviceListener);
 | :--- | :--- | :--- |
 | [`pinConversation`](#设置或取消置顶会话) | `ChatManager` | 设置或取消指定会话的置顶状态。 |
 | [`getConversation`](#设置或取消置顶会话) | `ChatManager` | 获取指定的本地会话对象。 |
-| [`withAppKey`](#获取置顶会话列表) | `ChatOptions` | 使用应用的 App Key 创建初始化配置。 |
+| [`withAppId`](#获取置顶会话列表) | `ChatOptions` | 使用应用的 App ID 创建初始化配置。 |
 | [`dataSyncType`](#获取置顶会话列表) | `ChatOptions` | 设置登录成功后自动同步的数据类型。 |
 | [`init`](#获取置顶会话列表) | `ChatClient` | 使用指定配置初始化 SDK。 |
 | [`getAllConversations`](#获取置顶会话列表) | `ChatManager` | 获取本地会话列表。 |

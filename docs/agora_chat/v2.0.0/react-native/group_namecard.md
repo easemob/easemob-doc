@@ -10,24 +10,24 @@ React Native SDK 提供群成员名片管理功能，支持群成员名片的设
 
 ## 技术原理
 
-群成员名片管理功能主要由 `ChatGroupManager` 和 `ChatGroupEventHandler` 提供。SDK 通过“主动设置或拉取、本地内存存储、事件通知、消息触发自动同步”的机制管理群成员名片，具体如下：
+群成员名片管理功能主要由 `ChatGroupManager` 和 `ChatGroupEventListener` 提供。SDK 通过“主动设置或拉取、本地内存存储、事件通知、消息触发自动同步”的机制管理群成员名片，具体如下：
 
 1. 当前登录用户可通过 `ChatGroupManager.updateGroupNamecard` 设置或更新自己在指定群组中的群成员名片。
-2. SDK 收到群成员名片变更通知，或通过消息自动同步群成员名片并更新本地内存后，会通过 `ChatGroupEventHandler.onUserGroupNamecardChanged` 事件通知 Flutter 业务层。
-3. SDK 支持通过 `ChatGroupManager.fetchGroupMembersInfo` 从服务端分页获取群成员信息，并将返回的群成员名片写入原生 SDK 本地内存。
+2. SDK 收到群成员名片变更通知，或通过消息自动同步群成员名片并更新本地内存后，会通过 `ChatGroupEventListener.onUserGroupNamecardChanged` 事件通知 React Native 业务层。
+3. SDK 支持通过 `ChatGroupManager.fetchMemberInfoListFromServer` 从服务端分页获取群成员信息，并将返回的群成员名片写入原生 SDK 本地内存。
 4. SDK 支持通过 `ChatGroupManager.getGroupNamecard` 从原生 SDK 本地内存读取指定成员在指定群组中的群成员名片。该方法返回 `Future<String?>`，不会主动请求服务端。
-5. 若在初始化 SDK 时将 `ChatOptions.enableUserInfo` 设为 `true`（默认为 `false`），发送群聊消息时会自动附带发送方群成员名片的更新时间；接收方开启该功能后，若消息携带有效的更新时间，且该时间晚于本地内存中的对应时间戳，或本地尚无对应名片缓存，SDK 会自动从服务端拉取最新群成员名片，获取成功后更新原生 SDK 本地内存，并通过 `onUserGroupNamecardChanged` 事件通知 Flutter 业务层。
+5. 若在初始化 SDK 时将 `ChatOptions.enableUserInfo` 设为 `true`（默认为 `false`），发送群聊消息时会自动附带发送方群成员名片的更新时间；接收方开启该功能后，若消息携带有效的更新时间，且该时间晚于本地内存中的对应时间戳，或本地尚无对应名片缓存，SDK 会自动从服务端拉取最新群成员名片，获取成功后更新原生 SDK 本地内存，并通过 `onUserGroupNamecardChanged` 事件通知 React Native 业务层。
 
 内存更新流程如下图所示：
 
-![img](/images/android/memory_update_groupcard.png)
+![img](../image/android/memory_update_groupcard.png)
 
 ## 前提条件
 
 开始接入前，请确保满足以下条件：
 
 - 已完成 SDK 初始化并成功登录，详见 [初始化](initialization.html) 和 [快速开始](quickstart.html)。
-- 已了解即时通讯 IM 的相关使用限制，详见 [使用限制](/product/limitation.html)。
+- 已了解 Agora Chat 的相关使用限制，详见 [使用限制](limitation.html)。
 
 ## 监听群成员名片更新
 
@@ -139,8 +139,8 @@ try {
 如果希望在发送消息时自动携带群成员名片的更新时间，并在接收消息时自动更新本地内存，需要在初始化 SDK 时开启 [用户信息自动管理功能](userinfo_provider.html)，即将 `ChatOptions.enableUserInfo` 设为 `true`。
 
 ```typescript
-const options = ChatOptions.withAppKey({
-  appKey: 'your-org#your-app',
+const options = ChatOptions.withAppId({
+  appId: 'your-app-id',
   enableUserInfo: true,
 });
 
@@ -218,7 +218,7 @@ function removeSenderInfoListener(): void {
 - [初始化](initialization.html)
 - [管理群成员](group_members.html)
 - [管理用户属性](userprofile.html)
-- [使用限制](/product/limitation.html)
+- [使用限制](limitation.html)
 
 ## 接口列表
 
@@ -228,5 +228,5 @@ function removeSenderInfoListener(): void {
 | [`fetchMemberInfoListFromServer`](#从服务端获取群成员名片) | `ChatGroupManager` | 从服务器分页获取群成员信息。 |
 | [`getGroupNamecard`](#从本地内存获取群成员名片) | `ChatGroupManager` | 从本地内存读取指定成员的群名片。 |
 | [`onUserGroupNamecardChanged`](#监听群成员名片更新) | `ChatGroupEventListener` | 群成员名片发生变化并同步到本地时触发。 |
-| [`withAppKey`](#通过消息自动同步群成员名片) | `ChatOptions` | 使用 App Key 创建 SDK 初始化配置。也可根据业务配置使用 `withAppId`。 |
+| [`withAppId`](#通过消息自动同步群成员名片) | `ChatOptions` | 使用 App ID 创建 SDK 初始化配置。也可根据业务配置使用 `withAppId`。 |
 | [`init`](#通过消息自动同步群成员名片) | `ChatClient` | 使用指定配置初始化 SDK。 |

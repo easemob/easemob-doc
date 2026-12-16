@@ -3,7 +3,7 @@
 SDK 提供用户关系管理功能，包括好友管理和黑名单管理。
 
 - 好友管理：添加好友、处理好友申请、删除好友、设置好友备注、获取好友列表，以及在登录成功后自动同步好友列表和好友信息。
-- 黑名单管理：获取黑名单列表，以及添加和移除黑名单用户。使用该功能前，你需要在 [环信控制台](https://console.easemob.com/user/login) 开通该服务。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 黑名单管理：获取黑名单列表，以及添加和移除黑名单用户。
 
 React Native SDK 通过 `ChatContactManager` 提供用户关系管理 API，通过 `ChatContactEventListener` 通知好友关系及好友信息变更，通过 `ChatConnectEventListener` 通知数据同步状态。
 
@@ -12,8 +12,7 @@ React Native SDK 通过 `ChatContactManager` 提供用户关系管理 API，通�
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化并成功登录，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的使用限制，详见 [使用限制](/product/limitation.html)。
-- 已在 [环信控制台](https://console.easemob.com/user/login) 开通黑名单功能。详见 [环信控制台文档](/product/console/basic_user.html#用户黑名单)。
+- 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 好友管理
 
@@ -22,7 +21,7 @@ React Native SDK 通过 `ChatContactManager` 提供用户关系管理 API，通�
 通过 `ChatContactEventListener` 监听好友申请、接受、拒绝、添加、删除及好友信息变更事件。不再需要监听时，应移除同一个监听器对象。
 
 :::tip
-如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，你需要先联系环信商务开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
+如需通过 `onContactInfoUpdate` 接收好友的用户属性变更通知，你需要先 Contact [support@agora.io](mailto:support@agora.io) 开通该功能。关于用户属性变更通知机制，详见 [监听用户属性变更](userprofile.html#监听用户属性变更)。
 :::
 
 ```typescript
@@ -132,7 +131,7 @@ try {
 
 调用 `ChatContactManager#deleteContact` 删除好友。删除好友后，对方好友列表中的该用户也会被移除，双方的好友关系都会解除，对方会收到 `onContactDeleted` 事件。该操作无需对方确认，建议在应用侧增加二次确认。
 
-`deleteContact` 的第二个参数 `keepConversation` 表示是否保留本地会话，默认值为 `false`。5.1.0 及以上版本的实际平台行为如下：
+`deleteContact` 的第二个参数 `keepConversation` 表示是否保留本地会话，默认值为 `false`。当前实际平台行为如下：
 
 - iOS：`true` 保留本地会话及其消息，`false` 删除本地会话及其消息。
 - Android：仍不使用该参数，删除好友时会同时删除对应的本地单聊会话及消息。
@@ -189,8 +188,8 @@ SDK 通过自动同步获取最新好友数据。你需要在初始化 SDK 前�
 
 ```typescript
 try {
-  const options = ChatOptions.withAppKey({
-    appKey: 'your-org#your-app',
+  const options = ChatOptions.withAppId({
+    appId: 'your-app-id',
     // 登录后自动同步好友列表及好友信息
     dataSyncType: ChatDataSyncType.Contacts,
     // 开启用户属性和群成员名片的自动管理
@@ -202,7 +201,7 @@ try {
 }
 ```
 
-`dataSyncType` 为可选的位掩码配置；5.1.0 省略时两端均默认只同步会话列表，不默认同步好友，因此需显式包含 `ChatDataSyncType.Contacts`。若还需同步会话或已加入群组，可与 `ChatDataSyncType.Conversations`、`ChatDataSyncType.JoinedGroups` 按位或组合。`enableUserInfo` 默认为 `false`，控制 [用户信息自动管理](userinfo_provider.html)，不替代好友列表同步配置。初始化完成后再修改原配置对象，不会重新配置已初始化的 SDK。
+`dataSyncType` 为可选的位掩码配置，省略时两端均默认只同步会话列表，不默认同步好友，因此需显式包含 `ChatDataSyncType.Contacts`。若还需同步会话或已加入群组，可与 `ChatDataSyncType.Conversations`、`ChatDataSyncType.JoinedGroups` 按位或组合。`enableUserInfo` 默认为 `false`，控制 [用户信息自动管理](userinfo_provider.html)，不替代好友列表同步配置。初始化完成后再修改原配置对象，不会重新配置已初始化的 SDK。
 
 **监听好友数据同步状态**
 
@@ -305,7 +304,7 @@ try {
 
 ### 设置仅给好友发消息
 
-环信即时通讯 IM 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，你需要在 [环信控制台](https://console.easemob.com/user/login) [开启好友关系检查](/product/console/basic_user.html#好友关系检查)。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
+Agora Chat 默认支持非好友用户之间发送单聊消息，即无需添加好友即可聊天。若仅允许好友之间发送单聊消息，请 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。开启后，SDK 会在用户发起单聊时检查好友关系；若用户向非好友用户发送单聊消息，SDK 会返回错误码 `221`。
 
 ## 黑名单管理
 

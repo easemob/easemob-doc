@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-聊天室是支持多人沟通的即时通讯系统，适用于直播互动、开放讨论和消息广播等多人实时互动场景。本文介绍如何使用 SDK 管理聊天室成员，包括查询成员列表、管理员、白名单、黑名单和禁言等功能。
+聊天室是支持多人沟通的 Chat 系统，适用于直播互动、开放讨论和消息广播等多人实时互动场景。本文介绍如何使用 SDK 管理聊天室成员，包括查询成员列表、管理员、白名单、黑名单和禁言等功能。
 
 成员加入、退出和被移出聊天室的操作详见 [创建和管理聊天室](room_manage.html)。
 
@@ -11,8 +11,8 @@
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- 了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
-- 了解环信即时通讯 IM 聊天室相关限制，详见 [环信即时通讯 IM 价格](https://www.easemob.com/pricing/im)。
+- 了解 Agora Chat 的 [使用限制](limitation.html)。
+- 了解 Agora Chat 聊天室相关限制，详见 [Agora Chat 价格](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 
 ## 获取聊天室成员列表
 
@@ -22,9 +22,9 @@
 
 ```typescript
 // 首次调用时传空字符串，从最新数据开始获取。后续查询传入上一页返回的 `cursor`，空游标表示没有更多数据。
-const cursor = ''; 
+const cursor = '';
 // 每页期望返回的成员数，最大值为 1,000。
-const pageSize = 200; 
+const pageSize = 200;
 try {
   // 分页获取当前聊天室成员列表
   const result = await ChatClient.getInstance().roomManager
@@ -45,7 +45,7 @@ try {
 
 仅聊天室所有者和管理员可调用 `ChatRoomManager#blockChatRoomMembers` 方法将指定成员添加至黑名单。
 
-被加入黑名单后，该成员收到 `ChatRoomEventListener#onMemberRemoved` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请联系商务开通。
+被加入黑名单后，该成员收到 `ChatRoomEventListener#onMemberRemoved` 回调。默认情况下，其他成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 被加入黑名单后，该成员无法再收发聊天室消息并被移出聊天室，黑名单中的成员如想再次加入聊天室，聊天室所有者或管理员必须先将其移出黑名单列表。
 
@@ -140,7 +140,7 @@ try {
 ```
 
 :::tip
-React Native SDK 5.x 的 Android 端，白名单变更回调中的 `members` 字段可能缺失。可将 `ChatRoomEventListener#onAllowListAdded` 和 `ChatRoomEventListener#onAllowListRemoved` 作为变更通知，再查询白名单或自身白名单状态。
+React Native SDK 的 Android 端，白名单变更回调中的 `members` 字段可能缺失。可将 `ChatRoomEventListener#onAllowListAdded` 和 `ChatRoomEventListener#onAllowListRemoved` 作为变更通知，再查询白名单或自身白名单状态。
 :::
 
 ### 将成员加入聊天室白名单
