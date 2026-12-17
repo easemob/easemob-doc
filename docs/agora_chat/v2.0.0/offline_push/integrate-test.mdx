@@ -25,12 +25,14 @@ Before proceeding, ensure that you meet the following requirements:
 - You have initialized the Chat SDK. For details, see [SDK quickstart](../../../get-started-sdk).
 - You understand the call frequency limit of the Chat APIs supported by different pricing plans as described in [Limitations](../../limitations).
 
+<a id="android-integrate-fcm"></a>
+
 ## Integrate FCM push
 
 This section guides you through integrating FCM with Chat.
 
 :::info
-For Android devices, if FCM and push services from other manufacturers are enabled at the same time, FCM push services will be used first.
+设备需支持 Google Mobile Services，并能访问 FCM。Android 13 及以上版本需申请 `POST_NOTIFICATIONS` 运行时权限；Token 绑定成功不代表已获得通知展示权限。
 :::
 
 ### 1. Create a project in Firebase
@@ -51,17 +53,19 @@ For Android devices, if FCM and push services from other manufacturers are enabl
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
+<a id="android-fcm-certificate"></a>
+
 ### 2. Upload FCM certificate to Agora Console
 
 To upload the FCM push certificate to Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
+3. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
 
-1. Set **Provider** to **Google**, configure the following fields, then click **Save**.
+4. Set **Provider** to **Google**, configure the following fields, then click **Save**.
 
    ![Create an FCM push certificate](https://assets-docs.agora.io/images/im/chat-console/chat-push-certificate-fcm.png)
 
@@ -76,6 +80,8 @@ To upload the FCM push certificate to Agora Console:
    | **Support APNs** | | No | Whether FCM also delivers offline message push notifications to Apple devices through APNs. |
 
 To set when Chat sends push notifications to a user who is logged in on multiple devices, select an option under **Multi-device push strategy** on the **Push Certificate** page: **All devices are offline** or **Any device is offline**.
+
+<a id="android-fcm-client"></a>
 
 ### 3. Integrate FCM on the client
 
@@ -111,7 +117,7 @@ Take the following steps to integrate FCM on the client.
 
     For Gradle 5.0 and above, BoM is automatically enabled; for versions prior to Gradle 5.0, you need to enable it. For details, see [Firebase Android BoM](https://firebase.google.en/docs/android/learn-more#bom) and [Firebase Android SDK Release Notes](https://firebase.google.en/support/release-notes/android).
 
-1. Sync your project with gradle files, extend `FirebaseMessagingService`, and register it in the `AndroidManifest.xml` file of your project:
+2. Sync your project with gradle files, extend `FirebaseMessagingService`, and register it in the `AndroidManifest.xml` file of your project:
 
     ```java
     public class FCMMSGService extends FirebaseMessagingService {
@@ -128,9 +134,10 @@ Take the following steps to integrate FCM on the client.
 
         @Override
         public void onNewToken(@NonNull String token) {
-            great . onNewToken(token);
-            Log.d(TAG, "onNewToken: " + token);
-            ChatClient.getInstance().sendFCMTokenToServer(token);
+            super.onNewToken(token);
+            if (ChatClient.getInstance().isSdkInited()) {
+                ChatClient.getInstance().sendFCMTokenToServer(token);
+            }
         }
     }
     ```
@@ -145,37 +152,58 @@ Take the following steps to integrate FCM on the client.
     </service>
     ```
 
-1. Initialize the Chat SDK and enable FCM:
+3. 初始化时配置 FCM。下列选项应合并到应用已有的 SDK 初始化流程中，在 `init` 前设置，不要重复初始化。
 
-    ```java
-    ChatOptions options = new ChatOptions();
-    ...
-    PushConfig.Builder builder = new PushConfig.Builder(this);
-    // Replace with your FCM Sender ID.
-    builder.enableFCM("Your FCM sender id");
-    // Configure push settings in the ChatOptions class.
-    options.setPushConfig(builder.build());
-    // Initialize the IM SDK.
-    ChatClient.getInstance().init(this, options);
-    // Set up push monitoring.
-    PushHelper.getInstance().setPushListener(new PushListener() {
-        @Override
-        public void onError(PushType pushType, long errorCode) {
-            EMLog.e("PushClient", "Push client occur a error: " + pushType + " - " + errorCode);
-        }
-        @Override
-        public boolean isSupportPush(PushType pushType, PushConfig pushConfig) {
-            // Set whether to enable FCM.
-            if(pushType == PushType.FCM) {
-                return GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(MainActivity.this)
-                            == ConnectionResult.SUCCESS;
-            }
-            return super.isSupportPush(pushType, pushConfig);
-        }
-    });
-    ```
+   ```java
+   import android.content.Context;
+   import android.util.Log;
+   import com.google.android.gms.common.ConnectionResult;
+   import com.google.android.gms.common.GoogleApiAvailabilityLight;
+   import io.agora.chat.ChatClient;
+   import io.agora.chat.ChatOptions;
+   import io.agora.push.PushConfig;
+   import io.agora.push.PushHelper;
+   import io.agora.push.PushListener;
+   import io.agora.push.PushType;
 
-1. Pass the FCM device token to the server.
+   Context appContext = getApplicationContext();
+   // 在初始化前注册，避免遗漏 Token 绑定结果。
+   PushHelper.getInstance().setPushListener(new PushListener() {
+       @Override
+       public void onBindTokenSuccess(PushType pushType, String token) {
+           Log.i("PushClient", "推送 Token 已绑定，通道有效："
+                   + PushHelper.getInstance().isPushTokenBound());
+       }
+
+       @Override
+       public void onError(PushType pushType, long errorCode) {
+           Log.e("PushClient", "推送错误：" + pushType + ", " + errorCode);
+       }
+
+       @Override
+       public boolean isSupportPush(PushType pushType, PushConfig config) {
+           return pushType == PushType.FCM
+                   && GoogleApiAvailabilityLight.getInstance()
+                       .isGooglePlayServicesAvailable(appContext) == ConnectionResult.SUCCESS;
+       }
+   });
+
+   ChatOptions options = new ChatOptions();
+   options.setAppId("YOUR_AGORA_APP_ID");
+   PushConfig pushConfig = new PushConfig.Builder(appContext)
+           .enableFCM("YOUR_FCM_SENDER_ID")
+           .build();
+   options.setPushConfig(pushConfig);
+   // 可选：后台且推送通道有效时主动断开长连接，默认 false。
+   options.setUsePushInBackground(true);
+   // 可恢复断线通知宽限期，单位为秒，默认 10。
+   options.setDisconnectNotifyThreshold(10);
+   ChatClient.getInstance().init(appContext, options);
+   ```
+
+   `setUsePushInBackground(true)` 不会自动集成 FCM 或完成 Token 绑定。后台断连与断线通知宽限期是独立机制，详见 [后台连接策略](./overview#android-后台连接策略)。
+
+4. Pass the FCM device token to the server.
 
     When the app is initialized, the FCM SDK generates a unique registration token for the client app on the user's device. Since FCM uses this token to determine which device to send the push message to, the Agora server needs to obtain the client app's registration token before sending the notification request to FCM. FCM then verifies the registration token and sends the notification message to the Android device. It is recommended to place this code on the main page after successfully logging into Chat.
 
@@ -184,16 +212,15 @@ Take the following steps to integrate FCM on the client.
     if(GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(MainActivity.this) != ConnectionResult.SUCCESS) {
         return;
     }
-    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener() {
+    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
         @Override
-        public void onComplete(@NonNull Task task) {
+        public void onComplete(@NonNull Task<String> task) {
             if (!task.isSuccessful()) {
-                EMLog.d("PushClient", "Fetching FCM registration token failed:"+task.getException());
+                Log.e("PushClient", "Fetching FCM registration token failed:", task.getException());
                 return;
             }
             // Get the FCM registration token, i.e., the device token.
             String token = task.getResult();
-            EMLog.d("FCM", token);
             ChatClient.getInstance().sendFCMTokenToServer(token);
         }
     });
@@ -208,7 +235,7 @@ Take the following steps to integrate FCM on the client.
     ```java
     @Override
     public  void onNewToken( @NonNull  String token) {
-        Log.i("MessagingService", "onNewToken: " + token);
+        Log.i("MessagingService", "FCM Token updated");
         // To send messages to the app or manage app subscriptions on the server, you need to send the FCM registration token to your App Server.
         if(ChatClient.getInstance().isSdkInited()) {
             ChatClient.getInstance().sendFCMTokenToServer(token);
@@ -216,13 +243,16 @@ Take the following steps to integrate FCM on the client.
     }
     ```
 
+Token 在 SDK 初始化前获取时，应用应先保存，初始化及登录成功后重新上传；在 `onNewToken` 中及时提交更新值。推送 Token 与用户登录 Token 不同，不能混用。`onBindTokenSuccess` 及本地 `isPushTokenBound()` 结果用于检查绑定过程，最终排查仍需结合服务器绑定信息、证书、系统权限和消息设置。
+
+<a id="android-test-fcm"></a>
+
 ## Test FCM push
 
 After integrating and enabling FCM, you can test whether the push feature is successfully integrated.
 
 Make sure your test device meets the following conditions:
 
-- Uses foreign IP addresses to establish connections.
 - Supports Google GMS services (Google Mobile Services).
 - Can access Google network services; otherwise, the device won't be able to receive push notifications from the FCM service.
 
@@ -232,13 +262,13 @@ For more reliable testing, use a physical device.
 
 1. Log in to the app on your device and confirm that the device token is successfully bound.
 
-    You can check the log or call [RESTful API for getting user details](..//en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
+    You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
-1. Enable app notification bar permissions.
+2. Enable app notification bar permissions.
 
-1. Kill the application process.
+3. 保持账号登录，让接收方离线后测试。可将应用切入后台并按 [后台连接策略](./overview#android-后台连接策略) 等待断连，或终止应用进程；不要调用解绑 Token 的登出接口来制造离线状态。
 
-1. Send a test message in the [Agora Console](https://console.agora.io/).
+4. Send a test message in the [Agora Console](https://console.agora.io/).
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Send Admin Message**. Select the **Message Type**, enter the **Message**, then click **Send**.
 
@@ -254,7 +284,7 @@ In case of issues, take the following steps:
 
 1. Check whether FCM push is correctly integrated or enabled:
 
-   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. If the console shows **No Certificate**, the client hasn't obtained a push token.
+   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
 1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
 1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
 1. Check if the device supports GMS.
@@ -271,6 +301,8 @@ Follow this guide to integrate and test push notifications in your environment.
 Before proceeding, ensure that you meet the following requirements:
 - You have initialized the Chat SDK. For details, see [SDK quickstart](../../../get-started-sdk).
 - You understand the call frequency limit of the Chat APIs supported by different pricing plans as described in [Limitations](../../limitations).
+
+<a id="ios-integrate-apns"></a>
 
 ## Integrate APNs push
 
@@ -330,6 +362,8 @@ Create certificates for development and production environments, respectively:
    -  **Provisioning Profile Name**: Enter the Provisioning Profile file name.
 1. Confirm the information and click **Download** to generate the Provisioning Profile file.
 
+<a id="ios-apns-certificate"></a>
+
 ### 6. Upload the APNs certificate to Agora Console
 
 To upload the APNs push certificate to Agora Console:
@@ -358,6 +392,8 @@ To upload the APNs push certificate to Agora Console:
 
 To set when Chat sends push notifications to a user who is logged in on multiple devices, select an option under **Multi-device push strategy** on the **Push Certificate** page: **All devices are offline** or **Any device is offline**.
 
+<a id="ios-apns-client"></a>
+
 ### 7. Integrate APNs on the client
 
 1. Open Xcode and select **Targets** > **Capability** > **Push Notifications** to enable push notification permission.
@@ -365,7 +401,8 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 1. Pass the certificate name to the SDK:
 
    ```objc
-   #import
+   #import <AgoraChat/AgoraChat.h>
+   #import <UserNotifications/UserNotifications.h>
 
    - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
        // Apply for notification permission
@@ -379,11 +416,13 @@ To set when Chat sends push notifications to a user who is logged in on multiple
        // Register push
        [application registerForRemoteNotifications];
 
-       // Initialize options and set App Key
-       AgoraChatOptions *options = [AgoraChatOptions optionsWithAppkey:@"XXXX#XXXX"];
+       // 使用 Agora Console 项目的 App ID。
+       AgoraChatOptions *options = [AgoraChatOptions optionsWithAppId:@"YOUR_AGORA_APP_ID"];
 
        // Fill in the name you set when uploading the certificate. Make sure the certificate name you set here is consistent with the certificate name you filled in on Agora Console.
        options.apnsCertName = @"PushCertName";
+       // 可恢复断线通知宽限期，单位为秒，默认 10。
+       options.disconnectNotifyThreshold = 10;
 
        [AgoraChatClient.sharedClient initializeSDKWithOptions:options];
 
@@ -408,9 +447,72 @@ After the device token is registered, the iOS system will call back the device t
 }
 ```
 
+APNs 可能在 Chat 登录前返回 Token。SDK 会缓存 Token 并在登录后尝试绑定，但登录前的绑定调用可能返回未登录错误，不能据此判断 APNs 注册失败。应处理绑定完成回调，登录后确认绑定结果，Token 更新时重新提交最新值。推送 Token 与 Chat 用户登录 Token 不同，不能混用。
+
+<a id="forward-app-lifecycle"></a>
+
+### 转发应用生命周期
+
+将以下调用合并到应用已有的生命周期处理中，初始化完成后按整体前后台状态各转发一次。`SceneDelegate` 多窗口应用需统一判断，不要因单个场景退到后台而断开其他活跃场景的连接。
+
+```objc
+- (void)applicationDidEnterBackground:(UIApplication *)application {
+    [AgoraChatClient.sharedClient applicationDidEnterBackground:application];
+}
+
+- (void)applicationWillEnterForeground:(UIApplication *)application {
+    [AgoraChatClient.sharedClient applicationWillEnterForeground:application];
+}
+```
+
+已登录时，后台调用会主动断开长连接，不以推送 Token 已绑定为前提；前台调用会检查连接或尝试重连。先完成证书和 Token 绑定再测试，详见 [推送触发条件](./overview#ios-push-conditions)。
+
+<a id="integrate-pushkit"></a>
+
+## 集成 PushKit（VoIP 推送）
+
+PushKit 用于 VoIP 来电场景，使用独立证书与 Token，不能把普通 APNs Token 传入 PushKit 接口。推送到达后的来电上报与处理需按 Apple 的 PushKit 和 CallKit 要求实现。
+
+1. 创建适用于 VoIP 的推送凭证并上传到 Agora Console。入口与 [上传 APNs 证书](#6-upload-the-apns-certificate-to-agora-console) 相同：选择项目，进入 **RTC Services**，点击 **Chat** 卡片中的 **Open Chat Console**，进入 **Push Certificate**，点击 **Create** 并选择 **Apple**。确保凭证类型、Bundle ID、环境与应用一致。
+2. 上传 VoIP 证书时，控制台的 **Bundle ID** 使用应用 Bundle ID 加 `.voip` 后缀；应用本身的 Bundle ID 保持原值。在已有初始化选项中设置 `options.pushKitCertName = @"YOUR_PUSHKIT_CERT_NAME"`，名称与控制台中的独立 VoIP 证书名称一致，需在 `initializeSDKWithOptions:` 前配置。
+3. 在原生层用 `PKPushRegistry` 注册 VoIP 推送，保存注册器的强引用，并设置 `PKPushTypeVoIP`。在获得或更新 Token 后，将 `PKPushCredentials.token` 传给 SDK；以下方法应放在实现 `PKPushRegistryDelegate` 的对象中。
+
+```objc
+#import <PushKit/PushKit.h>
+#import <AgoraChat/AgoraChat.h>
+
+- (void)pushRegistry:(PKPushRegistry *)registry
+    didUpdatePushCredentials:(PKPushCredentials *)credentials
+    forType:(PKPushType)type {
+    if ([type isEqualToString:PKPushTypeVoIP]) {
+        [AgoraChatClient.sharedClient registerPushKitToken:credentials.token
+            completion:^(AgoraChatError *error) {
+                if (error) {
+                    NSLog(@"绑定 PushKit Token 失败：%@", error.errorDescription);
+                }
+            }];
+    }
+}
+
+- (void)pushRegistry:(PKPushRegistry *)registry
+    didInvalidatePushTokenForType:(PKPushType)type {
+    if ([type isEqualToString:PKPushTypeVoIP]) {
+        [AgoraChatClient.sharedClient unRegisterPushKitTokenWithCompletion:^(AgoraChatError *error) {
+            if (error) {
+                NSLog(@"解绑 PushKit Token 失败：%@", error.errorDescription);
+            }
+        }];
+    }
+}
+```
+
+建议在 Agora Chat 登录成功后绑定。登录前原生 SDK 可缓存 Token，但绑定请求可能因未登录而失败，不能把调用接口当作绑定成功；检查完成回调，登录后重试最新 Token。保持登录时可调用 `unRegisterPushKitTokenWithCompletion:` 单独解绑 VoIP Token。登出及普通 Token 绑定的边界见 [退出登录与 Token 解绑](./overview#ios-push-token-unbinding)。
+
+<a id="ios-test-apns"></a>
+
 ## Test APNs push
 
-After integrating and enabling FCM, you can test whether the push feature is successfully integrated.
+完成 APNs 集成、通知授权及 Token 绑定后，可按以下流程测试。普通 APNs 与 PushKit 应分别检查对应的证书和 Token；PushKit 还需验证 VoIP 来电处理流程。
 
 Make sure your test device is a non-jail-broken iOS device. For more reliable testing, use a physical device.
 
@@ -418,11 +520,11 @@ Make sure your test device is a non-jail-broken iOS device. For more reliable te
 
 1. Log in to the app on your device and confirm that the device token is successfully bound.
 
-    You can check the log or call [RESTful API for getting user details](..//en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
+    You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
 1. Enable app notification bar permissions.
 
-1. Kill the application process.
+1. 保持账号登录，将应用切入后台并向 SDK 转发生命周期事件，确认长连接已断开后发送测试消息；不要先调用解绑 Token 的登出接口。
 
 1. Send a test message in the [Agora Console](https://console.agora.io/).
 
@@ -440,7 +542,7 @@ In case of issues, take the following steps:
 
 1. Check whether APNs push is correctly integrated or enabled:
 
-   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. If the console shows **No Certificate**, the client hasn't obtained a push token.
+   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
 
 1. Check whether the correct APNs certificate has been uploaded in [Agora Console](https://console.agora.io/) and the correct certificate environment has been set.
 1. Check whether the message was pushed in the chat room. Chat rooms do not support offline message push.
@@ -458,11 +560,15 @@ Before proceeding, ensure that you meet the following requirements:
 - You have initialized the Chat SDK. For details, see [SDK quickstart](../../../get-started-sdk).
 - You understand the call frequency limit of the Chat APIs supported by different pricing plans as described in [Limitations](../../limitations).
 
-## Integrate FCM push
+<a id="flutter-integrate-fcm"></a>
+
+## Android FCM 接入
+
+本节介绍 Flutter Android 的 FCM 接入。iOS 普通推送和 VoIP 推送分别见下文的 [iOS APNs 接入](#flutter-ios-apns-接入) 和 [iOS PushKit VoIP 接入](#flutter-ios-pushkit-voip-接入)。
 
 This section guides you through how to integrate FCM with Chat.
 
-### 1. Create a project in Firebase
+### 1. 创建 Firebase 项目
 
 1. Log in to the [Firebase console](https://console.firebase.google.com/) and click **Add project**.
 
@@ -472,11 +578,7 @@ This section guides you through how to integrate FCM with Chat.
 
 1. After the project is ready, click **Continue** to redirect to the project page. Then click the **Flutter** icon and follow the **Firebase CLI** to set your project.
 
-1. In the **Project settings** page, perform the following operations:
-
-    - For Android apps, find the **Android apps** in **Your apps**, and set your Android app according to the [SDK instructions](#1-create-a-project-in-firebase).
-
-    - For iOS apps, find the **Apple apps** in **Your apps**, and set your Apple app according to the [SDK instructions](#1-create-push-certificates).
+1. 在 **Project settings** 页面的 **Your apps** 中，找到 **Android apps**，确认 Android 应用的配置。
 
 1. In the project page, click the project you have created.
 
@@ -488,7 +590,7 @@ This section guides you through how to integrate FCM with Chat.
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
-### 2. Upload FCM certificate to Agora Console
+### 2. 上传 FCM 证书
 
 To upload the FCM push certificate to Agora Console:
 
@@ -514,14 +616,14 @@ To upload the FCM push certificate to Agora Console:
 
 To set when Chat sends push notifications to a user who is logged in on multiple devices, select an option under **Multi-device push strategy** on the **Push Certificate** page: **All devices are offline** or **Any device is offline**.
 
-### 3. Integrate FCM on the client
+### 3. 客户端集成
 
 Take the following steps to integrate FCM on the client.
 
+#### 安装依赖与配置 Android 工程
+
 1. Install `firebase_core`: Execute `flutter pub add firebase_core` in the project root directory.
 1. Install `firebase_messaging`: Execute `flutter pub add firebase_messaging` in the project root directory.
-
-**For Android**
 
 In your flutter project's `Android/build.gradle` file, check the `google-services` version and make sure it is 4.3.14 or above.
 
@@ -533,77 +635,88 @@ dependencies {
 }
 ```
 
-**For iOS**
+#### 初始化 SDK
 
-Before your app can start receiving messages, enable push notifications and background modes in your Xcode project.
+初始化 Chat SDK 和 Firebase。
 
-1. Open the Xcode project workspace (`ios/Runner.xcworkspace`).
-1. [Enable push notifications](https://help.apple.com/xcode/mac/current/#/devdfd3d04a1).
-1. Enable background fetching and remote notifications [background execution modes](https://developer.apple.com/documentation/xcode/configuring-background-execution-modes).
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // 替换为 Agora Console 中的 App ID。
+  final options = ChatOptions.withAppId('Your App ID');
+  await ChatClient.getInstance.init(options);
+  // DefaultFirebaseOptions 由 FlutterFire 配置生成。
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp());
+}
+```
 
-#### SDK integration
+#### 获取、绑定与更新 Token
 
-1. Initialize the Chat SDK and enable FCM:
+先通过 `ChatClient.getInstance.loginWithToken(userId, userToken)` 完成 Chat 登录，再执行以下绑定逻辑。`userToken` 是 Chat 用户登录 Token，不能使用 FCM Token 代替。
 
-    ```dart
-    void main() async {
-      WidgetsFlutterBinding.ensureInitialized();
-      // Replace with your Appkey.
-      var options = ChatOptions(appKey: "Your Appkey", autoLogin: false);
-      // Replace with your FCM Sender ID.
-      options.enableFCM("Your FCM sender id");
-      // Initialize the IM SDK.
-      await ChatClient.getInstance.init(options);
-      // Initialize FCM SDK.
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      runApp(const MyApp());
-    }
-    ```
+When the app is initialized, the FCM SDK generates a unique registration token for the client app on the user's device. Since FCM uses this token to determine which device to send the push message to, the Agora server needs to obtain the client app's registration token before sending the notification request to FCM. FCM then verifies the registration token and sends the notification message to the device.
 
-1. Pass the FCM device token to the server.
+```dart
+// 文件顶部需导入 dart:async；推送插件仍使用 firebase_messaging。
+StreamSubscription<String>? fcmTokenSubscription;
 
-    When the app is initialized, the FCM SDK generates a unique registration token for the client app on the user's device. Since FCM uses this token to determine which device to send the push message to, the Agora server needs to obtain the client app's registration token before sending the notification request to FCM. FCM then verifies the registration token and sends the notification message to the device.
+Future<void> bindAndroidFcmToken(String token) async {
+  try {
+    await ChatClient.getInstance.pushManager.bindDeviceToken(
+      deviceToken: token,
+      // 填写 Firebase 项目的 Sender ID，与控制台的 FCM 证书名称一致。
+      notifierName: 'Your FCM Sender ID',
+    );
+  } on ChatError catch (error) {
+    debugPrint('绑定 FCM Token 失败：${error.code}，${error.description}');
+  }
+}
 
-    ```dart
-    // Request push permission
-    await FirebaseMessaging.instance.requestPermission();
-    FirebaseMessaging.instance.onTokenRefresh.listen((event) async {
-        debugPrint('onTokenRefresh: $event');
-        await ChatClient.getInstance.pushManager.updateFCMPushToken(event);
-    });
-    // Get the token and upload it to instant communication.
-    final fcmToken = await FirebaseMessaging.instance.getToken();
-    if (fcmToken != null) {
-      debugPrint('fcmToken: $fcmToken');
-      await ChatClient.getInstance.pushManager.updateFCMPushToken(fcmToken);
-    } else {
-      debugPrint('fcmToken is null');
-    }
-    ```
+// 在 Chat 登录成功后调用；每次重新登录都重新获取当前 Token。
+Future<void> startFcmBindingAfterLogin() async {
+  await FirebaseMessaging.instance.requestPermission();
+  await fcmTokenSubscription?.cancel();
+  fcmTokenSubscription = FirebaseMessaging.instance.onTokenRefresh.listen(
+    bindAndroidFcmToken,
+  );
+  final token = await FirebaseMessaging.instance.getToken();
+  if (token != null && token.isNotEmpty) {
+    await bindAndroidFcmToken(token);
+  }
+}
 
-## Test FCM push
+// 在退出 Chat 登录或销毁相关页面/服务前，停止该监听。
+Future<void> stopFcmTokenListener() async {
+  await fcmTokenSubscription?.cancel();
+  fcmTokenSubscription = null;
+}
+```
+
+若 Token 在 Chat 登录前取得，可先由应用保存，在登录成功后绑定。Token 更新后需绑定最新值；`notifierName` 在 Android 必填，FCM 应传 Sender ID，不能传 `"fcm"` 或任意证书别名。绑定成功不代表系统通知权限已开启，也不保证每条通知都能送达，应在真实设备上测试。
+
+### 测试 FCM 推送
 
 After integrating and enabling FCM, you can test whether the push feature is successfully integrated.
 
 Make sure your test device meets the following conditions:
 
-- Uses foreign IP addresses to establish connections.
 - Supports Google GMS services (Google Mobile Services).
 - Can access Google network services; otherwise, the device won't be able to receive push notifications from the FCM service.
 
 For more reliable testing, use a physical device.
 
-### Test push notifications
+#### 测试步骤
 
 1. Log in to the app on your device and confirm that the device token is successfully bound.
 
-    You can check the log or call [RESTful API for getting user details](..//en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
+    You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
 1. Enable app notification bar permissions.
 
-1. Kill the application process.
+1. 保持账号登录，让接收方离线后测试；不要先调用解绑 Token 的登出接口。进入后台本身不表示已离线，需结合实际连接状态判断。
 
 1. Send a test message in the [Agora Console](https://console.agora.io/).
 
@@ -615,17 +728,118 @@ For more reliable testing, use a physical device.
 
 1. Check your device to see if it has received the push notification.
 
-### Troubleshooting
+#### 故障排查
 
 In case of issues, take the following steps:
 
 1. Check whether FCM push is correctly integrated or enabled:
 
-   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. If the console shows **No Certificate**, the client hasn't obtained a push token.
+   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果控制台显示 **No Certificate**，请分别检查客户端是否已获取 Token，以及登录后是否已成功绑定；该状态不能单独证明 Token 获取失败。
 1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
 1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
 1. Check if the device supports GMS.
 1. Check whether online-only delivery is enabled (`deliverOnlineOnly` = `true`). Messages set to be delivered only when the receiver is online will not be pushed.
+
+<a id="flutter-ios-apns-接入"></a>
+
+<a id="flutter-ios-apns"></a>
+
+## iOS APNs 接入
+
+### 系统权限与证书配置
+
+先在 Apple Developer 为应用的 App ID 配置推送能力，准备与应用 Bundle ID 和推送环境匹配的证书及签名。打开 `ios/Runner.xcworkspace`，在 Xcode 的 **Signing & Capabilities** 中启用 **Push Notifications**，并在 **Background Modes** 中启用 **Remote notifications**。应用还需向系统申请通知权限。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，依次进入 **RTC Services** > **Chat** > **Open Chat Console**，在 **Push Certificate** 页面点击 **Create**，将 **Provider** 设为 **Apple**，按所选 **Certificate Type** 上传对应推送凭据：p8 使用 **Key ID** 和 **Team ID**；p12 使用 **Push Key** 和 **Upload Certificate**。证书名称、Bundle ID 和推送环境需与客户端配置匹配。
+
+系统能力的配置方法见 [Enable push notifications](https://help.apple.com/xcode/mac/current/#/devdfd3d04a1) 和 [background execution modes](https://developer.apple.com/documentation/xcode/configuring-background-execution-modes)。如果使用 `firebase_messaging` 获取 APNs Token，还需按 FlutterFire 指引完成 iOS 工程配置并初始化 Firebase。
+
+### 初始化与 Token 绑定
+
+在已有的 Chat 初始化选项中配置控制台中的 APNs 证书名称。需要 VoIP 推送时，同时配置独立的 PushKit 证书名称；只使用普通 APNs 时可省略 `pushKitCertName`：
+
+```dart
+final options = ChatOptions.withAppId(
+  appId,
+  apnsCertName: 'your_apns_certificate_name',
+  // 仅在接入 PushKit VoIP 推送时填写。
+  pushKitCertName: 'your_pushkit_certificate_name',
+);
+await ChatClient.getInstance.init(options);
+```
+
+`apnsCertName` 和 `pushKitCertName` 仅对 iOS 生效，必须与控制台配置一致，且只在 SDK 初始化时生效，运行时不能修改。请将上述选项合并到应用已有的初始化流程，不要为每次 Token 更新重复初始化 SDK。
+
+应用需通过 APNs 注册回调取得普通 APNs Device Token，并交给 Flutter 绑定。如果使用 `firebase_messaging`，可通过 `getAPNSToken()` 读取 APNs Token；该值在 APNs 完成注册前可能为空。此时应等待系统注册回调后再取得 Token，不要将空值传给 Chat SDK。`getToken()` 返回的 FCM Token 与普通 APNs Token 不同。
+
+```dart
+// 在 iOS 已完成 APNs 注册、且 Chat 登录成功后执行。
+final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+if (apnsToken != null && apnsToken.isNotEmpty) {
+  try {
+    await ChatClient.getInstance.pushManager.bindDeviceToken(
+      deviceToken: apnsToken,
+      // iOS 忽略 notifierName，证书名称使用初始化时的 apnsCertName。
+    );
+  } on ChatError catch (error) {
+    debugPrint('绑定 APNs Token 失败：${error.code}，${error.description}');
+  }
+}
+```
+
+普通 APNs Token 更新后，也需在 Chat 已登录时绑定最新值。系统通知权限、Token 获取和 Chat 绑定应分别检查；收到推送通知后，完整的聊天消息仍通过 Chat SDK 的消息同步流程获取。
+
+### 测试 APNs 推送
+
+在真实 iOS 设备上确认普通 APNs 证书、环境、通知权限和 Token 绑定正确后，保持 Chat 登录，让接收方离线并发送测试消息，检查是否收到普通推送通知。应用进入后台不等于已离线；前后台状态、断线回调宽限期和登出解绑规则见 [Flutter 离线推送概述](./overview)。
+
+<a id="flutter-ios-pushkit-voip-接入"></a>
+
+<a id="flutter-ios-pushkit"></a>
+
+## iOS PushKit VoIP 接入
+
+PushKit 用于 iOS VoIP 推送，使用独立于普通 APNs 推送的证书和 Token。
+
+### 证书配置与 VoIP 注册
+
+1. 在 Apple Developer 为对应 App ID 创建 **VoIP Services** 证书，导出包含私钥的 `.p12` 文件。在 Chat Console 的 **Push Certificate** 页面上传该 PushKit 证书；上传 VoIP 证书时，控制台中的 **Bundle ID** 使用应用 Bundle ID 加 `.voip` 后缀。在 Chat 初始化时，将该证书名称设置到 `ChatOptions.pushKitCertName`。
+2. 在 iOS 原生工程中通过 `PKPushRegistry` 注册 VoIP 推送，从 Token 更新回调获取 PushKit Token，转换为十六进制字符串后传给 Flutter。Chat Flutter SDK 不负责注册 `PKPushRegistry` 或获取 Token。
+
+### Token 绑定、更新与解绑
+
+Chat 登录成功后调用 `bindPushKitToken`。Token 更新后再次绑定最新值；普通推送的 `bindDeviceToken` 不用于绑定 PushKit Token。
+
+```dart
+// pushKitToken 来自 iOS PKPushRegistry 的 Token 更新回调。
+Future<void> bindVoipToken(String pushKitToken) async {
+  try {
+    await ChatClient.getInstance.pushManager.bindPushKitToken(
+      deviceToken: pushKitToken,
+    );
+  } on ChatError catch (error) {
+    debugPrint('绑定 PushKit Token 失败：${error.code}，${error.description}');
+  }
+}
+```
+
+原生 SDK 在绑定前会缓存 PushKit Token。如果在 Chat 登录前调用，当前调用会抛出 `ChatError`，但缓存的 Token 会在下次登录成功后自动绑定。推荐在登录成功后执行上述绑定，并处理调用结果。
+
+如果保持 Chat 登录、仅需单独解绑 PushKit Token，可调用：
+
+```dart
+try {
+  await ChatClient.getInstance.pushManager.unbindPushKitToken();
+} on ChatError catch (error) {
+  debugPrint('解绑 PushKit Token 失败：${error.code}，${error.description}');
+}
+```
+
+这两个 PushKit 接口仅在 iOS 生效，Flutter 在其他平台调用时不执行绑定或解绑。`ChatClient.getInstance.logout()` 和 `logout(true)` 已会同时请求解绑 iOS 普通推送 Token 与 PushKit Token，无需再重复解绑。`logout(false)` 保留 Token 绑定，后续是否推送仍取决于服务端条件。
+
+### 测试 PushKit 推送
+
+在真实 iOS 设备上确认独立的 PushKit 证书和 Token 绑定成功后，验证 VoIP 推送接收及来电处理。应用进入后台不等于已离线；前后台状态、断线回调宽限期和登出解绑规则见 [Flutter 离线推送概述](./overview)。
 
 </PlatformStructured>
 
@@ -639,9 +853,11 @@ Before proceeding, ensure that you meet the following requirements:
 - You have initialized the Chat SDK. For details, see [SDK quickstart](../../../get-started-sdk).
 - You understand the call frequency limit of the Chat APIs supported by different pricing plans as described in [Limitations](../../limitations).
 
+<a id="rn-integrate-fcm"></a>
+
 ## Integrate FCM push
 
-This section guides you through how to integrate FCM with Chat.
+本节介绍 Android FCM 接入。Agora Chat 的 Android 推送只支持 FCM，需使用支持 Google Mobile Services 且能访问 FCM 的设备。iOS APNs 和 PushKit 接入见下文。
 
 ### 1. Create a project in Firebase
 
@@ -657,16 +873,7 @@ This section guides you through how to integrate FCM with Chat.
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
-1. After the project is created, add an `iOS` application or an `Android` application according to the following steps:
-
-- Add an `iOS` app:
-   1. The package name is the same as that of the `iOS` app;
-   2. Once created, move the downloaded `GoogleService-Info.plist` file to the root directory of the `Xcode` project, and add it to all targets;
-   3. Upload the `APNs` certificate on the Cloud Messaging page.
-
-- Add an `Android` app:
-   1. The package name is the same as that of the `Android` app;
-   2. Once created, move the downloaded `google-services.json` file to your module (application level) root directory.
+1. 添加 Android 应用，包名需与实际应用一致；下载 `google-services.json`，放到 `android/app` 中。iOS APNs 与 PushKit 使用下文单独的接入流程。
 
 For detailed FCM configurations, you can see the [React Native Firebase document](https://rnfirebase.io/).
 
@@ -698,129 +905,105 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 
 ### 3. Integrate FCM on the client
 
-Take the following steps to integrate FCM on the client:
+以下为 Android FCM 接入。SDK 初始化与登录应合并到现有应用流程中，避免重复初始化；iOS 的普通 APNs 与 PushKit 见 [iOS 接入](#rn-integrate-ios-push)。
 
-1. Add dependencies:
+1. 添加依赖：
 
-    ```sh
-    yarn add @react-native-firebase/app @react-native-firebase/messaging react-native-agora-chat
-    ```
+   ```sh
+   yarn add @react-native-firebase/app @react-native-firebase/messaging react-native-agora-chat
+   ```
 
-1. Add native platform configuration:
+2. 将 `google-services.json` 放入 `android/app/google-services.json`。按 [React Native Firebase Android 安装说明](https://rnfirebase.io/) 添加 Google services 插件，并在 `android/app/build.gradle` 中应用插件：
 
-    **Android**
+   ```text
+   apply plugin: 'com.google.gms.google-services'
+   ```
 
-    1. Download the `google-services.json` file and put it in the following path in your project: `/android/app/google - services.json`.
-    1. In your `/android/build.gradle` file, add the google-services plugin as a dependency:
+3. Android 13 及以上版本申请 `POST_NOTIFICATIONS` 运行时权限，并检查应用及通知渠道未被系统禁用。Token 已获取或已绑定，不代表通知展示权限已开启。
+4. 初始化并登录 Agora Chat，登录成功后绑定 FCM Token。`notifierName` 必须为 FCM Sender ID，且与 Agora Console 中的 **Certificate Name** 一致。
 
-        ```text
-        buildscript {
-          dependencies {
-            classpath 'com.google.gms:google-services:4.3.15'
-          }
-        }
-        ```
+```typescript
+import messaging from '@react-native-firebase/messaging';
+import { ChatClient, ChatOptions } from 'react-native-agora-chat';
 
-    1. Add the google-services plugin to the `/android/app/build.gradle` file and execute the plugin:
+async function initializeAndBindFcm(
+  appId: string,
+  userId: string,
+  chatToken: string,
+  senderId: string,
+) {
+  const client = ChatClient.getInstance();
+  const options = ChatOptions.withAppId({
+    appId,
+    disconnectNotifyThreshold: 10,
+  });
+  await client.init(options);
+  await client.loginWithToken(userId, chatToken);
+  const deviceToken = await messaging().getToken();
+  await client.bindDeviceToken({ deviceToken, notifierName: senderId });
+}
+```
 
-        ```text
-        apply plugin: 'com.google.gms.google-services' //  true
-          pod 'FirebaseCore', :modular_headers => true
-        end
-        ```
+5. 应用应在 Token 获取和更新回调中绑定最新值。登录前收到 Token 时先保存，登录成功后绑定；退出登录后取消登录期间注册的监听，避免把新 Token 绑定到错误账号。以下函数在登录成功后调用，返回清理函数，由应用在登出或组件清理时调用。
 
-    1. Run the `pod install` command in the `ios` directory to install dependencies.
-
-    1. Open the `/ios/{projectName}.xcworkspace` file in Xcode.
-
-    1. Right-click the project name, select **Add files** , then select the downloaded `GoogleService-Info.plist` file from your local computer, and make sure to select **Copy items if needed**.
-
-    1. To do this, open the `/ios/{projectName}/AppDelegate.mm` file (`AppDelegate.m` in earlier versions of React Native).
-
-    1. At the top of the file, import the Firebase SDK after **#import "AppDelegate.h"**.
-
-        ```objc
-        #import
-        ```
-
-    1. In the `didFinishLaunchingWithOptions` method, add the following code at the top:
-
-        ```objc
-        - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-          [FIRApp configure];
-        }
-        ```
-
-#### FCM push code implementation
-
-1. Set up message notifications:
-
-    ```typescript
-    React.useEffect(() => {
-      const sub1 = messaging().onMessage(async (remoteMessage) => {
-        // Process offline message notifications, such as printing logs and displaying messages.
-        console.log("A new FCM message arrived!", JSON.stringify(remoteMessage));
-      });
-      return sub1;
-    }, []);
-    ```
-
-1. Initialize the Chat SDK:
-
-    ```typescript
-    // Get the device token.
-    fcmToken.current = await messaging().getToken();
-    // Push settings.
-    const pushConfig = new ChatPushConfig({
-      deviceId: senderId,
-      deviceToken: fcmToken.current,
-    });
-    // Configure push settings in the ChatOptions class.
-    let o = new ChatOptions({
-      autoLogin: false ,
-      appKey: appKey,
-      pushConfig: pushConfig,
-    });
-    // Execute settings and initialize the IM SDK.
+```typescript
+function listenForFcmTokenUpdates(senderId: string): () => void {
+  return messaging().onTokenRefresh((deviceToken) => {
     ChatClient.getInstance()
-      . heat ( o )
-      .then(() => {
-        // Initialization successful.
-      })
-      .catch((error) => {
-        // Initialization failed and error message is returned.
-      });
-    ```
+      .bindDeviceToken({ deviceToken, notifierName: senderId })
+      .catch((error) => console.warn('更新 FCM Token 绑定失败', error));
+  });
+}
+```
 
-1. Log in to the server:
+`messaging().onMessage` 处理前台消息，不能代替后台消息处理。按 React Native Firebase 的要求，在应用入口尽早注册 `setBackgroundMessageHandler`；显示方式取决于控制台配置的 **Push Msg Type**（Data、Notification 或 Both），避免重复展示 SDK 和系统已展示的通知。
 
-    ```typescript
-    // Log in to the server using user ID and token.
-    ChatClient.getInstance()
-      .loginWithAgoraToken(username, token)
-      .then(() => {
-        // Login successful.
-      })
-      .catch((reason) => {
-        // Login failed, return error message.
-      });
-    ```
+<a id="rn-integrate-ios-push"></a>
 
-1. Send the device token to the server:
+<a id="rn-ios-apns"></a>
 
-    ```typescript
-    // Send device token to the server.
-    ChatClient.getInstance()
-      .updatePushConfig(
-        new ChatPushConfig({ deviceId: senderId, deviceToken: fcmToken.current })
-      )
-      .then(() => {
-        // Sent successfully.
-      })
-      .catch((reason) => {
-        // Sending failed, returning error information.
-      });
-    ```
+<a id="rn-ios-pushkit"></a>
+
+## iOS APNs 与 PushKit 接入
+
+iOS 普通通知通过 APNs，VoIP 来电通知可通过独立的 PushKit Token。React Native SDK 不负责获取这两类 Token，需要推送插件或原生代码获取后传给 SDK。
+
+1. 按本页 iOS 平台的 APNs 证书步骤在 Apple Developer 中配置标识和权限，并在 Agora Console 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，进入 **Push Certificate**，点击 **Create**，选择 **Apple** 上传凭证。Bundle ID、环境及证书名称需与应用一致。VoIP 场景需另行上传适用的 PushKit 凭证。
+2. 在 Xcode 中启用 **Push Notifications**；按业务需要设置 **Background Modes**。上传 VoIP 证书时，控制台的 **Bundle ID** 使用应用 Bundle ID 加 `.voip` 后缀，应用本身的 Bundle ID 保持原值。普通 APNs 通过远程通知注册回调获取 Token，PushKit 通过 `PKPushRegistry` 获取。将原生 `NSData` 转成不含尖括号或空格的十六进制字符串；不能把 APNs Token 与 PushKit Token 混用。
+3. 在已有 `ChatOptions.withAppId` 初始化选项中设置 `apnsCertName`，如使用 VoIP 再设置独立的 `pushKitCertName`。这两个证书名称只能在初始化时配置。
+
+```typescript
+import { ChatClient, ChatOptions } from 'react-native-agora-chat';
+
+async function initializeIosPush(appId: string) {
+  const options = ChatOptions.withAppId({
+    appId,
+    apnsCertName: 'YOUR_APNS_CERT_NAME',
+    pushKitCertName: 'YOUR_PUSHKIT_CERT_NAME', // 仅 VoIP 场景需要。
+    disconnectNotifyThreshold: 10,
+  });
+  await ChatClient.getInstance().init(options);
+}
+
+// 在登录成功、取得普通 APNs Token 后调用；iOS 忽略 notifierName。
+async function bindApnsToken(deviceToken: string) {
+  await ChatClient.getInstance().bindDeviceToken({ deviceToken });
+}
+
+// 仅在使用 PushKit 时，登录成功后绑定独立的 VoIP Token。
+async function bindVoipToken(deviceToken: string) {
+  await ChatClient.getInstance().bindPushKitToken({ deviceToken });
+}
+
+// Token 失效或保持登录时停用 VoIP 推送。
+async function unbindVoipToken() {
+  await ChatClient.getInstance().unbindPushKitToken();
+}
+```
+
+Token 更新后重新绑定，并处理 Promise 失败。PushKit 到达后的来电上报和处理需按 Apple 的 PushKit、CallKit 要求实现。PushKit 绑定和解绑接口仅 iOS 生效，其他平台调用不做处理。仅配置 PushKit、未设置 `apnsCertName` 时，需先成功解绑 PushKit Token 再登出，详见 [退出登录与 Token 解绑](./overview#rn-push-token-unbinding)。
+
+测试 iOS 推送时，在真机上确认通知授权、证书环境和 Token 绑定正确，保持账号登录并让接收方离线，然后通过 **User Management** 中的 **More** > **Send Admin Message** 发送测试消息。普通 APNs 和 VoIP 场景分别测试；**Push Certificate** 页面的 **Test** 只验证第三方推送链路，不能代替完整的 Chat 消息离线推送测试。
 
 ## Test FCM push
 
@@ -828,7 +1011,6 @@ After integrating and enabling FCM, you can test whether the push feature is suc
 
 Make sure your test device meets the following conditions:
 
-- Uses foreign IP addresses to establish connections.
 - Supports Google GMS services (Google Mobile Services).
 - Can access Google network services; otherwise, the device won't be able to receive push notifications from the FCM service.
 
@@ -838,11 +1020,11 @@ For more reliable testing, use a physical device.
 
 1. Log in to the app on your device and confirm that the device token is successfully bound.
 
-    You can check the log or call [RESTful API for getting user details](..//en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
+    You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
 1. Enable app notification bar permissions.
 
-1. Kill the application process.
+1. 保持账号登录，让接收方离线后测试。进入后台或锁屏本身不代表长连接已断开；不要调用解绑 Token 的登出接口制造离线状态。
 
 1. Send a test message in the [Agora Console](https://console.agora.io/).
 
@@ -860,7 +1042,7 @@ In case of issues, take the following steps:
 
 1. Check whether FCM push is correctly integrated or enabled:
 
-   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. If the console shows **No Certificate**, the client hasn't obtained a push token.
+   In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
 1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
 1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
 1. Check if the device supports GMS.

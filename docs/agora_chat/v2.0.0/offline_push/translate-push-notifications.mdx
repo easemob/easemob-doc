@@ -9,14 +9,32 @@ Push notifications work in conjunction with the translation feature. If a user e
 
 A recipient can set the preferred language for push notifications. If the language of the translated message matches their setting, the translated message is displayed in the push notification bar; otherwise, the original message is displayed.
 
-The following sample code shows how to set and get the preferred language for push notifications:
+设置推送首选语言不会启用消息翻译服务。需先按 [消息翻译](../../build-core-messaging/messages/translate-messages) 的要求开通服务，并由发送方启用自动翻译；服务端才可按接收方首选语言选择已有译文，不匹配时仍显示原文。以下示例配置首选语言：
 
 ```java
 // Set the preferred language for offline push.
-ChatClient.getInstance().pushManager().setPreferredNotificationLanguage("en", new CallBack(){});
+ChatClient.getInstance().pushManager().setPreferredNotificationLanguage("en", new CallBack() {
+    @Override
+    public void onSuccess() {}
+    @Override
+    public void onError(int code, String description) {
+        Log.e("Push", "操作失败：" + code + ", " + description);
+    }
+    @Override
+    public void onProgress(int progress, String status) {}
+});
 
 // Get the preferred language for offline push.
-ChatClient.getInstance().pushManager().getPreferredNotificationLanguage(new ValueCallBack(){});
+ChatClient.getInstance().pushManager().getPreferredNotificationLanguage(new ValueCallBack<String>() {
+    @Override
+    public void onSuccess(String language) {
+        Log.i("Push", "推送首选语言：" + language);
+    }
+    @Override
+    public void onError(int code, String description) {
+        Log.e("Push", "查询失败：" + code + ", " + description);
+    }
+});
 ```
 
 </PlatformStructured>
@@ -27,11 +45,11 @@ Push notifications work in conjunction with the translation feature. If a user e
 
 A recipient can set the preferred language for push notifications. If the language of the translated message matches their setting, the translated message is displayed in the push notification bar; otherwise, the original message is displayed.
 
-The following sample code shows how to set and get the preferred language for push notifications:
+设置推送首选语言不会启用消息翻译服务。需先按 [消息翻译](../../build-core-messaging/messages/translate-messages) 的要求开通服务，并由发送方启用自动翻译；服务端才可按接收方首选语言选择已有译文，不匹配时仍显示原文。以下示例配置首选语言：
 
 ```objc
 // Set the preferred language for offline push.
-[[AgoraChatClient sharedClient].pushManager setPreferredNotificationLanguage:@"EU" completion:^(AgoraChatError *aError) {
+[[AgoraChatClient sharedClient].pushManager setPreferredNotificationLanguage:@"en" completion:^(AgoraChatError *aError) {
     if (aError) {
         NSLog(@"setPushPerformLanguageCompletion error---%@",aError.errorDescription);
     }
@@ -52,7 +70,7 @@ Push notifications work in conjunction with the translation feature. If a user e
 
 A recipient can set the preferred language for push notifications. If the language of the translated message matches their setting, the translated message is displayed in the push notification bar; otherwise, the original message is displayed.
 
-The following sample code shows how to set and get the preferred language for push notifications:
+设置推送首选语言不会启用消息翻译服务。需先按 [消息翻译](../../build-core-messaging/messages/translate-messages) 的要求开通服务，并由发送方启用自动翻译；服务端才可按接收方首选语言选择已有译文，不匹配时仍显示原文。以下示例配置首选语言：
 
 ```dart
 // Set the preferred language for offline push.
@@ -73,7 +91,7 @@ Push notifications work in conjunction with the translation feature. If a user e
 
 A recipient can set the preferred language for push notifications. If the language of the translated message matches their setting, the translated message is displayed in the push notification bar; otherwise, the original message is displayed.
 
-The following sample code shows how to set and get the preferred language for push notifications:
+设置推送首选语言不会启用消息翻译服务。需先按 [消息翻译](../../build-core-messaging/messages/translate-messages) 的要求开通服务，并由发送方启用自动翻译；服务端才可按接收方首选语言选择已有译文，不匹配时仍显示原文。以下示例配置首选语言：
 
 ```typescript
 ChatClient.getInstance()
@@ -84,6 +102,14 @@ ChatClient.getInstance()
   .catch((reason) => {
     console.log("Failed to set the preferred notification language.", reason);
   });
+```
+
+通过 `fetchPreferredNotificationLanguage()` 获取当前设置：
+
+```typescript
+ChatClient.getInstance().pushManager.fetchPreferredNotificationLanguage()
+  .then((language) => console.log('推送首选语言', language))
+  .catch((error) => console.warn('查询失败', error));
 ```
 
 </PlatformStructured>

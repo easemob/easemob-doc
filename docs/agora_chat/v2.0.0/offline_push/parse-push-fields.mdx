@@ -133,7 +133,7 @@ The data structure of the user-defined `userInfo` is as follows:
 
 After receiving a push notification, you need to parse the data.
 
-Use the `FirebaseMessaging.instance.getInitialMessage` method to obtain the custom extension fields when the app is opened. The sample code is as follows:
+以下示例适用于 `firebase_messaging` 接收的 FCM 通知。`FirebaseMessaging.instance.getInitialMessage()` 用于读取用户点击通知、从终止状态启动应用时的初始消息；从后台点击通知回到应用时，应另外监听 `FirebaseMessaging.onMessageOpenedApp`，前台消息则监听 `FirebaseMessaging.onMessage`。普通 APNs 或 PushKit 的原生回调需由应用自行转发并解析，不能直接套用 FCM 的回调对象。初始 FCM 消息的解析示例如下：
 
 ```dart
 FirebaseMessaging.instance.getInitialMessage().then((message) {

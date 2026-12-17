@@ -7,6 +7,8 @@ description: "Configure custom push notification fields, force push, and silent 
 
 You can use extension fields to implement customized push settings. This page uses force push and sending silent messages as examples to explain how to implement push extensions. For more information, see [Offline push notification extension](/en/api-reference/api-ref/im/offline-push/offline-push-extension).
 
+<a id="android-custom-push-fields"></a>
+
 ## Set custom push fields
 
 When creating a push message, you can add custom fields to the message to meet personalized business needs:
@@ -48,9 +50,11 @@ The data structure of the custom field is as follows:
 |  `custom`          | The message extension. Use the extension method to add custom fields to the push, the value is fixed. |
 |  `key1`/`key2`     | Customize the specific content of the message push extension. |
 
+<a id="android-force-push"></a>
+
 ## Force push
 
-The user can set force push to ignore the recipient's DND setting when sending messages:
+The user can set force push to ignore the recipient's DND setting when sending messages. 强制推送仍需满足有效的证书、Token 绑定和服务端推送条件，不能保证系统展示或设备必达：
 
 ```java
 // This example takes text messages as an example. The setting methods for message types such as pictures and files are the same.
@@ -58,6 +62,8 @@ ChatMessage message = ChatMessage.createSendMessage(ChatMessage.Type.TXT);
 // Set whether to force push. This field is a built-in extension field with the following values: `true`: force push; (default) `false`: non-force push.
 message.setAttribute("em_force_notification", true);
 ```
+
+<a id="android-silent-message"></a>
 
 ## Send a silent message
 
@@ -77,6 +83,8 @@ message.setAttribute("em_ignore_notification", true);
 <PlatformStructured platform="ios">
 
 You can use extension fields to implement customized push settings. This page uses force push, sending silent messages, and rich text push as examples to explain how to implement push extensions. For more information, see [Offline push notification extension](/en/api-reference/api-ref/im/offline-push/offline-push-extension).
+
+<a id="ios-custom-push-fields"></a>
 
 ## Set custom push fields
 
@@ -105,6 +113,8 @@ The data structure of the custom field is as follows:
 | :--------------- | :------------------ |
 |  `em_apns_ext`   |     The built-in message extension fields.       |
 |  `extern`        | The user-added custom key; multiple keys can be added. |
+
+<a id="ios-custom-ringtones"></a>
 
 ## Custom ringtones
 
@@ -135,9 +145,11 @@ The data structure of the custom ringtone field is as follows:
 |  `em_push_sound` | The key of the custom reminder ringtone field. This field is a built-in field and cannot be modified. |
 |  `custom.caf`      | The name of the audio file for the ringtone. |
 
+<a id="ios-force-push"></a>
+
 ## Force push
 
-The user can set force push to ignore the recipient's DND setting when sending messages:
+The user can set force push to ignore the recipient's DND setting when sending messages. 强制推送仍需满足有效的证书、Token 绑定和服务端推送条件，不能保证系统展示或设备必达：
 
 ```objc
 AgoraChatTextMessageBody *body = [[AgoraChatTextMessageBody alloc] initWithText:@"test"];
@@ -147,6 +159,8 @@ message.ext = @{@"em_force_notification":@YES};
 message.chatType = AgoraChatTypeChat;
 [AgoraChatClient.sharedClient.chatManager sendMessage:message progress:nil completion:nil];
 ```
+
+<a id="ios-silent-message"></a>
 
 ## Send a silent message
 
@@ -162,6 +176,8 @@ message.ext = @{@"em_ignore_notification":@YES};
 message.chatType = AgoraChatTypeChat;
 [AgoraChatClient.sharedClient.chatManager sendMessage:message progress:nil completion:nil];
 ```
+
+<a id="ios-rich-text-push"></a>
 
 ## Implement rich text push
 
@@ -213,9 +229,11 @@ When the receiver gets a rich text push, the `didReceiveNotificationRequest:with
 
 You can use extension fields to implement customized push settings. This page uses force push and sending silent messages as examples to explain how to implement push extensions. For more information, see [Offline push notification extension](/en/api-reference/api-ref/im/offline-push/offline-push-extension).
 
+<a id="flutter-custom-push-fields"></a>
+
 ## Set custom push fields
 
-When creating a push message, you can add custom fields to the message to meet personalized business needs:
+创建消息时，可通过 `ChatMessage.attributes` 添加自定义推送字段。`em_push_ext` 和其中的 `custom` 均使用 Map，不要转换为 JSON 字符串：
 
 ```dart
 // This example takes text messages as an example. The setting methods for message types such as pictures and files are the same.
@@ -256,9 +274,11 @@ The data structure of the custom field is as follows:
 |  `custom`          | The message extension. Use the extension method to add custom fields to the push, the value is fixed. |
 |  `key1`/`key2`     | Customize the specific content of the message push extension. |
 
+<a id="flutter-force-push"></a>
+
 ## Force push
 
-The user can set force push to ignore the recipient's DND setting when sending messages:
+The user can set force push to ignore the recipient's DND setting when sending messages. 强制推送仍需满足有效的 Token 绑定、系统通知权限等推送条件；未设置或设为 `false` 时按正常推送规则处理：
 
 ```dart
 // This example takes text messages as an example. The setting methods for message types such as pictures and files are the same.
@@ -273,6 +293,8 @@ try {
   await ChatClient.getInstance.chatManager.sendMessage(msg);
 } on ChatError catch (e) {}
 ```
+
+<a id="flutter-silent-message"></a>
 
 ## Send a silent message
 
@@ -299,6 +321,8 @@ try {
 <PlatformStructured platform="react-native">
 
 You can use extension fields to implement customized push settings. This page uses force push and sending silent messages as examples to explain how to implement push extensions. For more information, see [Offline push notification extension](/en/api-reference/api-ref/im/offline-push/offline-push-extension).
+
+<a id="rn-custom-push-fields"></a>
 
 ## Set custom push fields
 
@@ -335,9 +359,11 @@ The data structure of the custom field is as follows:
 |  `custom`          | The message extension. Use the extension method to add custom fields to the push. The value is fixed. |
 |  `key1`/`key2`     | Customize the specific content of the message push extension. |
 
+<a id="rn-force-push"></a>
+
 ## Force push
 
-The user can set force push to ignore the recipient's DND setting when sending messages:
+The user can set force push to ignore the recipient's DND setting when sending messages. 强制推送仍需满足有效的证书、Token 绑定和服务端推送条件，不能保证系统展示或设备必达：
 
 ```typescript
 // The following takes text messages as an example. The setting methods for other types of messages are the same.
@@ -346,6 +372,8 @@ msg.attributes = {
   em_force_notification: true,
 };
 ```
+
+<a id="rn-silent-message"></a>
 
 ## Send a silent message
 

@@ -90,8 +90,8 @@ ChatMessage message = ChatMessage.createSendMessage(ChatMessage.Type.TXT);
 // Set custom push display.
 JSONObject extObject = new JSONObject();
 try {
-    extObject . put( " em_push_title " , " custom push title " ); // Custom push message title. This field is a built-in field and the field name cannot be modified.
-    extObject . put( " em_push_content " , " custom push content " ); // Custom push message content. This field is a built-in field and the field name cannot be modified.
+    extObject . put( "em_push_title" , " custom push title " ); // Custom push message title. This field is a built-in field and the field name cannot be modified.
+    extObject . put( "em_push_content" , " custom push content " ); // Custom push message content. This field is a built-in field and the field name cannot be modified.
 } catch (JSONException e) {
     e.printStackTrace();
 }
@@ -122,6 +122,7 @@ The steps to use a custom push template are as follows:
     // The following takes text messages as an example. The setting methods for other types of messages are the same.
     ChatMessage message = ChatMessage.createSendMessage(ChatMessage.Type.TXT);
     TextMessageBody txtBody = new TextMessageBody("message content");
+    message.addBody(txtBody);
     // Set the push notification recipient. For one-to-one chats, it is the recipient's user ID; for group chats, it is the group ID.
     message.setTo("receiver");
     // Use the push template.
@@ -146,7 +147,16 @@ The steps to use a custom push template are as follows:
     // Add the push template to the message.
     message.setAttribute("em_push_template", pushObject);
     // Set the message status callback.
-    message.setMessageStatusCallback(new CallBack() {...});
+    message.setMessageStatusCallback(new CallBack() {
+        @Override
+        public void onSuccess() {}
+        @Override
+        public void onError(int code, String description) {
+            Log.e("Push", "操作失败：" + code + ", " + description);
+        }
+        @Override
+        public void onProgress(int progress, String status) {}
+    });
     // Send the message.
     ChatClient.getInstance().chatManager().sendMessage(message);
     ```
@@ -154,6 +164,7 @@ The steps to use a custom push template are as follows:
 The JSON structure of the push template is as follows:
 
 ```json
+{
     "em_push_template":{
             "name":"test6",
             "title_args":[
@@ -164,6 +175,7 @@ The JSON structure of the push template is as follows:
                 "{$msg}"
             ]
     }
+}
 ```
 
 The message receiver can call the `setPushTemplate` method to pass in the push template name and select the template to use.
@@ -376,6 +388,7 @@ The steps to use a custom push template are as follows:
 The JSON structure of the push template is as follows:
 
 ```json
+{
 "em_push_template":{
         "name":"test6",
         "title_args":[
@@ -385,6 +398,7 @@ The JSON structure of the push template is as follows:
             "{$fromNickname}",
             "{$msg}"
         ]
+}
 }
 ```
 
@@ -417,17 +431,17 @@ This nickname indicates the nickname of the message sender that is displayed in 
 
 ```dart
 try {
-  ChatClient.getInstance.pushManager.updatePushNickname('nickname');
+  await ChatClient.getInstance.pushManager.updatePushNickname('nickname');
 } on ChatError catch (e) {}
 ```
 
 ```dart
 try {
-  ChatClient.getInstance.pushManager.updatePushDisplayStyle(DisplayStyle.Simple);
+  await ChatClient.getInstance.pushManager.updatePushDisplayStyle(DisplayStyle.Simple);
 } on ChatError catch (e) {}
 ```
 
-Call `getPushConfigsFromServer` to get the display attributes for push notifications, as shown in the following example:
+调用 `fetchPushConfigsFromServer` 从服务器获取推送通知的展示属性：
 
 ```dart
 try {
@@ -546,14 +560,12 @@ The steps to use a custom push template are as follows:
 The JSON structure of the push template is as follows:
 
 ```json
-"em_push_template":{
-        "name":"templateName",
-        "title_args":[
-            "titleValue1"
-        ],
-        "content_args":[
-            "{$contentValue1}",
-        ]
+{
+  "em_push_template": {
+    "name": "templateName",
+    "title_args": ["titleValue1"],
+    "content_args": ["contentValue1"]
+  }
 }
 ```
 
@@ -699,16 +711,18 @@ The steps to use a custom push template are as follows:
       em_push_template: {
         name: "foo",
         // Set the value array of the push title in the template. If the push title specified in the template is placeholder data, you can customize the title here; if the specified title is a fixed value, the title will be a fixed value when using this template.
-        title_args: "title",
+        title_args: ["title"],
         // Set the value array of the pushed content in the template. If the template content specified in the template is placeholder data, you can customize the content here; if the specified content is a fixed value, the content will be a fixed value when using the template.
-        content_args: "test",
+        content_args: ["test"],
       },
     };
     ChatClient.getInstance()
       .chatManager.sendMessage(msg, {
-        onError: (error) => {},
+        onError: (localMsgId, error) => {
+          console.warn('发送失败', localMsgId, error);
+        },
         onSuccess: (msg) => {},
-      } as  any )
+      })
       .then(() => {
         console.log("send message success");
       })
@@ -720,6 +734,7 @@ The steps to use a custom push template are as follows:
 The JSON structure of the push template is as follows:
 
 ```json
+{
 "em_push_template":{
         "name":"test6",
         "title_args":[
@@ -729,6 +744,7 @@ The JSON structure of the push template is as follows:
             "{$fromNickname}",
             "{$msg}"
         ]
+}
 }
 ```
 
