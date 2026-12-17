@@ -20,19 +20,32 @@
 
 ## 转发单条消息
 
-1. 调用 `EMChatManager#getMessage` 获取原消息。如果返回 `null`，应先获取原消息，确认消息及其消息体存在后再继续转发。
-2. 创建新的发送消息：单消息体消息可调用 `EMMessage#createSendMessage` 并通过 `setBody` 设置消息体；自 SDK 5.2.1 起，复合消息应调用 `createMultiBodySendMessage`，传入原消息的完整 `getBodies()` 列表。不要只复制 `getBody()`，也不要直接复用原消息对象，以免遗漏内容或沿用原消息的 ID、发送状态。
-3. 调用 `EMMessage#setTo` 设置目标 ID，并调用 `EMMessage#setChatType` 设置目标会话类型。转发至消息话题时，将目标 ID 设置为话题 ID，会话类型设置为 `EMMessage.ChatType.GroupChat`，并调用 `EMMessage#setIsChatThreadMessage(true)`。
-4. 如需保留业务扩展字段，调用 `EMMessage#setAttribute`，将原消息中受支持类型的扩展字段逐一复制到新消息。只保留适用于目标会话的业务数据。
-5. 调用 `EMMessage#setMessageStatusCallback` 设置发送状态回调，再调用 `EMChatManager#sendMessage` 发送新消息，通过回调观察发送结果。
+自 SDK 5.2.1 起，支持转发复合消息。转发时需创建独立的新消息，并按消息体结构选择创建方法。普通单消息体消息与复合消息的流程如下。
 
-单条消息可以转发至单聊、群聊、聊天室或消息话题，支持文本、图片、音频、视频、文件、位置、自定义和合并消息等消息类型。
+#### 转发普通单消息体消息
 
-转发附件消息时，SDK 可以复用原消息中的服务端附件地址，无需重新上传附件。如果附件因超过存储期限已从服务器删除，转发后的消息仍可包含原附件地址，但接收方将无法下载该附件。
+1. 调用 `EMChatManager#getMessage` 根据消息 ID 获取原消息。若返回 `null` 或消息体为空，应先获取完整消息，再继续转发。
+2. 调用 `EMMessage#createSendMessage`，传入原消息的 `getType()`，再通过 `setBody` 设置原消息的 `getBody()`，创建包含相同内容的新消息。
+3. 调用 `setTo` 设置目标 ID，并通过 `setChatType` 设置目标会话类型。
+4. 如需保留业务扩展字段，通过 `ext()` 读取原消息的扩展，再调用新消息的 `setAttribute` 逐一设置。只保留适用于目标会话且为 SDK 支持类型的字段。
+5. 调用 `setMessageStatusCallback` 设置发送状态回调，再调用 `EMChatManager#sendMessage` 发送新消息，通过 `onSuccess`、`onError` 获取最终结果。
+
+#### 转发复合消息
+
+1. 调用 `EMChatManager#getMessage` 获取原消息，确认 `getContentType()` 为 `EMMessage.Type.MULTIBODY`，并通过 `getBodies()` 获取完整、有序的消息体列表。
+2. 调用 `EMMessage#createMultiBodySendMessage`，传入目标 ID 和完整的消息体列表，保留全部内容及其排列顺序。仅复制 `getBody()` 会丢失后续消息体。
+3. 设置新消息的目标会话类型，按需复制业务扩展字段，并设置发送状态回调；设置方式与普通单消息体消息相同。
+4. 调用 `EMChatManager#sendMessage` 发送新消息，通过发送状态回调获取最终结果。
 
 :::tip 
 合并消息也可以作为单条消息直接转发。 
 :::
+
+单条消息可以转发至单聊、群聊、聊天室或消息话题，支持文本、图片、音频、视频、文件、位置、自定义和合并消息等类型。转发到消息话题时，目标 ID 使用话题 ID，会话类型设置为 `EMMessage.ChatType.GroupChat`，并调用 `setIsChatThreadMessage(true)`。
+
+两种流程均应创建新消息，由 SDK 生成新的消息 ID 并管理发送状态，不要直接复用原消息对象或复制其 ID、发送状态、接收方。`sendMessage` 的调用不代替最终发送结果回调，详见 [发送过程回调](message_send.html#发送过程回调)。
+
+转发图片、语音、视频或文件等附件消息时，可复用仍然有效的服务端附件地址，无需重新上传对应附件。如果原附件因超过存储期限已从服务器删除，转发后的消息仍可能包含原附件地址，但接收方将无法下载该附件。
 
 ```java
 // messageId 为要转发的消息 ID。
@@ -41,7 +54,7 @@ EMMessage targetMessage = EMClient.getInstance()
         .chatManager()
         .getMessage(messageId);
 
-if (targetMessage == null) {
+if (targetMessage == null || targetMessage.getBodies().isEmpty()) {
     return;
 }
 
@@ -94,9 +107,23 @@ if (ext != null) {
     }
 }
 
-EMClient.getInstance()
-        .chatManager()
-        .sendMessage(newMessage);
+newMessage.setMessageStatusCallback(new EMCallBack() {
+    @Override
+    public void onSuccess() {
+        // 转发成功。
+    }
+
+    @Override
+    public void onError(int code, String error) {
+        // 转发失败，根据错误码和错误描述处理。
+    }
+
+    @Override
+    public void onProgress(int progress, String status) {
+        // 附件上传进度，不代表整条消息已发送成功。
+    }
+});
+EMClient.getInstance().chatManager().sendMessage(newMessage);
 ```
 
 ## 转发多条消息

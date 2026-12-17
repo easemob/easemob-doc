@@ -366,44 +366,74 @@ NSDictionary<NSString *, NSString *> *customExt = customBody.customExt;
 
 ## 接收复合消息
 
-自 SDK 5.2.0 起，复合消息沿用 `EMChatManagerDelegate` 的 `messagesDidReceive:` 回调接收，无需注册额外的消息代理。代理注册方式见 [监听消息事件](#监听消息事件)。
+自 SDK 5.2.0 起，复合消息通过 `EMChatManagerDelegate` 的 `messagesDidReceive:` 回调接收，无需注册额外的消息代理。
 
-处理时，先通过 `EMChatMessage.contentType` 判断整条消息是否为 `EMMessageBodyTypeMultiBody`，再读取完整的有序 `bodies` 列表，最后根据每个消息体的 `type` 读取内容。`contentType` 表示整条消息的内容类型，`EMMessageBody.type` 表示当前消息体的类型，二者用途不同。
+以下示例定义了一个复合消息处理方法，主要完成以下操作：
 
-`body` 仍可使用，但仅返回首个消息体。原有逻辑若只判断 `message.body.type`，应增加复合消息分支，避免只展示第一段文本或第一张图片；单消息体消息可继续通过 `contentType` 判断其具体类型。
+1. **判断消息类型**：通过 `message.contentType` 判断是否为 `EMMessageBodyTypeMultiBody`，其他消息直接跳过。
+2. **按顺序遍历消息体**：遍历 `message.bodies`，依次处理其中的文本、图片等内容。
+3. **读取对应字段**：根据当前 `body.type` 判断消息体类型，文本消息体读取 `text`，图片消息体读取 `localPath`。示例将读取结果打印到日志，实际的附件下载和界面展示逻辑需由业务实现。
 
-以下示例以“文本＋图片”为例，展示类型判断和按消息体顺序处理内容的方式：
+将该方法用于消息代理返回的每个 `EMChatMessage`。以下方法应定义在实现 `EMChatManagerDelegate` 的业务类中：
 
 ```objectivec
-- (void)messagesDidReceive:(NSArray<EMChatMessage *> *)messages {
-    for (EMChatMessage *message in messages) {
-        if (message.contentType != EMMessageBodyTypeMultiBody) {
-            // 按原有逻辑处理单消息体消息。
-            continue;
-        }
-        for (EMMessageBody *body in message.bodies) {
-            switch (body.type) {
-                case EMMessageBodyTypeText: {
-                    EMTextMessageBody *textBody = (EMTextMessageBody *)body;
-                    NSString *text = textBody.text;
-                    // 将文本加入当前消息的展示内容。
-                    break;
-                }
-                case EMMessageBodyTypeImage: {
-                    EMImageMessageBody *imageBody = (EMImageMessageBody *)body;
-                    // 将图片加入当前位置，按需下载附件后更新展示。
-                    break;
-                }
-                default:
-                    // 按实际类型处理视频、语音、文件、位置或自定义消息体。
-                    break;
+- (void)handleCompositeMessage:(EMChatMessage *)message {
+    if (message.contentType != EMMessageBodyTypeMultiBody) {
+        return;
+    }
+    for (EMMessageBody *body in message.bodies) {
+        switch (body.type) {
+            case EMMessageBodyTypeText: {
+                EMTextMessageBody *textBody = (EMTextMessageBody *)body;
+                NSLog(@"文本：%@", textBody.text);
+                break;
             }
+            case EMMessageBodyTypeImage: {
+                EMImageMessageBody *imageBody = (EMImageMessageBody *)body;
+                NSLog(@"图片：%@", imageBody.localPath);
+                // 在此处接入图片展示逻辑；附件尚未下载时，按下节下载后刷新。
+                break;
+            }
+            default:
+                // 按当前消息体的实际类型处理视频、语音、文件、位置或自定义内容。
+                break;
         }
     }
 }
 ```
 
-其余消息体的字段读取与展示方式见 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息)。复用对应示例时，应读取当前遍历到的 `body`，不要再次通过 `message.body` 获取首个消息体。
+在 `messagesDidReceive:` 回调中，遍历收到的消息数组，根据每条消息的 `contentType` 分别处理：复合消息交给上述 `handleCompositeMessage:` 方法解析，单消息体消息沿用原有处理逻辑。
+
+以下示例展示如何注册消息代理并调用该方法。**如果项目已经注册了消息代理，将示例中的消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册代理。**代理的注册与移除方式详见 [监听消息事件](#监听消息事件)。
+
+```objectivec
+// 在消息代理的实现类中处理接收回调。
+- (void)messagesDidReceive:(NSArray<EMChatMessage *> *)messages {
+    for (EMChatMessage *message in messages) {
+        if (message.contentType == EMMessageBodyTypeMultiBody) {
+            [self handleCompositeMessage:message];
+        } else {
+            // 沿用单消息体消息的处理逻辑。
+        }
+    }
+}
+
+// 在业务初始化时注册，实现类需遵循 EMChatManagerDelegate 协议。
+[[EMClient sharedClient].chatManager addDelegate:self delegateQueue:nil];
+
+// 不再需要该消息代理时，使用注册时的同一个对象移除：
+// [[EMClient sharedClient].chatManager removeDelegate:self];
+```
+
+消息代理应随所属页面或业务模块的生命周期管理。如果由当前页面注册，在页面销毁时移除；如果复用应用级代理，则由应用统一管理，避免误将其移除。`delegateQueue` 为 `nil` 时在主队列回调；使用自定义队列时，更新 UI 前需切换到主线程。
+
+处理复合消息时，请区分以下字段：
+
+- `message.contentType`：整条消息的内容类型，用于判断是否为复合消息。
+- `message.bodies`：完整的有序消息体列表，用于按顺序读取全部内容。
+- `body.type`：遍历过程中当前消息体的类型，用于选择文本、图片等对应的处理方式。
+
+`message.body` 仅返回首个消息体，`message.body.type` 也仅表示首个消息体的类型。为完整展示复合消息，应遍历 `message.bodies`，读取当前循环中 `body` 的字段，并按列表顺序组合文本与附件。其他消息体的字段和处理方式，请参见本文的 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息) 章节。
 
 #### 下载复合消息附件
 

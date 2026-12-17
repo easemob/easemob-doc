@@ -555,37 +555,68 @@ const subMessages = await client.chatManager.downloadAndParseCombineMessage({
 
 ## 接收复合消息
 
-自 SDK 5.2.0 起，复合消息沿用 `ChatManager` 的 `onMessage` 事件接收，无需额外建立接收机制。通过 `addEventHandler` 注册监听的方式见 [监听消息事件](#监听消息事件)。
+自 SDK 5.2.0 起，复合消息通过 `ChatManager` 的 `onMessage` 事件接收，无需注册额外的接收监听器。
 
-处理时，先通过 `message.type === 'multi_body'` 判断整条消息是否为复合消息，再遍历其完整的有序 `body` 数组，最后根据每个分段的 `type` 读取内容。`message.type` 表示整条消息的类型，`segment.type` 表示当前分段的类型，例如 `text` 或 `image`。
+以下示例定义了一个复合消息处理函数，主要完成以下操作：
 
-复合消息的 `body` 本身就是分段数组，不能像普通文本消息一样读取 `message.body.content`，也不能将其整体作为普通图片或文件消息体处理。
+1. **判断消息类型**：通过 `message.type` 判断是否为 `multi_body`，并确认 `message.body` 为分段数组，其他消息直接跳过。
+2. **按顺序遍历分段**：遍历 `message.body`，依次处理其中的文本、图片等内容。
+3. **读取对应字段**：根据当前 `segment.type` 判断分段类型，文本分段读取 `content`，图片分段按需读取 `thumbnailUrl`、`bigImageUrl` 或 `originalImageUrl`。示例将读取结果打印到控制台，实际的附件下载和界面展示逻辑需由业务实现。
 
-以下示例以“文本＋图片”为例，展示类型判断和按分段顺序处理内容的方式。示例使用日志表示处理入口，实际应用应按遍历顺序组织同一条消息的展示内容：
+将该函数用于已注册监听器返回的每个 `Message`：
 
 ```typescript
-client.chatManager.addEventHandler('multi-body-listener', {
-  onMessage: message => {
-    if (message.type !== 'multi_body' || !Array.isArray(message.body)) return;
-    for (const segment of message.body) {
-      switch (segment.type) {
-        case 'text':
-          console.log('文本:', segment.content);
-          break;
-        case 'image':
-          // 按需使用缩略图、大图或原图地址。
-          console.log('图片:', segment.thumbnailUrl ?? segment.bigImageUrl ?? segment.originalImageUrl);
-          break;
-        default:
-          // 按类型处理视频、语音、文件、位置或自定义分段。
-          console.log('分段:', segment.type, segment);
-      }
+import type { Message } from 'easemob-websdk';
+
+function handleCompositeMessage(message: Message): void {
+  if (message.type !== 'multi_body' || !Array.isArray(message.body)) return;
+  for (const segment of message.body) {
+    switch (segment.type) {
+      case 'text':
+        console.log('文本：', segment.content);
+        break;
+      case 'image':
+        console.log('图片：', segment.thumbnailUrl ?? segment.bigImageUrl ?? segment.originalImageUrl);
+        // 在此处接入图片展示逻辑，按需下载附件后刷新。
+        break;
+      default:
+        // 按当前分段的实际类型处理视频、语音、文件、位置或自定义内容。
+        break;
+    }
+  }
+}
+```
+
+在 `onMessage` 事件中，根据收到消息的 `type` 分别处理：复合消息交给上述 `handleCompositeMessage` 函数解析，单消息体消息沿用原有处理逻辑。该事件每次返回一条 `Message`，无需先遍历消息数组。
+
+以下示例展示如何注册监听器并调用该函数。**如果项目已经注册了消息监听器，将示例中的消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册监听器。**监听器的注册方式详见 [监听消息事件](#监听消息事件)。
+
+```typescript
+const COMPOSITE_HANDLER_ID = 'multi-body-listener';
+
+client.chatManager.addEventHandler(COMPOSITE_HANDLER_ID, {
+  onMessage: (message: Message) => {
+    if (message.type === 'multi_body') {
+      handleCompositeMessage(message);
+    } else {
+      // 沿用单消息体消息的处理逻辑。
     }
   },
 });
+
+// 不再需要该监听器时，使用注册时的相同标识移除：
+// client.chatManager.removeEventHandler(COMPOSITE_HANDLER_ID);
 ```
 
-其余分段的字段读取与展示方式见 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息)。复用对应示例时，应读取当前 `segment` 的字段，不要将整条复合消息的 `body` 当作普通消息对象读取。
+监听器应随所属页面或业务模块的生命周期管理。`COMPOSITE_HANDLER_ID` 应与其他业务监听器的标识区分；如果由当前页面注册，在页面卸载时移除，如果复用应用级监听器，则由应用统一管理，避免误将其移除。
+
+处理复合消息时，请区分以下字段：
+
+- `message.type`：整条消息的类型，用于判断是否为复合消息。
+- `message.body`：复合消息中的完整有序分段数组，用于按顺序读取全部内容。
+- `segment.type`：遍历过程中当前分段的类型，用于选择文本、图片等对应的处理方式。
+
+Web 端复合消息的 `body` 本身就是分段数组，与普通单消息体消息的 `body` 对象结构不同。展示时应遍历整个数组，读取当前 `segment` 的字段，并按原顺序组合文本与附件；不要仅处理首个分段，也不要直接读取 `message.body.content`。其他分段的字段和处理方式，请参见本文的 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息) 章节。
 
 #### 下载复合消息附件
 

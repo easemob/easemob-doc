@@ -438,7 +438,7 @@ try {
 - `fetchGroupMembersInfo` 和 `fetchMemberListFromServer` 使用游标分页；禁言列表和黑名单使用页码分页，页码从 `1` 开始。
 - `muteMembers` 的禁言时长单位为毫秒，`-1` 表示永久禁言。
 - `isMemberInAllowListFromServer` 和 `isMemberInGroupMuteList` 仅查询当前登录用户自身的状态，不能指定其他用户。
-- 管理员、白名单、黑名单和禁言操作要求当前用户具备相应权限；其中 Flutter 5.0.0 对 `blockMembers`、`unblockMembers` 和 `removeMembers` 的公开说明限定由群主调用。
+- 管理员、白名单、黑名单和禁言操作要求当前用户具备相应权限。
 
 ## 接口列表
 

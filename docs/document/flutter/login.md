@@ -40,7 +40,7 @@ try {
 ```
 
 :::tip
-应用可以通过 `ChatClient.isConnected()` 判断服务器连接状态，但不能依赖 SDK 自动发起登录。
+自 SDK 5.2.0 起，应用可以通过 `ChatClient.getConnectionState()` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
 :::
 
 ## 登录完成前使用本地数据库
@@ -60,7 +60,7 @@ final ConnectionEventHandler connectionEventHandler =
     // 已成功连接到 IM 服务器，可以调用需要联网的接口。
   },
   onDisconnected: (errorCode, info) {
-    // SDK 与 IM 服务器断开连接，可根据 errorCode 处理。
+    // 收到断开通知；可恢复断开可能延迟，按 errorCode 处理。
   },
   onDatabaseOpened: (username, error) async {
     if (error == null) {

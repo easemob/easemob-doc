@@ -4,6 +4,8 @@
 
 环信即时通讯 IM React Native SDK 通过 `ChatMessageEventListener` 接收文本、图片、语音、视频、文件、位置、透传、自定义和合并等类型的消息。应用在回调中识别消息类型，读取消息体并按需展示或处理。
 
+自 SDK 5.2.0 起，普通消息接收回调还支持 [复合消息](#接收复合消息)。应通过 `contentType` 判断整条消息的类型，再遍历 `bodies` 读取完整内容；`body` 只返回首个消息体。
+
 ## 前提条件
 
 开始前，请确保满足以下条件：
@@ -42,8 +44,9 @@ manager.addMessageListener(listener);
 | `to` | `string` | 接收目标 ID。 |
 | `conversationId` | `string` | 消息所属会话 ID。 |
 | `chatType` | `ChatMessageChatType` | 单聊 `PeerChat`、群聊 `GroupChat` 或聊天室 `ChatRoom`。 |
-| `body.type` | `ChatMessageType` | 消息类型。 |
-| `body` | `ChatMessageBody` | 消息体，需按类型转换为对应子类。 |
+| `contentType` | `ChatMessageType` | 整条消息的类型；复合消息为 `MULTIBODY`。 |
+| `bodies` | `ChatMessageBody[]` | 完整有序消息体列表，适用于普通消息和复合消息。 |
+| `body` | `ChatMessageBody` | 首个消息体；仅读取它会遗漏复合消息的后续内容。 |
 | `attributes` | `Record<string, any>` | 业务扩展字段，详见 [消息扩展](message_extension.html)。 |
 
 ## 接收文本消息
@@ -55,7 +58,7 @@ const manager = ChatClient.getInstance().chatManager;
 const textListener: ChatMessageEventListener = {
   onMessagesReceived: (messages) => {
     for (const message of messages) {
-      if (message.body.type !== ChatMessageType.TXT) continue;
+      if (message.contentType !== ChatMessageType.TXT) continue;
       const body = message.body as ChatTextMessageBody;
       const businessValue = message.attributes.businessKey;
       console.log('文本内容：', body.content);
@@ -83,6 +86,16 @@ manager.addMessageListener(textListener);
 
 下载接口返回的 `Promise<void>` 用于报告调用错误；下载进度和最终结果通过 `ChatMessageStatusCallback` 返回。成功后，应从 `onSuccess` 返回的新消息对象读取最新路径，不要继续依赖原 JavaScript 对象。
 
+### 附件下载接口与回调
+
+以下接口均接受整条消息，复合消息的筛选规则见 [下载复合消息附件](#下载复合消息附件)：
+
+| 接口 | 用途 | 进度 |
+| :--- | :--- | :--- |
+| `downloadAttachment(message, callback)` | 下载原始附件。 | 消息级 0–100 总进度。 |
+| `downloadBigImage(message, callback)` | 下载适用的大图等附件。 | 消息级 0–100 总进度。 |
+| `downloadThumbnail(message, callback)` | 下载适用的缩略图；语音原文件按原生规则处理。 | 不提供进度回调。 |
+
 ### 接收语音消息
 
 1. 收到语音消息后，原生 SDK 自动下载语音附件。
@@ -91,7 +104,7 @@ manager.addMessageListener(textListener);
 
 ```typescript
 function readVoicePaths(message: ChatMessage): void {
-  if (message.body.type !== ChatMessageType.VOICE) return;
+  if (message.contentType !== ChatMessageType.VOICE) return;
   const body = message.body as ChatVoiceMessageBody;
   console.log('语音服务端地址：', body.remotePath);
   console.log('语音本地路径：', body.localPath);
@@ -139,7 +152,7 @@ async function initializeSdk(): Promise<void> {
 const messageListener: ChatMessageEventListener = {
   onMessagesReceived(messages: ChatMessage[]): void {
     for (const message of messages) {
-      if (message.body.type !== ChatMessageType.IMAGE) {
+      if (message.contentType !== ChatMessageType.IMAGE) {
         continue;
       }
 
@@ -185,7 +198,7 @@ ChatClient.getInstance().chatManager.addMessageListener(messageListener);
 
 ```typescript
 function readImagePaths(message: ChatMessage): void {
-  if (message.body.type !== ChatMessageType.IMAGE) return;
+  if (message.contentType !== ChatMessageType.IMAGE) return;
   const body = message.body as ChatImageMessageBody;
 
   // 图片附件地址和路径；isOriginalImage 为 true 时附件为原图
@@ -368,7 +381,7 @@ React Native SDK 的 `latitude` 和 `longitude` 类型为 `string`。地图组�
 
 ```typescript
 function readLocation(message: ChatMessage): void {
-  if (message.body.type !== ChatMessageType.LOCATION) return;
+  if (message.contentType !== ChatMessageType.LOCATION) return;
   const body = message.body as ChatLocationMessageBody;
   const latitude = Number(body.latitude);
   const longitude = Number(body.longitude);
@@ -396,7 +409,7 @@ const manager = ChatClient.getInstance().chatManager;
 const commandListener: ChatMessageEventListener = {
   onCmdMessagesReceived: (messages) => {
     for (const message of messages) {
-      if (message.body.type !== ChatMessageType.CMD) continue;
+      if (message.contentType !== ChatMessageType.CMD) continue;
       const body = message.body as ChatCmdMessageBody;
       console.log('收到业务指令：', body.action, message.attributes);
     }
@@ -416,7 +429,7 @@ manager.addMessageListener(commandListener);
 
 ```typescript
 function readCustomMessage(message: ChatMessage): void {
-  if (message.body.type !== ChatMessageType.CUSTOM) return;
+  if (message.contentType !== ChatMessageType.CUSTOM) return;
   const body = message.body as ChatCustomMessageBody;
   console.log('自定义事件：', body.event);
   console.log('业务参数：', body.params ?? {});
@@ -451,6 +464,134 @@ ChatClient.getInstance().chatManager
 
 原始消息中的附件如需另行下载，可使用 `downloadAttachmentInCombine` 或 `downloadThumbnailInCombine`，不要把仅存在于合并附件中的消息当作普通本地消息处理。
 
+## 接收复合消息
+
+自 SDK 5.2.0 起，复合消息通过 `onMessagesReceived` 接收，无需注册额外的接收监听器。
+
+以下示例定义了一个复合消息处理函数，主要完成以下操作：
+
+1. **判断消息类型**：通过 `message.contentType` 判断是否为复合消息，其他消息直接跳过。
+2. **按顺序遍历消息体**：遍历 `message.bodies`，依次处理其中的文本、图片等内容。
+3. **读取对应字段**：文本消息体读取 `content`，图片消息体读取 `localPath`。示例将读取结果打印到控制台，实际的附件下载和界面展示逻辑需由业务实现。
+
+将该函数用于已注册监听器返回的每个 `ChatMessage`：
+
+```typescript
+function handleCompositeMessage(message: ChatMessage): void {
+  if (message.contentType !== ChatMessageType.MULTIBODY) return;
+  for (const body of message.bodies) {
+    switch (body.type) {
+      case ChatMessageType.TXT:
+        console.log('文本：', (body as ChatTextMessageBody).content);
+        break;
+      case ChatMessageType.IMAGE:
+        console.log('图片：', (body as ChatImageMessageBody).localPath);
+        // 按此位置展示图片；文件尚未下载时，按下节下载后刷新。
+        break;
+      default:
+        // 按当前 body 的实际类型处理其余内容。
+        break;
+    }
+  }
+}
+```
+
+在消息监听器的 `onMessagesReceived` 回调中，遍历收到的消息数组，根据每条消息的 `contentType` 分别处理：复合消息交给上文定义的 `handleCompositeMessage` 函数解析，单消息体消息沿用原有处理逻辑。
+
+以下示例展示如何注册监听器并调用该函数。**如果项目已经注册了消息监听器，将示例中的消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册监听器。**监听器的注册与移除方式详见 [监听消息事件](#监听消息事件)。
+
+```typescript
+const compositeListener: ChatMessageEventListener = {
+  onMessagesReceived: (messages: ChatMessage[]): void => {
+    for (const message of messages) {
+      if (message.contentType === ChatMessageType.MULTIBODY) {
+        handleCompositeMessage(message);
+      } else {
+        // 沿用单消息体消息的处理逻辑。
+      }
+    }
+  },
+};
+
+ChatClient.getInstance().chatManager.addMessageListener(compositeListener);
+
+// 不再需要该监听器时，使用注册时的同一个对象移除：
+// ChatClient.getInstance().chatManager.removeMessageListener(compositeListener);
+```
+
+监听器应随所属页面或业务模块的生命周期管理。如果由当前页面注册，在页面卸载时移除；如果复用应用级监听器，则由应用统一管理，避免在页面卸载时误将其移除。
+
+处理复合消息时，请区分以下字段：
+
+- `message.contentType`：整条消息的类型，用于判断是否为复合消息。
+- `message.bodies`：整条消息包含的消息体列表，用于按顺序读取全部内容。
+- `body.type`：遍历过程中当前消息体的类型，用于选择文本、图片等对应的处理方式。
+
+`message.body` 仅返回首个消息体，`message.body.type` 也仅表示首个消息体的类型。为完整展示复合消息，应遍历 `message.bodies`，读取当前循环中 `body` 的字段，并按列表顺序组合文本与附件。其他类型消息体的字段和处理方式，请参见本文对应章节。
+
+#### 下载复合消息附件
+
+将整条消息传给 `ChatManager.downloadAttachment`、`downloadBigImage` 或 `downloadThumbnail`，不需要逐个消息体发起下载。原生 SDK 根据请求筛选适用的消息体：
+
+| 消息体类型 | 原文件下载 | 大图下载 | 缩略图下载 |
+| :--- | :--- | :--- | :--- |
+| 图片 | 图片原始附件 | 大图 | 图片缩略图 |
+| 视频 | 原始视频 | 跳过 | 视频缩略图 |
+| 语音 | 语音原文件 | 语音原文件 | 语音原文件 |
+| 文件 | 原始文件 | 跳过 | 跳过 |
+| 文本、位置、自定义等非附件类型 | 跳过 | 跳过 | 跳过 |
+
+不适用的消息体自动跳过，不计为失败，也不参与进度计算。如果没有适用消息体，则请求成功但不下载任何内容；适用附件缺失或下载失败仍会返回错误。
+
+原文件和大图下载按各附件原始文件大小加权，汇总为消息级 0–100 总进度，不单独回调每个附件的进度；缩略图下载不提供进度回调。每次请求仅返回一次最终结果，所有适用附件成功后才报告成功，任一附件失败即结束本次请求并停止剩余下载。
+
+结果通过传给下载接口的 `ChatMessageStatusCallback` 返回。下载完成后，使用成功回调中的新消息对象遍历 `bodies`，读取各附件的最新本地路径和下载状态，再刷新原消息的展示。不要把接口的异步返回等同于下载完成，也不要同时为同一消息发起多个下载类型；应等待一次请求结束后再开始下一次。
+
+以下示例下载原始附件：
+
+```typescript
+async function downloadCompositeAttachments(message: ChatMessage): Promise<void> {
+  const callback: ChatMessageStatusCallback = {
+    onProgress: (localMsgId, progress) => {
+      console.log('整条消息下载进度：', localMsgId, progress);
+    },
+    onSuccess: (updatedMessage) => {
+      for (const body of updatedMessage.bodies) {
+        if ([ChatMessageType.IMAGE, ChatMessageType.VIDEO,
+             ChatMessageType.VOICE, ChatMessageType.FILE].includes(body.type)) {
+          const attachment = body as ChatImageMessageBody | ChatVideoMessageBody
+            | ChatVoiceMessageBody | ChatFileMessageBody;
+          console.log('附件本地路径和状态：', attachment.localPath, attachment.fileStatus);
+          // 用这些最新字段刷新原消息的对应附件，保持 bodies 的原有顺序。
+        }
+      }
+    },
+    onError: (localMsgId, error) => {
+      console.error('下载失败：', localMsgId, error.code, error.description);
+    },
+  };
+  try {
+    await ChatClient.getInstance().chatManager.downloadAttachment(message, callback);
+    // Promise 完成不代替最终下载成功/失败回调。
+  } catch (error: unknown) {
+    console.error('提交下载失败：', error);
+  }
+}
+```
+
+上述筛选规则用于复合消息，单消息体保持原有行为。例如，单视频消息调用大图下载接口仍下载原始视频；不支持的资源或下载类型会失败，建议始终按实际附件类型选择接口。
+
+发送端需先准备全部消息体，详见 [发送复合消息](message_send.html#发送复合消息)。转发时必须保留完整列表，详见 [转发单条消息](message_forward.html#转发单条消息)。
+
+#### 注意事项
+
+- 只有第一段文本或第一张图片显示时，检查是否仍只读取 `message.body`；改为按 `message.bodies` 的顺序展示，并使用 `contentType` 分流。
+- 下载成功但没有生成附件时，先确认本次下载类型是否存在适用消息体；没有适用消息体的请求可以成功而不下载内容。
+- 缩略图下载没有进度回调属于预期行为，应使用最终成功或失败回调结束加载状态。
+- 附件下载失败时，检查连接、服务端附件是否过期、访问权限和本地存储路径；启用附件鉴权后应使用 SDK 下载接口，不要直接请求服务器 URL。
+
+封装层返回 `111`（`OPERATION_UNSUPPORTED`）时，核对 SDK 版本、平台实现及方法名；Android 返回 `110`（`INVALID_PARAM`）时，检查消息对象和参数类型。发送、下载和调用失败应分别处理，错误来源与处理方式见 [常见错误码](error.html)。
+
 ## 更多
 
 ### 消息接收回调返回发送成功的消息
@@ -471,10 +612,12 @@ ChatClient.getInstance().chatManager
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
+| [`contentType`](#接收复合消息) | `ChatMessage` | 判断整条消息类型，多个消息体为 `MULTIBODY`。 |
+| [`bodies`](#接收复合消息) | `ChatMessage` | 读取完整有序消息体列表。 |
 | [`addMessageListener`](#监听消息事件) / [`removeMessageListener`](#监听消息事件) | `ChatManager` | 注册和移除消息监听器。 |
 | [`onMessagesReceived`](#接收文本消息) / [`onCmdMessagesReceived`](#接收透传消息) | `ChatMessageEventListener` | 接收普通消息和透传消息。 |
-| [`downloadThumbnail`](#接收图片消息) | `ChatManager` | 下载图片或视频缩略图。 |
-| [`downloadBigImage`](#接收图片消息) | `ChatManager` | 下载图片大图。 |
+| [`downloadThumbnail`](#附件下载接口与回调) | `ChatManager` | 下载适用缩略图，不上报进度，复合消息按类型筛选。 |
+| [`downloadBigImage`](#附件下载接口与回调) | `ChatManager` | 下载适用大图，复合消息上报消息级进度。 |
 | [`downloadAttachment`](#接收附件消息) | `ChatManager` | 下载图片、语音、视频或文件附件。 |
 | [`fetchCombineMessageDetail`](#接收合并消息) | `ChatManager` | 下载并解析合并消息。 |
 | [`downloadAttachmentInCombine`](#接收合并消息) / [`downloadThumbnailInCombine`](#接收合并消息) | `ChatManager` | 下载合并消息中的附件或缩略图。 |

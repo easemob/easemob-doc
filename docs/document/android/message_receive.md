@@ -407,41 +407,68 @@ EMClient.getInstance().chatManager().downloadAndParseCombineMessage(combineMessa
 
 ## 接收复合消息
 
-自 SDK 5.2.1 起，复合消息沿用 `EMMessageListener#onMessageReceived` 接收，无需注册额外监听器。接入消息监听的方式见 [监听消息事件](#监听消息事件)。
+自 SDK 5.2.1 起，复合消息通过 `EMMessageListener#onMessageReceived` 接收，无需注册额外的接收监听器。
 
-处理时，先通过 `getContentType()` 或 `getType()` 判断整条消息是否为 `EMMessage.Type.MULTIBODY`，再通过 `getBodies()` 获取完整的有序消息体列表，最后根据每个消息体的实际子类读取内容。整条消息的 `MULTIBODY` 类型表示它包含多个消息体，不代表列表中的每个消息体都是复合类型。
+以下示例定义了一个复合消息处理方法，主要完成以下操作：
 
-`getBody()` 仍可使用，但仅返回首个消息体。原有逻辑若只处理 `TXT`、`IMAGE` 等整条消息类型，应增加 `MULTIBODY` 分支，避免遗漏整条复合消息或后续消息体。
+1. **判断消息类型**：通过 `message.getContentType()` 判断是否为 `EMMessage.Type.MULTIBODY`，其他消息直接跳过。
+2. **按顺序遍历消息体**：遍历 `message.getBodies()`，依次处理其中的文本、图片等内容。
+3. **读取对应字段**：使用 `instanceof` 判断消息体的具体类型，文本消息体调用 `getMessage()` 获取文本，图片消息体调用 `getLocalUri()` 获取本地资源 URI。示例将读取结果打印到日志，实际的附件下载和界面展示逻辑需由业务实现。
 
-以下示例以“文本＋图片”为例，展示类型判断和按消息体顺序处理内容的方式：
+将该方法用于已注册监听器返回的每个 `EMMessage`。以下方法应定义在负责处理消息的业务类中：
+
+```java
+private void handleCompositeMessage(EMMessage message) {
+    if (message.getContentType() != EMMessage.Type.MULTIBODY) {
+        return;
+    }
+    for (EMMessageBody body : message.getBodies()) {
+        if (body instanceof EMTextMessageBody) {
+            String text = ((EMTextMessageBody) body).getMessage();
+            android.util.Log.d("CompositeMessage", "文本：" + text);
+        } else if (body instanceof EMImageMessageBody) {
+            EMImageMessageBody imageBody = (EMImageMessageBody) body;
+            android.util.Log.d("CompositeMessage", "图片：" + imageBody.getLocalUri());
+            // 在此处接入图片展示逻辑；附件尚未下载时，按下节下载后刷新。
+        } else {
+            // 按当前消息体的实际子类处理视频、语音、文件、位置或自定义内容。
+        }
+    }
+}
+```
+
+在 `onMessageReceived` 回调中，遍历收到的消息列表，根据每条消息的 `getContentType()` 分别处理：复合消息交给上述 `handleCompositeMessage` 方法解析，单消息体消息沿用原有处理逻辑。
+
+以下示例展示如何注册监听器并调用该方法。**如果项目已经注册了消息监听器，将示例中的消息类型判断和处理逻辑合并到现有回调即可，无需为复合消息另行注册监听器。**监听器的注册与移除方式详见 [监听消息事件](#监听消息事件)。
 
 ```java
 EMMessageListener messageListener = new EMMessageListener() {
     @Override
     public void onMessageReceived(List<EMMessage> messages) {
         for (EMMessage message : messages) {
-            if (message.getContentType() != EMMessage.Type.MULTIBODY) {
-                // 按原有逻辑处理单消息体消息。
-                continue;
-            }
-            for (EMMessageBody body : message.getBodies()) {
-                if (body instanceof EMTextMessageBody) {
-                    String text = ((EMTextMessageBody) body).getMessage();
-                    // 将文本加入当前消息的展示内容。
-                } else if (body instanceof EMImageMessageBody) {
-                    EMImageMessageBody imageBody = (EMImageMessageBody) body;
-                    // 将图片加入当前位置，按需下载附件后更新展示。
-                } else {
-                    // 按实际子类处理视频、语音、文件、位置或自定义消息体。
-                }
+            if (message.getContentType() == EMMessage.Type.MULTIBODY) {
+                handleCompositeMessage(message);
+            } else {
+                // 沿用单消息体消息的处理逻辑。
             }
         }
     }
 };
 EMClient.getInstance().chatManager().addMessageListener(messageListener);
+
+// 不再需要该监听器时，使用注册时的同一个对象移除：
+// EMClient.getInstance().chatManager().removeMessageListener(messageListener);
 ```
 
-其余消息体的字段读取与展示方式见 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息)。复用对应示例时，应读取当前遍历到的 `body`，不要再次调用 `message.getBody()` 获取首个消息体。
+监听器应随所属页面或业务模块的生命周期管理。如果由当前页面注册，在页面销毁时移除；如果复用应用级监听器，则由应用统一管理，避免误将其移除。消息回调在 SDK 工作线程执行，更新 Android UI 时需切换到主线程。
+
+处理复合消息时，请区分以下信息：
+
+- `message.getContentType()`：整条消息的内容类型，用于判断是否为复合消息。`getType()` 与其行为一致。
+- `message.getBodies()`：完整的有序消息体列表，用于按顺序读取全部内容。
+- 当前 `body` 的实际子类：用于选择 `EMTextMessageBody`、`EMImageMessageBody` 等对应的处理方式；`MULTIBODY` 表示整条消息包含多个消息体，不是列表中各消息体的具体类型。
+
+`message.getBody()` 仅返回首个消息体。为完整展示复合消息，应遍历 `message.getBodies()`，读取当前循环中 `body` 的字段，并按列表顺序组合文本与附件。其他消息体的字段和处理方式，请参见本文的 [视频](#接收视频消息)、[语音](#接收语音消息)、[文件](#接收文件消息)、[位置](#接收位置消息) 和 [自定义消息](#接收自定义类型消息) 章节。
 
 #### 下载复合消息附件
 
