@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-即时通讯 IM 支持通过第三方推送服务，在用户离线时向移动端设备发送消息通知。Web SDK 的 `PushManager` 提供设备 Token 上传、推送通知方式、免打扰模式、推送语言及推送模板等能力。
+Agora Chat 支持通过第三方推送服务，在用户离线时向移动端设备发送消息通知。Web SDK 本身不向浏览器提供离线推送服务，但可以通过 `PushManager` 管理移动端的设备 Token、推送通知方式、免打扰模式和推送语言，并在发送消息时指定推送模板。
 
 离线推送用于提醒用户有新消息，聊天消息仍由 SDK 在重新上线后同步。收到通知不等于 SDK 已收到对应的完整消息，推送中的离线消息数也不等同于会话实际未读数。
 
@@ -10,58 +10,47 @@
 
 ### SDK 与运行环境
 
-- 已 [开启和配置即时通讯服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](/web/integration.html)，并了解 [使用限制](/limitation.html)。
-- 已注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
+- 已 [开启和配置 Agora Chat 服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](integration.html)，并了解 [使用限制](limitation.html)。
+- 已完成 [SDK 初始化](initialization.html#初始化-sdk)，并注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
 
 ### 推送证书与系统权限
 
-在厂商平台注册应用、开通推送服务，然后在 [环信控制台](https://console.easemob.com/user/login) 配置对应的推送证书或通道凭据。客户端使用的证书名称、应用标识及推送环境应与控制台配置一致。
+在厂商平台注册应用、开通推送服务，然后在 [Agora Console](https://console.agora.io/) 配置对应的推送证书或通道凭据。客户端使用的证书名称、应用标识及推送环境应与配置一致。
 
-原生 App 还需按系统要求申请通知权限，并确认通知渠道允许展示通知。获取 Token 或完成上传，不代表已获得通知展示权限。证书配置可参考 [Android 推送](/android/push/push_overview.html#厂商集成文档入口)、[APNs 推送](/ios/push/push_apns.html) 和 [uni-app HarmonyOS 推送](uniapp_push_harmony.html)。
+To upload the FCM push certificate to Agora Console:
+
+1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+3. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
+4. Set **Provider** to **Google**, configure the following fields, then click **Save**.
+
+FCM 证书使用 **V1** 类型。**Private Key** 为 Firebase 项目的服务账号 JSON 私钥文件，**Certificate Name** 为 FCM Sender ID，应与客户端使用的证书名称一致。
+
+原生 App 还需按系统要求申请通知权限，并确认通知渠道允许展示通知。获取 Token 或完成上传，不代表已获得通知展示权限。
 
 ## 离线推送过程
 
-1. 应用通过已接入的推送服务获取设备 Token，并将 Token、设备标识及对应的证书名称上传至环信服务器，与 IM 账号绑定。
-2. 用户离线后，环信服务器结合推送设置和多设备策略，判断是否向该设备发送通知。
-3. 满足条件时，环信服务器将通知交给对应的第三方推送服务，再由该服务投递到设备。
+1. 应用通过已接入的推送服务获取设备 Token，并将 Token、设备标识及对应的证书名称上传至 Chat server，与 Agora Chat 账号绑定。
+2. 用户离线后，Chat server 结合推送设置和多设备策略，判断是否向该设备发送通知。
+3. 满足条件时，Chat server 将通知交给对应的第三方推送服务，再由该服务投递到设备。
 4. 用户重新打开应用并登录成功后，SDK 同步离线期间的聊天消息，应用据此刷新会话和聊天页面。
 
-Android、iOS 的原理图和流程说明，见 [Android 推送原理](/android/push/push_overview.html#消息推送流程) 和 [iOS 推送原理](/ios/push/push_overview.html#消息推送流程)。
+离线推送的流程说明，参见 [Offline push overview](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview)。
 
-## 接入与 Token 管理
-
-### 选择接入方式
-
-| 运行环境 | Token 获取与绑定方式 | 集成文档 |
-| :--- | :--- | :--- |
-| uni-app Android、iOS App | 通过 `setNativePush()` 配置插件与证书映射，由 SDK 在登录后驱动插件获取 Token 并自动绑定。 | [uni-app 原生离线推送](uniapp_push.html) |
-| uni-app HarmonyOS App | 通过插件获取 Push Kit Token，再调用 `uploadPushToken()` 手动上传。当前 `setNativePush()` 的自动通道映射不包含鸿蒙通道 `9`。 | [接入 HarmonyOS 推送](uniapp_push_harmony.html) |
-| 业务自行接入推送服务的环境 | 应用取得受支持推送服务的设备 Token 后，调用 `uploadPushToken()`。SDK 不负责注册推送服务或申请通知权限。 | [手动上传 Token](#手动上传-token) |
-
-### uni-app Android、iOS 自动绑定
-
-自 SDK 5.1.2 起，可通过 `easemob-push` UTS 插件接入 APNs、FCM、华为、小米、魅族、vivo、OPPO 和荣耀等通道。
-
-1. 完成厂商配置、插件集成和环信控制台证书配置。
-2. 调用插件的 `initPushModule()` 读取宿主参数，再通过 `client.pushManager.setNativePush()` 配置插件的 `onRegister`、`unRegister` 和证书映射。
-3. 登录前配置时，SDK 在登录完成后启动 Token 注册和绑定；登录后配置时立即启动。通过 `onPushTokenBound` 确认绑定成功，通过 `onPushTokenBindFailed` 处理失败。
-4. Token 发生变化时，由插件回调触发 SDK 重新绑定。通知权限、通知点击及角标等操作仍由应用调用插件接口处理。
-
-`setNativePush()` 同步返回，Token 获取和绑定在后台执行；配置函数返回或 IM 登录成功，均不代表推送绑定已成功。完整示例见 [配置原生推送](uniapp_push.html#步骤-3-配置原生推送)。
-
-### uni-app HarmonyOS 手动绑定
-
-`easemob-push` 插件自 0.2.0 起支持 HarmonyOS NEXT 的 Push Kit。应用完成鸿蒙宿主配置后，通过插件取得通道 `9` 的 Token，在 IM 登录成功后调用 `uploadPushToken()` 上传；不要为 `setNativePush()` 添加不存在的鸿蒙证书字段，也不要复用 `certificates.huawei`。
-
-绑定结果以 `uploadPushToken()` 的 Promise 为准，不会触发自动绑定流程的 `onPushTokenBound`。具体代码及解绑方式见 [获取并绑定 Push Token](uniapp_push_harmony.html#获取并绑定-push-token)。
+## Token 管理
 
 ### 手动上传 Token
 
-应用已取得有效的设备推送 Token 时，可以调用以下接口上传。`deviceId` 为稳定的设备标识，`notifierName` 为环信控制台中的推送证书名称或对应通道标识，`deviceToken` 为推送服务返回的设备 Token，三者均不能为空。
+应用已取得有效的设备推送 Token 时，可以调用 `uploadPushToken()` 上传。SDK 不负责注册第三方推送服务或申请通知权限。`deviceId` 为 SDK 当前登录终端的设备标识，可通过 `client.getClientResource()` 获取；`notifierName` 为 [Agora Console](https://console.agora.io/) 中的推送证书名称或对应通道标识，`deviceToken` 为推送服务返回的设备 Token，三者均不能为空。
 
 ```typescript
+const deviceId = client.getClientResource();
+if (!deviceId) {
+  throw new Error('Log in before uploading the push token.');
+}
+
 await client.pushManager.uploadPushToken({
-  deviceId: 'device-id',
+  deviceId,
   deviceToken: 'push-token-from-provider',
   notifierName: 'your-push-certificate-name',
 });
@@ -71,37 +60,33 @@ await client.pushManager.uploadPushToken({
 
 ### 停用推送与退出登录
 
-| 接入方式 | 停用或退出时的处理 |
-| :--- | :--- |
-| `setNativePush()` 自动绑定 | 登录状态下调用 `removePushToken()` 停用并解绑，成功后需再次调用 `setNativePush()` 才会恢复。显式调用 `client.logout()` 时，SDK 会在清理登录状态前限时尝试解绑；解绑失败通过 `onPushTokenRemoveFailed` 通知，随后仍继续退出。 |
-| `uploadPushToken()` 手动上传 | 由业务服务端使用原账号、绑定时的设备 ID 和证书名称解除绑定。该绑定不由自动推送控制器管理，`removePushToken()` 或退出登录不会代替业务侧解绑。 |
+通过 `uploadPushToken()` 手动上传的 Token，由业务服务端使用原账号、绑定时的设备 ID 和证书名称解除绑定。退出 Web SDK 登录不会自动解除这类绑定。
 
-手动解绑使用服务端 [绑定和解绑推送信息](push_information_bind_unbind.html) 接口。客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。
+手动解绑使用服务端 [绑定和解绑推送信息](push_information_bind_unbind.html) 接口。
+
+客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。
 
 ## 推送触发条件与消息接收策略
 
 ### 在线状态与应用前后台状态
 
-应用进入后台、手机锁屏或浏览器标签页不在前台，不代表用户已离线。客户端与服务器仍保持连接时，消息通过 IM 连接接收，不会仅因前后台状态变化而触发该设备的离线推送。
+应用进入后台、手机锁屏或浏览器标签页不在前台，不代表用户已离线。客户端与服务器仍保持连接时，消息通过 Agora Chat 连接接收，不会仅因前后台状态变化而触发该设备的离线推送。
 
 是否推送还取决于有效的设备绑定、多设备策略、推送通知方式及免打扰设置。聊天室不支持离线消息推送。测试时应先确认 Token 绑定成功，再保持账号登录并让接收方离线，避免在解绑后测试通知。
 
 ### 多设备离线推送策略
 
-同一账号登录多个设备时，可在 [环信控制台](https://console.easemob.com/user/login) 的 **证书管理** 页面配置以下策略，该配置对所有推送通道生效：
+同一账号登录多个设备时，多设备推送策略对所有推送通道生效。
 
-- 所有设备均离线时，才发送推送消息。
-- 任一设备离线时，即向满足推送条件的离线设备发送推送消息。
+To set when Chat sends push notifications to a user who is logged in on multiple devices, select an option under **Multi-device push strategy** on the **Push Certificate** page: **All devices are offline** or **Any device is offline**.
 
 判断某台设备是否收到推送，还需结合账号的多设备推送策略，不能仅凭另一台设备在线就判定所有设备都不会收到推送。多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送通知。
 
-![多设备离线推送策略](/images/android/push/push_multidevice_policy.png)
-
 ## 推送高级功能
 
-### 开通功能
+完成推送证书配置、SDK 初始化和登录后，可以按需设置推送高级功能： [推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html)。
 
-[推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html) 属于可选的高级功能。**如需关闭推送高级功能，必须联系商务；关闭操作会删除高级功能相关的所有配置。**
+这些推送高级功能默认开启，如需关闭推送高级功能，请 Contact [support@agora.io](mailto:support@agora.io)。关闭操作会删除高级功能相关的所有配置。
 
 ### 推送通知方式
 
@@ -117,7 +102,7 @@ await client.pushManager.uploadPushToken({
 
 ### 推送模板
 
-支持默认模板 `default`、`detail` 及自定义模板，用于配置推送标题和内容。可在环信控制台配置模板，并在消息发送或接收侧按需使用。
+支持默认模板 `default`、`detail` 及自定义模板，用于配置推送标题和内容。可在 [Agora Console](https://console.agora.io/) 的 **Push Template** 页面配置模板，并在消息发送时通过扩展字段指定模板。
 
 详见 [推送模板](push_template.html)。
 

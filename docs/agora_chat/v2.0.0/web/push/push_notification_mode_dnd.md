@@ -2,9 +2,11 @@
 
 为优化用户在处理大量推送通知时的体验，SDK 在全局和会话层面通过 `client.pushManager` 提供了推送通知方式和免打扰模式的细粒度配置功能。你可以基于推送通知方式、指定时长或每日时间段，对移动端离线推送进行统一控制。
 
+示例中的 `client` 已按 [初始化 SDK](../initialization.html#初始化-sdk) 完成初始化和登录，并注册 `PushManager`。会话级设置仅支持单聊和群聊，不支持聊天室。
+
 ## 推送通知方式
 
-推送通知方式 包含三种类型，如下表所示。该设置适用于 App 全局以及单聊和群聊具体会话。**会话级别的推送通知方式设置优先于全局级别设置**，未设置推送通知方式的会话默认继承全局设置。
+推送通知方式包含三种类型，如下表所示。该设置适用于 App 全局以及单聊和群聊具体会话。**会话级别的推送通知方式设置优先于全局级别设置**，未设置推送通知方式的会话默认继承全局设置。
 
 例如，假设全局推送方式设置为 `AT`，而指定会话的推送方式设置为 `ALL`。你会收到来自该会话的所有推送通知，而对于其他会话来说，你只会收到提及你的消息的推送通知。
 
@@ -16,7 +18,7 @@
 
 ## 免打扰模式
 
-完成 SDK 初始化并成功登录后，你可以为全局（App 级别）或指定会话设置免打扰模式。免打扰模式生效期间，环信 IM 不会向对应范围内的离线用户发送推送通知。
+完成 SDK 初始化并成功登录后，你可以为全局（App 级别）或指定会话设置免打扰模式。免打扰模式生效期间，Agora Chat 不会向对应范围内的离线用户发送推送通知。
 
 免打扰模式支持以下两种类型：
 
@@ -27,10 +29,12 @@
 
 | 规则模式 | 参数 | 类型 | 描述 | 生效范围 |
 | :--- | :--- | :--- | :--- | :--- |
-| `INTERVAL` | `startTime` 和 `endTime` | Object | 每日循环生效的免打扰时段，采用 24 小时制，精确到分钟，格式为 `{ hours, minutes }`。取值范围：小时 0–23，分钟 0–59。<br/> - **每日定时触发**：设置后，每天在指定时段自动进入免打扰模式。<br/> - **跨天支持**：若结束时间早于开始时间，则时段跨天生效（从当日开始时间延续至次日结束时间）。例如，设置为 10:00–8:00 表示当日 10:00 至次日 8:00 免打扰。<br/> - **全天与关闭**：开始与结束时间相同时，视为全天生效；设置为 0:00–0:00 用于关闭免打扰模式。<br/> - **单时段限制**：仅支持设置一个每日免打扰时段，新配置覆盖旧配置。<br/> - **生效时机**：设置后立即生效。例如，当日 11:00 设置 8:00–12:00，则当天从 11:00 起生效至 12:00，此后每日按 8:00–12:00 执行。 | 仅 App 全局。 |
-| `DURATION` | `duration` | Int | 一次性生效的免打扰持续时长，单位为分钟。取值范围：`0`–`10080`（即 0 到 7 天），其中 `0` 表示该参数无效。<br/> - **一次有效**：与每日循环的“免打扰时间段”不同，本参数为单次生效，设置后立即开始计时。<br/> - **生效示例**：上午 8:00 设置 `duration = 240`（4 小时），则 App 在当天 8:00–12:00 处于免打扰模式。 | App 全局或指定单聊、群聊会话。 |
+| `INTERVAL` | `startTime` 和 `endTime` | Object | 每日循环生效的免打扰时段，采用 24 小时制，精确到分钟，格式为 `{ hours, minutes }`。取值范围：小时 0–23，分钟 0–59。<br/> - **每日定时触发**：设置后，每天在指定时段自动进入免打扰模式。<br/> - **跨天支持**：若结束时间早于开始时间，则时段跨天生效（从当日开始时间延续至次日结束时间）。例如，设置为 10:00–8:00 表示当日 10:00 至次日 8:00 免打扰。<br/> - **全天与关闭**：开始与结束时间相同时，视为全天生效；设置为 0:00–0:00 用于关闭免打扰模式。<br/> - **单时段限制**：仅支持设置一个每日免打扰时段，新配置覆盖旧配置。<br/> - **生效时机**：设置后立即生效。例如，当日 11:00 设置 8:00–12:00，则当天从 11:00 起生效至 12:00，此后每日按 8:00–12:00 执行。 | App 全局。 |
+| `DURATION` | `duration` | Int | 一次性生效的免打扰持续时长，单位为分钟，必须为正整数，最长为 `10080` 分钟（7 天）。SDK 不接受 `0`，不能通过传 `0` 清除免打扰设置。<br/> - **一次有效**：与每日循环的“免打扰时间段”不同，本参数为单次生效，设置后立即开始计时。<br/> - **生效示例**：上午 8:00 设置 `duration = 240`（4 小时），则 App 在当天 8:00–12:00 处于免打扰模式。 | App 全局或指定单聊、群聊会话。 |
 
 **`INTERVAL` 和 `DURATION` 同时设置时的叠加规则**
+
+每次调用只能传入一种 `rule.mode` 对应的字段。如需同时设置每日时段和一次性时长，应分别调用两次设置接口。
 
 - 当天两者 **叠加生效**，重叠部分不重复计时。
 - 自次日起，仅 “免打扰时段” 继续每日循环生效，“免打扰时长” 不再重复触发。
@@ -65,7 +69,7 @@ await client.pushManager.setGlobalSilentMode({
 await client.pushManager.setGlobalSilentMode({
   rule: {
     mode: 'DURATION',
-    duration: 7200, // 一次性免打扰时长。
+    duration: 240, // 一次性免打扰时长，单位为分钟，即 4 小时。
   },
 });
 
@@ -107,7 +111,8 @@ const result = await client.pushManager.getGlobalSilentMode();
 const result = await client.pushManager.getConversationListByRemindType({
   // 每页获取的会话数量。取值范围为 [1,100]，默认值为 10。
   pageSize: 10,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。 
+  // 分页游标。首次请求可不传或传空字符串；后续请求传入上次返回的 cursor。
+  // 返回的 cursor 为空字符串时，表示已到达最后一页。
   cursor: '',
 });
 ```
@@ -120,7 +125,7 @@ const result = await client.pushManager.getConversationListByRemindType({
 
 ```typescript
 const result = await client.pushManager.clearConversationRemindType({
-  conversationId: '12345', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: '12345', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'groupChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
 });
 ```
@@ -134,7 +139,7 @@ SDK 当前仅支持 `singleChat` 和 `groupChat` 两类会话，不支持 `chatR
 ```typescript
 // 设置会话的推送通知方式
 await client.pushManager.setConversationSilentMode({
-  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'singleChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
   rule: {
     mode: 'REMIND_TYPE', // 推送通知方式。
@@ -147,7 +152,7 @@ await client.pushManager.setConversationSilentMode({
   conversationType: 'groupChat',
   rule: {
     mode: 'DURATION', // 免打扰时长。
-    duration: 7200, // 免打扰时长，单位为分钟。
+    duration: 60, // 免打扰时长，单位为分钟，即 1 小时。
   },
 });
 
@@ -174,7 +179,7 @@ await client.pushManager.setConversationSilentMode({
 
 ```typescript
 const result = await client.pushManager.getConversationSilentMode({
-  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'singleChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
 });
 ```
@@ -186,7 +191,7 @@ const result = await client.pushManager.getConversationSilentMode({
 使用该接口时需注意：
 
 1. 每次最多可查询 20 个会话。
-2. 返回结果会按照传入的会话列表返回各会话的推送通知接收规则；若会话未单独设置规则，则返回全局推送通知的接收规则。
+2. 返回结果按照传入的会话列表排列，包含每个会话的 `conversationId`、`conversationType` 和 `rule`。若 `rule` 为空对象，表示服务端未返回该会话的独立规则；需要展示继承的设置时，可调用 `getGlobalSilentMode` 获取全局配置。
 
 示例代码如下：
 
@@ -194,7 +199,7 @@ const result = await client.pushManager.getConversationSilentMode({
 const result = await client.pushManager.getConversationSilentModes({
   conversationList: [
     {
-      conversationId: 'test',  // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+      conversationId: 'test',  // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
       conversationType: 'singleChat',  // 会话类型：singleChat（单聊），groupChat（群聊）。
     },
     {
