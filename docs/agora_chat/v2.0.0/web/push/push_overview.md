@@ -4,23 +4,20 @@
 
 即时通讯 IM 支持通过第三方推送服务，在用户离线时向移动端设备发送消息通知。Web SDK 的 `PushManager` 提供设备 Token 上传、推送通知方式、免打扰模式、推送语言及推送模板等能力。
 
-浏览器与 uni-app 原生 App 的接入方式不同：浏览器中的 IM SDK 不会自动集成移动端推送插件或获取设备 Token；uni-app App 可通过 `easemob-push` UTS 插件接入 Android、iOS 和 HarmonyOS 的原生推送。
-
 离线推送用于提醒用户有新消息，聊天消息仍由 SDK 在重新上线后同步。收到通知不等于 SDK 已收到对应的完整消息，推送中的离线消息数也不等同于会话实际未读数。
 
 ## 前提条件
 
 ### SDK 与运行环境
 
-- 已 [开启和配置即时通讯服务](/product/console/app_create.html)，完成 [Web SDK 接入](/document/web/integration.html)，并了解 [使用限制](/product/limitation.html)。
+- 已 [开启和配置即时通讯服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](/web/integration.html)，并了解 [使用限制](/limitation.html)。
 - 已注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
-- 已根据运行环境选择可用的推送服务。uni-app App 需使用包含推送插件及厂商配置的原生构建包。
 
 ### 推送证书与系统权限
 
 在厂商平台注册应用、开通推送服务，然后在 [环信控制台](https://console.easemob.com/user/login) 配置对应的推送证书或通道凭据。客户端使用的证书名称、应用标识及推送环境应与控制台配置一致。
 
-原生 App 还需按系统要求申请通知权限，并确认通知渠道允许展示通知。获取 Token 或完成上传，不代表已获得通知展示权限。证书配置可参考 [Android 推送](/document/android/push/push_overview.html#厂商集成文档入口)、[APNs 推送](/document/ios/push/push_apns.html) 和 [uni-app HarmonyOS 推送](uniapp_push_harmony.html)。
+原生 App 还需按系统要求申请通知权限，并确认通知渠道允许展示通知。获取 Token 或完成上传，不代表已获得通知展示权限。证书配置可参考 [Android 推送](/android/push/push_overview.html#厂商集成文档入口)、[APNs 推送](/ios/push/push_apns.html) 和 [uni-app HarmonyOS 推送](uniapp_push_harmony.html)。
 
 ## 离线推送过程
 
@@ -29,7 +26,7 @@
 3. 满足条件时，环信服务器将通知交给对应的第三方推送服务，再由该服务投递到设备。
 4. 用户重新打开应用并登录成功后，SDK 同步离线期间的聊天消息，应用据此刷新会话和聊天页面。
 
-Android、iOS 的原理图和流程说明，见 [Android 推送原理](/document/android/push/push_overview.html#消息推送流程) 和 [iOS 推送原理](/document/ios/push/push_overview.html#消息推送流程)。
+Android、iOS 的原理图和流程说明，见 [Android 推送原理](/android/push/push_overview.html#消息推送流程) 和 [iOS 推送原理](/ios/push/push_overview.html#消息推送流程)。
 
 ## 接入与 Token 管理
 
@@ -79,7 +76,7 @@ await client.pushManager.uploadPushToken({
 | `setNativePush()` 自动绑定 | 登录状态下调用 `removePushToken()` 停用并解绑，成功后需再次调用 `setNativePush()` 才会恢复。显式调用 `client.logout()` 时，SDK 会在清理登录状态前限时尝试解绑；解绑失败通过 `onPushTokenRemoveFailed` 通知，随后仍继续退出。 |
 | `uploadPushToken()` 手动上传 | 由业务服务端使用原账号、绑定时的设备 ID 和证书名称解除绑定。该绑定不由自动推送控制器管理，`removePushToken()` 或退出登录不会代替业务侧解绑。 |
 
-手动解绑使用服务端 [绑定和解绑推送信息](/document/server-side/push_information_bind_unbind.html) 接口。客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。完整流程见 [解绑 Push Token](uniapp_push_harmony.html#解绑-push-token)。
+手动解绑使用服务端 [绑定和解绑推送信息](push_information_bind_unbind.html) 接口。客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。
 
 ## 推送触发条件与消息接收策略
 
@@ -104,9 +101,7 @@ await client.pushManager.uploadPushToken({
 
 ### 开通功能
 
-[推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html) 属于可选的高级功能。使用前需在 [环信控制台](https://console.easemob.com/user/login) 免费开通，操作步骤见 [开通功能](push_notification_mode_dnd.html#开通功能)。
-
-**激活后，如需关闭推送高级功能，必须联系商务；关闭操作会删除高级功能相关的所有配置。**
+[推送通知方式](push_notification_mode_dnd.html#推送通知方式)、[免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [推送模板](push_template.html) 属于可选的高级功能。**如需关闭推送高级功能，必须联系商务；关闭操作会删除高级功能相关的所有配置。**
 
 ### 推送通知方式
 
