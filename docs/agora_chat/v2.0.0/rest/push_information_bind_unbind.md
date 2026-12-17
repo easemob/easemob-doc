@@ -1,119 +1,125 @@
-# 绑定和解绑推送信息
+# Binding and unbinding push notification information
 
-## 功能说明
+## Feature description
 
-推送消息时，设备与推送信息会进行绑定，包括设备 ID、推送证书和 device token。
+This method binds push notification information to a user's device or removes an existing binding. Each binding includes a device ID, a device token, and a push certificate.
 
-- 设备 ID：SDK 为每个设备分配的唯一标识符。
+- The Agora Chat SDK assigns a unique **device ID** to each device.
+- A **device token** identifies an instance of your app on a specific device. The push notification provider uses the token to route messages to the device, which then notifies the app. For example, when your app first starts, the Firebase Cloud Messaging (FCM) SDK generates a registration token for that app instance.
+- The push notification provider issues a **push certificate** for each app.
 
-- device token：第三方推送服务提供的推送 token，该 token 用于标识每台设备上的每个应用，第三方推送服务通过该 token 明确消息是发送给哪个设备的，然后将消息转发给设备，设备再通知应用程序。例如，对于 FCM 推送，device token 指初次启动你的应用时 FCM SDK 为客户端应用实例生成的注册令牌 (registration token)。
+Your app obtains the device token and certificate name from the push notification provider and sends them to the Chat server. The Chat server uses the device token to send push notifications to the user.
 
-- 推送证书：推送证书由第三方推送服务提供，一个 app 对应一个推送证书。
+## Rate limit
 
-用户从第三方推送服务器获取 device token 和证书名称，然后向环信即时通讯服务器上传，服务器根据 device token 向用户推送消息。
+This API, the other user account management APIs, and the offline push notification APIs share a limit of 100 requests per second per App Key. For details, see [API rate limits](https://docs.agora.io/en/api-reference/api-ref/im?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Foffline-push%2Foverview#user-system-integration).
 
-你可以调用该接口对设备与推送信息进行绑定或解绑。
+## HTTP request
 
-## 调用频率上限
-
-该 API、用户账户管理的其他接口、以及离线推送的相关接口的总调用频率上限为 100 次/秒/App Key，详见 [接口频率限制文档](limitationapi.html#用户体系管理)。
-
-## 请求 URL
-
-```
-PUT https://{host}/{org_name}/{app_name}/users/{userId}/push/binding
+```http
+PUT https://{host}/app-id/{app_id}/users/{userId}/push/binding
 ```
 
-| 参数       | 类型   | 描述   | 是否必需 | 
+For other parameters and detailed descriptions, see [Common parameters](#param).
+
+### Path parameter
+
+| Parameter | Type | Description | Required |
 | :--------- | :----- | :------- | :------------------ |
-| `userId` | String | 要绑定或解绑哪个用户的设备与推送信息。    | 是       | 
+| `userId` | String | 要绑定或解绑哪个用户的设备与推送信息。 | Yes |
 
-关于请求 URL 中的参数说明，详见 [请求 URL 参数介绍](overview.html#请求-url)。
+For other parameters and detailed descriptions, see [Common parameters](#param).
 
-## 请求示例
+### Request header
 
-**绑定请求**
-
-```shell
-curl -X PUT 'https://XXXX/XXXX/XXXX/users/XXXX/push/binding' \
--H 'Content-Type: application/json' \
--H 'Authorization: Bearer <YourAppToken>' \
--d '{    
-    "device_id": "8ce08cad-XXXX-XXXX-86c8-695a0d247cda",    
-    "device_token": "XXXX",    
-    "notifier_name": "104410638"
-}'
-```
-
-**解除绑定**
-
-```shell
-curl -X PUT 'https://XXXX/XXXX/XXXX/users/XXXX/push/binding' \
--H 'Content-Type: application/json' \
--H 'Authorization: Bearer <YourAppToken>' \
--d '{    
-    "device_id": "8ce08cad-XXXX-XXXX-86c8-695a0d247cda",    
-    "device_token": "",    
-    "notifier_name": "104410638"
-}'
-```
-
-## 请求 header 参数
-
-关于 `Content-Type`、`Accept` 和 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
-
-## 请求 body 参数
-
-| 参数            | 类型   | 描述                                                         | 是否必需 |
+| Parameter       | Type   | Description                                                  | Required |
 | :-------------- | :----- | :----------------------------------------------------------- | :------- |
-| `device_id`     | String | 移动端设备标识，服务端用于识别设备，进行推送信息的绑定和解绑。 | 是       |
-| `notifier_name` | String | 推送证书名称。<br/> - 传入的证书名称必需与你在环信控制台的**添加推送证书**页面上填写的证书名称一致，否则推送失败。<br/> - 若 `notifier_name` 为空，表示解除当前设备与所有推送信息的绑定。 | 是       |
-| `device_token`  | String | 推送设备 token。错误的信息会推送失败，且服务端自动解除绑定。若 `device_token` 为空，则会解除当前用户当前设备 ID 和当前证书名的绑定。 | 是       |
+| `Content-Type`  | String | The content type. Set it to `application/json`.              | Yes      |
+| `Accept`        | String | The content type. Set it to `application/json`.              | Yes      |
+| `Authorization` | String | The authentication token of the user or administrator, in the format of `Bearer ${token}`, where `Bearer` is a fixed character, followed by an English space, and then the obtained token value. | Yes      |
 
-## 响应示例
+### Request body
 
-**绑定响应**
+| Parameter | Type | Description | Required |
+| :-------------- | :----- | :----------------------------------------------------------- | :------- |
+| `device_id` | String | 移动端设备标识，服务端用于识别设备，进行推送信息的绑定和解绑。 | Yes |
+| `notifier_name` | String | 推送证书名称。<br/> - 传入的证书名称必需与你在 [Agora Console](https://console.agora.io/) 的 **Create push certification** 页面上填写的证书名称一致，否则推送失败。<br/> - 若 `notifier_name` 为空，表示解除当前设备与所有推送信息的绑定。 | Yes |
+| `device_token` | String | 推送设备 token。错误的信息会推送失败，且服务端自动解除绑定。若 `device_token` 为空，则会解除当前用户当前设备 ID 和当前证书名的绑定。 | Yes |
+
+## HTTP response
+
+如果返回的 HTTP 状态码为 `200`，表示请求成功，响应包体中包含以下字段：
+
+| Parameter | Type | Description |
+| :---------- | :----- | :----------------------------------------------------------- |
+| `entities` | Array | 当前设备绑定的推送信息列表。如果发送该绑定请求后该设备无任何推送绑定信息，则返回空列表。 |
+| - `device_id` | String | 移动端设备标识，服务端用于识别设备，进行推送信息的绑定和解绑。 |
+| - `notifier_name` | String | 推送证书名称。 |
+| - `device_token` | String | 推送设备 token。 |
+| `timestamp` | Long | Unix 时间戳，单位为毫秒。 |
+| `action` | String | 请求方法。 |
+| `duration` | Int | 从发送请求到响应的时长，单位为毫秒。 |
+
+If the returned HTTP status code is not 200, the request fails. You can refer to [Status code](https://docs.agora.io/en/api-reference/api-ref/im/http-status-codes?from=%2Fen%2Frealtime-media%2Fim%2Freference%2Ferror-codes) for possible causes.
+
+## Example
+
+### Request example
+
+**Bind**
+
+```shell
+curl -X PUT 'https://XXXX/app-id/{app_id}/users/XXXX/push/binding' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>' \
+-d '{
+    "device_id": "8ce08cad-XXXX-XXXX-86c8-695a0d247cda",
+    "device_token": "XXXX",
+    "notifier_name": "104410638"
+}'
+```
+
+**Unbind**
+
+```shell
+curl -X PUT 'https://XXXX/app-id/{app_id}/users/XXXX/push/binding' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>' \
+-d '{
+    "device_id": "8ce08cad-XXXX-XXXX-86c8-695a0d247cda",
+    "device_token": "",
+    "notifier_name": "104410638"
+}'
+```
+
+### Response example
+
+**Bind**
 
 ```json
-{ 
-  "timestamp": 1688030642443, 
-  "entities": [ 
-    {            
+{
+  "timestamp": 1688030642443,
+  "entities": [
+    {
       "device_id": "8ce08cad-9369-XXXX-XXXX-695a0d247cda",
       "device_token": "BAEAAAAAB.jkuDmf8hRUPDgOel-zX9exVlcjS1akCWQIUA3cBbB_DprnHMeFR11PV1of1sVNKPmKdKhMB22YuO8-Z_Ksoqxo8Y",
-      "notifier_name": "104410638"       
-    }   
-  ],    
-  "action": "put",   
+      "notifier_name": "104410638"
+    }
+  ],
+  "action": "put",
   "duration": 28
 }
 ```
 
-**解除绑定响应**
+**Unbind**
 
 ```json
-{    
-  "timestamp": 1688030767345,    
-  "entities": [],    
-  "action": "put",    
+{
+  "timestamp": 1688030767345,
+  "entities": [],
+  "action": "put",
   "duration": 24
 }
 ```
-
-## 响应 body 字段
-
-如果返回的 HTTP 状态码为 `200`，表示请求成功，响应包体中包含以下字段：
-
-| 参数        | 类型   | 描述                                                         |
-| :---------- | :----- | :----------------------------------------------------------- |
-| `entities`  | Array  | 当前设备绑定的推送信息列表。如果发送该绑定请求后该设备无任何推送绑定信息，则返回空列表。 |
-| - `device_id`     | String | 移动端设备标识，服务端用于识别设备，进行推送信息的绑定和解绑。 |
-| - `notifier_name` | String | 推送证书名称。 | 
-| - `device_token`  | String | 推送设备 token。|
-| `timestamp`       | Long   | Unix 时间戳，单位为毫秒。                                                      |
-| `action`          | String | 请求方法。                                                                     |
-| `duration`        | Int    | 从发送请求到响应的时长，单位为毫秒。                                           |
-
-## 错误码
-
-如果返回的 HTTP 状态码非 200，表示请求失败。你可以参考 [常见错误码](push_error.html) 了解可能的原因。
