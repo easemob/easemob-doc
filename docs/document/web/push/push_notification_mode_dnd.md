@@ -131,7 +131,7 @@ const result = await client.pushManager.getConversationListByRemindType({
 
 ```typescript
 const result = await client.pushManager.clearConversationRemindType({
-  conversationId: '12345', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: '12345', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'groupChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
 });
 ```
@@ -145,7 +145,7 @@ SDK 当前仅支持 `singleChat` 和 `groupChat` 两类会话，不支持 `chatR
 ```typescript
 // 设置会话的推送通知方式
 await client.pushManager.setConversationSilentMode({
-  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'singleChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
   rule: {
     mode: 'REMIND_TYPE', // 推送通知方式。
@@ -185,7 +185,7 @@ await client.pushManager.setConversationSilentMode({
 
 ```typescript
 const result = await client.pushManager.getConversationSilentMode({
-  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+  conversationId: 'test', // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
   conversationType: 'singleChat', // 会话类型：singleChat（单聊），groupChat（群聊）。
 });
 ```
@@ -205,7 +205,7 @@ const result = await client.pushManager.getConversationSilentMode({
 const result = await client.pushManager.getConversationSilentModes({
   conversationList: [
     {
-      conversationId: 'test',  // 会话 ID：单聊为对方用户 ID，群聊为群组 ID，聊天室会话为聊天室 ID。
+      conversationId: 'test',  // 会话 ID：单聊为对方用户 ID，群聊为群组 ID。
       conversationType: 'singleChat',  // 会话类型：singleChat（单聊），groupChat（群聊）。
     },
     {
