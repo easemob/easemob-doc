@@ -168,9 +168,9 @@ boolean connected = state == EMConnectionState.CONNECTED;
 
 ## 退出登录
 
-调用 `ChatClient#logout` 退出当前账号。`unbindToken` 表示退出时是否解绑设备推送 Token：
+调用 `ChatClient#logout` 退出当前账号。调用时必须传入 `unbindToken`，指定是否解绑设备推送 Token：
 
-- （默认）`true`：解绑设备推送 Token。
+- `true`：解绑设备推送 Token。
 - `false`：不解绑设备推送 Token。
 
 通过 `CallBack` 获取异步退出结果：
@@ -191,7 +191,7 @@ ChatClient.getInstance().logout(true, new CallBack() {
 ```
 
 :::tip
-1. 如果应用集成了 FCM 等第三方推送，退出登录时建议将 `logout` 方法的 `unbindToken` 参数设置为 `true`，使 SDK 同时解绑当前设备的推送 Token。否则，退出登录后仍可能收到当前账号的离线推送通知。
+1. 如果应用使用 FCM，建议退出登录时显式传入 `true`，解绑当前设备的推送 Token。传入 `false` 时，设备在退出登录后仍可能收到当前账号的离线推送通知。
 
 如果因网络异常导致推送 Token 解绑失败，`logout` 会返回失败。应用可以提示用户解绑失败及继续退出后可能仍收到推送的风险。若用户确认继续退出，可以将 `unbindToken` 设置为 `false`，再次调用 `logout`，仅退出 Agora Chat 账号而不解绑推送 Token。网络恢复后，应在适当时机处理遗留的推送 Token 解绑问题，不建议通过后台线程无限重试。
 

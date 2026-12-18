@@ -54,11 +54,11 @@ SDK 使用 `GroupConfigs` 配置群组类型和入群规则：
 | `allMembers` | String[] | 是 | 初始群成员的用户 ID 数组，不包含群主；没有初始成员时传空数组，不能传 `null`。 |
 | `reason` | String | 否 | 邀请初始成员入群的说明；不设置时传 `null`。 |
 | `configs` | GroupConfigs | 是 | 群组配置对象，不能为 `null`。 |
-| `configs.maxUsers` | Int | 否 | 群组最大成员数，默认值为 `200`。 |
-| `configs.isPublic` | Boolean | 是 | 是否为公开群；`true` 表示公开群，`false` 表示私有群。 |
-| `configs.joinApprovalRequired` | Boolean | 是 | 申请加入公开群时是否需要群主或管理员审批。仅对公开群有意义。 |
-| `configs.allowInvites` | Boolean | 是 | 私有群是否允许普通成员邀请其他用户。仅对私有群有意义。 |
-| `configs.inviteNeedConfirm` | Boolean | 是 | 被邀请用户加入群组前是否需要确认邀请。 |
+| `configs.maxUsers` | int | 否 | 群组最大成员数，默认值为 `200`。 |
+| `configs.isPublic` | boolean | 是 | 是否为公开群；`true` 表示公开群，`false` 表示私有群。 |
+| `configs.joinApprovalRequired` | boolean | 是 | 申请加入公开群时是否需要群主或管理员审批。仅对公开群有意义。 |
+| `configs.allowInvites` | boolean | 是 | 私有群是否允许普通成员邀请其他用户。仅对私有群有意义。 |
+| `configs.inviteNeedConfirm` | boolean | 是 | 被邀请用户加入群组前是否需要确认邀请。 |
 | `configs.extField` | String | 否 | 群组扩展信息，可使用 JSON 字符串。 |
 
 ```java

@@ -76,26 +76,26 @@ int pageSize,String cursor,
 | `type` | `Conversation.ConversationType` | 会话类型。单聊传 `Chat`，群聊传 `GroupChat`，聊天室传 `ChatRoom`。 |
 | `pageSize` | `int` | 每页拉取的消息数。建议为 20，最大不超过 50。若满足查询条件的消息总数大于 `pageSize` 的数量，则返回 `pageSize` 数量的消息，若小于 `pageSize` 的数量，返回实际条数。消息查询完毕时，返回的消息条数小于 `pageSize` 的数量。 |
 | `cursor` | `String` | 分页游标。首次拉取传空字符串，后续传入上一次回调中 `CursorResult#getCursor()` 返回的游标。 |
-| `option` | `FetchMessageOption` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群组聊天，你可以设置 `from` 参数拉取群组中单个成员发送的历史消息。 |
+| `option` | `FetchMessageOption` | 拉取选项，可设置以下条件：<br/> - 消息发送方；<br/> - 消息类型；<br/> - 消息时间段；<br/> - 消息搜索方向；<br/> - 是否将拉取的消息保存到数据库；<br/> - 对于群聊，可通过 `setFromIds(List<String>)` 指定发送方。只查询一名成员时，传入仅包含该成员用户 ID 的列表。 |
 | `callBack` | `ValueCallBack<CursorResult<ChatMessage>>` | 拉取结果回调。成功时通过 `CursorResult` 获取消息列表和下一页游标。 |
 
 ## 从服务器获取指定群成员发送的消息
 
-对于单个群组会话，你可以从服务器获取指定成员（而非全部成员）发送的消息。
+调用 `FetchMessageOption#setFromIds` 从服务器获取群组中指定成员（而非全部成员）发送的消息。
+
+以下示例仅拉取两名群成员发送的消息。
 
 ```java
-String conversationId = " ";
+//请将 `your-group-id` 替换为实际群组 ID 
+String conversationId = "your-group-id";
 Conversation.ConversationType type = Conversation.ConversationType.GroupChat;
 FetchMessageOption option = new FetchMessageOption();
 //例如，设置获取的消息保存到数据库。
 //option.setIsSave(true);
 //例如，设置按时间正序获取消息。
 //option.setDirection(Conversation.SearchDirection.DOWN);
-//例如，你可以获取群组中某2个用户ID的消息
-//List<String> fromIds = new ArrayList<String>();
-//fromIds.add("user1");
-//fromIds.add("user2");
-//option.setFromIds(fromIds);
+// 将 `user1` 和 `user2` 替换为群成员的用户 ID。
+option.setFromIds(Arrays.asList("user1", "user2"));
 int pageSize = 40;
 String cursor = "";
 List<ChatMessage> messages = new ArrayList<>();
@@ -137,7 +137,7 @@ int pageSize,String cursor,
 | :--- | :--- | :--- |
 | `conversationId` | `String` | 群组 ID。 |
 | `type` | `Conversation.ConversationType` | 会话类型。获取群聊消息时传 `GroupChat`。 |
-| `pageSize` | `Number` | 每页拉取的消息数。建议为 20，最大不超过 50。 |
+| `pageSize` | `int` | 每页拉取的消息数。建议为 20，最大不超过 50。 |
 | `cursor` | `String` | 分页游标。首次拉取传空字符串，后续传入上一次回调返回的游标。 |
 | `option` | `FetchMessageOption` | 拉取选项。通过 `setFromIds(List<String>)` 设置要查询的群成员 ID，最多可设置 10 个。 |
 | `callBack` | `ValueCallBack<CursorResult<ChatMessage>>` | 拉取结果回调。 |
@@ -246,8 +246,8 @@ if (conversation != null) {
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `keywords` | `String` | 要搜索的关键词。 |
-| `timeStamp` | `number` | 搜索起始时间戳，单位为毫秒。传负数表示从当前时间开始搜索。 |
-| `maxCount` | `number` | 每次最多返回的消息数，取值范围为 `[1,400]`。 |
+| `timeStamp` | `long` | 搜索起始时间戳，单位为毫秒。传负数表示从当前时间开始搜索。 |
+| `maxCount` | `int` | 每次最多返回的消息数，取值范围为 `[1,400]`。 |
 | `senders` | `List<String>` | 要筛选的发送方用户 ID 列表，最多 10 个；传 `null` 或空列表表示不限制发送方。 |
 | `direction` | `Conversation.SearchDirection` | 搜索方向：`UP` 为按消息时间戳逆序搜索，`DOWN` 为正序搜索。 |
 | `searchScope` | `Conversation.ChatMessageSearchScope` | 搜索范围，例如 `CONTENT` 表示搜索消息内容。 |
@@ -273,7 +273,7 @@ List<ChatMessage> pagedMessages = conversation.loadMoreMsgFromDB(startMsgId, pag
 | :--- | :--- | :--- |
 | `username` | `String` | 会话 ID。单聊传对端用户 ID，群聊传群组 ID，聊天室传聊天室 ID。 |
 | `startMsgId` | `String` | 分页查询的起始消息 ID。传 `null` 或空字符串时，从最新消息开始加载。 |
-| `pageSize` | `number` | 每页加载的消息数，取值范围为 `[1,400]`。 |
+| `pageSize` | `int` | 每页加载的消息数，取值范围为 `[1,400]`。 |
 
 ### 根据消息 ID 获取单个本地消息
 
@@ -333,9 +333,9 @@ List<ChatMessage> messageList = conversation.searchMsgFromDB(startTimeStamp,endT
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
 | `conversationId` | `String` | 要搜索的会话 ID。 |
-| `startTimeStamp` | `number` | 搜索起始时间戳，单位为毫秒。 |
-| `endTimeStamp` | `number` | 搜索结束时间戳，单位为毫秒。 |
-| `maxCount` | `number` | 每次获取的消息数，取值范围为 `[1,400]`。 |
+| `startTimeStamp` | `long` | 搜索起始时间戳，单位为毫秒。 |
+| `endTimeStamp` | `long` | 搜索结束时间戳，单位为毫秒。 |
+| `maxCount` | `int` | 每次获取的消息数，取值范围为 `[1,400]`。 |
 
 ### 获取会话在一定时间内的消息数
 

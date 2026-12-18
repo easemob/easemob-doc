@@ -177,7 +177,7 @@ ChatClient.getInstance().fetchLoggedInDevicesFromServerWithToken(
                             token,
                             deviceInfos.get(selectedIndex).getResource());
                 } catch (ChatException e) {
-                    EMLog.e(TAG, "踢出指定设备失败", e);
+                    android.util.Log.e(TAG, "踢出指定设备失败", e);
                 }
             }
 
@@ -220,13 +220,12 @@ ChatClient.getInstance().fetchLoggedInDevicesFromServerWithToken(
 
 ```java
 //实现 `MultiDeviceListener` 监听其他设备上的操作。
-private class ChatEMMultiDeviceListener implements MultiDeviceListener {
+private class ChatMultiDeviceListener implements MultiDeviceListener {
 //@param event 事件。
     @Override
     //@param target 好友的用户 ID； @param ext 事件扩展信息。
     public void onContactEvent(int event, String target, String ext) {
         EMLog.i(TAG, "onContactEvent event"+event);
-        DemoDbHelper dbHelper = DemoDbHelper.getInstance(DemoApplication.getInstance());
         String message = null;
         switch (event) {
             //当前用户在其他设备上删除好友。
@@ -407,7 +406,7 @@ ChatClient.getInstance().removeMultiDeviceListener(chatMultiDeviceListener);
 try {
     List<String> selfIds = ChatClient.getInstance().contactManager().getSelfIdsOnOtherPlatform();
 } catch (ChatException e) {
-    EMLog.e(TAG, "获取其他平台登录 ID 失败", e);
+    android.util.Log.e(TAG, "获取其他平台登录 ID 失败", e);
 }
 ```
 

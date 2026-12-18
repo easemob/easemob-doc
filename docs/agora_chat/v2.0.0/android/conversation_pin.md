@@ -49,7 +49,7 @@ ChatClient.getInstance()
 | 参数 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `conversationId` | String | 会话 ID。单聊为对端用户 ID，群聊为群组 ID；不支持聊天室会话。 |
-| `isPinned` | Boolean | 是否置顶：`true` 表示置顶，`false` 表示取消置顶。 |
+| `isPinned` | boolean | 是否置顶：`true` 表示置顶，`false` 表示取消置顶。 |
 | `callback` | `CallBack` | 操作结果回调。 |
 
 `asyncPinConversation` 不直接返回更新后的会话对象。调用成功后，可重新读取本地会话，并通过以下接口获取置顶状态：
@@ -102,7 +102,7 @@ for (Conversation conversation : conversations) {
 | :--- | :--- | :--- |
 | `conversationId()` | String | 会话 ID。 |
 | `getType()` | `ConversationType` | 获取会话类型。 |
-| `isPinned()` | Boolean | 会话是否置顶。 |
+| `isPinned()` | boolean | 会话是否置顶。 |
 | `getPinnedTime()` | long | 获取置顶时间戳，单位为毫秒；未置顶时返回 `0`。 |
 
 :::tip
@@ -147,6 +147,17 @@ ChatClient.getInstance()
 ```java
 MultiDeviceListener multiDeviceListener =
         new MultiDeviceListener() {
+            @Override
+            public void onContactEvent(int event, String target, String ext) {
+                // 本示例不处理好友多设备事件。
+            }
+
+            @Override
+            public void onGroupEvent(
+                    int event, String target, List<String> usernames) {
+                // 本示例不处理群组多设备事件。
+            }
+
             @Override
             public void onConversationEvent(
                     int event,

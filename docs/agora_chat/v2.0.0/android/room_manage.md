@@ -246,7 +246,7 @@ public interface ChatRoomChangeListener {
     void onChatRoomDestroyed(final String roomId, final String roomName);
 
     // 有用户加入聊天室。聊天室的所有成员（除新成员外）会收到该事件。
-    void onMemberJoined(final String roomId, final String participant, final String ext);
+    default void onMemberJoined(final String roomId, final String participant, final String ext) {}
 
     // 有成员主动退出或被移出聊天室。聊天室的所有成员（除退出的成员）会收到该事件。
     void onMemberExited(final String roomId, final String roomName, final String participant);
@@ -261,7 +261,7 @@ public interface ChatRoomChangeListener {
     void onRemovedFromChatRoom(final int reason, final String roomId, final String roomName, final String participant);
 
     // 有成员被加入禁言列表。被添加的成员收到该事件。
-    void onMuteListAdded(final String chatRoomId, Map<String,Long> muteInfo);
+    default void onMuteListAdded(final String chatRoomId, Map<String, Long> muteInfo) {}
 
     // 有成员被移出禁言列表。被解除禁言的成员会收到该事件。
     void onMuteListRemoved(final String chatRoomId, final List<String> mutes);
@@ -302,7 +302,7 @@ public interface ChatRoomChangeListener {
 
 如果聊天室短时间内有成员频繁加入或退出时，实时更新聊天室成员人数的逻辑如下：
 
-1. 聊天室内有成员加入时，其他成员会收到 `onMemberJoined` 事件。有成员主动或被动退出时，其他成员会收到 `onMemberExited` 和 `onRemovedFromChatRoom` 事件。
+1. 聊天室内有成员加入时，其他成员会收到 `onMemberJoined` 事件。有成员主动或被动退出时，其他成员会收到 `onMemberExited` 事件。
 
 2. 收到通知事件后，调用 `ChatRoomManager#getChatRoom` 方法获取本地聊天室详情，再通过`ChatRoom#getMemberCount`获取聊天室当前人数。
 

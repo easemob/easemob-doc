@@ -313,7 +313,7 @@ try {
 
 #### 从本地内存获取单个用户属性
 
-如果需要直接从本地内存读取指定用户的属性，可以调用 `UserInfoManager#getUserInfoWithUserId(String)`。关于该接口的说明，详见 [从本地内存读取用户属性](userinfo_provider.html#从本地内存读取用户属性)。
+如果需要直接从本地内存读取指定用户的属性，可以调用 `UserInfoManager#getUserInfoWithUserId(String)`。关于该接口的说明，详见 [从本地内存读取用户属性](userprofile.html#从本地内存读取用户属性)。
 
 该接口返回的是单个用户的 `UserInfo`，不是 `Contact`。它不会发起网络请求，可作为好友列表读取之外的补充资料读取方式。
 

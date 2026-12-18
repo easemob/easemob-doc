@@ -28,18 +28,18 @@ Agora Chat Android SDK 2.0.0 是一次重要的架构升级，围绕初始化与
 
 ### 自动登录移除
 
-Android SDK v5 不再在 `ChatClient#init` 过程中自动登录。应用冷启动后，需要在适当时机主动调用 `loginWithToken` 完成登录。
+Android SDK 2.0.0 不再在 `ChatClient#init` 过程中自动登录。应用冷启动后，需要在适当时机主动调用 `loginWithToken` 完成登录。
 
 1.x 中 `ChatClient#init` 末尾存在基于 `getAutoLogin()` 和 `isLoggedInBefore()` 的自动登录逻辑；5.0 已移除该逻辑及相关 API。
 
 | 删除的 API      | 替代方式  | 接口说明                      |
 | :------------------- | :----- | :------------ |
 | `ChatOptions#setAutoLogin(boolean)` / `getAutoLogin()` | 无直接替代。应用启动后主动调用 `loginWithToken(...)`。       | 配置或获取 SDK 是否自动登录。 |
-| `ChatClient#isLoggedInBefore()`                        | 根据业务需求使用以下方法：<br/> - `isLoggedIn()`：当前登录态<br/> - `getConnectionState()`：连接状态（自 SDK 5.2.1 起推荐使用）；此前可用 `isConnected()` <br/> - `isDatabaseOpened()`：本地库就绪。 | 判断之前是否存在登录记录。    |
+| `ChatClient#isLoggedInBefore()`                        | 根据业务需求使用以下方法：<br/> - `isLoggedIn()`：当前登录态<br/> - `getConnectionState()`：连接状态；此前可用 `isConnected()` <br/> - `isDatabaseOpened()`：本地库就绪。 | 判断之前是否存在登录记录。    |
 
 ### 密码登录下线
 
-Android SDK v5 仅保留 Token 登录方式。用户注册和 Token 获取等账号管理操作需要由业务服务器完成。
+Android SDK 2.0.0 仅保留 Token 登录方式。用户注册和 Token 获取等账号管理操作需要由业务服务器完成。
 
 | 删除的 API       | 替代方式   | 接口说明              |
 | :------------------- | :----- | :--------- |
@@ -52,7 +52,7 @@ Android SDK v5 仅保留 Token 登录方式。用户注册和 Token 获取等账
 
 ### 登录与数据库打开解耦
 
-Android v5.0 新增本地数据库打开回调。SDK 在本地数据库打开后即可读取本地数据，不必等待登录完成，有助于加快冷启动时的首屏展示。
+Android SDK v2.0.0 新增本地数据库打开回调。SDK 在本地数据库打开后即可读取本地数据，不必等待登录完成，有助于加快冷启动时的首屏展示。
 
 - `ConnectionListener#onDatabaseOpened(String username)`：本地数据库打开完成时触发。
 - `ChatClient#isDatabaseOpened()`：查询当前本地数据库是否已就绪。
@@ -70,7 +70,7 @@ Android SDK v2.0.0 新增登录后自动数据同步机制。应用可在初始�
 | `ConnectionListener` | `onDataSyncStart(DataSyncType type)` / `onDataSyncFinish(DataSyncType type, int errorCode)` | 接收指定类型数据同步的开始和结束通知；`errorCode` 为 `Error#EM_NO_ERROR` 时表示同步成功。 |
 
 :::tip
-Android SDK v2.0.0 中，`ChatOptions#dataSyncType` 默认为 `NONE`。如果不配置，登录后不会自动同步会话、好友或已加入的群组数据。因此，`getAllConversations()`、`getAllGroups()` 和本地好友查询接口可能返回空数据。自 SDK v5.1.0 起，`ChatOptions#dataSyncType` 默认包含 `CONVERSATIONS`，登录后会自动同步会话数据。
+登录成功后，会话默认会同步。如需同时同步好友列表和已加入的群组列表，请在初始化 SDK 前调用 `ChatOptions#setDataSyncType`，并在 `CONVERSATIONS` 的基础上添加 `CONTACTS` 和 `JOINED_GROUPS`。
 :::
 
 典型配置如下。将 `your-app-id` 替换为在 [Agora Console](https://console.agora.io/) 创建应用时获取的 App ID。
@@ -126,16 +126,16 @@ ChatClient.getInstance().init(context, options);
 
 ### 接收消息已读回执
 
-Android SDK v5 将单聊和群聊的消息已读回执统一通过 `MessageListener` 回调，不再分别使用单聊和群聊回调。
+Android SDK 2.0.0 将单聊和群聊的消息已读回执统一通过 `MessageListener` 回调，不再分别使用单聊和群聊回调。
 
 | 1.x 回调  | 2.0.0 回调    | 说明    |
 | :------------------- | :----- | :----------------- |
 | `MessageListener#onMessageRead(List<ChatMessage>)`           | `MessageListener#onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 接收单聊消息的已读回执。                                     |
 | `MessageListener#onGroupMessageRead(List<GroupReadAck>)` | `MessageListener#onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 接收群聊消息的已读回执。                                     |
-| `ConversationListener#onConversationRead(String from, String to)` | 无直接替代                                                   | 会话级已读回执不再单独回调；消息已读状态通过 `onMessageReadReceipts` 通知。`ConversationListener` 在 v5 中仅用于会话更新通知。 |
+| `ConversationListener#onConversationRead(String from, String to)` | 无直接替代                                                   | 会话级已读回执不再单独回调；消息已读状态通过 `onMessageReadReceipts` 通知。`ConversationListener` 在 2.0.0 中仅用于会话更新通知。 |
 | `MessageListener#onReadAckForGroupMessageUpdated()`        | `MessageListener#onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 群聊消息已读回执统一通过该回调通知。 |
 
-SDK v5 新增 `ChatMessageReadReceipt` 数据类，用于描述消息已读回执：
+SDK 2.0.0 新增 `ChatMessageReadReceipt` 数据类，用于描述消息已读回执：
 
 - `getMessageId()`：获取消息 ID。
 - `getConversationId()`：获取会话 ID。
@@ -176,7 +176,7 @@ SDK v5 新增 `ChatMessageReadReceipt` 数据类，用于描述消息已读回�
 
 ## 群组配置模型重构
 
-Android SDK v5 将群组的可见性、入群审批和成员邀请权限从 `GroupStyle` 单一枚举改为 `GroupConfigs` 中的独立配置字段。**该调整不提供兼容层，升级时需要修改相关建群和群组配置代码。**
+Android SDK 2.0.0 将群组的可见性、入群审批和成员邀请权限从 `GroupStyle` 单一枚举改为 `GroupConfigs` 中的独立配置字段。**该调整不提供兼容层，升级时需要修改相关建群和群组配置代码。**
 
 ### `GroupStyle` 与 `GroupConfigs` 对照
 
@@ -215,8 +215,8 @@ Android SDK v5 将群组的可见性、入群审批和成员邀请权限从 `Gro
 | :---------------- | :----- | :------------- |
 | `kickDevice(String username, String password, String resource)` | `kickDeviceWithToken(String username, String token, String resource)` | 踢出指定登录设备。  |
 | `kickAllDevices(String username, String password)`           | `kickAllDevicesWithToken(String username, String token)`     | 踢出指定账号的所有登录设备。  |
-| `getLoggedInDevicesFromServer(String username, String password)` | 无直接替代。应用需改用基于 Token 的设备查询接口。            | 使用用户名和密码查询账号的登录设备，Android SDK v5 已移除。  |
-| `getLoggedInDevicesFromServerWithToken(String, String)`（同步） | `fetchLoggedInDevicesFromServerWithToken(String, String, ValueCallBack<List<DeviceInfo>>)`（异步） | 使用 Token 查询账号的登录设备。Android SDK v5 推荐使用异步接口获取结果。 |
+| `getLoggedInDevicesFromServer(String username, String password)` | 无直接替代。应用需改用基于 Token 的设备查询接口。            | 使用用户名和密码查询账号的登录设备，Android SDK 2.0.0 已移除。  |
+| `getLoggedInDevicesFromServerWithToken(String, String)`（同步） | `fetchLoggedInDevicesFromServerWithToken(String, String, ValueCallBack<List<DeviceInfo>>)`（异步） | 使用 Token 查询账号的登录设备。Android SDK 2.0.0 推荐使用异步接口获取结果。 |
 
 ## 其他删除的 API
 
@@ -243,7 +243,7 @@ Android SDK v5 将群组的可见性、入群审批和成员邀请权限从 `Gro
 | `ChatMessage#getUserName()`                                    | `getFrom()`                                                  | 获取消息发送方 ID。      | 使用 `getFrom()`。                                           |
 | `ChatMessage#getRecaller()`                                    | `RecallMessageInfo#getRecallBy()`                          | 获取撤回消息的操作者。   | 在 `onMessageRecalledWithExt` 回调中获取 `RecallMessageInfo`。 |
 | `ChatManager#asyncModifyMessage(msgId, body, callBack)`（三参数） | `asyncModifyMessage(msgId, body, Map<String, Object> ext, callBack)` | 修改本地和服务端消息。   | 使用四参数方法，并按消息类型传入要修改的消息体或扩展字段。   |
-| 部分旧版 `Conversation#searchMsgFromDB(...)` 调用方式      | 按场景使用同步 `searchMsgFromDB(...)` 或异步 `asyncSearchMsgFromDB(...)` | 从本地数据库搜索消息。   | Android SDK v5 未统一移除所有同步搜索接口；同步调用不得在主线程执行。 |
+| 部分旧版 `Conversation#searchMsgFromDB(...)` 调用方式      | 按场景使用同步 `searchMsgFromDB(...)` 或异步 `asyncSearchMsgFromDB(...)` | 从本地数据库搜索消息。   | Android SDK 2.0.0 未统一移除所有同步搜索接口；同步调用不得在主线程执行。 |
 | `ChatManager#fetchHistoryMessages(...)` 旧重载、`asyncFetchHistoryMessage(...)` 旧重载 | `asyncFetchHistoryMessages(String conversationId, Conversation.ConversationType type, int pageSize, String cursor, FetchMessageOption option, ValueCallBack<CursorResult<ChatMessage>> callBack)` | 分页获取服务端历史消息。 | 使用新的异步分页接口。                                       |
 | `GroupManager#getGroupFromServer(String, boolean fetchMembers)` | `getGroupFromServer(String)`                                 | 获取群组详情。           | 群成员通过独立的成员接口分页获取。                           |
 | `ChatRoomManager#fetchChatRoomFromServer(String, boolean fetchMembers)` | `fetchChatRoomFromServer(String)`                            | 获取聊天室详情。         | 聊天室成员通过独立的成员接口获取。                           |

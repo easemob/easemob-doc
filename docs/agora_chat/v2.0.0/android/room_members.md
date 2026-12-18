@@ -347,19 +347,23 @@ ChatClient.getInstance().chatroomManager().unmuteAllMembers(chatRoomId, new Valu
 示例代码如下：
 
 ```java
-// 异步方法。
-ChatClient.getInstance().chatroomManager().asyncChangeOwner(
-        chatRoomId, newOwner, new ValueCallBack<ChatRoom>() {
-            @Override
-            public void onSuccess(ChatRoom value) {
-                // 所有者变更成功。
-            }
+try {
+    ChatClient.getInstance().chatroomManager().asyncChangeOwner(
+            chatRoomId, newOwner, new ValueCallBack<ChatRoom>() {
+                @Override
+                public void onSuccess(ChatRoom value) {
+                    // 所有者变更成功。
+                }
 
-            @Override
-            public void onError(int error, String errorMsg) {
-                // 所有者变更失败。
-            }
-        });
+                @Override
+                public void onError(int error, String errorMsg) {
+                    Log.e("ChatRoom", "变更所有者失败：" + error + ", " + errorMsg);
+                }
+            });
+} catch (ChatException e) {
+    // 处理调用 asyncChangeOwner 时同步抛出的异常。
+    Log.e("ChatRoom", "无法发起所有者变更请求", e);
+}
 ```
 
 ### 添加聊天室管理员

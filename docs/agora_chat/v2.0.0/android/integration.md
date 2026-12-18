@@ -80,4 +80,4 @@ ChatClient.getInstance().init(getApplicationContext(), options);
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
 | [`setNativeLibBasePath`](#从应用私有目录加载原生库) | `ChatOptions` | 设置 SDK 原生动态库所在的应用私有目录。 |
-| [`init`](#方法三-动态加载-so-库文件) | `ChatClient` | 使用指定配置初始化 Android SDK，并加载所需动态库。 |
+| [`init`](#从应用私有目录加载原生库) | `ChatClient` | 使用指定配置初始化 Android SDK，并加载所需动态库。 |

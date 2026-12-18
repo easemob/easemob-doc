@@ -146,9 +146,9 @@ ChatClient.getInstance().chatManager().asyncFetchHistoryMessages(chatThreadId, t
 // 需要指定会话类型为 `ConversationType.GroupChat` 且 `isChatThread` 设置为 `true`
 Conversation conversation = ChatClient.getInstance().chatManager().getConversation(chatThreadId, ConversationType.GroupChat, createIfNotExists, isChatThread);
 // 获取此会话的所有内存中的消息
-List<ChatMessage> messages = conversation.getAllMessages();
+List<ChatMessage> cachedMessages = conversation.getAllMessages();
 // 如需处理本地数据库中消息，用以下方法到数据库中获取，SDK 会将这些消息自动存入此会话
-List<ChatMessage> messages = conversation.loadMoreMsgFromDB(startMsgId, pagesize, searchDirection);
+List<ChatMessage> pagedMessages = conversation.loadMoreMsgFromDB(startMsgId, pagesize, searchDirection);
 ```
 
 ## 接口列表

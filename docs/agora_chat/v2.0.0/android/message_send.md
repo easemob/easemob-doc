@@ -816,13 +816,15 @@ ChatClient.getInstance().chatroomManager()
                 false,
                 new ResultCallBack<Map<String, Integer>>() {
                     @Override
-                    public void onSuccess(Map<String, Integer> result) {
-                        // result 为各属性的设置结果。
-                    }
-
-                    @Override
-                    public void onError(int errorCode, String errorMsg) {
-                        Log.e("ChatRoom", "设置麦位属性失败：" + errorMsg);
+                    public void onResult(int code, Map<String, Integer> failures) {
+                        if (code == Error.EM_NO_ERROR) {
+                            // 所有麦位属性均已设置成功。
+                        } else if (code == Error.PARTIAL_SUCCESS) {
+                            // failures 包含设置失败的属性名及对应的错误码。
+                            Log.w("ChatRoom", "部分麦位属性设置失败：" + failures);
+                        } else {
+                            Log.e("ChatRoom", "设置麦位属性失败，错误码：" + code);
+                        }
                     }
                 }
         );

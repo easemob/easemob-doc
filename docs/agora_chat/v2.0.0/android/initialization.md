@@ -95,11 +95,12 @@ SDK 支持在初始化前通过 `ChatOptions#setDataSyncType` 配置登录后自
 
 | 配置项 | 登录后自动同步内容 | 本地读取方式 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `DataSyncType.CONVERSATIONS` | 会话列表 | `ChatClient.getInstance().chatManager().getAllConversations()` | 从内存读取；内存中没有会话时，SDK 会从本地数据库加载。 |
+| `DataSyncType.CONVERSATIONS` | 会话列表 | `ChatClient.getInstance().chatManager().getAllConversations()` | 从内存读取；若设置为登录成功后自动将本地数据库中的全部会话加载到内存（`setAutoLoadAllConversations` 设置为 `true`） 内存中没有会话时，SDK 会从本地数据库加载。 |
 | `DataSyncType.CONTACTS` | 好友列表 | `ChatClient.getInstance().contactManager().getContactsFromLocal()` | 从本地数据库读取好友 ID 列表；调用可能抛出 `ChatException`。 |
 | `DataSyncType.JOINED_GROUPS` | 当前用户已加入的群组列表 | `ChatClient.getInstance().groupManager().getAllGroups()` | 从 SDK 本地缓存读取群组列表。 |
 
 如需检查当前配置的自动同步数据类型，可调用 `ChatOptions#getDataSyncType()`。该接口仅用于读取配置，不会触发数据同步。
+
 
 ### 配置方式
 

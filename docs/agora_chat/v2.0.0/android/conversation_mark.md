@@ -183,6 +183,17 @@ ChatClient.getInstance()
 MultiDeviceListener multiDeviceListener =
         new MultiDeviceListener() {
             @Override
+            public void onContactEvent(int event, String target, String ext) {
+                // 本示例不处理好友多设备事件。
+            }
+
+            @Override
+            public void onGroupEvent(
+                    int event, String target, List<String> usernames) {
+                // 本示例不处理群组多设备事件。
+            }
+
+            @Override
             public void onConversationEvent(
                     int event,
                     String conversationId,

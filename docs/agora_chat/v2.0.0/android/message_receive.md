@@ -349,7 +349,7 @@ String address = locationBody.getAddress();
 接收方通过 `onMessageReceived` 和 `onCmdMessageReceived` 回调接收透传消息，方便用户进行不同的处理。透传消息通常通过 `onCmdMessageReceived` 接收。
 
 ```java
-MessageListener msgListener = new MessageListener(){
+MessageListener msgListener = new MessageListener() {
   // 收到消息。
   @Override
   public void onMessageReceived(List<ChatMessage> messages) {
@@ -358,8 +358,10 @@ MessageListener msgListener = new MessageListener(){
   @Override
   public void onCmdMessageReceived(List<ChatMessage> messages) {
   }
-}
+};
 ```
+
+开始接收消息前，调用 `ChatManager#addMessageListener(msgListener)` 注册监听器。不再需要监听时，调用 `ChatManager#removeMessageListener(msgListener)` 移除同一个监听器。示例见 [监听消息事件](#监听消息事件)。
 
 将消息体转换为 `CmdMessageBody`，通过 `action()` 获取命令动作。如需传递结构化参数，应在命令内容中定义业务协议，或改用自定义消息。
 
