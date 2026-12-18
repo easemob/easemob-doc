@@ -1,42 +1,129 @@
 ---
-title: "Set DND mode"
-description: "Set push notifications to DND"
+title: "Set push notification types and DND mode"
+description: "Configure push notification types and do not disturb rules."
 ---
 
 <PlatformStructured platform="android">
 
-To optimize the user experience when dealing with a large number of push notifications, Chat SDK provides fine-grained settings for push notifications and do not disturb mode at the app and conversation levels.
+Configure push notification types and DND rules globally or for individual one-to-one and group conversations. Global rules apply to the current logged-in user. Complete SDK initialization and login before calling these APIs.
 
-## Push notification settings
+<a id="android-activation"></a>
 
-| Parameter      | Description    | App   | One-to-one and group chats   |
-| :------- | :----- | :----- | :----- |
-|  `ALL`  | Receive push notifications for all offline messages. | ✓ | ✓ |
-|  `MENTION_ONLY`  | Receive push notifications only for mentions. This parameter is recommended for group chats. To mention one or more users, pass `"em_at_list": [ "user1", "user2" ... ]` to the `ext` field when creating a message. To mention all, pass `"em_at_list": "all"` to this field. | ✓ | ✓ |
-|  `NONE`    | Do not receive push notifications for offline messages. | ✓      | ✓ |
+## Feature activation
 
-The push notification setting at the conversation level takes precedence over the setting at the app level. For conversations where the push notification setting is not configured, the app setting is used by default.
+Push notification types and DND mode are advanced push features enabled by default for Agora Chat. Complete push service integration, certificate configuration, SDK initialization, login and device token binding before use. See [Offline push overview](./overview#android-push-advanced-features).
 
-For example, suppose the push notifications for the app are set to `MENTION_ONLY` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
+To disable advanced push features, Contact [support@agora.io](mailto:support@agora.io). Disabling them removes their associated configuration.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time and DND duration are set, the DND mode will take effect for the sum of the two.
+<a id="android-push-notification-type"></a>
+
+## Push notification type
+
+The push notification type is represented by `PushManager.PushRemindType`. A conversation-specific type takes precedence over the global type; conversations without an independent type inherit the current user's global type.
+
+For example, if the global type is `MENTION_ONLY` and a conversation's type is `ALL`, all offline messages from that conversation generate notifications, while other conversations generate notifications only for mentions.
+
+| Push notification type | Description | App | One-to-one and group chats |
+| :--- | :--- | :--- | :--- |
+| `ALL` | Receive notifications for all offline messages. | ✓ | ✓ |
+| `MENTION_ONLY` | Receive notifications only for messages that mention the current user. Set `"em_at_list": ["user1", "user2"]` in the message extension to mention specific users, or `"em_at_list": "all"` to mention everyone. This type is commonly used for group chats. | ✓ | ✓ |
+| `NONE` | Do not receive notifications for offline messages. | ✓ | ✓ |
+
+<a id="android-sync-conversation-push-notification-types"></a>
+
+### Get push notification types for all conversations
+
+Call `PushManager.syncSilentModeConversationsFromServer` to synchronize conversation push notification types from the server. Wait for `onSuccess` before reading the local conversations through `ChatManager.getAllConversations()` and `Conversation.pushRemindType()`. The synchronization method reports completion through a callback; it does not return a conversation list.
+
+```java
+ChatClient.getInstance().pushManager().syncSilentModeConversationsFromServer(new CallBack() {
+    @Override
+    public void onSuccess() {
+        for (Conversation conversation : ChatClient.getInstance()
+                .chatManager().getAllConversations().values()) {
+            PushManager.PushRemindType type = conversation.pushRemindType();
+            Log.i("Push", "Conversation push notification type: " + type);
+        }
+    }
+
+    @Override
+    public void onError(int code, String description) {
+        Log.e("Push", "Sync failed: " + code + ", " + description);
+    }
+});
+```
+
+<a id="android-set-conversation-push-notification-type"></a>
+
+### Set the push notification type for a conversation
+
+Use a `SilentModeParam` with `REMIND_TYPE` to set only the push notification type of a conversation:
+
+```java
+SilentModeParam typeParam = new SilentModeParam(
+        SilentModeParam.SilentModeParamType.REMIND_TYPE)
+        .setRemindType(PushManager.PushRemindType.NONE);
+ChatClient.getInstance().pushManager().setSilentModeForConversation(
+        conversationId, conversationType, typeParam, new ValueCallBack<SilentModeResult>() {
+    @Override
+    public void onSuccess(SilentModeResult result) {
+        Log.i("Push", "Conversation push notification type updated");
+    }
+
+    @Override
+    public void onError(int code, String description) {
+        Log.e("Push", "Update failed: " + code + ", " + description);
+    }
+});
+```
+
+In a multi-device session, handle conversation type changes through a registered `MultiDeviceListener`. Its `onConversationEvent(int event, String conversationId, Conversation.ConversationType type)` callback identifies these changes with `MultiDeviceListener.CONVERSATION_MUTE_INFO_CHANGED`. Register the application's listener with `ChatClient.addMultiDeviceListener` and refresh the relevant local conversation when the event arrives.
+
+<a id="android-clear-conversation-push-notification-type"></a>
+
+### Clear the push notification type for a conversation
+
+Call `clearRemindTypeForConversation` to clear the push notification type for a specific conversation. After clearing, the conversation will use the global push notification type by default.
+
+The following code example shows how to clear a conversation's push notification type:
+
+```java
+ChatClient.getInstance().pushManager().clearRemindTypeForConversation(conversationId, conversationType, new CallBack() {
+    @Override
+    public void onSuccess() {}
+    @Override
+    public void onError(int code, String description) {
+        Log.e("Push", "操作失败：" + code + ", " + description);
+    }
+    @Override
+    public void onProgress(int progress, String status) {}
+});
+```
+
+<a id="android-dnd-mode"></a>
+
+## Do not disturb mode
+
+Complete SDK initialization and login before configuring DND. A daily interval applies globally; a one-off duration can apply globally or to an individual one-to-one or group conversation. If an interval and a duration overlap, DND covers the union of their active times.
 
 The following table describes the DND time settings:
 
 | Setting      |   Description    |    App   | One-to-one and group chats   |
 | :--------| :----- | :------------------- | :----- |
-| `SILENT_MODE_INTERVAL` | The time period for turning on the DND mode, in the `H:MH:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `SILENT_MODE_DURATION` are set, the DND mode will be in effect during both time periods on the day. For example, if `SILENT_MODE_INTERVAL` is set to `8:0`-`10:0` and `SILENT_MODE_DURATION` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
+| `SILENT_MODE_INTERVAL` | The time period for turning on the DND mode, in the `H:M-H:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `SILENT_MODE_DURATION` are set, the DND mode will be in effect during both time periods on the day. For example, if `SILENT_MODE_INTERVAL` is set to `8:0`-`10:0` and `SILENT_MODE_DURATION` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
 |  `SILENT_MODE_DURATION` | 免打扰时长，单位为分钟，范围为 `[0,10080]`；`0` 表示关闭该时长设置，`10080` 表示 7 天。 Unlike the setting of the DND time period, which takes effect every day, this parameter is valid once. It takes effect immediately after setting. For example, if you set the app-level `SILENT_MODE_DURATION` to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00 to 12:00 on the same day. If both this parameter and `SILENT_MODE_INTERVAL` are set, the DND mode will be effective during both time periods on the same day. For example, if the app-level `SILENT_MODE_INTERVAL` is set to 8:00-10:00 at 8:00 am and the DND duration is set to 240 minutes (4 hours), the app will be in DND mode from 8:00-12:00 now and from 8:00-10:00 every day thereafter.     | ✓      | ✓ |
 
 If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
 
-For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets the push notification type to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+For the app and all conversations in the app, the DND setting takes precedence over the push notification type. For example, suppose a user specifies a DND time period at the app level and sets the push notification type to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notifications are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+For example, a conversation with a 60-minute DND duration receives no offline push notifications during those 60 minutes. Other conversations continue to follow their own push notification types or the global type. This example uses a one-off duration rather than a daily conversation interval.
 
-## Set up push notifications for the app
+<a id="android-set-global-push-rules"></a>
 
-Call `setSilentModeForAll` to set app-level push notifications. Set push notifications and DND mode by specifying the `SilentModeParam` field, as shown in the following example:
+## Set global push notification rules
+
+Call `setSilentModeForAll` to set the current user's global push notification rules. Use `SilentModeParam` to select a push notification type, a one-off DND duration, or a daily DND interval. Each parameter object selects one rule mode per call.
 
 ```java
 // 以下配置任选一种；此处设置仅在被提及时推送。
@@ -60,15 +147,17 @@ ChatClient.getInstance().pushManager().setSilentModeForAll(param, new ValueCallB
 });
 ```
 
-## Get the push notification settings of the app
+<a id="android-get-global-push-rules"></a>
 
-Call `getSilentModeForAll` to get the app-level push notification settings, as shown in the following example:
+## Get global push notification rules
+
+Call `getSilentModeForAll` to retrieve the current user's global push notification rules, including the push notification type, one-off DND expiration and daily DND interval.
 
 ```java
 ChatClient.getInstance().pushManager().getSilentModeForAll(new ValueCallBack<SilentModeResult>() {
     @Override
     public void onSuccess(SilentModeResult result) {
-        // Get the push notification method settings of the app.
+        // Get the push notification type of the app.
         PushManager.PushRemindType remindType = result.getRemindType();
         // Get the Unix timestamp of the app's offline push Do Not Disturb expiration.
         long timestamp = result.getExpireTimestamp();
@@ -86,9 +175,11 @@ ChatClient.getInstance().pushManager().getSilentModeForAll(new ValueCallBack<Sil
 });
 ```
 
-## Set push notifications for a single conversation
+<a id="android-set-conversation-push-rules"></a>
 
-Call `setSilentModeForConversation` to set push notifications for a specified conversation. Configure push notifications and the DND mode by specifying the `SilentModeParam` field, as shown in the following example:
+## Set push notification rules for a conversation
+
+Call `setSilentModeForConversation` to set a one-to-one or group conversation's push notification type or one-off DND duration. Select one rule mode with `SilentModeParam`. Daily DND intervals apply at the global level.
 
 ```java
 // 此处设置会话仅在被提及时推送。
@@ -109,19 +200,21 @@ ChatClient.getInstance().pushManager().setSilentModeForConversation(
 });
 ```
 
-## Get push notification settings for a single conversation
+<a id="android-get-conversation-push-rules"></a>
 
-Call `getSilentModeForConversation` to get the push notification settings for a specified conversation, as shown in the following code example:
+## Get push notification rules for a conversation
+
+Call `getSilentModeForConversation` to retrieve a conversation's push notification rules, including its returned notification type and one-off DND expiration.
 
 ```java
 ChatClient.getInstance().pushManager().getSilentModeForConversation(conversationId, conversationType, new ValueCallBack<SilentModeResult>() {
     @Override
     public void onSuccess(SilentModeResult result) {
-        // Get whether the push notification method is set for the specified conversation.
+        // Check whether an independent push notification type is set for the specified conversation.
         boolean enable = result.isConversationRemindTypeEnabled();
-        // Check if the conversation has push notifications set.
+        // Check whether the conversation has an independent push notification type.
         if(enable){
-            // Get the push notification method for the conversation.
+            // Get the push notification type for the conversation.
             PushManager.PushRemindType remindType = result.getRemindType();
         }
         // Get the offline push Do Not Disturb expiration Unix timestamp of the conversation.
@@ -132,11 +225,13 @@ ChatClient.getInstance().pushManager().getSilentModeForConversation(conversation
 });
 ```
 
-## Get push notification settings for multiple conversations
+<a id="android-get-conversation-push-rules-batch"></a>
 
-You can get push notification settings for up to 20 conversations in each call. If a conversation uses app settings or its push notification settings have expired, the returned dictionary does not contain such conversation.
+## Get push notification rules for multiple conversations
 
-Call `getSilentModeForConversations` to get the push notification settings for multiple conversations, as shown in the following sample code:
+You can get push notification rules for up to 20 conversations in each call. If a conversation uses app settings or its push notification rules have expired, the returned dictionary does not contain such conversation.
+
+Call `getSilentModeForConversations` to get the push notification rules for multiple conversations, as shown in the following sample code:
 
 ```java
 ChatClient.getInstance().pushManager().getSilentModeForConversations(conversationList, new ValueCallBack<Map<String, SilentModeResult>>() {
@@ -147,63 +242,132 @@ ChatClient.getInstance().pushManager().getSilentModeForConversations(conversatio
 });
 ```
 
-## Clear push notification settings for a single conversation
+<a id="android-push-api-reference"></a>
 
-Call `clearRemindTypeForConversation` to clear the push notification type for a specific conversation. After clearing, the conversation will use the app's settings by default.
+## API reference
 
-The following code example shows how to clear a conversation's push notification type:
-
-```java
-ChatClient.getInstance().pushManager().clearRemindTypeForConversation(conversationId, conversationType, new CallBack() {
-    @Override
-    public void onSuccess() {}
-    @Override
-    public void onError(int code, String description) {
-        Log.e("Push", "操作失败：" + code + ", " + description);
-    }
-    @Override
-    public void onProgress(int progress, String status) {}
-});
-```
+| API | Class | Description |
+| :--- | :--- | :--- |
+| [`syncSilentModeConversationsFromServer`](#android-sync-conversation-push-notification-types) | `PushManager` | Synchronize conversation push notification types from the server. |
+| [`pushRemindType`](#android-sync-conversation-push-notification-types) | `Conversation` | Read a local conversation's push notification type. |
+| [`setSilentModeForAll`](#android-set-global-push-rules) | `PushManager` | Set the current user's global push notification rules. |
+| [`getSilentModeForAll`](#android-get-global-push-rules) | `PushManager` | Get global push notification rules. |
+| [`setSilentModeForConversation`](#android-set-conversation-push-rules) | `PushManager` | Set a conversation's type or one-off DND duration. |
+| [`getSilentModeForConversation`](#android-get-conversation-push-rules) | `PushManager` | Get a conversation's push notification rules. |
+| [`getSilentModeForConversations`](#android-get-conversation-push-rules-batch) | `PushManager` | Get rules for up to 20 conversations. |
+| [`clearRemindTypeForConversation`](#android-clear-conversation-push-notification-type) | `PushManager` | Clear a conversation-specific push notification type. |
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-To optimize the user experience when dealing with a large number of push notifications, Chat SDK provides fine-grained settings for push notifications and do not disturb mode at the app and conversation levels.
+Configure push notification types and DND rules globally or for individual one-to-one and group conversations. Global rules apply to the current logged-in user. Complete SDK initialization and login before calling these APIs.
 
-## Push notification settings
+<a id="ios-activation"></a>
 
-| Parameter      | Description    | App   | One-to-one and group chats   |
-| :------- | :----- | :----- | :----- |
-|  `AgoraChatPushRemindTypeAll`  | Receive push notifications for all offline messages. | ✓ | ✓ |
-|  `AgoraChatPushRemindTypeMentionOnly`  | Receive push notifications only for mentions. This parameter is recommended for group chats. To mention one or more users, pass `"em_at_list": [ "user1", "user2" ... ]` to the `ext` field when creating a message. To mention all, pass `"em_at_list": "all"` to this field. | ✓ | ✓ |
-|  `AgoraChatPushRemindTypeNone`    | Do not receive push notifications for offline messages. | ✓ | ✓ |
+## Feature activation
 
-The push notification setting at the conversation level takes precedence over the setting at the app level. For conversations where the push notification setting is not configured, the app setting is used by default.
+Push notification types and DND mode are advanced push features enabled by default for Agora Chat. Complete push service integration, certificate configuration, SDK initialization, login and device token binding before use. See [Offline push overview](./overview#ios-push-advanced-features).
 
-For example, suppose the push notifications for the app are set to `MentionOnly` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
+To disable advanced push features, Contact [support@agora.io](mailto:support@agora.io). Disabling them removes their associated configuration.
 
-After you have completed SDK initialization and successfully logged into the app, you can enable offline push for the app and various types of conversation, and turn off push by setting the Do Not Disturb mode.
+<a id="ios-push-notification-type"></a>
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time period and DND duration are set, the DND mode will take effect for the sum of the two.
+## Push notification type
+
+The push notification type is represented by `AgoraChatPushRemindType`. A conversation-specific type takes precedence over the global type; conversations without an independent type inherit the current user's global type.
+
+For example, if the global type is `AgoraChatPushRemindTypeMentionOnly` and a conversation's type is `AgoraChatPushRemindTypeAll`, all offline messages from that conversation generate notifications, while other conversations generate notifications only for mentions.
+
+| Push notification type | Description | App | One-to-one and group chats |
+| :--- | :--- | :--- | :--- |
+| `AgoraChatPushRemindTypeAll` | Receive notifications for all offline messages. | ✓ | ✓ |
+| `AgoraChatPushRemindTypeMentionOnly` | Receive notifications only for messages that mention the current user. Set `"em_at_list": ["user1", "user2"]` in the message extension to mention specific users, or `"em_at_list": "all"` to mention everyone. This type is commonly used for group chats. | ✓ | ✓ |
+| `AgoraChatPushRemindTypeNone` | Do not receive notifications for offline messages. | ✓ | ✓ |
+
+<a id="ios-sync-conversation-push-notification-types"></a>
+
+### Get push notification types for all conversations from the server
+
+Call `syncSilentModeConversationsFromServerCompletion:` to synchronize conversation push notification types from the server. After the completion block reports success, obtain the local conversations with `getAllConversations` and read each `AgoraChatConversation.disturbType`. The synchronization method returns completion status rather than a conversation list.
+
+```objc
+[AgoraChatClient.sharedClient.pushManager
+    syncSilentModeConversationsFromServerCompletion:^(AgoraChatError *error) {
+        if (error) {
+            NSLog(@"Sync failed: %@", error.errorDescription);
+            return;
+        }
+        NSArray<AgoraChatConversation *> *conversations =
+            [AgoraChatClient.sharedClient.chatManager getAllConversations];
+        for (AgoraChatConversation *conversation in conversations) {
+            AgoraChatPushRemindType type = conversation.disturbType;
+            NSLog(@"Conversation push notification type: %ld", (long)type);
+        }
+    }];
+```
+
+<a id="ios-set-conversation-push-notification-type"></a>
+
+### Set the push notification type
+
+Use `AgoraChatSilentModeParamTypeRemindType` to set only the push notification type of a conversation:
+
+```objc
+AgoraChatSilentModeParam *typeParam = [[AgoraChatSilentModeParam alloc]
+    initWithParamType:AgoraChatSilentModeParamTypeRemindType];
+typeParam.remindType = AgoraChatPushRemindTypeNone;
+[AgoraChatClient.sharedClient.pushManager
+    setSilentModeForConversation:@"conversationId"
+    conversationType:AgoraChatConversationTypeGroupChat
+    params:typeParam
+    completion:^(AgoraChatSilentModeResult *result, AgoraChatError *error) {
+        if (error) {
+            NSLog(@"Update failed: %@", error.errorDescription);
+        }
+    }];
+```
+
+In a multi-device session, register an object implementing `AgoraChatMultiDevicesDelegate` with `addMultiDevicesDelegate:delegateQueue:`. Handle conversation type changes in `multiDevicesConversationEvent:conversationId:conversationType:` when the event is `AgoraChatMultiDevicesEventConversationMuteInfoChanged`.
+
+<a id="ios-clear-conversation-push-notification-type"></a>
+
+### Clear the push notification type for a conversation
+
+调用 `clearRemindTypeForConversation` 清除指定会话的推送通知方式，使其继承 app 级别的通知方式。关闭免打扰时长应另行将 `silentModeDuration` 设为 `0`：
+
+```objc
+    [[AgoraChatClient sharedClient].pushManager clearRemindTypeForConversation:@"conversationId" conversationType:conversationType completion:^(AgoraChatSilentModeResult *aResult, AgoraChatError *aError) {
+            if (aError) {
+                NSLog(@"clearRemindTypeForConversation error---%@",aError.errorDescription);
+            }
+    }];
+```
+
+<a id="ios-dnd-mode"></a>
+
+## Do not disturb mode
+
+Complete SDK initialization and login before configuring DND. A daily interval applies globally; a one-off duration can apply globally or to an individual one-to-one or group conversation. If an interval and a duration overlap, DND covers the union of their active times.
 
 The following table describes the DND time settings:
 
 | Quiet time parameters      |   Description    | App   | Single and group chat conversations   |
 | :--------| :----- | :------------ | :------------ |
-| `silentModeStartTime & silentModeEndTime` | The time period for turning on the DND mode, in the `H:MH:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `silentModeDuration` are set, the DND mode will be in effect during both time periods on the day. For example, if `silentModeStartTime & silentModeEndTime` is set to `8:0`-`10:0` and `silentModeDuration` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
+| `silentModeStartTime & silentModeEndTime` | The time period for turning on the DND mode, in the `H:M-H:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `silentModeDuration` are set, the DND mode will be in effect during both time periods on the day. For example, if `silentModeStartTime & silentModeEndTime` is set to `8:0`-`10:0` and `silentModeDuration` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
 |  `silentModeDuration`  | 免打扰时长，单位为分钟，范围为 `[0,10080]`；`0` 表示关闭该时长设置，`10080` 表示 7 天。 Unlike the setting of the DND time period, which takes effect every day, this parameter is valid once. It takes effect immediately after setting. For example, if you set the app-level `silentModeDuration` to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00 to 12:00 on the same day. If both this parameter and `silentModeStartTime & silentModeEndTime` are set, the DND mode will be effective during both time periods on the same day. For example, if the app-level `silentModeStartTime & silentModeEndTime` is set to 8:00-10:00 at 8:00 am and the DND duration is set to 240 minutes (4 hours), the app will be in DND mode from 8:00-12:00 now and from 8:00-10:00 every day thereafter.     | ✓      | ✓ |
 
 If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
 
-For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+For the app and all conversations in the app, the DND setting takes precedence over the push notification type. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+For example, a conversation with a 60-minute DND duration receives no offline push notifications during those 60 minutes. Other conversations continue to follow their own push notification types or the global type. This example uses a one-off duration rather than a daily conversation interval.
 
-## Set up push notifications for the app
+<a id="ios-set-global-push-rules"></a>
 
-Call `setSilentModeForAll` to set app-level push notifications. Configure push notifications and the DND mode by specifying the `AgoraChatSilentModeParam` field, as shown in the following code example:
+## Set global push notification rules
+
+Call `setSilentModeForAll:completion:` to set the current user's global push notification rules. Use `AgoraChatSilentModeParam` to select a push notification type, a one-off DND duration, or a daily DND interval. Each parameter object selects one rule mode per call.
 
 ```objc
 // 以下配置任选一种；此处设置仅在被提及时推送。
@@ -227,14 +391,16 @@ param.remindType = AgoraChatPushRemindTypeMentionOnly;
     }];
 ```
 
-## Get the push notification settings of the app
+<a id="ios-get-global-push-rules"></a>
 
-Call `getSilentModeForAllWithCompletion` to get the app-level push notification settings, as shown in the following code example:
+## Get global push notification rules
+
+Call `getSilentModeForAllWithCompletion:` to retrieve the current user's global push notification rules, including the push notification type, one-off DND expiration and daily DND interval.
 
 ```objc
 [[AgoraChatClient sharedClient].pushManager getSilentModeForAllWithCompletion:^(AgoraChatSilentModeResult *aResult, AgoraChatError *aError) {
             if (!aError) {
-                // Get the push notification method settings of the app.
+                // Get the push notification type of the app.
                 AgoraChatPushRemindType remindType = aResult.remindType;
                 // Get the Unix timestamp of the app's offline push Do Not Disturb expiration.
                 NSTimeInterval ex = aResult.expireTimestamp;
@@ -248,9 +414,11 @@ Call `getSilentModeForAllWithCompletion` to get the app-level push notification 
         }];
 ```
 
-## Set push notifications for a single conversation
+<a id="ios-set-conversation-push-rules"></a>
 
-Call `setSilentModeForConversation` to set push notifications for a specified conversation. Configure push notifications and the DND mode by specifying the `SilentModeParam` field, as shown in the following example:
+## Set push notification rules for a conversation
+
+Call `setSilentModeForConversation:conversationType:params:completion:` to set a one-to-one or group conversation's push notification type or one-off DND duration. Select one rule mode with `AgoraChatSilentModeParam`. Daily DND intervals apply at the global level.
 
 ```objc
 // 此处设置会话仅在被提及时推送。
@@ -271,16 +439,35 @@ AgoraChatConversationType type = AgoraChatConversationTypeGroupChat;
         }
     }];
 ```
-## Get push notification settings for a single conversation
-You can call getSilentModeForConversation to get the push notification settings for a specific conversation, as shown in the following code example:
+
+<a id="ios-get-conversation-push-rules"></a>
+
+## Get push notification rules for a conversation
+
+Call `getSilentModeForConversation:conversationType:completion:` to retrieve a conversation's push notification rules, including its returned notification type and one-off DND expiration.
+
 ```objc
-[[AgoraChatClient sharedClient].pushManager getSilentModeForConversation:@"conversationId" conversationType:AgoraChatConversationTypeChat completion:^(AgoraChatSilentModeResult * _Nullable aResult, AgoraChatError * _Nullable aError) {
+[AgoraChatClient.sharedClient.pushManager
+    getSilentModeForConversation:@"conversationId"
+    conversationType:AgoraChatConversationTypeChat
+    completion:^(AgoraChatSilentModeResult *aResult, AgoraChatError *aError) {
+        if (aError) {
+            NSLog(@"Query failed: %@", aError.errorDescription);
+            return;
+        }
+        if (!aResult) return;
+        if (aResult.isConversationRemindTypeEnabled) {
+            NSLog(@"Conversation push notification type: %ld", (long)aResult.remindType);
+        }
+        NSLog(@"One-off DND expiration: %f", aResult.expireTimestamp);
     }];
 ```
 
-## Get push notification settings for multiple conversations
+<a id="ios-get-conversation-push-rules-batch"></a>
 
-You can get push notification settings for up to 20 conversations in each call. If a conversation uses app settings or its push notification settings have expired, the returned dictionary does not contain that conversation. Call  `getSilentModeForConversations` to get the push notification settings for multiple conversations, as shown in the following example:
+## Get push notification rules for multiple conversations
+
+You can get push notification rules for up to 20 conversations in each call. If a conversation uses app settings or its push notification rules have expired, the returned dictionary does not contain that conversation. Call  `getSilentModeForConversations` to get the push notification rules for multiple conversations, as shown in the following example:
 
 ```objc
 AgoraChatConversation* conv1 = [AgoraChatClient.sharedClient.chatManager getConversationWithConvId:@"conversationId1"];
@@ -292,54 +479,100 @@ NSArray *conversations = conv1 ? @[conv1] : @[];
         }];
 ```
 
-## Clear push notification settings for a single conversation
-
-调用 `clearRemindTypeForConversation` 清除指定会话的推送通知方式，使其继承 app 级别的通知方式。关闭免打扰时长应另行将 `silentModeDuration` 设为 `0`：
-
-```objc
-    [[AgoraChatClient sharedClient].pushManager clearRemindTypeForConversation:@"conversationId" conversationType:conversationType completion:^(AgoraChatSilentModeResult *aResult, AgoraChatError *aError) {
-            if (aError) {
-                NSLog(@"clearRemindTypeForConversation error---%@",aError.errorDescription);
-            }
-    }];
-```
-
 </PlatformStructured>
 
 <PlatformStructured platform="flutter">
 
-To optimize the user experience when dealing with a large number of push notifications, Chat SDK provides fine-grained settings for push notifications and do not disturb mode at the app and conversation levels.
+Configure push notification types and DND rules globally or for individual one-to-one and group conversations. Global rules apply to the current logged-in user. Complete SDK initialization and login before calling these APIs.
 
-## Push notification settings
+<a id="flutter-activation"></a>
 
-| Parameter      | Description    | App   | One-to-one and group chats   |
-| :------- | :----- | :----- | :----- |
-|  `ALL`  | Receive push notifications for all offline messages. | ✓ | ✓ |
-|  `MENTION_ONLY`  | Receive push notifications only for mentions. This parameter is recommended for group chats. To mention one or more users, pass `"em_at_list": [ "user1", "user2" ... ]` to the `ext` field when creating a message. To mention all, pass `"em_at_list": "all"` to this field. | ✓ | ✓ |
-|  `NONE`    | Do not receive push notifications for offline messages. | ✓      | ✓ |
+## Feature activation
 
-The push notification setting at the conversation level takes precedence over the setting at the app level. For conversations where the push notification setting is not configured, the app setting is used by default.
+Push notification types and DND mode are advanced push features enabled by default for Agora Chat. Complete push service integration, certificate configuration, SDK initialization, login and device token binding before use. See [Offline push overview](./overview#flutter-push-advanced-features).
 
-For example, suppose the push notifications for the app are set to `MENTION_ONLY` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
+To disable advanced push features, Contact [support@agora.io](mailto:support@agora.io). Disabling them removes their associated configuration.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time and DND duration are set, the DND mode will take effect for the sum of the two.
+<a id="flutter-push-notification-type"></a>
+
+## Push notification type
+
+The push notification type is represented by `ChatPushRemindType`. A conversation-specific type takes precedence over the global type; conversations without an independent type inherit the current user's global type.
+
+For example, if the global type is `ChatPushRemindType.MENTION_ONLY` and a conversation's type is `ChatPushRemindType.ALL`, all offline messages from that conversation generate notifications, while other conversations generate notifications only for mentions.
+
+| Push notification type | Description | App | One-to-one and group chats |
+| :--- | :--- | :--- | :--- |
+| `ChatPushRemindType.ALL` | Receive notifications for all offline messages. | ✓ | ✓ |
+| `ChatPushRemindType.MENTION_ONLY` | Receive notifications only for messages that mention the current user. Set `em_at_list` in `ChatMessage.attributes` to a list of user IDs, or to `"all"` to mention everyone. The SDK maps `attributes` to the wire JSON `ext`; do not add another `ext` layer. | ✓ | ✓ |
+| `ChatPushRemindType.NONE` | Do not receive notifications for offline messages. | ✓ | ✓ |
+
+Use `setConversationSilentMode` with `ChatSilentModeParam.remindType` to set a conversation-specific type. See [Set push notification rules for a conversation](#flutter-set-conversation-push-rules).
+
+<a id="flutter-sync-conversation-push-notification-types"></a>
+
+### Get push notification types for all conversations
+
+Call `ChatPushManager.syncConversationsSilentMode()` to synchronize conversation push notification types from the server. Await completion before obtaining an existing local conversation and calling `ChatConversation.remindType()`. Both the synchronization and the type query are asynchronous.
+
+```dart
+Future<void> syncAndReadConversationPushNotificationType(
+  String conversationId,
+  ChatConversationType conversationType,
+) async {
+  try {
+    await ChatClient.getInstance.pushManager.syncConversationsSilentMode();
+    final ChatConversation? conversation =
+        await ChatClient.getInstance.chatManager.getConversation(
+      conversationId,
+      type: conversationType,
+      createIfNeed: false,
+    );
+    if (conversation == null) return;
+    final ChatPushRemindType type = await conversation.remindType();
+    print('Conversation push notification type: $type');
+  } on ChatError catch (error) {
+    print('Sync/read failed: ${error.code}, ${error.description}');
+  }
+}
+```
+
+<a id="flutter-clear-conversation-push-notification-type"></a>
+
+### Clear the push notification type for a conversation
+
+调用 `removeConversationSilentMode` 清除指定会话的推送通知方式设置，随后该会话继承当前登录用户的 app 级别通知方式。关闭免打扰时长应另行将时长设为 `0`：
+
+```dart
+try {
+  await ChatClient.getInstance.pushManager.removeConversationSilentMode(conversationId: conversationId, type: conversationType);
+} on ChatError catch (e) {}
+```
+
+<a id="flutter-dnd-mode"></a>
+
+## Do not disturb mode
+
+Complete SDK initialization and login before configuring DND. A daily interval applies globally; a one-off duration can apply globally or to an individual one-to-one or group conversation. If an interval and a duration overlap, DND covers the union of their active times.
 
 The following table describes the DND time settings:
 
 | Setting      |   Description    |    App   | One-to-one and group chats   |
 | :--------| :----- | :------------------- | :----- |
-| `SILENT_MODE_INTERVAL` | The time period for turning on the DND mode, in the `H:MH:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `SILENT_MODE_DURATION` are set, the DND mode will be in effect during both time periods on the day. For example, if `SILENT_MODE_INTERVAL` is set to `8:0`-`10:0` and `SILENT_MODE_DURATION` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
+| `SILENT_MODE_INTERVAL` | The time period for turning on the DND mode, in the `H:M-H:M` format, using the 24-hour system and accurate to the minute. For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `SILENT_MODE_DURATION` are set, the DND mode will be in effect during both time periods on the day. For example, if `SILENT_MODE_INTERVAL` is set to `8:0`-`10:0` and `SILENT_MODE_DURATION` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  | ✓ | ✗ |
 |  `SILENT_MODE_DURATION` | 免打扰时长，单位为分钟，范围为 `[0,10080]`；`0` 表示关闭该时长设置，`10080` 表示 7 天。 Unlike the setting of the DND time period, which takes effect every day, this parameter is valid once. It takes effect immediately after setting. For example, if you set the app-level `SILENT_MODE_DURATION` to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00 to 12:00 on the same day. If both this parameter and `SILENT_MODE_INTERVAL` are set, the DND mode will be effective during both time periods on the same day. For example, if the app-level `SILENT_MODE_INTERVAL` is set to 8:00-10:00 at 8:00 am and the DND duration is set to 240 minutes (4 hours), the app will be in DND mode from 8:00-12:00 now and from 8:00-10:00 every day thereafter.     | ✓      | ✓ |
 
 If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
 
-For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+For the app and all conversations in the app, the DND setting takes precedence over the push notification type. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type is set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+For example, a conversation with a 60-minute DND duration receives no offline push notifications during those 60 minutes. Other conversations continue to follow their own push notification types or the global type. This example uses a one-off duration rather than a daily conversation interval.
 
-## Set up push notifications for the app
+<a id="flutter-set-global-push-rules"></a>
 
-Call `setSilentModeForAll` to set app-level push notifications. Set push notifications and DND mode by specifying the `ChatSilentModeParam` field, as shown in the following example:
+## Set global push notification rules
+
+Call `setSilentModeForAll` to set the current user's global push notification rules. Use `ChatSilentModeParam` to select a push notification type, a one-off DND duration, or a daily DND interval. Each parameter object selects one rule mode per call.
 
 ```dart
 // 以下配置任选一种；此处设置仅在被提及时推送。
@@ -356,15 +589,17 @@ try {
 } on ChatError catch (e) {}
 ```
 
-## Get the push notification settings of the app
+<a id="flutter-get-global-push-rules"></a>
 
-Call `fetchSilentModeForAll` to retrieve the app-level push notification settings, as shown in the following example:
+## Get global push notification rules
+
+Call `fetchSilentModeForAll` to retrieve the current user's global push notification rules, including the push notification type, one-off DND expiration and daily DND interval.
 
 ```dart
 try {
   ChatSilentModeResult result =
       await ChatClient.getInstance.pushManager.fetchSilentModeForAll();
-  // Get the push notification method settings of the app.
+  // Get the push notification type of the app.
   ChatPushRemindType? remindType = result.remindType;
   // Get the Unix timestamp of the app's offline push Do Not Disturb expiration.
   int? timestamp = result.expireTimestamp;
@@ -383,9 +618,11 @@ try {
 } on ChatError catch (e) {}
 ```
 
-## Set push notifications for a single conversation
+<a id="flutter-set-conversation-push-rules"></a>
 
-调用 `setConversationSilentMode` 设置指定会话的推送通知方式或免打扰时长，通过 `ChatSilentModeParam` 传入设置。会话级别不支持设置每天重复的免打扰时间段。
+## Set push notification rules for a conversation
+
+Call `setConversationSilentMode` to set a one-to-one or group conversation's push notification type or one-off DND duration. Select one rule mode with `ChatSilentModeParam`. Daily DND intervals apply at the global level.
 
 ```dart
 // 设置该会话仅在被提及时推送。
@@ -402,9 +639,11 @@ try {
 }
 ```
 
-## Get push notification settings for a single conversation
+<a id="flutter-get-conversation-push-rules"></a>
 
-Call `fetchConversationSilentMode` to retrieve the push notification setting for a specified conversation, as shown in the following example:
+## Get push notification rules for a conversation
+
+Call `fetchConversationSilentMode` to retrieve a conversation's push notification rules, including its returned notification type and one-off DND expiration.
 
 ```dart
 try {
@@ -414,7 +653,7 @@ try {
     conversationId: conversationId,
     type: conversationType,
   );
-  //Get the push notification method for the conversation.
+  //Get the push notification type for the conversation.
   result.remindType;
   // Get the offline push Do Not Disturb expiration Unix timestamp of the conversation.
   result.expireTimestamp;
@@ -423,11 +662,13 @@ try {
 
 当前 `ChatSilentModeResult` 未单独提供会话是否设置了独立通知方式的标志。不要仅凭 `remindType` 判断会话是否正在继承 App 设置或推断最终生效规则；展示继承来源时，还需结合 App 级别设置及业务侧保存的会话设置记录。
 
-## Get push notification settings for multiple conversations
+<a id="flutter-get-conversation-push-rules-batch"></a>
 
-You can get push notification settings for up to 20 conversations in each call. If a conversation uses app settings or its push notification settings have expired, the returned dictionary does not contain that conversation.
+## Get push notification rules for multiple conversations
 
-Call `fetchSilentModeForConversations` to retrieve push notification settings for multiple conversations, as shown in the following sample:
+You can get push notification rules for up to 20 conversations in each call. If a conversation uses app settings or its push notification rules have expired, the returned dictionary does not contain that conversation.
+
+Call `fetchSilentModeForConversations` to retrieve push notification rules for multiple conversations, as shown in the following sample:
 
 ```dart
 try {
@@ -435,143 +676,68 @@ try {
 } on ChatError catch (e) {}
 ```
 
-## Clear push notification settings for a single conversation
+<a id="flutter-push-api-reference"></a>
 
-调用 `removeConversationSilentMode` 清除指定会话的推送通知方式设置，随后该会话继承当前登录用户的 app 级别通知方式。关闭免打扰时长应另行将时长设为 `0`：
+## API reference
 
-```dart
-try {
-  await ChatClient.getInstance.pushManager.removeConversationSilentMode(conversationId: conversationId, type: conversationType);
-} on ChatError catch (e) {}
-```
+| API | Class | Description |
+| :--- | :--- | :--- |
+| [`syncConversationsSilentMode`](#flutter-sync-conversation-push-notification-types) | `ChatPushManager` | Synchronize conversation push notification types; returns `Future<void>`. |
+| [`remindType`](#flutter-sync-conversation-push-notification-types) | `ChatConversation` | Read the local type; returns `Future<ChatPushRemindType>`. |
+| [`setSilentModeForAll`](#flutter-set-global-push-rules) | `ChatPushManager` | Set the current user's global push notification rules. |
+| [`fetchSilentModeForAll`](#flutter-get-global-push-rules) | `ChatPushManager` | Get global push notification rules. |
+| [`setConversationSilentMode`](#flutter-set-conversation-push-rules) | `ChatPushManager` | Set a conversation's type or one-off DND duration. |
+| [`fetchConversationSilentMode`](#flutter-get-conversation-push-rules) | `ChatPushManager` | Get a conversation's push notification rules. |
+| [`fetchSilentModeForConversations`](#flutter-get-conversation-push-rules-batch) | `ChatPushManager` | Get rules for up to 20 conversations. |
+| [`removeConversationSilentMode`](#flutter-clear-conversation-push-notification-type) | `ChatPushManager` | Clear a conversation-specific push notification type. |
 
 </PlatformStructured>
 
 <PlatformStructured platform="react-native">
 
-To optimize the user experience when dealing with a large number of push notifications, Chat SDK provides fine-grained settings for push notifications and do not disturb mode at the app and conversation levels.
+Configure push notification types and DND rules globally or for individual one-to-one and group conversations. Global rules apply to the current logged-in user. Complete SDK initialization and login before calling these APIs.
 
-## Push notification settings
+<a id="react-native-activation"></a>
 
-| Parameter      | Description    | App   | One-to-one and group chats   |
-| :------- | :----- | :----- | :----- |
-|  `ALL`  | Receive push notifications for all offline messages. | ✓ | ✓ |
-|  `MENTION_ONLY`  | Receive push notifications only for mentions. This parameter is recommended for group chats. To mention one or more users, pass `"em_at_list": [ "user1", "user2" ... ]` to the `ext` field when creating a message. To mention all, pass `"em_at_list": "all"` to this field. | ✓ | ✓ |
-|  `NONE`    | Do not receive push notifications for offline messages. | ✓      | ✓ |
+## Feature activation
 
-The push notification setting at the conversation level takes precedence over the setting at the app level. For conversations where the push notification setting is not configured, the app setting is used by default.
+Push notification types and DND mode are advanced push features enabled by default for Agora Chat. Complete push service integration, certificate configuration, SDK initialization, login and device token binding before use. See [Offline push overview](./overview#rn-push-advanced-features).
 
-For example, suppose the push notifications for the app are set to `MENTION_ONLY` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
+To disable advanced push features, Contact [support@agora.io](mailto:support@agora.io). Disabling them removes their associated configuration.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods.
+<a id="react-native-push-notification-type"></a>
 
-The following table describes the DND time settings:
+## Push notification type
 
-| Setting      |   Description    |    App   | One-to-one and group chats   |
-| :------------------- | :--------------------------- | :--------------------------- | :------------------- |
-| `startTime & endTime` |For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `duration` are set, the DND mode will be in effect during both time periods on the day. For example, if `startTime & endTime` is set to `8:0`-`10:0` and `duration` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  |  ✓ | ✗ |
-|  `duration` | 免打扰时长，单位为分钟，范围为 `[0,10080]`；`0` 表示关闭该时长设置，`10080` 表示 7 天。 Unlike the setting of the DND time period, which takes effect every day, this parameter is valid once. It takes effect immediately after setting. For example, if you set the app-level `duration` to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00 to 12:00 on the same day. If both this parameter and `SILENT_MODE_INTERVAL` are set, the DND mode will be effective during both time periods on the same day. For example, if the app-level `startTime & endTime` is set to 8:00-10:00 at 8:00 am and the DND duration is set to 240 minutes (4 hours), the app will be in DND mode from 8:00-12:00 now and from 8:00-10:00 every day thereafter.       | ✓      | ✓ |
+The push notification type is represented by `ChatPushRemindType`. A conversation-specific type takes precedence over the global type; conversations without an independent type inherit the current user's global type.
 
-If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
+For example, if the global type is `ChatPushRemindType.MENTION_ONLY` and a conversation's type is `ChatPushRemindType.ALL`, all offline messages from that conversation generate notifications, while other conversations generate notifications only for mentions.
 
-For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+| Push notification type | Description | App | One-to-one and group chats |
+| :--- | :--- | :--- | :--- |
+| `ChatPushRemindType.ALL` | Receive notifications for all offline messages. | ✓ | ✓ |
+| `ChatPushRemindType.MENTION_ONLY` | Receive notifications only for messages that mention the current user. Set `em_at_list` in `ChatMessage.attributes` to a list of user IDs, or to `"all"` to mention everyone. The SDK maps `attributes` to the wire JSON `ext`; do not add another `ext` layer. | ✓ | ✓ |
+| `ChatPushRemindType.NONE` | Do not receive notifications for offline messages. | ✓ | ✓ |
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type is set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
-
-## Set up push notifications for the app
-
-Call `setSilentModeForAll` to set app-level push notifications. Set the push notifications and DND mode by specifying the `ChatSilentModeParam` field, as shown in the following example:
+To read the types available in local conversations, call `ChatManager.getAllConversations()` and inspect `ChatConversation.remindType`. This reads local data; it does not synchronize all push notification rules from the server. Use the query APIs below when server-side rules are required.
 
 ```typescript
-// 以下配置任选一种；此处设置仅在被提及时推送。
-const option = ChatSilentModeParam.constructorWithNotification(
-  ChatPushRemindType.MENTION_ONLY,
-);
-// 如需免打扰 10 分钟，改用 ChatSilentModeParam.constructorWithDuration(10)。
-// 如需每日 10:10 至 11:00 免打扰，改用：
-// const option = ChatSilentModeParam.constructorWithPeriod({
-//   startTime: new ChatSilentModeTime({ hour: 10, minute: 10 }),
-//   endTime: new ChatSilentModeTime({ hour: 11, minute: 0 }),
-// });
-ChatClient.getInstance().pushManager.setSilentModeForAll(option)
-  .then(() => console.log('设置成功'))
-  .catch((error) => console.warn('设置失败', error));
+async function readLocalConversationPushNotificationTypes(): Promise<void> {
+  try {
+    const conversations = await ChatClient.getInstance()
+      .chatManager.getAllConversations();
+    for (const conversation of conversations) {
+      console.log('Local push notification type:', conversation.remindType);
+    }
+  } catch (error: unknown) {
+    console.warn('Read local conversation types failed:', error);
+  }
+}
 ```
 
-## Get the push notification settings of the app
+<a id="react-native-clear-conversation-push-notification-type"></a>
 
-Call `fetchSilentModeForAll` to retrieve the app-level push notification settings, as shown in the following code example:
-
-```typescript
-ChatClient.getInstance()
-  .pushManager.fetchSilentModeForAll()
-  .then((result) => {
-    console.log("Succeeded in getting the push notification settings of the app.", result);
-  })
-  .catch((reason) => {
-    console.log("Failed to get the push notification settings of the app.", reason);
-  });
-```
-
-## Set push notifications for a single conversation
-
-Call `setSilentModeForConversation` to set push notifications for a specified conversation. Set the push notifications and DND mode by specifying the `ChatSilentModeParam` field, as shown in the following example:
-
-```typescript
-// convId 为会话 ID，convType 为会话类型。
-const option = ChatSilentModeParam.constructorWithNotification(
-  ChatPushRemindType.MENTION_ONLY,
-);
-// 如需免打扰 10 分钟，改用 ChatSilentModeParam.constructorWithDuration(10)。
-// 会话级别不支持每天重复的免打扰时间段。
-ChatClient.getInstance().pushManager.setSilentModeForConversation({
-  convId,
-  convType,
-  option,
-})
-  .then(() => console.log('设置成功'))
-  .catch((error) => console.warn('设置失败', error));
-```
-
-## Get push notifications for a single conversation
-
-Call `fetchSilentModeForConversation` to retrieve the push notification settings for a specified conversation, as shown in the following example:
-
-```typescript
-// convId: conversation ID.
-// convType: conversation type.
-ChatClient.getInstance()
-  .pushManager.fetchSilentModeForConversation({
-    convId,
-    convType,
-  })
-  .then(() => {
-    console.log("Succeeded in getting the push notification settings of the conversation.");
-  })
-  .catch((reason) => {
-    console.log("Failed to get the push notification settings of the conversation.", reason);
-  });
-```
-
-## Get push notification settings for multiple conversations
-
-You can get push notification settings for up to 20 conversations in each call. If a conversation uses app settings or its push notification settings have expired, the returned dictionary does not contain that conversation.
-
-Call `fetchSilentModeForConversations` to retrieve push notification settings for multiple conversations, as shown in the following example:
-
-```typescript
-// conversations: conversation list.
-ChatClient.getInstance()
-  .pushManager.fetchSilentModeForConversations(conversations)
-  .then(() => {
-    console.log("Succeeded in getting the conversation list.");
-  })
-  .catch((reason) => {
-    console.log("Failed to get the conversation list.", reason);
-  });
-```
-
-## Clear push notification settings for a single conversation
+### Clear the push notification type for a conversation
 
 调用 `removeSilentModeForConversation` 清除指定会话的推送通知方式，使该会话继承 App 级别的通知方式。此接口用于清除通知方式，不应当作关闭免打扰时长的接口；关闭时长应另行通过 `setSilentModeForConversation` 设置 `ChatSilentModeParam.constructorWithDuration(0)`。
 
@@ -592,6 +758,144 @@ ChatClient.getInstance()
     console.log("Failed to clear the push notification type of the conversation.", reason);
   });
 ```
+
+<a id="react-native-dnd-mode"></a>
+
+## Do not disturb mode
+
+Complete SDK initialization and login before configuring DND. A daily interval applies globally; a one-off duration can apply globally or to an individual one-to-one or group conversation. If an interval and a duration overlap, DND covers the union of their active times.
+
+The following table describes the DND time settings:
+
+| Setting      |   Description    |    App   | One-to-one and group chats   |
+| :------------------- | :--------------------------- | :--------------------------- | :------------------- |
+| `startTime & endTime` |For example, `8:30`-`10:0`. The range of hours and minutes in the start time and end time is `[0,23]` and `[0,59]`, respectively. The DND mode is set in the following way: After the start time and end time are set, the DND mode is triggered every day. For example, if the time period is set to `8:0`-`10:0`, the DND mode is effective from 8:00 to 10:00 every day. If you set the start time to `8:0` and the end time to `12:0` at 11:00, the DND mode is effective from 11:00 to 12:00 on the same day, and from 8:00 to 12:00 every day thereafter. If the start time and end time are the same, the DND mode is effective all day. However, if it is set to `0:0`-`0:0`, the DND mode will be turned off. If the end time is earlier than the start time, the DND mode will take effect from the start time of each day to the end time of the next day. For example, if the start time is `10:0` and the end time is `8:0`, the DND mode will take effect from 10:00 on that day to 8:00 on the next day. The DND mode can only be enabled during a specified time period each day. Multiple DND time periods are not supported. The new setting will override the previous setting. If both this parameter and `duration` are set, the DND mode will be in effect during both time periods on the day. For example, if `startTime & endTime` is set to `8:0`-`10:0` and `duration` is set to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00-12:00 on that day and from 8:00-10:00 every day thereafter.  |  ✓ | ✗ |
+|  `duration` | 免打扰时长，单位为分钟，范围为 `[0,10080]`；`0` 表示关闭该时长设置，`10080` 表示 7 天。 Unlike the setting of the DND time period, which takes effect every day, this parameter is valid once. It takes effect immediately after setting. For example, if you set the app-level `duration` to 240 minutes (4 hours) at 8:00 am, the app will be in DND mode from 8:00 to 12:00 on the same day. If both this parameter and `SILENT_MODE_INTERVAL` are set, the DND mode will be effective during both time periods on the same day. For example, if the app-level `startTime & endTime` is set to 8:00-10:00 at 8:00 am and the DND duration is set to 240 minutes (4 hours), the app will be in DND mode from 8:00-12:00 now and from 8:00-10:00 every day thereafter.       | ✓      | ✓ |
+
+If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
+
+For the app and all conversations in the app, the DND setting takes precedence over the push notification type. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+
+For example, a conversation with a 60-minute DND duration receives no offline push notifications during those 60 minutes. Other conversations continue to follow their own push notification types or the global type. This example uses a one-off duration rather than a daily conversation interval.
+
+<a id="react-native-set-global-push-rules"></a>
+
+## Set global push notification rules
+
+Call `setSilentModeForAll` to set the current user's global push notification rules. Use `ChatSilentModeParam` to select a push notification type, a one-off DND duration, or a daily DND interval. Each parameter object selects one rule mode per call.
+
+```typescript
+// 以下配置任选一种；此处设置仅在被提及时推送。
+const option = ChatSilentModeParam.constructorWithNotification(
+  ChatPushRemindType.MENTION_ONLY,
+);
+// 如需免打扰 10 分钟，改用 ChatSilentModeParam.constructorWithDuration(10)。
+// 如需每日 10:10 至 11:00 免打扰，改用：
+// const option = ChatSilentModeParam.constructorWithPeriod({
+//   startTime: new ChatSilentModeTime({ hour: 10, minute: 10 }),
+//   endTime: new ChatSilentModeTime({ hour: 11, minute: 0 }),
+// });
+ChatClient.getInstance().pushManager.setSilentModeForAll(option)
+  .then(() => console.log('设置成功'))
+  .catch((error) => console.warn('设置失败', error));
+```
+
+<a id="react-native-get-global-push-rules"></a>
+
+## Get global push notification rules
+
+Call `fetchSilentModeForAll` to retrieve the current user's global push notification rules, including the push notification type, one-off DND expiration and daily DND interval.
+
+```typescript
+ChatClient.getInstance()
+  .pushManager.fetchSilentModeForAll()
+  .then((result) => {
+    console.log("Succeeded in getting the push notification rules of the app.", result);
+  })
+  .catch((reason) => {
+    console.log("Failed to get the push notification rules of the app.", reason);
+  });
+```
+
+<a id="react-native-set-conversation-push-rules"></a>
+
+## Set push notification rules for a conversation
+
+Call `setSilentModeForConversation` to set a one-to-one or group conversation's push notification type or one-off DND duration. Select one rule mode with `ChatSilentModeParam`. Daily DND intervals apply at the global level.
+
+```typescript
+// convId 为会话 ID，convType 为会话类型。
+const option = ChatSilentModeParam.constructorWithNotification(
+  ChatPushRemindType.MENTION_ONLY,
+);
+// 如需免打扰 10 分钟，改用 ChatSilentModeParam.constructorWithDuration(10)。
+// 会话级别不支持每天重复的免打扰时间段。
+ChatClient.getInstance().pushManager.setSilentModeForConversation({
+  convId,
+  convType,
+  option,
+})
+  .then(() => console.log('设置成功'))
+  .catch((error) => console.warn('设置失败', error));
+```
+
+<a id="react-native-get-conversation-push-rules"></a>
+
+## Get push notification rules for a conversation
+
+Call `fetchSilentModeForConversation` to retrieve a conversation's push notification rules, including its returned notification type and one-off DND expiration.
+
+```typescript
+// convId: conversation ID.
+// convType: conversation type.
+ChatClient.getInstance()
+  .pushManager.fetchSilentModeForConversation({
+    convId,
+    convType,
+  })
+  .then((result) => {
+    console.log("Conversation push notification rules:", result.remindType, result.expireTimestamp);
+  })
+  .catch((reason) => {
+    console.log("Failed to get the push notification rules of the conversation.", reason);
+  });
+```
+
+<a id="react-native-get-conversation-push-rules-batch"></a>
+
+## Get push notification rules for multiple conversations
+
+You can get push notification rules for up to 20 conversations in each call. If a conversation uses app settings or its push notification rules have expired, the returned dictionary does not contain that conversation.
+
+Call `fetchSilentModeForConversations` to retrieve push notification rules for multiple conversations, as shown in the following example:
+
+```typescript
+// conversations: conversation list.
+ChatClient.getInstance()
+  .pushManager.fetchSilentModeForConversations(conversations)
+  .then((results) => {
+    for (const [conversationId, rule] of results) {
+      console.log(conversationId, rule.remindType, rule.expireTimestamp);
+    }
+  })
+  .catch((reason) => {
+    console.log("Failed to get the conversation list.", reason);
+  });
+```
+
+<a id="react-native-push-api-reference"></a>
+
+## API reference
+
+| API | Class | Description |
+| :--- | :--- | :--- |
+| [`getAllConversations`](#react-native-push-notification-type) | `ChatManager` | Read local conversations and their remindType properties; does not synchronize server rules. |
+| [`setSilentModeForAll`](#react-native-set-global-push-rules) | `ChatPushManager` | Set the current user's global push notification rules. |
+| [`fetchSilentModeForAll`](#react-native-get-global-push-rules) | `ChatPushManager` | Get global push notification rules. |
+| [`setSilentModeForConversation`](#react-native-set-conversation-push-rules) | `ChatPushManager` | Set a conversation's type or one-off DND duration. |
+| [`fetchSilentModeForConversation`](#react-native-get-conversation-push-rules) | `ChatPushManager` | Get a conversation's push notification rules. |
+| [`fetchSilentModeForConversations`](#react-native-get-conversation-push-rules-batch) | `ChatPushManager` | Get rules for up to 20 conversations. |
+| [`removeSilentModeForConversation`](#react-native-clear-conversation-push-notification-type) | `ChatPushManager` | Clear a conversation-specific push notification type. |
 
 </PlatformStructured>
 
