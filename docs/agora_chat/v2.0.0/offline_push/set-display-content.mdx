@@ -8,9 +8,9 @@ description: "Set the display content of a push notification"
 You can configure the push title and content displayed in the notification bar in the following ways, with the configuration priority from low to high:
 
 1. Configure the display attributes of push notifications;
-1. Use the default push template;
-1. Use message extension fields;
-1. Use a custom push template.
+2. Use the default push template;
+3. Use message extension fields;
+4. Use a custom push template.
 
 ## Configure the display attributes of push notifications
 
@@ -19,24 +19,41 @@ Call `updatePushNickname` and `updatePushDisplayStyle` to configure the nickname
 This nickname indicates the nickname of the message sender that is displayed in the push notification bar of the recipient's client when a message from the user is pushed. The nickname can be different from the nickname in user attributes. However, Agora recommends that you use the same nickname for both. Therefore, if either nickname is updated, the other should be changed at the same time. To update the nickname in user attributes, see [Set user attributes](..//en/realtime-media/im/build/build-core-messaging/user-attributes#set-user-attributes).
 
 ```java
-// Asynchronous processing is required.
-ChatClient.getInstance().pushManager().updatePushNickname("nickname");
+new Thread(() -> {
+    try {
+        ChatClient.getInstance().pushManager().updatePushNickname("nickname");
+    } catch (io.agora.exceptions.ChatException error) {
+        Log.e("Push", "更新推送昵称失败：" + error.getErrorCode(), error);
+    }
+}).start();
 ```
 
 ```java
 PushManager.DisplayStyle displayStyle = PushManager.DisplayStyle.SimpleBanner;
-// Asynchronous processing is required.
-ChatClient.getInstance().pushManager().updatePushDisplayStyle(displayStyle);
+new Thread(() -> {
+    try {
+        ChatClient.getInstance().pushManager().updatePushDisplayStyle(displayStyle);
+    } catch (io.agora.exceptions.ChatException error) {
+        Log.e("Push", "更新推送显示方式失败：" + error.getErrorCode(), error);
+    }
+}).start();
 ```
 
-Call `getPushConfigsFromServer` to get the display attributes for push notifications, as shown in the following example:
+Call `getPushConfigsFromServer` to get the display attributes for push notifications, as shown in the following example. `updatePushNickname`、`updatePushDisplayStyle` 和 `getPushConfigsFromServer` 均为同步方法，应在工作线程调用并处理 `ChatException`。以下查询示例包含线程与异常处理；也可使用相应的 `asyncUpdatePushNickname`、`asyncUpdatePushDisplayStyle` 和 `asyncGetPushConfigsFromServer` 异步接口。
 
 ```java
-PushConfigs pushConfigs = ChatClient.getInstance().pushManager().getPushConfigsFromServer();
-// Get the nickname displayed in the push notification.
-String nickname = pushConfigs.getDisplayNickname();
-// Get the display style of the push notification.
-PushManager.DisplayStyle style = pushConfigs.getDisplayStyle();
+new Thread(() -> {
+    try {
+        PushConfigs pushConfigs = ChatClient.getInstance().pushManager().getPushConfigsFromServer();
+        // Get the nickname displayed in the push notification.
+        String nickname = pushConfigs.getDisplayNickname();
+        // Get the display style of the push notification.
+        PushManager.DisplayStyle style = pushConfigs.getDisplayStyle();
+        // 更新界面时，切回应用的主线程。
+    } catch (io.agora.exceptions.ChatException error) {
+        Log.e("Push", "查询推送配置失败：" + error.getErrorCode(), error);
+    }
+}).start();
 ```
 
 To display the message content in the notification bar, set the notification display style (`DisplayStyle`). This parameter has the following two settings:
@@ -64,11 +81,11 @@ To edit the default push template in Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Template**.
+3. In the Chat Console sidebar, click **Push Template**.
 
-1. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
+4. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
 
    ![Push template form](https://assets-docs.agora.io/images/im/chat-console/chat-push-template.png)
 
@@ -116,7 +133,7 @@ The steps to use a custom push template are as follows:
 
 1. Create the custom template in [Agora Console](https://console.agora.io/) or by calling the [RESTful API](/en/api-reference/api-ref/im/offline-push/offline-push-configuration#create-a-push-template). In Chat Console, click **Push Template** > **Create**. For the fields, see [Use the default push template](#use-the-default-push-template). With a custom template, pass the title and content values in the message extension fields when creating a message, however you set **Title pattern** and **Content pattern**.
 
-1. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
+2. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
 
     ```java
     // The following takes text messages as an example. The setting methods for other types of messages are the same.
@@ -137,8 +154,8 @@ The steps to use a custom push template are as follows:
             //...
             pushObject.put("title_args", titleArgs);
             // Set the value array of the pushed content in the template. If the template content specified in the template is a placeholder, you can customize the content here; if the specified content is a fixed value, the content will be a fixed value when using the template.
-            contentArgs.put("$fromNickname");
-            contentArgs.put("$msg");
+            contentArgs.put("Alice");
+            contentArgs.put("Hello");
             //...
             pushObject.put("content_args", contentArgs);
     } catch (JSONException e) {
@@ -171,8 +188,8 @@ The JSON structure of the push template is as follows:
                 "test1"
             ],
             "content_args":[
-                "{$fromNickname}",
-                "{$msg}"
+                "Alice",
+                "Hello"
             ]
     }
 }
@@ -203,9 +220,9 @@ If the sender uses a push template when sending a message, the content displayed
 You can configure the push title and content displayed in the notification bar in the following ways, with the configuration priority from low to high:
 
 1. Configure the display attributes of push notifications;
-1. Use the default push template;
-1. Use message extension fields;
-1. Use a custom push template.
+2. Use the default push template;
+3. Use message extension fields;
+4. Use a custom push template.
 
 ## Configure the display attributes of push notifications
 
@@ -246,7 +263,7 @@ Call `getPushNotificationOptionsFromServerWithCompletion` to get the display att
 ```
 To display the message content in the notification bar, set the notification display style (`pushDisplayStyle`). This parameter has the following two settings:
 - (Default) `AgoraChatPushDisplayStyleSimpleBanner`: Regardless of whether `displayName` is set, for any type of message push, the notification bar uses the default display settings, that is, the push title is "You have a new message" and the push content is "Please click to view".
-- `AgoraPushDisplayStyleMessageSummary`: Displays the message content. The nickname you set is only effective when `pushDisplayStyle` is `AgoraPushDisplayStyleMessageSummary`, not `AgoraChatPushDisplayStyleSimpleBanner`.
+- `AgoraChatPushDisplayStyleMessageSummary`: Displays the message content. The nickname you set is only effective when `pushDisplayStyle` is `AgoraChatPushDisplayStyleMessageSummary`, not `AgoraChatPushDisplayStyleSimpleBanner`.
 
 The following table uses a one-to-one chat text message as an example to introduce the settings of the display attributes. For group chats, the "Push nickname of the message sender" and "Chat user ID of the message sender" in the table below are displayed as "Group ID".
 
@@ -274,7 +291,7 @@ Push content: "Please click to view"
 
 <Slot for="message-summary-named-settings">
 
-`pushDisplayStyle`: `AgoraPushDisplayStyleMessageSummary`
+`pushDisplayStyle`: `AgoraChatPushDisplayStyleMessageSummary`
 
 `displayName`: Set a specific value.
 
@@ -290,7 +307,7 @@ Push content: "Push nickname of the message sender: message content"
 
 <Slot for="message-summary-unnamed-settings">
 
-`pushDisplayStyle`: `AgoraPushDisplayStyleMessageSummary`
+`pushDisplayStyle`: `AgoraChatPushDisplayStyleMessageSummary`
 
 `displayName`: Not set.
 
@@ -314,11 +331,11 @@ To edit the default push template in Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Template**.
+3. In the Chat Console sidebar, click **Push Template**.
 
-1. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
+4. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
 
    ![Push template form](https://assets-docs.agora.io/images/im/chat-console/chat-push-template.png)
 
@@ -366,7 +383,7 @@ The steps to use a custom push template are as follows:
 
 1. Create the custom template in [Agora Console](https://console.agora.io/) or by calling the [RESTful API](/en/api-reference/api-ref/im/offline-push/offline-push-configuration#create-a-push-template). In Chat Console, click **Push Template** > **Create**. For the fields, see [Use the default push template](#use-the-default-push-template). With a custom template, pass the title and content values in the message extension fields when creating a message, however you set **Title pattern** and **Content pattern**.
 
-1. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
+2. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
 
     ```objc
     // The following takes text messages as an example. The setting methods for other types of messages are the same.
@@ -419,9 +436,9 @@ If the sender uses a push template when sending a message, the content displayed
 You can configure the push title and content displayed in the notification bar in the following ways, with the configuration priority from low to high:
 
 1. Configure the display attributes of push notifications;
-1. Use the default push template;
-1. Use message extension fields;
-1. Use a custom push template.
+2. Use the default push template;
+3. Use message extension fields;
+4. Use a custom push template.
 
 ## Configure the display attributes of push notifications
 
@@ -478,11 +495,11 @@ To edit the default push template in Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Template**.
+3. In the Chat Console sidebar, click **Push Template**.
 
-1. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
+4. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
 
    ![Push template form](https://assets-docs.agora.io/images/im/chat-console/chat-push-template.png)
 
@@ -521,7 +538,7 @@ The data structure of the custom display field is as follows:
 
 ```dart
 {
-    "em_apns_ext": {
+    "em_push_ext": {
         "em_push_title": "custom push title",
         "em_push_content": "custom push content"
     }
@@ -534,7 +551,7 @@ The steps to use a custom push template are as follows:
 
 1. Create the custom template in [Agora Console](https://console.agora.io/) or by calling the [RESTful API](/en/api-reference/api-ref/im/offline-push/offline-push-configuration#create-a-push-template). In Chat Console, click **Push Template** > **Create**. For the fields, see [Use the default push template](#use-the-default-push-template). With a custom template, pass the title and content values in the message extension fields when creating a message, however you set **Title pattern** and **Content pattern**.
 
-1. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
+2. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
 
     ```dart
     ChatMessage msg = ChatMessage.createTxtSendMessage(
@@ -655,11 +672,11 @@ To edit the default push template in Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Template**.
+3. In the Chat Console sidebar, click **Push Template**.
 
-1. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
+4. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
 
    ![Push template form](https://assets-docs.agora.io/images/im/chat-console/chat-push-template.png)
 
@@ -702,7 +719,7 @@ The steps to use a custom push template are as follows:
 
 1. Create the custom template in [Agora Console](https://console.agora.io/) or by calling the [RESTful API](/en/api-reference/api-ref/im/offline-push/offline-push-configuration#create-a-push-template). In Chat Console, click **Push Template** > **Create**. For the fields, see [Use the default push template](#use-the-default-push-template). With a custom template, pass the title and content values in the message extension fields when creating a message, however you set **Title pattern** and **Content pattern**.
 
-1. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
+2. When creating a message, pass in the template name, push title, and push content by using the extension fields. The push title and content in the notification bar use the formats in the template, respectively.
 
     ```typescript
     // The following takes text messages as an example. The setting methods for other types of messages are the same.
@@ -721,13 +738,15 @@ The steps to use a custom push template are as follows:
         onError: (localMsgId, error) => {
           console.warn('发送失败', localMsgId, error);
         },
-        onSuccess: (msg) => {},
+        onSuccess: (message) => {
+          console.log('发送成功', message.msgId);
+        },
       })
       .then(() => {
-        console.log("send message success");
+        console.log('发送调用已提交，最终结果由消息状态回调通知');
       })
       .catch((reason) => {
-        console.log("set message fail.", reason);
+        console.warn('提交发送调用失败', reason);
       });
     ```
 

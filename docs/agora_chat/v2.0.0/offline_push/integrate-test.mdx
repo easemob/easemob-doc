@@ -39,17 +39,17 @@ This section guides you through integrating FCM with Chat.
 
 1. Log in to the [Firebase console](https://console.firebase.google.com/) and [add a project](https://firebase.google.com/docs/android/setup/#create-firebase-project).
 
-1. [Register the application](https://firebase.google.com/docs/android/setup/#register-app) in the project.
+2. [Register the application](https://firebase.google.com/docs/android/setup/#register-app) in the project.
 
     In the **Download and then add config file** step of the **Add Firebase to your Android app** page, click **Download google-services.json** and put the file into your Android app module root directory.
 
     ![push_fcm_download_googleservice](https://assets-docs.agora.io/images/im/push_fcm_download_googleservice.png)
 
-1. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
+3. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
 
     ![push_fcm_senderid.png](https://assets-docs.agora.io/images/im/push_fcm_senderid.png)
 
-1. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
+4. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
@@ -115,7 +115,7 @@ Take the following steps to integrate FCM on the client.
     }
     ```
 
-    For Gradle 5.0 and above, BoM is automatically enabled; for versions prior to Gradle 5.0, you need to enable it. For details, see [Firebase Android BoM](https://firebase.google.en/docs/android/learn-more#bom) and [Firebase Android SDK Release Notes](https://firebase.google.en/support/release-notes/android).
+    For Gradle 5.0 and above, BoM is automatically enabled; for versions prior to Gradle 5.0, you need to enable it. For details, see [Firebase Android BoM](https://firebase.google.com/docs/android/learn-more#bom) and [Firebase Android SDK Release Notes](https://firebase.google.com/support/release-notes/android).
 
 2. Sync your project with gradle files, extend `FirebaseMessagingService`, and register it in the `AndroidManifest.xml` file of your project:
 
@@ -226,7 +226,7 @@ Take the following steps to integrate FCM on the client.
     });
     ```
 
-1. Monitor device token generation.
+5. Monitor device token generation.
 
     After the FCM SDK successfully generates a registration token (device token), it will be passed to the `onNewToken` callback.
 
@@ -276,7 +276,7 @@ For more reliable testing, use a physical device.
    On the **Push Certificate** page, each certificate also has a **Test** action, which calls the third-party push service directly. **Send Admin Message** first sends a Chat message, then calls the third-party push service only when the user is offline and the push certificate is valid and bound to the device token.
    :::
 
-1. Check your device to see if it has received the push notification.
+5. Check your device to see if it has received the push notification.
 
 ### Troubleshooting
 
@@ -285,10 +285,10 @@ In case of issues, take the following steps:
 1. Check whether FCM push is correctly integrated or enabled:
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
-1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
-1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
-1. Check if the device supports GMS.
-1. Check whether online-only delivery is enabled (`deliverOnlineOnly` = `true`). Messages set to be delivered only when the receiver is online will not be pushed.
+2. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
+3. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
+4. Check if the device supports GMS.
+5. Check whether online-only delivery is enabled (`deliverOnlineOnly` = `true`). Messages set to be delivered only when the receiver is online will not be pushed.
 
 </PlatformStructured>
 
@@ -315,52 +315,52 @@ APNs supports p8 and p12 certificates. The Agora server needs your APNs certific
 The following steps describe how to create a p12 certificate on [Apple's developer platform](https://developer.apple.com/):
 
 1. Apply for the Certificate Signing Request (CSR) file.
-1. Open the Keychain Access app on your device and select **Keychain Access** > **Certificate Assistant** > **Request a Certificate from a Certificate Authority**.
-1. In the **Certificate Assistant** dialog box, fill in the **User Email Address** and **Common Name**, select **Saved to disk** for **Request is**, click **Continue**, and add a storage path to save the file.
+2. Open the Keychain Access app on your device and select **Keychain Access** > **Certificate Assistant** > **Request a Certificate from a Certificate Authority**.
+3. In the **Certificate Assistant** dialog box, fill in the **User Email Address** and **Common Name**, select **Saved to disk** for **Request is**, click **Continue**, and add a storage path to save the file.
 
     ![push_apns_ca](https://assets-docs.agora.io/images/im/push_apns_ca.png)
 
-1. The CSR file `CertificateSigningRequest.certSigningRequest` is generated under the storage path.
+4. The CSR file `CertificateSigningRequest.certSigningRequest` is generated under the storage path.
 
 ### 2. Create an App ID
 
 1. Log in to [iOS Developer Center](https://developer.apple.com/cn/)，choose **Account** > **Certificates, Identifiers & Profiles** > **Identifiers**.
-1. On the **Identifiers** tab, click the **+** icon to the right of **Identifiers**.
-1. On the **Register a new identifier** page, select **App IDs** and click **Continue**.
-1. For **Select a type**, select **App** and click **Continue**.
-1. On the **Register an App ID** page, configure the following fields:
+2. On the **Identifiers** tab, click the **+** icon to the right of **Identifiers**.
+3. On the **Register a new identifier** page, select **App IDs** and click **Continue**.
+4. For **Select a type**, select **App** and click **Continue**.
+5. On the **Register an App ID** page, configure the following fields:
    - **Description**: Description of the App ID.
    - **Bundle ID**: Can be set to **com.YourCompany.YourProjectName**.
    - **Capabilities**: Choose **Push Notification**.
-1. Make sure the information is correct and click **Register**.
+6. Make sure the information is correct and click **Register**.
 
 ### 3. Create push notification certificates
 
 Create certificates for development and production environments, respectively:
 
 1. On the **Identifiers** tab, select the App ID created in the previous step.
-1. On the **Edit your App ID Configuration** page, find **Push Notifications** and click **Configure**.
-1. In the **Apple Push Notification service SSL Certificates** dialog box, click **Create Certificate** to create a push certificate for development or production environments.
-1. On the **Create a New Certificate** page, select **iOS** as the **Platform**, upload the CSR file created in step 1, and click **Continue**.
-1. On the **Download Your Certificate** page, click **Download** to generate the [APNs](https://help.apple.com/xcode/mac/current/?spm=a2c4g.11186623.0.0.14864088B1zf4p#/dev80c6204ec) certificate.
+2. On the **Edit your App ID Configuration** page, find **Push Notifications** and click **Configure**.
+3. In the **Apple Push Notification service SSL Certificates** dialog box, click **Create Certificate** to create a push certificate for development or production environments.
+4. On the **Create a New Certificate** page, select **iOS** as the **Platform**, upload the CSR file created in step 1, and click **Continue**.
+5. On the **Download Your Certificate** page, click **Download** to generate the [APNs](https://help.apple.com/xcode/mac/current/?spm=a2c4g.11186623.0.0.14864088B1zf4p#/dev80c6204ec) certificate.
 
 ### 4. Generate the push certificate
 
  1. Double-click to import the push certificate created in Keychain in previous steps.
- 1. Open **Keychain Access** , select **login** > **Certificates**, find the imported certificate, right-click and select the certificate to export as a `.p12` file, and set the certificate key.
+ 2. Open **Keychain Access** , select **login** > **Certificates**, find the imported certificate, right-click and select the certificate to export as a `.p12` file, and set the certificate key.
 
 ### 5. Generate the Provisioning Profile file
 
 1. Open [iOS Developer Center](https://developer.apple.com/cn/)，select **Account** > **Certificates, Identifiers & Profiles** > **Profiles*.
-1. On the **Provisioning** tab, click the **+** icon to the right of **Profiles**.
-1. On the **Register a New Provisioning Profile** page, select **iOS App Development** for **Development**, select **Ad Hoc** for **Distribution**, and click **Continue**.
+2. On the **Provisioning** tab, click the **+** icon to the right of **Profiles**.
+3. On the **Register a New Provisioning Profile** page, select **iOS App Development** for **Development**, select **Ad Hoc** for **Distribution**, and click **Continue**.
     For the official version on the App Store, select **App Store** for **Distribution**.
-1. On the **Generate a Provisioning Profile** page, configure the following fields:
+4. On the **Generate a Provisioning Profile** page, configure the following fields:
    -  **App ID**: Enter the App ID created in step 2.
    -  **Select Certificates**: Select the `.p12` file generated in step 4.
    -  **Select Devices**: Select the device to be developed.
    -  **Provisioning Profile Name**: Enter the Provisioning Profile file name.
-1. Confirm the information and click **Download** to generate the Provisioning Profile file.
+5. Confirm the information and click **Download** to generate the Provisioning Profile file.
 
 <a id="ios-apns-certificate"></a>
 
@@ -370,11 +370,11 @@ To upload the APNs push certificate to Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
+3. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
 
-1. Set **Provider** to **Apple**, configure the following fields, then click **Save**. The fields depend on the **Certificate Type**: a p8 certificate uses **Key ID** and **Team ID**, and a p12 certificate uses **Push Key** and **Upload Certificate**.
+4. Set **Provider** to **Apple**, configure the following fields, then click **Save**. The fields depend on the **Certificate Type**: a p8 certificate uses **Key ID** and **Team ID**, and a p12 certificate uses **Push Key** and **Upload Certificate**.
 
    ![Create an APNs push certificate](https://assets-docs.agora.io/images/im/chat-console/chat-push-certificate-apns.png)
 
@@ -398,7 +398,7 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 
 1. Open Xcode and select **Targets** > **Capability** > **Push Notifications** to enable push notification permission.
 
-1. Pass the certificate name to the SDK:
+2. Pass the certificate name to the SDK:
 
    ```objc
    #import <AgoraChat/AgoraChat.h>
@@ -430,7 +430,7 @@ To set when Chat sends push notifications to a user who is logged in on multiple
    }
    ```
 
-1. Get the device token and pass it to the server.
+3. Get the device token and pass it to the server.
 
 After the device token is registered, the iOS system will call back the device token to you in the following way. Pass the device token to the SDK.
 
@@ -522,11 +522,11 @@ Make sure your test device is a non-jail-broken iOS device. For more reliable te
 
     You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
-1. Enable app notification bar permissions.
+2. Enable app notification bar permissions.
 
-1. 保持账号登录，将应用切入后台并向 SDK 转发生命周期事件，确认长连接已断开后发送测试消息；不要先调用解绑 Token 的登出接口。
+3. 保持账号登录，将应用切入后台并向 SDK 转发生命周期事件，确认长连接已断开后发送测试消息；不要先调用解绑 Token 的登出接口。
 
-1. Send a test message in the [Agora Console](https://console.agora.io/).
+4. Send a test message in the [Agora Console](https://console.agora.io/).
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Send Admin Message**. Select the **Message Type**, enter the **Message**, then click **Send**.
 
@@ -534,7 +534,7 @@ Make sure your test device is a non-jail-broken iOS device. For more reliable te
    On the **Push Certificate** page, each certificate also has a **Test** action, which calls the third-party push service directly. **Send Admin Message** first sends a Chat message, then calls the third-party push service only when the user is offline and the push certificate is valid and bound to the device token.
    :::
 
-1. Check your device to see if it has received the push notification.
+5. Check your device to see if it has received the push notification.
 
 ### Troubleshooting
 
@@ -544,9 +544,9 @@ In case of issues, take the following steps:
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
 
-1. Check whether the correct APNs certificate has been uploaded in [Agora Console](https://console.agora.io/) and the correct certificate environment has been set.
-1. Check whether the message was pushed in the chat room. Chat rooms do not support offline message push.
-1. Check whether online-only delivery is enabled (`AgoraChatMessage#deliverOnlineOnly = YES`). Messages set to be delivered only when the receiver is online will not be pushed.
+2. Check whether the correct APNs certificate has been uploaded in [Agora Console](https://console.agora.io/) and the correct certificate environment has been set.
+3. Check whether the message was pushed in the chat room. Chat rooms do not support offline message push.
+4. Check whether online-only delivery is enabled (`AgoraChatMessage#deliverOnlineOnly = YES`). Messages set to be delivered only when the receiver is online will not be pushed.
 
 </PlatformStructured>
 
@@ -572,21 +572,21 @@ This section guides you through how to integrate FCM with Chat.
 
 1. Log in to the [Firebase console](https://console.firebase.google.com/) and click **Add project**.
 
-1. In the **Create a project** page, enter a project name, and click **Create project**.
+2. In the **Create a project** page, enter a project name, and click **Create project**.
 
     Note: You can toggle off Enable Google Analytics for this project if this option is not needed.
 
-1. After the project is ready, click **Continue** to redirect to the project page. Then click the **Flutter** icon and follow the **Firebase CLI** to set your project.
+3. After the project is ready, click **Continue** to redirect to the project page. Then click the **Flutter** icon and follow the **Firebase CLI** to set your project.
 
-1. 在 **Project settings** 页面的 **Your apps** 中，找到 **Android apps**，确认 Android 应用的配置。
+4. 在 **Project settings** 页面的 **Your apps** 中，找到 **Android apps**，确认 Android 应用的配置。
 
-1. In the project page, click the project you have created.
+5. In the project page, click the project you have created.
 
-1. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
+6. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
 
     ![push_fcm_senderid.png](https://assets-docs.agora.io/images/im/push_fcm_senderid.png)
 
-1. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
+7. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
@@ -596,11 +596,11 @@ To upload the FCM push certificate to Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
+3. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
 
-1. Set **Provider** to **Google**, configure the following fields, then click **Save**.
+4. Set **Provider** to **Google**, configure the following fields, then click **Save**.
 
    ![Create an FCM push certificate](https://assets-docs.agora.io/images/im/chat-console/chat-push-certificate-fcm.png)
 
@@ -623,7 +623,7 @@ Take the following steps to integrate FCM on the client.
 #### 安装依赖与配置 Android 工程
 
 1. Install `firebase_core`: Execute `flutter pub add firebase_core` in the project root directory.
-1. Install `firebase_messaging`: Execute `flutter pub add firebase_messaging` in the project root directory.
+2. Install `firebase_messaging`: Execute `flutter pub add firebase_messaging` in the project root directory.
 
 In your flutter project's `Android/build.gradle` file, check the `google-services` version and make sure it is 4.3.14 or above.
 
@@ -714,11 +714,11 @@ For more reliable testing, use a physical device.
 
     You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
-1. Enable app notification bar permissions.
+2. Enable app notification bar permissions.
 
-1. 保持账号登录，让接收方离线后测试；不要先调用解绑 Token 的登出接口。进入后台本身不表示已离线，需结合实际连接状态判断。
+3. 保持账号登录，让接收方离线后测试；不要先调用解绑 Token 的登出接口。进入后台本身不表示已离线，需结合实际连接状态判断。
 
-1. Send a test message in the [Agora Console](https://console.agora.io/).
+4. Send a test message in the [Agora Console](https://console.agora.io/).
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Send Admin Message**. Select the **Message Type**, enter the **Message**, then click **Send**.
 
@@ -726,7 +726,7 @@ For more reliable testing, use a physical device.
    On the **Push Certificate** page, each certificate also has a **Test** action, which calls the third-party push service directly. **Send Admin Message** first sends a Chat message, then calls the third-party push service only when the user is offline and the push certificate is valid and bound to the device token.
    :::
 
-1. Check your device to see if it has received the push notification.
+5. Check your device to see if it has received the push notification.
 
 #### 故障排查
 
@@ -735,10 +735,10 @@ In case of issues, take the following steps:
 1. Check whether FCM push is correctly integrated or enabled:
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果控制台显示 **No Certificate**，请分别检查客户端是否已获取 Token，以及登录后是否已成功绑定；该状态不能单独证明 Token 获取失败。
-1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
-1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
-1. Check if the device supports GMS.
-1. Check whether online-only delivery is enabled (`deliverOnlineOnly` = `true`). Messages set to be delivered only when the receiver is online will not be pushed.
+2. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
+3. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
+4. Check if the device supports GMS.
+5. Check whether online-only delivery is enabled (`deliverOnlineOnly` = `true`). Messages set to be delivered only when the receiver is online will not be pushed.
 
 <a id="flutter-ios-apns-接入"></a>
 
@@ -863,17 +863,17 @@ Before proceeding, ensure that you meet the following requirements:
 
 1. Log in to [Firebase console](https://console.firebase.google.com/), and click **Add project**.
 
-1. On the **Create a project** page, enter a project name, and proceed with prompts.
+2. On the **Create a project** page, enter a project name, and proceed with prompts.
 
-1. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
+3. Get the sender ID. In the Firebase console, click the settings icon next to **Project Overview**, then click **Project settings**. Select the **Cloud Messaging** tab and copy the **Sender ID**. When uploading the FCM certificate to Agora Console, set the certificate name to the FCM sender ID.
 
     ![push_fcm_senderid.png](https://assets-docs.agora.io/images/im/push_fcm_senderid.png)
 
-1. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
+4. On the same **Project settings** page, select the **Service accounts** tab and click **Generate new private key** to generate a JSON file. Save this file. You upload it to Agora Console in the next step.
 
     ![push_fcm_private_key](https://assets-docs.agora.io/images/im/push_fcm_private_key.png)
 
-1. 添加 Android 应用，包名需与实际应用一致；下载 `google-services.json`，放到 `android/app` 中。iOS APNs 与 PushKit 使用下文单独的接入流程。
+5. 添加 Android 应用，包名需与实际应用一致；下载 `google-services.json`，放到 `android/app` 中。iOS APNs 与 PushKit 使用下文单独的接入流程。
 
 For detailed FCM configurations, you can see the [React Native Firebase document](https://rnfirebase.io/).
 
@@ -883,11 +883,11 @@ To upload the FCM push certificate to Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
 
-1. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
+2. In the sidebar, click **RTC Services**, then click **Open Chat Console** on the **Chat** card.
 
-1. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
+3. In the Chat Console sidebar, click **Push Certificate**, then click **Create**.
 
-1. Set **Provider** to **Google**, configure the following fields, then click **Save**.
+4. Set **Provider** to **Google**, configure the following fields, then click **Save**.
 
    ![Create an FCM push certificate](https://assets-docs.agora.io/images/im/chat-console/chat-push-certificate-fcm.png)
 
@@ -907,10 +907,10 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 
 以下为 Android FCM 接入。SDK 初始化与登录应合并到现有应用流程中，避免重复初始化；iOS 的普通 APNs 与 PushKit 见 [iOS 接入](#rn-integrate-ios-push)。
 
-1. 添加依赖：
+1. 添加依赖。以下 FCM 示例使用 React Native Firebase `26.0.0` 的模块化 API，`app` 与 `messaging` 两个包使用相同版本：
 
    ```sh
-   yarn add @react-native-firebase/app @react-native-firebase/messaging react-native-agora-chat
+   yarn add @react-native-firebase/app@26.0.0 @react-native-firebase/messaging@26.0.0 react-native-agora-chat@2.0.0
    ```
 
 2. 将 `google-services.json` 放入 `android/app/google-services.json`。按 [React Native Firebase Android 安装说明](https://rnfirebase.io/) 添加 Google services 插件，并在 `android/app/build.gradle` 中应用插件：
@@ -923,7 +923,7 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 4. 初始化并登录 Agora Chat，登录成功后绑定 FCM Token。`notifierName` 必须为 FCM Sender ID，且与 Agora Console 中的 **Certificate Name** 一致。
 
 ```typescript
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { ChatClient, ChatOptions } from 'react-native-agora-chat';
 
 async function initializeAndBindFcm(
@@ -939,7 +939,7 @@ async function initializeAndBindFcm(
   });
   await client.init(options);
   await client.loginWithToken(userId, chatToken);
-  const deviceToken = await messaging().getToken();
+  const deviceToken = await getToken(getMessaging());
   await client.bindDeviceToken({ deviceToken, notifierName: senderId });
 }
 ```
@@ -947,8 +947,11 @@ async function initializeAndBindFcm(
 5. 应用应在 Token 获取和更新回调中绑定最新值。登录前收到 Token 时先保存，登录成功后绑定；退出登录后取消登录期间注册的监听，避免把新 Token 绑定到错误账号。以下函数在登录成功后调用，返回清理函数，由应用在登出或组件清理时调用。
 
 ```typescript
+import { getMessaging, onTokenRefresh } from '@react-native-firebase/messaging';
+import { ChatClient } from 'react-native-agora-chat';
+
 function listenForFcmTokenUpdates(senderId: string): () => void {
-  return messaging().onTokenRefresh((deviceToken) => {
+  return onTokenRefresh(getMessaging(), (deviceToken) => {
     ChatClient.getInstance()
       .bindDeviceToken({ deviceToken, notifierName: senderId })
       .catch((error) => console.warn('更新 FCM Token 绑定失败', error));
@@ -956,7 +959,7 @@ function listenForFcmTokenUpdates(senderId: string): () => void {
 }
 ```
 
-`messaging().onMessage` 处理前台消息，不能代替后台消息处理。按 React Native Firebase 的要求，在应用入口尽早注册 `setBackgroundMessageHandler`；显示方式取决于控制台配置的 **Push Msg Type**（Data、Notification 或 Both），避免重复展示 SDK 和系统已展示的通知。
+`onMessage(getMessaging(), listener)` 处理前台消息，不能代替后台消息处理。按 React Native Firebase 的要求，在应用入口尽早调用 `setBackgroundMessageHandler(getMessaging(), handler)` 注册后台处理；通知点击分别使用 `onNotificationOpenedApp` 和 `getInitialNotification`，详见 [解析推送字段](./parse-push-fields)。显示方式取决于控制台配置的 **Push Msg Type**（Data、Notification 或 Both），避免重复展示系统已展示的通知。这里绑定的是 FCM 注册 Token，与 Agora Chat 用户登录 Token 不同。
 
 <a id="rn-integrate-ios-push"></a>
 
@@ -1022,11 +1025,11 @@ For more reliable testing, use a physical device.
 
     You can check the log or call [RESTful API for getting user details](/en/api-reference/api-ref/im/user-system-registration#querying-a-user) to confirm whether the device token is successfully bound. If successful, there will be a `pushInfo` field under the `entities` field, and `pushInfo` will have relevant information such as `device_Id`, `device_token`, `notifier_name`, and others.
 
-1. Enable app notification bar permissions.
+2. Enable app notification bar permissions.
 
-1. 保持账号登录，让接收方离线后测试。进入后台或锁屏本身不代表长连接已断开；不要调用解绑 Token 的登出接口制造离线状态。
+3. 保持账号登录，让接收方离线后测试。进入后台或锁屏本身不代表长连接已断开；不要调用解绑 Token 的登出接口制造离线状态。
 
-1. Send a test message in the [Agora Console](https://console.agora.io/).
+4. Send a test message in the [Agora Console](https://console.agora.io/).
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Send Admin Message**. Select the **Message Type**, enter the **Message**, then click **Send**.
 
@@ -1034,7 +1037,7 @@ For more reliable testing, use a physical device.
    On the **Push Certificate** page, each certificate also has a **Test** action, which calls the third-party push service directly. **Send Admin Message** first sends a Chat message, then calls the third-party push service only when the user is offline and the push certificate is valid and bound to the device token.
    :::
 
-1. Check your device to see if it has received the push notification.
+5. Check your device to see if it has received the push notification.
 
 ### Troubleshooting
 
@@ -1043,8 +1046,8 @@ In case of issues, take the following steps:
 1. Check whether FCM push is correctly integrated or enabled:
 
    In the Chat Console sidebar, click **User Management**. Next to the Chat user ID that you used to log in to the app on your device, click **More** > **Push Certificate**, and check that the certificate name and device token are correct. 如果显示 **No Certificate**，分别检查客户端是否已获取 Token、登录后是否成功绑定，以及证书是否匹配；不能仅凭该状态判断 Token 获取失败。
-1. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
-1. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
-1. Check if the device supports GMS.
+2. Check whether the correct FCM certificate is uploaded in the [Agora Console](https://console.agora.io/).
+3. Check whether the message is pushed in the chat room. The chat room does not support offline message push.
+4. Check if the device supports GMS.
 
 </PlatformStructured>

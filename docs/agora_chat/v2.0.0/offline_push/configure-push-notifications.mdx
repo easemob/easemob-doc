@@ -95,7 +95,7 @@ AgoraChatTextMessageBody *body = [[AgoraChatTextMessageBody alloc] initWithText:
     NSString* currentUsername = AgoraChatClient.sharedClient.currentUsername;
     NSString* conversationId = @"remoteId";
     AgoraChatMessage *message = [[AgoraChatMessage alloc] initWithConversationID:conversationId from:currentUsername to:conversationId body:body ext:nil];
-    message.ext = @{@"em_apns_ext":@{@"extern":@{@"test":123}}};
+    message.ext = @{@"em_apns_ext":@{@"extern":@{@"test":@123}}};
     message.chatType = AgoraChatTypeChat;
     [AgoraChatClient.sharedClient.chatManager sendMessage:message progress:nil completion:nil];
 ```

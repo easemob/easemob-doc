@@ -19,7 +19,7 @@ The push notification setting at the conversation level takes precedence over th
 
 For example, suppose the push notifications for the app are set to `MENTION_ONLY` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. 若同时设置免打扰时间段和时长，免打扰在两者覆盖时间的并集内生效，不是将两个时长相加。
+You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time and DND duration are set, the DND mode will take effect for the sum of the two.
 
 The following table describes the DND time settings:
 
@@ -30,7 +30,7 @@ The following table describes the DND time settings:
 
 If you need to push messages to specific users during the DND period or effective time, set [Force push](./configure-push-notifications).
 
-For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
+For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets the push notification type to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
 Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notifications are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
 
@@ -151,7 +151,7 @@ ChatClient.getInstance().pushManager().getSilentModeForConversations(conversatio
 
 Call `clearRemindTypeForConversation` to clear the push notification type for a specific conversation. After clearing, the conversation will use the app's settings by default.
 
-The following code example shows how to clear a conversation's push notifications:
+The following code example shows how to clear a conversation's push notification type:
 
 ```java
 ChatClient.getInstance().pushManager().clearRemindTypeForConversation(conversationId, conversationType, new CallBack() {
@@ -186,7 +186,7 @@ For example, suppose the push notifications for the app are set to `MentionOnly`
 
 After you have completed SDK initialization and successfully logged into the app, you can enable offline push for the app and various types of conversation, and turn off push by setting the Do Not Disturb mode.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time and DND duration are set, the DND mode will take effect for the sum of the two.
+You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. If both the DND time period and DND duration are set, the DND mode will take effect for the sum of the two.
 
 The following table describes the DND time settings:
 
@@ -199,7 +199,7 @@ If you need to push messages to specific users during the DND period or effectiv
 
 For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notifications are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
 
 ## Set up push notifications for the app
 
@@ -335,7 +335,7 @@ If you need to push messages to specific users during the DND period or effectiv
 
 For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notifications are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type is set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
 
 ## Set up push notifications for the app
 
@@ -421,6 +421,8 @@ try {
 } on ChatError catch (e) {}
 ```
 
+当前 `ChatSilentModeResult` 未单独提供会话是否设置了独立通知方式的标志。不要仅凭 `remindType` 判断会话是否正在继承 App 设置或推断最终生效规则；展示继承来源时，还需结合 App 级别设置及业务侧保存的会话设置记录。
+
 ## Get push notification settings for multiple conversations
 
 You can get push notification settings for up to 20 conversations in each call. If a conversation uses app settings or its push notification settings have expired, the returned dictionary does not contain that conversation.
@@ -461,7 +463,7 @@ The push notification setting at the conversation level takes precedence over th
 
 For example, suppose the push notifications for the app are set to `MENTION_ONLY` and the push notifications for a given conversation are set to `ALL`. A user will receive all push notifications from that conversation, but for all other conversations, they will only receive push notifications for messages that mention them.
 
-You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods. 若同时设置免打扰时间段和时长，免打扰在两者覆盖时间的并集内生效，不是将两个时长相加。
+You can specify the DND time period and duration at the app level, and Chat will not send offline push notifications during these two periods.
 
 The following table describes the DND time settings:
 
@@ -474,7 +476,7 @@ If you need to push messages to specific users during the DND period or effectiv
 
 For the app and all conversations in the app, the DND setting takes precedence over the push notification setting. For example, suppose a user specifies a DND time period at the app level and sets push notifications to `ALL`. The app enters the DND mode during the specified time period, and the user will not receive any push notifications.
 
-Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notifications are set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
+Alternatively, suppose a conversation is assigned a DND time period. The app does not have any DND settings and its push notification type is set to `ALL`. During the specified DND time period, the user will not receive any push notifications from this conversation, while push notifications from all other conversations will remain unchanged.
 
 ## Set up push notifications for the app
 
@@ -571,9 +573,9 @@ ChatClient.getInstance()
 
 ## Clear push notification settings for a single conversation
 
-Call `removeSilentModeForConversation` to clear the push notification mode settings for a specific conversation. After clearing, the conversation will use the app's settings by default.
+调用 `removeSilentModeForConversation` 清除指定会话的推送通知方式，使该会话继承 App 级别的通知方式。此接口用于清除通知方式，不应当作关闭免打扰时长的接口；关闭时长应另行通过 `setSilentModeForConversation` 设置 `ChatSilentModeParam.constructorWithDuration(0)`。
 
-The following code example shows how to clear a conversation's push notifications:
+The following code example shows how to clear a conversation's push notification type:
 
 ```typescript
 // convId: conversation ID.
@@ -584,10 +586,10 @@ ChatClient.getInstance()
     convType,
   })
   .then(() => {
-    console.log("Succeeded in deleting the push notification settings of the conversation.");
+    console.log("Succeeded in clearing the push notification type of the conversation.");
   })
   .catch((reason) => {
-    console.log("Failed to delete the push notification settings of the conversation.", reason);
+    console.log("Failed to clear the push notification type of the conversation.", reason);
   });
 ```
 

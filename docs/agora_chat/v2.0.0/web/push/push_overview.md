@@ -10,8 +10,8 @@ Agora Chat 支持通过第三方推送服务，在用户离线时向移动端设
 
 ### SDK 与运行环境
 
-- 已 [开启和配置 Agora Chat 服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](integration.html)，并了解 [使用限制](limitation.html)。
-- 已完成 [SDK 初始化](initialization.html#初始化-sdk)，并注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
+- 已 [开启和配置 Agora Chat 服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](../integration.html)，并了解 [使用限制](limitation.html)。
+- 已完成 [SDK 初始化](../initialization.html#初始化-sdk)，并注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
 
 ### 推送证书与系统权限
 
@@ -62,7 +62,7 @@ await client.pushManager.uploadPushToken({
 
 通过 `uploadPushToken()` 手动上传的 Token，由业务服务端使用原账号、绑定时的设备 ID 和证书名称解除绑定。退出 Web SDK 登录不会自动解除这类绑定。
 
-手动解绑使用服务端 [绑定和解绑推送信息](push_information_bind_unbind.html) 接口。
+手动解绑使用服务端 [绑定和解绑推送信息](../../rest/push_information_bind_unbind.html) 接口。
 
 客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。
 
@@ -96,7 +96,7 @@ To set when Chat sends push notifications to a user who is logged in on multiple
 
 ### 免打扰模式
 
-完成 SDK 初始化并成功登录后，可设置应用级别和单聊、群聊会话级别的免打扰规则，包括免打扰时间段和免打扰时长。业务需要在免打扰期间通知指定用户时，可使用强制推送。
+完成 SDK 初始化并成功登录后，可在应用级别设置每日重复的免打扰时间段或一次性免打扰时长，在单聊、群聊会话级别设置一次性免打扰时长。业务需要在免打扰期间通知指定用户时，可使用强制推送。
 
 详见 [免打扰模式](push_notification_mode_dnd.html#免打扰模式) 和 [强制推送](push_extension.html#强制推送)。
 

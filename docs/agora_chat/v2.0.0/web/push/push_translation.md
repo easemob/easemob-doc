@@ -1,10 +1,10 @@
 # 设置推送翻译
 
-如果用户启用 [自动翻译](message_translation.html#设置自动翻译) 功能并发送消息，SDK 可以在消息中携带原始内容和翻译结果。
+如果用户启用 [自动翻译](../message_translation.html#设置自动翻译) 功能并发送消息，SDK 可以在消息中携带原始内容和翻译结果。
 
 ## 使用前提
 
-- 发送方已 [开通消息翻译服务](message_translation.html#功能开通) 并启用自动翻译。仅设置推送首选语言不会自动翻译消息。
+- 发送方已 [开通消息翻译服务](../message_translation.html#功能开通) 并启用自动翻译。仅设置推送首选语言不会自动翻译消息。
 - 示例中的 `client` 已按 [初始化 SDK](../initialization.html#初始化-sdk) 完成初始化和登录，并注册 `PushManager`。
 
 ## 设置推送首选语言

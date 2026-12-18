@@ -37,7 +37,7 @@
 每次调用只能传入一种 `rule.mode` 对应的字段。如需同时设置每日时段和一次性时长，应分别调用两次设置接口。
 
 - 当天两者 **叠加生效**，重叠部分不重复计时。
-- 自次日起，仅 “免打扰时段” 继续每日循环生效，“免打扰时长” 不再重复触发。
+- 一次性免打扰时长持续至到期；即使跨越午夜，也不会在次日零点自动结束。到期后不再重复触发，每日免打扰时段仍按配置循环生效。
 
 **示例**：上午 8:00 将 `startTime/endTime` 设置为 8:00–10:00，同时 `duration = 240`（4 小时），则：
 
@@ -109,7 +109,7 @@ const result = await client.pushManager.getGlobalSilentMode();
 
 ```typescript
 const result = await client.pushManager.getConversationListByRemindType({
-  // 每页获取的会话数量。取值范围为 [1,100]，默认值为 10。
+  // 必填正整数，无默认值；此本地分页接口未限制最大为 100。
   pageSize: 10,
   // 分页游标。首次请求可不传或传空字符串；后续请求传入上次返回的 cursor。
   // 返回的 cursor 为空字符串时，表示已到达最后一页。
@@ -132,7 +132,7 @@ const result = await client.pushManager.clearConversationRemindType({
 
 ## 设置指定会话的推送接收规则
 
-你可以调用 `client.pushManager.setConversationSilentMode` 设置指定会话的离线推送通知的接收规则，即推送通知方式、免打扰时长或免打扰时间段，示例代码如下。
+你可以调用 `client.pushManager.setConversationSilentMode` 设置指定会话的推送通知方式或一次性免打扰时长。每日重复的免打扰时间段在应用级别通过 `setGlobalSilentMode` 配置，示例见 [设置全局推送接收规则](#设置全局推送接收规则)。
 
 SDK 当前仅支持 `singleChat` 和 `groupChat` 两类会话，不支持 `chatRoom`。
 
@@ -156,21 +156,6 @@ await client.pushManager.setConversationSilentMode({
   },
 });
 
-await client.pushManager.setConversationSilentMode({
-  conversationId: '12345',
-  conversationType: 'groupChat',
-  rule: {
-    mode: 'INTERVAL',
-    startTime: {
-      hours: 23,
-      minutes: 0,
-    },
-    endTime: {
-      hours: 7,
-      minutes: 30,
-    },
-  },
-});
 ```
 
 ## 获取指定会话的推送接收规则

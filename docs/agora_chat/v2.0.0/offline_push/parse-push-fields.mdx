@@ -10,7 +10,21 @@ After receiving a push notification, you need to parse the data.
 Rewrite the `FirebaseMessagingService.onMessageReceived` method to get the custom extension field in the `RemoteMessage` object. The sample code is as follows:
 
 ```java
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
+import androidx.annotation.NonNull;
+import com.google.firebase.messaging.FirebaseMessagingService;
+import com.google.firebase.messaging.RemoteMessage;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 public class FCMMSGService extends FirebaseMessagingService {
+    private static final String TAG = "FCMMSGService";
+
     @Override
     public void onMessageReceived(RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
@@ -19,7 +33,16 @@ public class FCMMSGService extends FirebaseMessagingService {
             String t = remoteMessage.getData().get("t");
             String m = remoteMessage.getData().get("m");
             String g = remoteMessage.getData().get("g");
-            Object e = remoteMessage.getData().get("e");
+            String rawCustom = remoteMessage.getData().get("e");
+            JSONObject custom = new JSONObject();
+            if (!TextUtils.isEmpty(rawCustom)) {
+                try {
+                    custom = new JSONObject(rawCustom);
+                } catch (JSONException error) {
+                    Log.w(TAG, "自定义推送字段 e 不是有效的 JSON 对象", error);
+                }
+            }
+            // 按业务需要使用 f、t、m、g 和解析后的 custom。
         }
     }
 
@@ -28,7 +51,7 @@ public class FCMMSGService extends FirebaseMessagingService {
         super.handleIntent(intent);
         Bundle bundle = intent . getExtras();
         if (bundle != null) {
-            Map map = new HashMap<>();
+            Map<String, Object> map = new HashMap<>();
             for (String key : bundle.keySet()) {
                 if (!TextUtils.isEmpty(key)) {
                 Object content = bundle.get(key);
@@ -62,15 +85,15 @@ public class FCMMSGService extends FirebaseMessagingService {
 }
 ```
 
-The data structure of the extension in the `RemoteMessage` object is as follows:
+FCM 的 `RemoteMessage.getData()` 返回 `Map<String, String>`。以下仅展示 `data` 子映射，不是完整的 `RemoteMessage` 对象；其中 `e` 是 JSON 字符串，按需解析为业务对象，并处理字段缺失或无效 JSON：
 
-```java
+```json
 {
     "t":"receiver",
     "f":"fromUsername",
     "m":"msg_id",
     "g":"group_id",
-    "e":{}
+    "e":"{\"key1\":\"value1\",\"key2\":\"value2\"}"
 }
 ```
 
@@ -78,7 +101,7 @@ The data structure of the extension in the `RemoteMessage` object is as follows:
 
 <PlatformStructured platform="ios">
 
-When the device receives a push notification and a user clicks it, the system will pass the custom push content (JSON) to the app. This allows you to customize the behavior triggered by clicking the push notification according to the push content, such as page routing. When a push notification is received and clicked, the app obtains the push content as follows:
+用户点击推送通知后，应用可以读取 `userInfo` 中的业务字段，并在初始化、登录及消息同步就绪后按需跳转页面。需区分冷启动、新建场景和应用已运行时的通知点击，以下调用应合并到应用已有的生命周期与通知代理中。
 
 - If `SceneDelegate` is used in the app, the app startup process is managed by the scene system. When you click the offline push message to open the app, the app will start the scene and then call the corresponding method in `SceneDelegate` to handle the connection and configuration of the scene. Check the `connectionOptions` parameter in the `scene ( _ : willConnectTo:options:)` method of `SceneDelegate` to get the push content. The sample code is as follows:
 
@@ -95,9 +118,25 @@ When the device receives a push notification and a user clicks it, the system wi
 
     ```objc
     - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-          NSDictionary *userInfo = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
-      }
+        NSDictionary *userInfo = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
+        // 按业务需要处理 userInfo；合并到已有启动回调时保留原有返回逻辑。
+        return YES;
+    }
     ```
+
+应用已运行时的通知点击，通过 `UNUserNotificationCenterDelegate` 的以下回调处理。在应用启动阶段设置 `UNUserNotificationCenter.currentNotificationCenter.delegate`，由实现该协议的对象接收回调；不要只依赖上面的冷启动入口。处理结束后调用 `completionHandler`：
+
+```objc
+#import <UserNotifications/UserNotifications.h>
+
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+    didReceiveNotificationResponse:(UNNotificationResponse *)response
+    withCompletionHandler:(void (^)(void))completionHandler {
+    NSDictionary *userInfo = response.notification.request.content.userInfo;
+    // 按业务需要处理 userInfo，并在应用状态就绪后跳转页面。
+    completionHandler();
+}
+```
 
 The data structure of the user-defined `userInfo` is as follows:
 
@@ -136,15 +175,31 @@ After receiving a push notification, you need to parse the data.
 以下示例适用于 `firebase_messaging` 接收的 FCM 通知。`FirebaseMessaging.instance.getInitialMessage()` 用于读取用户点击通知、从终止状态启动应用时的初始消息；从后台点击通知回到应用时，应另外监听 `FirebaseMessaging.onMessageOpenedApp`，前台消息则监听 `FirebaseMessaging.onMessage`。普通 APNs 或 PushKit 的原生回调需由应用自行转发并解析，不能直接套用 FCM 的回调对象。初始 FCM 消息的解析示例如下：
 
 ```dart
+import 'dart:convert';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 FirebaseMessaging.instance.getInitialMessage().then((message) {
-      Map? data = message?.data;
-      if (data != null) {
-        String f = data['f'] ?? '';
-        String t = data['t'] ?? '';
-        String m = data['m'] ?? '';
-        String g = data['g'] ?? '';
-        Object e = data['e'] ?? '';
+  if (message == null) return;
+  final data = message.data;
+  String f = data['f'] ?? '';
+  String t = data['t'] ?? '';
+  String m = data['m'] ?? '';
+  String g = data['g'] ?? '';
+  Map<String, dynamic> custom = {};
+  final rawCustom = data['e'];
+  if (rawCustom is String && rawCustom.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(rawCustom);
+      if (decoded is Map<String, dynamic>) {
+        custom = decoded;
       }
+    } on FormatException catch (error) {
+      print('自定义推送字段 e 不是有效的 JSON：$error');
+    }
+  }
+  // 按业务需要使用 f、t、m、g 和解析后的 custom。
+}).catchError((Object error) {
+  print('读取初始推送消息失败：$error');
 });
 ```
 
@@ -169,15 +224,15 @@ FirebaseMessaging.instance.getInitialMessage().then((message) {
 }
 ```
 
-The data structure of the extension in the `RemoteMessage.data` object is as follows:
+FCM 的 `RemoteMessage.data` 中，各字段的值为字符串。`firebase_messaging` 不会自动将 `e` 解码为业务对象；以下仅展示 `data` 子映射，`e` 需要按需执行 `jsonDecode`，并处理缺失和无效 JSON：
 
-```dart
+```json
 {
     "t":"receiver",
     "f":"fromUsername",
     "m":"msg_id",
     "g":"group_id",
-    "e":{}
+    "e":"{\"key1\":\"value1\",\"key2\":\"value2\"}"
 }
 ```
 
@@ -187,17 +242,64 @@ The data structure of the extension in the `RemoteMessage.data` object is as fol
 
 After receiving a push notification, you need to parse the data.
 
-Rewrite the `FirebaseMessagingService.onMessageReceived` method to get a custom extension field in the `RemoteMessage` object. The sample code is as follows:
+以下示例使用 [FCM 集成与测试](./integrate-test#rn-integrate-fcm) 中的 React Native Firebase `26.0.0` 模块化 API。在插件回调的 `remoteMessage.data` 中读取推送字段，无需重写原生 Java 的 `FirebaseMessagingService.onMessageReceived`。FCM `data` 值为字符串，`e` 中的业务 JSON 需单独解析。
+
+在应用入口、`AppRegistry.registerComponent` 之前注册后台处理函数；前台接收、后台通知点击和从终止状态点击启动分别使用下列入口。前台与点击监听的清理函数应在对应组件或应用监听作用域结束时调用。后台处理函数只处理数据，不执行界面跳转；页面跳转应在通知点击后、应用初始化与登录状态就绪时进行。
 
 ```typescript
-messaging().onMessage(async (remoteMessage) => {
-  console.log("A new FCM message arrived!", JSON.stringify(remoteMessage));
-  // "t":"receiver",
-  // "f":"fromUsername",
-  // "m":"msg_id",
-  // "g":"group_id",
-  // "e":{}
+import {
+  getInitialNotification,
+  getMessaging,
+  onMessage,
+  onNotificationOpenedApp,
+  setBackgroundMessageHandler,
+} from '@react-native-firebase/messaging';
+import type { RemoteMessage } from '@react-native-firebase/messaging';
+
+function parseFcmData(remoteMessage: RemoteMessage) {
+  const data = remoteMessage.data ?? {};
+  let custom: Record<string, unknown> = {};
+  const rawCustom = data.e;
+  if (typeof rawCustom === 'string' && rawCustom.length > 0) {
+    try {
+      const decoded: unknown = JSON.parse(rawCustom);
+      if (decoded !== null && typeof decoded === 'object' && !Array.isArray(decoded)) {
+        custom = decoded as Record<string, unknown>;
+      }
+    } catch (error) {
+      console.warn('自定义推送字段 e 不是有效的 JSON', error);
+    }
+  }
+  return { f: data.f, t: data.t, m: data.m, g: data.g, e: custom };
+}
+
+const fcm = getMessaging();
+
+// 在应用入口注册一次，用于处理后台/终止状态下交给应用的消息。
+setBackgroundMessageHandler(fcm, async (remoteMessage) => {
+  console.log('后台推送数据', parseFcmData(remoteMessage));
 });
+
+// 在应用监听作用域开始时调用，结束时执行返回的清理函数。
+function registerFcmMessageListeners(): () => void {
+  const unsubscribeMessage = onMessage(fcm, (remoteMessage) => {
+    console.log('前台推送数据', parseFcmData(remoteMessage));
+  });
+  const unsubscribeOpened = onNotificationOpenedApp(fcm, (remoteMessage) => {
+    console.log('从后台点击通知', parseFcmData(remoteMessage));
+  });
+  getInitialNotification(fcm)
+    .then((remoteMessage) => {
+      if (remoteMessage) {
+        console.log('从终止状态点击通知启动', parseFcmData(remoteMessage));
+      }
+    })
+    .catch((error) => console.warn('读取初始通知失败', error));
+  return () => {
+    unsubscribeMessage();
+    unsubscribeOpened();
+  };
+}
 ```
 
 | Parameter     | Description            |
@@ -221,7 +323,7 @@ messaging().onMessage(async (remoteMessage) => {
 }
 ```
 
-The data structure of the extension in the `RemoteMessage` object is as follows:
+以下仅展示 `remoteMessage.data` 的结构，不是完整的 `RemoteMessage` 对象。`e` 是 JSON 字符串，解析后的业务对象见上例的返回值：
 
 ```json
 {
@@ -229,7 +331,7 @@ The data structure of the extension in the `RemoteMessage` object is as follows:
   "f": "fromUsername",
   "m": "msg_id",
   "g": "group_id",
-  "e": {}
+  "e": "{\"key1\":\"value1\",\"key2\":\"value2\"}"
 }
 ```
 
