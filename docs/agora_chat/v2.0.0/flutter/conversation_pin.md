@@ -115,8 +115,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConversationPinHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+}
 ```
 
 ## 监听多设备会话置顶事件
@@ -145,8 +147,10 @@ ChatClient.getInstance.addMultiDeviceEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMultiDevicePinHandler() {
+  ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+}
 ```
 
 :::tip

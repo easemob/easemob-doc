@@ -291,7 +291,7 @@ try {
 
 ### 添加成员到黑名单
 
-仅群主或群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemovedFromGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
+群主或具备黑名单管理权限的群管理员可以调用 `ChatGroupManager#blockMembers` 将一个或多个成员加入群黑名单。被加入黑名单的成员会收到 `onUserRemovedFromGroup` 回调。默认情况下，其他群成员不会收到事件通知。如需该事件，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 
 黑名单中的成员会被移出群组，无法再收发群消息，只有先被移出黑名单才能重新加入群组。
 
@@ -308,7 +308,7 @@ try {
 
 ### 从黑名单移除成员
 
-仅群主或群管理员可以调用 `ChatGroupManager#unblockMembers` 将一个或多个用户移出群黑名单。移除后，用户可以再次申请或被邀请加入群组。
+群主或具备黑名单管理权限的群管理员可以调用 `ChatGroupManager#unblockMembers` 将一个或多个用户移出群黑名单。移除后，用户可以再次申请或被邀请加入群组。
 
 ```dart
 try {

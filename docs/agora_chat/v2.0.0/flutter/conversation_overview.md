@@ -175,8 +175,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConversationUpdateHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+}
 ```
 
 会话自动同步的开始和完成状态由 `ConnectionEventHandler#onDataSyncStart` 和 `onDataSyncFinish` 监听。

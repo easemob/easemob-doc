@@ -706,7 +706,7 @@ Future<void> sendCompositeMessage(
 
 | API 或属性 | 说明 |
 | :--- | :--- |
-| `bodies` | 获取完整有序列表。Flutter 返回不可直接修改的列表视图；通过 `appendBody` 追加消息体，通过 `body` 更新首个消息体。 |
+| `bodies` | 获取有序的只读列表快照。列表中的消息体对象仍与原消息共享。通过 `appendBody` 追加或通过 `body` 替换首个消息体后，需重新读取 `bodies` 才能看到列表变化。 |
 | `body` | 读取时仅返回首个消息体；赋值仅更新首个消息体，其余消息体保持不变。 |
 | `appendBody` | 在末尾追加一个消息体，不要通过给 `body` 赋值实现追加。 |
 | `contentType` | 多个消息体返回 `MessageType.MULTIBODY`；一个消息体返回该消息体的类型；无消息体时返回 `MessageType.TXT`。它表示整条消息的类型，各消息体仍有自己的 `type`。 |
@@ -768,7 +768,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 :::tip
 1. 合并转发最多支持 10 层嵌套，每层最多 300 条消息。
 2. 无论 `ChatOptions.serverTransfer` 为 `true` 还是 `false`，SDK 都会将合并消息附件上传至 Chat server。
-3. 合并消息不支持搜索。
+3. 合并消息的标题和摘要与附件中的原始消息内容是不同的搜索对象。如需查找原始消息，请[获取合并消息中的原始消息](message_receive.html#接收合并消息)后在应用中逐条匹配。
 4. 将收到的合并消息继续转发给其他用户时，应使用转发单条消息的 API，详见 [转发单条消息](message_forward.html#转发单条消息)。
 :::
 
@@ -1130,7 +1130,7 @@ await ChatClient.getInstance.chatManager.sendMessage(message);
 | :--- | :--- | :--- |
 | [`createMultiBodySendMessage`](#发送复合消息) | `ChatMessage` | 使用非空有序消息体列表创建消息。 |
 | [`bodies`](#操作消息体列表) | `ChatMessage` | 获取完整有序消息体列表。 |
-| [`body`](#操作消息体列表) | `ChatMessage` | 获取首个消息体；赋值时替换全部消息体。 |
+| [`body`](#操作消息体列表) | `ChatMessage` | 获取或替换首个消息体，其余消息体保持不变。 |
 | [`appendBody`](#操作消息体列表) | `ChatMessage` | 在末尾追加消息体。 |
 | [`contentType`](#发送复合消息) | `ChatMessage` | 查询整条消息的内容类型。 |
 | [`resendMessage`](#重新发送失败消息) | `ChatManager` | 重发失败消息，保留完整消息体列表。 |

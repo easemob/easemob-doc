@@ -77,10 +77,10 @@ try {
 应用可以根据回调信息刷新消息列表，或者在 UI 中展示“某用户撤回了一条消息”等占位提示。
 
 ```dart
-const String handlerId = 'UNIQUE_HANDLER_ID';
+const String recallHandlerId = 'message_recall_handler';
 
 ChatClient.getInstance.chatManager.addEventHandler(
-  handlerId,
+  recallHandlerId,
   ChatEventHandler(
     onMessagesRecalledInfo: (recallInfoList) {
       for (final RecallMessageInfo recallInfo in recallInfoList) {
@@ -96,8 +96,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMessageRecallHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(recallHandlerId);
+}
 ```
 
 ## 接口列表

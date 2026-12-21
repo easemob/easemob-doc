@@ -28,7 +28,7 @@ Flutter SDK 使用 `ChatGroupConfigs` 的多个字段定义群组类型：
 | 角色 | 说明 |
 | :--- | :--- |
 | 群主 | 创建群组的用户，拥有解散群组、转让群主、修改群配置和移出成员等权限。 |
-| 群管理员 | 由群主设置，具备部分群管理权限。例如，审批入群申请、邀请或移出成员，以及管理禁言、白名单和黑名单等。 |
+| 群管理员 | 由群主设置，具备部分群管理权限。审批申请、移出成员和管理黑名单等操作需具备相应权限，请根据服务端返回结果更新界面。 |
 | 普通成员 | 可以在权限允许的范围内收发群消息、退出群组，以及在私有群允许邀请时邀请其他用户。 |
 
 如需了解群组消息相关能力，参见[消息管理](message_send.html)。
@@ -125,27 +125,28 @@ Flutter SDK 中，群主和管理员可调用 `ChatGroupManager#addMembers` 将�
 
 ![](../image/android/goup_member_invite.png)
 
-群主和群管理员可以调用 `addMembers` 添加一个或多个用户；允许邀请的私有群普通成员可以调用 `inviterUser` 发出邀请。
+以下两种操作按角色选择其一。群主或群管理员调用 `addMembers` 添加成员。私有群允许普通成员邀请时，普通成员调用 `inviterUser` 发出邀请。
 
 ```dart
-const List<String> userIds = <String>['user1', 'user2'];
-
-try {
-  // 群主或群管理员添加用户。
-  await ChatClient.getInstance.groupManager.addMembers(
-    groupId,
-    userIds,
-    welcome: 'Welcome',
-  );
-
-  // 允许邀请的私有群普通成员发出邀请。
-  await ChatClient.getInstance.groupManager.inviterUser(
-    groupId,
-    userIds,
-    reason: 'Join our group',
-  );
-} on ChatError catch (e) {
-  // 操作失败。
+Future<void> addOrInviteMembers(
+  String groupId,
+  List<String> userIds, {
+  required bool isOwnerOrAdmin,
+  required bool canInvite,
+}) async {
+  final manager = ChatClient.getInstance.groupManager;
+  try {
+    if (isOwnerOrAdmin) {
+      await manager.addMembers(groupId, userIds, welcome: 'Welcome');
+    } else if (canInvite) {
+      // 仅在当前群允许普通成员邀请时执行。
+      await manager.inviterUser(groupId, userIds, reason: 'Join our group');
+    } else {
+      print('当前用户没有邀请权限。');
+    }
+  } on ChatError catch (e) {
+    print('添加或邀请成员失败：$e');
+  }
 }
 ```
 
@@ -176,17 +177,25 @@ await ChatClient.getInstance.init(options);
 手动接受或拒绝邀请时，需传入 `onInvitationReceivedFromGroup` 回调返回的群组 ID 和邀请者 ID：
 
 ```dart
-try {
-  final ChatGroup group = await ChatClient.getInstance.groupManager
-      .acceptInvitation(groupId, inviter);
-
-  await ChatClient.getInstance.groupManager.declineInvitation(
-    groupId: groupId,
-    inviter: inviter,
-    reason: 'No, thanks',
-  );
-} on ChatError catch (e) {
-  // 接受或拒绝邀请失败。
+Future<void> respondToInvitation(
+  String groupId,
+  String inviter, {
+  required bool accept,
+}) async {
+  final manager = ChatClient.getInstance.groupManager;
+  try {
+    if (accept) {
+      await manager.acceptInvitation(groupId, inviter);
+    } else {
+      await manager.declineInvitation(
+        groupId: groupId,
+        inviter: inviter,
+        reason: 'No, thanks',
+      );
+    }
+  } on ChatError catch (e) {
+    print('处理群邀请失败：$e');
+  }
 }
 ```
 
@@ -204,41 +213,48 @@ try {
 - `true`：调用 `requestToJoinPublicGroup` 提交入群申请，等待群主或群管理员审批。
 
 ```dart
-try {
-  // 加入无需审批的公开群。
-  await ChatClient.getInstance.groupManager.joinPublicGroup(groupId);
-
-  // 申请加入需要审批的公开群。
-  await ChatClient.getInstance.groupManager.requestToJoinPublicGroup(
-    groupId,
-    reason: 'Please approve my request',
-  );
-} on ChatError catch (e) {
-  // 加入或申请失败。
+Future<void> joinOrApply(String groupId, ChatGroupConfigs configs) async {
+  final manager = ChatClient.getInstance.groupManager;
+  try {
+    if (configs.joinApprovalRequired) {
+      await manager.requestToJoinPublicGroup(
+        groupId,
+        reason: 'Please approve my request',
+      );
+    } else {
+      await manager.joinPublicGroup(groupId);
+    }
+  } on ChatError catch (e) {
+    print('加入或申请失败：$e');
+  }
 }
 ```
 
-需要审批时，群主和群管理员会收到 `onRequestToJoinReceivedFromGroup` 回调，并选择同意或拒绝申请：
+需要审批时，群主或具备审批权限的群管理员收到 `onRequestToJoinReceivedFromGroup` 回调后，根据实际选择同意或拒绝申请。
 
 - 申请被同意后，申请人会收到 `onRequestToJoinAcceptedFromGroup` 回调。
 - 申请被拒绝后，申请人会收到 `onRequestToJoinDeclinedFromGroup` 回调。
 
 ```dart
-try {
-  // 群主和群管理员同意入群申请。
-  await ChatClient.getInstance.groupManager.acceptJoinApplication(
-    groupId,
-    applicant,
-  );
-
-  // 群主和群管理员拒绝入群申请。
-  await ChatClient.getInstance.groupManager.declineJoinApplication(
-    groupId,
-    applicant,
-    reason: 'Group is full',
-  );
-} on ChatError catch (e) {
-  // 审批失败。
+Future<void> reviewApplication(
+  String groupId,
+  String applicant, {
+  required bool approve,
+}) async {
+  final manager = ChatClient.getInstance.groupManager;
+  try {
+    if (approve) {
+      await manager.acceptJoinApplication(groupId, applicant);
+    } else {
+      await manager.declineJoinApplication(
+        groupId,
+        applicant,
+        reason: 'Group is full',
+      );
+    }
+  } on ChatError catch (e) {
+    print('审批失败：$e');
+  }
 }
 ```
 
@@ -262,7 +278,7 @@ try {
 
 ### 移出成员
 
-群主和群管理员可以调用 `ChatGroupManager#removeMembers` 将一个或多个成员移出群组。被移出的成员会收到 `onUserRemovedFromGroup` 事件，其他成员会收到 `onMembersExitedFromGroup` 事件。被移出群组后，用户还可以再次加入群组。
+群主或具备移出成员权限的群管理员可以调用 `ChatGroupManager#removeMembers` 将一个或多个成员移出群组。被移出的成员会收到 `onUserRemovedFromGroup` 事件，其他成员会收到 `onMembersExitedFromGroup` 事件。被移出群组后，用户还可以再次加入群组。
 
 ```dart
 try {
@@ -468,8 +484,10 @@ ChatClient.getInstance.groupManager.addEventHandler(
   ),
 );
 
-// 页面或组件销毁且不再需要监听时调用。
-ChatClient.getInstance.groupManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeGroupHandler() {
+  ChatClient.getInstance.groupManager.removeEventHandler(handlerId);
+}
 ```
 
 ## 接口列表

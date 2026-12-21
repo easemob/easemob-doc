@@ -32,7 +32,7 @@ try {
 ```
 
 :::tip
-应用可以通过 `ChatClient.getConnectionState()` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
+应用可以通过 `await ChatClient.getInstance.getConnectionState()` 查询服务器连接状态，但不能依赖 SDK 自动发起登录。
 :::
 
 ## 登录完成前使用本地数据库
@@ -55,15 +55,19 @@ final ConnectionEventHandler connectionEventHandler =
     // 收到断开通知；可恢复断开可能延迟，按 errorCode 处理。
   },
   onDatabaseOpened: (username, error) async {
-    if (error == null) {
-      // username 对应的本地数据库已打开。
-      final List<ChatConversation> conversations = await ChatClient
-          .getInstance.chatManager
-          .loadAllConversations();
-
-      // 使用本地会话数据刷新页面。
-    } else {
-      // 本地数据库打开失败。
+    if (error != null) {
+      debugPrint('本地数据库打开失败，错误码：${error.code}');
+      return;
+    }
+    try {
+      final conversations =
+          await ChatClient.getInstance.chatManager.loadAllConversations();
+      // 使用当前用户的本地会话数据刷新页面。
+      debugPrint('本地会话数：${conversations.length}');
+    } on ChatError catch (e) {
+      debugPrint('读取本地会话失败，错误码：${e.code}');
+    } catch (e) {
+      debugPrint('处理本地会话时发生异常：${e.runtimeType}');
     }
   },
 );
@@ -89,7 +93,7 @@ ChatClient.getInstance.removeConnectionEventHandler(handlerId);
 ```
 
 :::tip
-`onDatabaseOpened` 只表示指定用户的本地数据库已经打开，不表示在线登录成功，也不表示服务端数据同步完成。数据库打开后可以使用本地数据接口；调用需要访问服务器的接口前，仍需等待登录和连接成功。若初始化时通过 `ChatOptions.dataSyncType` 配置了登录后数据同步，需要等待相应的 `onDataSyncFinish` 回调成功后，再将本地查询结果视为本次登录后的最新数据。
+`onDatabaseOpened` 回调中的 `error == null` 表示指定用户的本地数据库已经打开，不表示在线登录成功，也不表示服务端数据同步完成。数据库打开后可以使用本地数据接口；调用需要访问服务器的接口前，仍需等待登录和连接成功。若初始化时通过 `ChatOptions.dataSyncType` 配置了登录后数据同步，需要等待相应的 `onDataSyncFinish` 回调成功后，再将本地查询结果视为本次登录后的最新数据。
 :::
 
 ## Token 续期
@@ -105,13 +109,14 @@ ChatClient.getInstance.removeConnectionEventHandler(handlerId);
 final ConnectionEventHandler connectionEventHandler =
     ConnectionEventHandler(
   onTokenWillExpire: () async {
-    // getNewTokenFromAppServer 仅表示从应用服务器异步获取新 Token 的业务逻辑，并非 SDK 接口。
-    final String newToken = await getNewTokenFromAppServer();
     try {
+      // getNewTokenFromAppServer 由业务侧实现。
+      final String newToken = await getNewTokenFromAppServer();
       await ChatClient.getInstance.renewToken(newToken);
-      // Token 更新成功。
     } on ChatError catch (e) {
-      // Token 更新失败。
+      debugPrint('SDK 续期失败，错误码：${e.code}');
+    } catch (e) {
+      debugPrint('获取或更新 Token 时发生异常：${e.runtimeType}');
     }
   },
   onTokenDidExpire: () {

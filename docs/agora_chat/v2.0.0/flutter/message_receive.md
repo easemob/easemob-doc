@@ -98,10 +98,10 @@ class _ChatPageState extends State<ChatPage> {
 | `attributes` | `Map<String, dynamic>?` | 发送方设置的业务扩展字段。 |
 | `serverTime` | `int` | 消息到达服务器的时间戳，单位为毫秒。 |
 | `isNeedReadReceipt` | `bool` | 该消息是否需要已读回执。 |
-| `isRead`、`isPeerRead` | `bool` | 消息的本地已读状态及对端已读状态。 |
+| `isRead`、`isPeerRead` | `bool` | `isRead` 表示当前设备的本地已读状态。对于收到的单聊消息，`isPeerRead` 表示是否已发送已读回执；对于发出的单聊消息，表示是否已收到对端的已读回执。 |
 | `groupReadReceiptCount` | `int` | 群消息的已读人数。 |
 | `isBroadcast` | `bool` | 是否为聊天室全局广播消息。 |
-| `senderInfo` | `ChatMessageSenderInfo?` | 服务端下发的消息发送者信息，仅接收消息时有效。 |
+| `senderInfo` | `ChatMessageSenderInfo?` | 收到消息时可读取的发送方信息快照，可能为空。详见[用户信息自动管理](userinfo_provider.html#通过消息获取发送方信息)。 |
 
 ## 接收文本消息
 
@@ -317,6 +317,7 @@ if (message.body.type == MessageType.VOICE) {
        // 处理提交下载任务时的异常
        print('提交图片下载失败：${error.code}，${error.description}');
      }
+   }
    ```
 
 3. 通过 `ChatImageMessageBody` 获取原图（主附件）、大图和缩略图的服务端地址或本地路径：
@@ -407,7 +408,7 @@ onMessagesReceived: (List<ChatMessage> messages) {
    以下示例用于用户需要播放视频时下载视频文件。调用前，按 [接收附件消息](#接收附件消息) 中的示例注册下载监听器，并保存返回的标识用于页面销毁时移除：
 
    ```dart
-   /// 下载视频原文件
+   // 下载视频原文件
    Future<void> downloadVideo(ChatMessage message) async {
      if (message.contentType != MessageType.VIDEO) return;
      final ChatVideoMessageBody body =
@@ -425,6 +426,7 @@ onMessagesReceived: (List<ChatMessage> messages) {
        // 处理提交下载任务时的异常
        print('提交视频下载失败：${error.code}，${error.description}');
      }
+   }
    ```
 
 4. 通过 `ChatVideoMessageBody` 获取视频原文件和缩略图的服务端地址或本地路径。其中，缩略图适合用于预览展示，视频原文件适合用于播放或下载保存。
@@ -447,7 +449,7 @@ final DownloadStatus videoStatus = body.fileStatus;
 // 获取视频缩略图的下载状态
 final DownloadStatus thumbnailStatus = body.thumbnailStatus;
 // 获取视频时长，单位为秒
-final int duration = body.duration;
+final int? duration = body.duration;
 ```
 
 ### 接收文件消息
@@ -459,7 +461,7 @@ final int duration = body.duration;
    若本地已有可用文件，可直接复用。调用前先注册 `ChatMessageEvent`，获取下载成功、失败和进度，示例方法见 [接收附件消息](#接收附件消息)。应保存注册方法返回的监听器标识，并在页面销毁时移除。
 
    ```dart
-   /// 下载文件消息中的附件
+   // 下载文件消息中的附件
    Future<void> downloadFile(ChatMessage message) async {
      if (message.contentType != MessageType.FILE) return;
      final ChatFileMessageBody body = message.body as ChatFileMessageBody;
@@ -476,6 +478,7 @@ final int duration = body.duration;
        // 处理提交下载任务时的异常
        print('提交文件下载失败：${error.code}，${error.description}');
      }
+   }
    ```
 
 2. 通过 `ChatFileMessageBody` 从服务器或本地获取文件附件，以及文件显示名称、大小和下载状态：
@@ -605,7 +608,7 @@ if (message.body.type == MessageType.CUSTOM) {
   - 若合并消息附件已存在，SDK 直接解析附件并返回原始消息列表。
   - 若合并消息附件不存在，SDK 先下载附件，再解析并返回原始消息列表。
 
-将消息体转换为 `CombineMessageBody` 后，可以读取合并消息的标题、摘要和附件下载状态。Flutter V5 未公开合并消息兼容文本的读取属性，不直接套用 Android 的消息体读取方法。
+将消息体转换为 `CombineMessageBody` 后，可以读取合并消息的标题、摘要和附件下载状态。Agora Chat Flutter SDK 2.0.0 未公开合并消息兼容文本的读取属性，不直接套用 Android 的消息体读取方法。
 
 以下示例用于 `onMessagesReceived` 中识别合并消息后的处理。与普通附件下载接口不同，`fetchCombineMessageDetail` 的 `Future` 完成时会直接返回解析后的原始消息列表：
 

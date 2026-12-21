@@ -49,7 +49,7 @@ final int unreadCount =
 
 ## 获取指定会话的未读消息数
 
-调用 `ChatManager#getConversation` 获取指定会话对象，再调用 `ChatConversation#unreadCount` 获取该会话的本地未读消息数。若本地不存在指定会话，`getConversation` 返回 `null`。
+调用 `ChatManager#getConversation` 获取指定会话对象，再调用 `ChatConversation#unreadCount` 获取该会话的本地未读消息数。`createIfNeed` 默认为 `true`，本地没有该会话时会创建会话。如需仅查询已有会话，请传入 `createIfNeed: false`，此时未找到会话会返回 `null`。
 
 :::tip
 `getConversation` 和 `unreadCount` 接口支持单聊、群聊和聊天室会话。
@@ -150,8 +150,10 @@ ChatClient.getInstance.addMultiDeviceEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMultiDeviceUnreadHandler() {
+  ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+}
 ```
 
 :::tip

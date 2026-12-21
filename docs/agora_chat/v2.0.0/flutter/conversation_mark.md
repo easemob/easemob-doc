@@ -159,8 +159,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConversationMarkHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+}
 ```
 
 同一用户在其他设备上更新会话标记时，当前设备可通过 `ChatMultiDeviceEventHandler#onConversationEvent` 接收 `ChatMultiDevicesEvent.CONVERSATION_UPDATE_MARK` 事件。收到事件后，可重新读取本地会话列表并刷新界面。
@@ -179,8 +181,10 @@ ChatClient.getInstance.addMultiDeviceEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMultiDeviceMarkHandler() {
+  ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+}
 ```
 
 ## 注意事项

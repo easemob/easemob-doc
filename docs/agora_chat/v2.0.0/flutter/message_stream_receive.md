@@ -208,7 +208,7 @@ UI 使用建议如下：
 
 | 功能 | 是否支持 | 基本说明 |
 | :--- | :--- | :--- |
-| [发送消息](message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
+| [发送消息](../rest/message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
 | [接收消息](message_stream_receive.html) | 支持 | 客户端接收通过服务端接口发送的流式消息。 |
 | [消息漫游](message_retrieve.html#从服务器获取指定会话的消息) | 支持 | 从服务端获取历史消息。 |
 | [消息扩展](message_extension.html) | 支持 | 为消息携带自定义扩展字段。 |

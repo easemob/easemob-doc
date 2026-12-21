@@ -166,9 +166,14 @@ try {
     token: userToken,
   );
 
+  if (deviceInfos.isEmpty || selectedIndex < 0 || selectedIndex >= deviceInfos.length) {
+    debugPrint('未找到目标设备，请刷新设备列表后重新选择。');
+    return;
+  }
   final resource = deviceInfos[selectedIndex].resource;
   if (resource == null || resource.isEmpty) {
-    throw StateError('目标设备缺少 resource');
+    debugPrint('目标设备缺少 resource，无法执行下线操作。');
+    return;
   }
 
   await ChatClient.getInstance.kickDevice(
@@ -486,11 +491,13 @@ ChatClient.getInstance.addMultiDeviceEventHandler(
   handler,
 );
 
-// 不再需要监听时移除。
-ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMultiDeviceHandler() {
+  ChatClient.getInstance.removeMultiDeviceEventHandler(multiDeviceHandlerId);
+}
 ```
 
-`GROUP_DISABLED` 和 `GROUP_ABLE` 已在 `ChatMultiDevicesEvent` 中定义，但当前 Flutter V5 的原生事件值到 Dart 枚举的转换未映射这两个事件，示例仅保留其处理位置，不代表当前能够收到对应通知。无法识别的原生事件值会转换为 `UnKnow`，应做好兜底处理。
+`GROUP_DISABLED` 和 `GROUP_ABLE` 已在 `ChatMultiDevicesEvent` 中定义，但Agora Chat Flutter SDK 2.0.0 的原生事件值到 Dart 枚举的转换未映射这两个事件，示例仅保留其处理位置，不代表当前能够收到对应通知。无法识别的原生事件值会转换为 `UnKnow`，应做好兜底处理。
 
 ## 典型示例
 

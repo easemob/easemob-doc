@@ -131,7 +131,7 @@ Future<List<ChatMessage>> fetchGroupMemberMessages({
 
 | 参数名 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `keyword` | `String` | 要搜索的关键词。 |
+| `keyword` | `String?` | 可选。要搜索的关键词，省略或传入 `null` 时不按关键词筛选。 |
 | `timestamp` | `int` | 搜索起始时间戳，单位为毫秒。传负数表示从最新消息开始搜索。 |
 | `sender` | `String?` | 发送方用户 ID。传 `null` 表示不按发送方筛选。 |
 | `direction` | `ChatSearchDirection` | 搜索方向：`Up` 为按消息时间戳逆序搜索，`Down` 为正序搜索。 |

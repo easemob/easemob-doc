@@ -81,10 +81,10 @@ try {
 
 ## 获取单条消息的置顶详情
 
-你可以调用 `ChatMessage#pinInfo` 获取单条消息的置顶详情：
+请使用发送成功回调返回的消息或从本地加载的消息，调用 `ChatMessage#pinInfo` 获取单条消息的置顶详情。
 
 - 若消息已置顶，返回的 `MessagePinInfo` 包含最近一次置顶操作的操作者用户 ID 和置顶时间。
-- 若消息未置顶，该方法返回 `null`。
+- 返回 `null` 表示当前无法取得置顶详情。消息未置顶、缺少服务端消息 ID 或本地查不到消息时都可能返回 `null`。如需确认服务端状态，请调用 [fetchPinnedMessages](#获取单个会话中的置顶消息)。
 
 ```dart
 try {
@@ -96,7 +96,7 @@ try {
     // 最近一次置顶操作的操作者用户 ID。
     final String operatorId = pinInfo.operatorId;
   } else {
-    // 该消息当前未置顶。
+    // 当前没有可用的置顶详情，不能仅据此判断服务端状态。
   }
 } on ChatError catch (e) {
   // 获取置顶详情失败。
@@ -108,10 +108,10 @@ try {
 你可以注册 `ChatEventHandler`，通过 `onMessagePinChanged` 监听消息置顶状态变化。`pinOperation` 为 `MessagePinOperation.Pin` 时表示消息被置顶，为 `MessagePinOperation.Unpin` 时表示消息被取消置顶。
 
 ```dart
-const String handlerId = 'UNIQUE_HANDLER_ID';
+const String pinHandlerId = 'message_pin_handler';
 
 ChatClient.getInstance.chatManager.addEventHandler(
-  handlerId,
+  pinHandlerId,
   ChatEventHandler(
     onMessagePinChanged: (
       messageId,
@@ -131,8 +131,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMessagePinHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(pinHandlerId);
+}
 ```
 
 置顶失败时应检查消息是否仍在服务端、会话置顶数量及参数是否正确。事件通知不会自动更新应用自行维护的消息数组。
@@ -144,6 +146,6 @@ ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
 | [`pinMessage`](#置顶消息) | `ChatManager` | 置顶指定消息。 |
 | [`unpinMessage`](#取消置顶消息) | `ChatManager` | 取消置顶指定消息。 |
 | [`fetchPinnedMessages`](#获取单个会话中的置顶消息) | `ChatManager` | 从服务端获取指定会话的置顶消息列表。 |
-| [`pinInfo`](#获取单条消息的置顶详情) | `ChatMessage` | 获取单条消息的置顶详情；未置顶时返回 `null`。 |
+| [`pinInfo`](#获取单条消息的置顶详情) | `ChatMessage` | 获取单条消息的置顶详情；无法取得详情时返回 `null`。 |
 | [`pinTime`](#获取单条消息的置顶详情) | `MessagePinInfo` | 获取最近一次置顶操作的时间。 |
 | [`operatorId`](#获取单条消息的置顶详情) | `MessagePinInfo` | 获取最近一次置顶操作的操作者用户 ID。 |

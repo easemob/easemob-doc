@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-消息话题中的消息属于群聊消息类型，与普通群组消息的区别是需要将 `isChatThreadMessage` 标记设置为 `true`。
+消息话题中的消息使用群聊类型 `ChatType.GroupChat`。发送时，目标 ID 为消息话题 ID，并需将 `isChatThreadMessage` 设为 `true`。
 
 本文介绍 Agora Chat Flutter SDK 如何发送、接收以及撤回消息话题中的消息。
 
@@ -25,7 +25,7 @@ The thread feature is supported by all types of [Pricing Plans](https://docs.ago
 
 ## 发送消息话题中的消息
 
-发送消息话题中的消息和发送群组消息的方法基本一致，详情请参考 [发送消息](message_send.html)。唯一不同的是，发送消息话题中的消息需要将 `isChatThreadMessage` 标记设置为 `true`。
+按[发送消息](message_send.html)的流程创建并发送消息。将 `targetId` 设为消息话题 ID，`chatType` 设为 `ChatType.GroupChat`，并在发送前将 `isChatThreadMessage` 设为 `true`。请勿将父群组 ID 作为发送目标。
 
 发送前应按 [发送消息统一流程](message_send.html#发送消息统一流程) 注册消息状态监听。`sendMessage` 返回表示发送任务已提交，最终发送成功或失败通过 `ChatMessageEvent` 的 `onSuccess` 或 `onError` 通知。
 
@@ -78,8 +78,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再接收消息事件时，移除监听。
-ChatClient.getInstance.chatManager.removeEventHandler(messageHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeThreadMessageHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(messageHandlerId);
+}
 ```
 
 ## 撤回消息话题中的消息
@@ -108,8 +110,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再接收消息撤回事件时，移除监听。
-ChatClient.getInstance.chatManager.removeEventHandler(recallHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeThreadRecallHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(recallHandlerId);
+}
 ```
 
 ## 获取消息话题中的消息
@@ -147,7 +151,7 @@ try {
 
 ### 从本地获取单个消息话题的消息
 
-调用 `ChatManager.loadAllConversations` 方法只能获取单聊或群聊会话。你可以调用以下方法从本地获取单个消息话题的消息：
+`ChatManager.loadAllConversations` 默认返回单聊和群聊会话。如果初始化时将 `ChatOptions.enableChatroomConversation` 设为 `true`，列表还会包含聊天室会话。如需从本地读取指定消息话题的消息，请使用以下方法。
 
 ```dart
 try {

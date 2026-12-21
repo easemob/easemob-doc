@@ -2,7 +2,7 @@
 
 本文介绍如何将 Agora Chat SDK 集成到你的 Flutter 项目中。
 
-SDK 支持 Android 和 iOS，可通过 pub.dev 或本地 SDK 引入，本文使用 `2.0.0`。
+SDK 支持 Android 和 iOS。本文以 `2.0.0` 为例，介绍如何通过 pub.dev 或本地 SDK 集成。
 
 ## 开发环境要求
 
@@ -27,11 +27,11 @@ flutter create quick_start
 | Android | minSdk 21 | 由插件自动引入的原生 Chat SDK |
 | iOS | iOS 13.0 | 由插件通过 CocoaPods 或 SPM 自动引入的原生 Chat SDK |
 
-插件会自动合并 Android 所需的权限，并引入 iOS 原生依赖，无需手动配置。
+插件会自动合并 Android 所需的权限，并引入 iOS 原生依赖。使用 iOS 时，请确认所用插件版本支持通过 App ID 初始化，参见[初始化 SDK](initialization.html#初始化-sdk)。
 
 ## 方式一：通过 pub.dev 集成
 
-执行以下命令，进入项目目录并安装 SDK 依赖：
+请先确认 pub.dev 已提供 `agora_chat_sdk`、`agora_chat_sdk_interface`、`agora_chat_sdk_android` 和 `agora_chat_sdk_ios` 的 `2.0.0` 版本。若任一包尚未发布，请使用[本地 SDK](#方式二-通过本地-sdk-集成)。四个包均可用时，进入项目目录并安装依赖。
 
 ```shell
 cd quick_start

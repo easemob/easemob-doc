@@ -289,8 +289,10 @@ ChatClient.getInstance.chatThreadManager.addEventHandler(
   threadEventHandler,
 );
 
-// 移除监听。
-ChatClient.getInstance.chatThreadManager.removeEventHandler(threadHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeThreadHandler() {
+  ChatClient.getInstance.chatThreadManager.removeEventHandler(threadHandlerId);
+}
 ```
 
 ## 接口列表

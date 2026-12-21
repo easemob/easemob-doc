@@ -56,7 +56,7 @@ Future<void> initializeChatSdk() async {
 
 在 `ChatOptions.withAppId` 中设置 `enableUserInfo: true` 开启用户信息自动管理功能后，SDK 的相关行为如下：
 
-1. 发送消息时，会携带用户属性和群成员名片的更新时间，并根据本地缓存为消息生成 `ChatMessageSenderInfo`。
+1. 发送消息时，SDK 会携带发送方用户属性的更新时间。群聊消息还会携带当前群组中发送方的群成员名片更新时间。
 
 2. 接收消息时，SDK 会根据消息中携带的更新时间，按需自动同步发送方最新的用户属性和群成员名片，并更新本地缓存。
 

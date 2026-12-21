@@ -23,7 +23,7 @@ Flutter SDK 的连接生命周期通常包括以下阶段：
 1. 调用 `ChatClient.getInstance.init` 初始化 SDK。Flutter SDK 初始化后不会自动登录。
 2. 调用 `addConnectionEventHandler` 注册连接监听，建议在登录前完成注册。
 3. 调用 `loginWithToken` 登录 SDK 并建立长连接。
-4. 用户本地数据库打开后触发 `onDatabaseOpened`。该回调仅表示本地数据库可用，不表示在线连接成功或服务端数据同步完成。
+4. `onDatabaseOpened` 通知本地数据库的打开结果。仅当 `error == null` 时才可读取本地缓存。该回调不表示登录成功或服务端数据已同步完成。
 5. 成功连接服务器后触发 `onConnected`。SDK 随后按初始化配置同步离线消息和业务数据。
 6. 连接中断后，SDK 根据断开原因自动重连，或通过 `onDisconnected` 通知应用处理不可恢复的异常退出。
 7. 调用 `logout` 主动登出并关闭当前连接。
@@ -127,7 +127,7 @@ ChatClient.getInstance.addConnectionEventHandler(
       // 连接成功。
     },
     onDisconnected: (errorCode, info) {
-      // 在“连接恢复与异常处理”一节所示的退出码集合中判断。可恢复断开的通知可能延迟；SDK 会自动重连。
+      // 按下文示例区分已知退出原因、可恢复的连接中断和未知原因。
     },
     onDatabaseOpened: (username, error) {
       if (error == null) {
@@ -135,8 +135,14 @@ ChatClient.getInstance.addConnectionEventHandler(
       }
     },
     onTokenWillExpire: () async {
-      final newToken = await fetchTokenFromAppServer();
-      await ChatClient.getInstance.renewToken(newToken);
+      try {
+        final newToken = await fetchTokenFromAppServer();
+        await ChatClient.getInstance.renewToken(newToken);
+      } on ChatError catch (e) {
+        debugPrint('SDK 续期失败，错误码：${e.code}');
+      } catch (e) {
+        debugPrint('获取或更新 Token 时发生异常：${e.runtimeType}');
+      }
     },
     onTokenDidExpire: () {
       // Token 已过期，更新业务登录态并返回登录页。
@@ -166,8 +172,10 @@ ChatClient.getInstance.addConnectionEventHandler(
   ),
 );
 
-// 不再需要监听时移除。
-ChatClient.getInstance.removeConnectionEventHandler(connectionHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConnectionHandler() {
+  ChatClient.getInstance.removeConnectionEventHandler(connectionHandlerId);
+}
 ```
 
 :::tip
@@ -217,7 +225,7 @@ await ChatClient.getInstance.init(options);
 
 ### 连接断开和异常退出处理
 
-Flutter SDK 将断开回调统一为 `onDisconnected(int? errorCode, LoginExtensionInfo? info)`。`errorCode` 与原生 SDK 错误码一致并原样透传，未列出的原因码也可能收到。
+Flutter SDK 通过 `onDisconnected(int? errorCode, LoginExtensionInfo? info)` 通知断开原因。Android 保留原生原因码。对于其他设备登录（`206`），Android 插件会从原生 `onLogout` 回调中获取原因码和可用的设备信息，再通过 Flutter 的 `onDisconnected` 通知应用。iOS 根据原生回调映射原因码，例如其他设备登录映射为 `206`，通用断开通知可能没有原因码。即使原因码为 `206`，设备名称缺失时 `info` 也可能为空。
 
 `ChatDisconnectErrorCode` 将本版本已知原因分为两类：
 
@@ -246,10 +254,10 @@ Flutter SDK 将断开回调统一为 `onDisconnected(int? errorCode, LoginExtens
 | 连接 | `SERVER_DECRYPTION_FAILED`（306） | 传输解密失败。 |
 
 :::warning
-请勿使用“原因码不等于 2 即视为强制下线”之类的规则。弱网下常见原因码还包括 `300` 和 `303`。平台未提供原因时 `errorCode` 为 `null`，也应按连接层事件处理，不要据此跳转登录页。
+请勿用“原因码不等于 2”判断用户是否已退出。弱网下也可能收到 `300` 或 `303`。iOS 的通用断开和未附错误信息的强制退出都可能返回 `null`。当原因码为空或未知时，请记录连接中断，结合后续连接事件、Token 状态和业务会话状态判断。不要仅凭该事件跳转登录页或假定 SDK 一定会自动重连。
 :::
 
-可以维护退出原因集合，统一处理异常退出：
+以下示例分别处理已知退出原因、已知可恢复的连接原因和其他情况。请在登录前注册监听器，示例中的业务方法由应用实现。若已按上文注册连接监听器，请将以下回调合并到已有的 `ConnectionEventHandler` 中，避免使用相同 ID 再次注册时覆盖其他回调。
 
 ```dart
 const Set<int> disconnectLogoutCodes = <int>{
@@ -269,7 +277,15 @@ const Set<int> disconnectLogoutCodes = <int>{
   202, // USER_AUTHENTICATION_FAILED，仅作平台后续行为变化的防御项。
 };
 
-ConnectionEventHandler(
+const Set<int> recoverableCodes = <int>{
+  ChatDisconnectErrorCode.NETWORK_ERROR,
+  ChatDisconnectErrorCode.EXCEED_SERVICE_LIMIT,
+  ChatDisconnectErrorCode.SERVER_NOT_REACHABLE,
+  ChatDisconnectErrorCode.SERVER_UNKNOWN_ERROR,
+  ChatDisconnectErrorCode.SERVER_DECRYPTION_FAILED,
+};
+
+final handler = ConnectionEventHandler(
   onConnected: () => setReconnecting(false),
   onDisconnected: (errorCode, info) {
     if (errorCode != null && disconnectLogoutCodes.contains(errorCode)) {
@@ -282,8 +298,14 @@ ConnectionEventHandler(
       return;
     }
 
-    // 连接层事件，SDK 会自动重连。
-    setReconnecting(true);
+    if (recoverableCodes.contains(errorCode)) {
+      setReconnecting(true);
+      return;
+    }
+
+    // 原因未知。将连接状态标记为待确认，等待后续事件并核实业务会话。
+    setReconnecting(false);
+    debugPrint('连接已断开，原因待确认：$errorCode');
   },
   onTokenDidExpire: () {
     // Token 过期是另一个退出事件通道，不会触发 onDisconnected。
@@ -291,6 +313,8 @@ ConnectionEventHandler(
     backToLogin();
   },
 );
+
+ChatClient.getInstance.addConnectionEventHandler('app-connection', handler);
 ```
 
 :::warning
@@ -304,13 +328,17 @@ SDK 根据登录 Token 的有效期触发以下回调：
 - `onTokenWillExpire`：Token 即将过期。建议从应用服务器获取新 Token，并调用 `renewToken`。
 - `onTokenDidExpire`：Token 已过期，用户已退出。获取新 Token 后重新调用 `loginWithToken`，而不是继续依赖自动重连。
 
+请在回调内同时处理获取新 Token 和调用 `renewToken` 时的异常。若业务服务器暂时不可达，可在当前会话仍有效时按业务策略重试。收到 `onTokenDidExpire` 或退出登录后应停止续期重试。
+
 ```dart
 onTokenWillExpire: () async {
   try {
     final newToken = await fetchTokenFromAppServer();
     await ChatClient.getInstance.renewToken(newToken);
   } on ChatError catch (e) {
-    debugPrint('Token 续期失败：$e');
+    debugPrint('SDK 续期失败，错误码：${e.code}');
+  } catch (e) {
+    debugPrint('获取或更新 Token 时发生异常：${e.runtimeType}');
   }
 },
 onTokenDidExpire: () {
@@ -338,7 +366,7 @@ await ChatClient.getInstance.init(options);
 ```
 
 :::warning
-Flutter SDK 未设置 `dataSyncType` 时，Android 和 iOS 均默认同步会话列表。如需同步好友或已加入群组，应显式包含相应类型；如需关闭自动同步，应设置 `ChatDataSyncType.none`。`loginWithToken` 返回成功也不表示业务数据已经同步完成；应结合 `onDatabaseOpened` 展示本地缓存，并在 `onDataSyncFinish` 成功后刷新最新数据。
+Flutter SDK 未设置 `dataSyncType` 时，Android 和 iOS 均默认同步会话列表。如需同步好友或已加入群组，应显式包含相应类型；如需关闭自动同步，应设置 `ChatDataSyncType.none`。`loginWithToken` 返回成功也不表示业务数据已经同步完成；应在 `onDatabaseOpened` 回调的 `error == null` 时展示本地缓存，并在 `onDataSyncFinish` 成功后刷新最新数据。
 :::
 
 ## 最佳实践

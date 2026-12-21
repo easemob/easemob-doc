@@ -6,10 +6,6 @@
 
 **消息已读回执** 表示接收方已阅读指定消息。接收方阅读消息后，需要发送消息已读回执，消息发送方收到回执后可更新对应消息的已读状态。
 
-消息送达回执和已读回执的效果示例，如下图所示：
-
-![消息送达和已读状态](../image/android/message_receipt.png)
-
 ## 使用限制
 
 - 单聊会话支持消息送达回执和消息已读回执。
@@ -53,6 +49,8 @@ Flutter SDK 使用 `ChatManager#sendMessageReadReceipts` 统一发送单聊和�
 
 `sendMessageReadReceipts` 单次最多可传入 50 条消息。所有消息必须属于同一会话，并且其 `ChatMessage#isNeedReadReceipt` 必须为 `true`。该接口仅支持单聊和群聊，不支持聊天室。
 
+调用 `sendMessageReadReceipts` 和 `getGroupMessageReadReceipts` 时，SDK 仅处理本地存在的消息。若某条消息在本地不存在，SDK 会跳过该消息。
+
 对于群聊消息，应用可以通过以下接口获取已读情况：
 
 - `ChatMessageReadReceipt#readCount` 或 `ChatMessage#groupReadReceiptCount`：获取群消息的已读人数。
@@ -93,10 +91,10 @@ await ChatClient.getInstance.init(options);
 发送方通过 `ChatEventHandler#onMessagesDelivered` 接收送达回执，并可通过 `ChatMessage#hasDeliverAck` 查询消息是否已送达。
 
 ```dart
-const handlerId = 'message_receipt_handler';
+const deliveryHandlerId = 'message_delivery_handler';
 
 ChatClient.getInstance.chatManager.addEventHandler(
-  handlerId,
+  deliveryHandlerId,
   ChatEventHandler(
     onMessagesDelivered: (messages) {
       for (final message in messages) {
@@ -107,8 +105,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeDeliveryHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(deliveryHandlerId);
+}
 ```
 
 ## 单聊和群聊消息已读回执
@@ -151,7 +151,7 @@ final messages = <ChatMessage>[message];
 
 try {
   await ChatClient.getInstance.chatManager.sendMessageReadReceipts(messages);
-  // 当前批次的消息已读回执发送成功。
+  // SDK 会跳过本地查不到的消息，因此调用成功并不代表已为所有消息发送回执。
 } on ChatError catch (e) {
   // 根据错误码和错误信息处理。
   debugPrint('sendMessageReadReceipts error: ${e.code}, ${e.description}');
@@ -174,10 +174,10 @@ try {
 | `readCount` | `int` | 获取群消息的已读人数。 |
 
 ```dart
-const handlerId = 'message_receipt_handler';
+const readReceiptHandlerId = 'message_read_receipt_handler';
 
 ChatClient.getInstance.chatManager.addEventHandler(
-  handlerId,
+  readReceiptHandlerId,
   ChatEventHandler(
     onMessageReadReceipts: (receipts) {
       for (final receipt in receipts) {
@@ -191,8 +191,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeReadReceiptHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(readReceiptHandlerId);
+}
 ```
 
 ## 获取群消息已读回执详情
@@ -205,7 +207,8 @@ ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
 try {
   final receipts = await ChatClient.getInstance.chatManager
       .getGroupMessageReadReceipts(messages);
-  // receipts 为各消息的已读回执汇总。
+  // receipts 包含查询到的群聊消息已读回执汇总。
+ // 请根据 messageId 匹配查询结果。未返回某条消息的回执汇总，并不表示该消息的已读人数为 0。
 } on ChatError catch (e) {
   debugPrint(
     'getGroupMessageReadReceipts error: ${e.code}, ${e.description}',
@@ -265,7 +268,7 @@ try {
 | API | 适用场景 | 说明 |
 | :--- | :--- | :--- |
 | `ChatMessage#hasDeliverAck` | 单聊 | 查询消息是否已送达对端。 |
-| `ChatMessage#isPeerRead` | 单聊 | 查询对端是否已读该消息。 |
+| `ChatMessage#isPeerRead` | 单聊 | 对收到的消息，表示是否已发送已读回执。对发出的消息，表示是否已收到对端的已读回执。 |
 | `ChatMessage#groupReadReceiptCount` | 群聊 | 查询群消息的已读人数。 |
 | `ChatMessage#isRead` | 单聊、群聊 | 查询该消息在当前设备上的本地已读状态。 |
 | `ChatMessage#isNeedReadReceipt` | 单聊、群聊 | 查询该消息是否需要已读回执。 |

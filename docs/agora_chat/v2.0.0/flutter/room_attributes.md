@@ -16,7 +16,7 @@
 
 ### 获取聊天室详情
 
-聊天室所有成员均可调用 `fetchChatRoomInfoFromServer` 获取聊天室详情，包括聊天室 ID、聊天室名称、聊天室描述、最大成员数、聊天室所有者、是否全员禁言以及当前用户在聊天室中的角色类型。聊天室公告、成员列表、管理员列表、黑名单列表和禁言列表需要分别调用对应接口获取。例如，若需获取成员列表，请调用 `fetchChatRoomMembers`。
+聊天室成员可调用 `fetchChatRoomInfoFromServer` 获取聊天室详情，包括聊天室 ID、名称、描述、最大成员数、所有者、管理员列表、全员禁言状态和当前用户角色。管理员列表可从返回对象的 `adminList` 读取，该字段可能为 `null`。聊天室公告、普通成员列表、黑名单和禁言列表需另行查询，例如调用 `fetchChatRoomMembers` 分页获取普通成员。
 
 示例代码如下：
 
@@ -25,7 +25,7 @@ try {
   final ChatRoom chatRoom = await ChatClient
       .getInstance.chatRoomManager
       .fetchChatRoomInfoFromServer(chatRoomId);
-  // 获取聊天室详情成功。
+  final List<String>? adminIds = chatRoom.adminList;
 } on ChatError catch (e) {
   // 获取聊天室详情失败。
 }
@@ -108,9 +108,9 @@ try {
 
 `ChatRoomManager.addAttributes` 和 `ChatRoomManager.removeAttributes` 均通过 `Future<Map<String, int>?>` 返回操作结果：
 
-- 返回的 Map 为空时，表示全部属性操作成功。
-- 返回的 Map 不为空时，表示部分属性操作失败，其中包含操作失败的属性 key 及对应错误码。
-- 若操作整体失败，方法会抛出 `ChatError`。
+- 返回 `null` 或空 Map 时，表示没有失败的属性键。
+- 返回非空 Map 时，键为操作失败的属性名，值为相应错误码。请将失败键与请求键逐一比对，所有键都可能失败。
+- 请求失败且没有逐键错误信息时，方法会抛出 `ChatError`。
 
 ### 获取聊天室指定自定义属性
 

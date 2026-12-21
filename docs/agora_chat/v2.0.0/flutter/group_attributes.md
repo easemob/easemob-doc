@@ -49,7 +49,7 @@ try {
 
 ## 修改群组配置
 
-群主或群管理员可调用 `ChatGroupManager#updateGroupConfigs` 按指定属性位修改群组配置，未指定的字段不会被覆盖。
+群主或具备相应权限的群管理员可调用 `ChatGroupManager#updateGroupConfigs` 按指定属性位修改群组配置，未指定的字段不会被覆盖。
 
 通过 `ChatGroupConfigsType` 指定要更新的字段，如下表所示：
 
@@ -81,12 +81,12 @@ try {
 群成员会通过 `ChatGroupEventHandler#onSpecificationDidUpdate` 收到群组详情更新回调。回调中的 `ChatGroup` 表示更新后的群组信息。为确保获取完整且最新的配置，建议在回调中调用 `fetchGroupInfoFromServer` 从服务器获取群组详情。
 
 :::warning
-从 `ChatGroup` 读取配置时，iOS 上 `configs` 可能为 `null`，`maxUserCount` 和 `extension` 不下发，应改读 `configs?.maxCount` 和 `configs?.ext`。Android 的 `configs.inviteNeedConfirm` 返回原生 SDK 的实际值，与 iOS 一致。需要最新配置时，先调用 `fetchGroupInfoFromServer`，并保留对 `configs` 为空的处理。
+如需最新配置，请先调用 `fetchGroupInfoFromServer`。iOS 端请通过 `group.configs?.maxCount` 读取群人数上限。群组设置和扩展字段有值时，仍可通过 `group.extension` 或 `group.configs?.ext` 读取群扩展。两端均可通过 `group.configs?.inviteNeedConfirm` 读取实际邀请确认配置。请处理 `configs` 或扩展字段为空的情况。
 :::
 
 ## 修改群组名称
 
-仅群主和群管理员可以调用 `ChatGroupManager#updateGroupName` 修改群组名称。修改成功后，其他群成员会收到 `ChatGroupEventHandler#onSpecificationDidUpdate` 回调。群名称的长度限制为 255 个字符。
+群主或具备相应权限的群管理员可以调用 `ChatGroupManager#updateGroupName` 修改群组名称。修改成功后，其他群成员会收到 `ChatGroupEventHandler#onSpecificationDidUpdate` 回调。群名称的长度限制为 255 个字符。
 
 ```dart
 try {
@@ -101,7 +101,7 @@ try {
 
 ## 修改群组描述
 
-仅群主和群管理员可以调用 `ChatGroupManager#updateGroupDesc` 修改群组描述。修改成功后，其他群成员会收到 `ChatGroupEventHandler#onSpecificationDidUpdate` 回调。群描述的长度限制为 2048 个字符。
+群主或具备相应权限的群管理员可以调用 `ChatGroupManager#updateGroupDesc` 修改群组描述。修改成功后，其他群成员会收到 `ChatGroupEventHandler#onSpecificationDidUpdate` 回调。群描述的长度限制为 2048 个字符。
 
 ```dart
 try {
@@ -146,7 +146,7 @@ try {
 
 ### 修改群组头像
 
-创建群组完成后，群主或群管理员可以调用 `ChatGroupManager#updateGroupAvatar` 设置或修改群头像。修改成功后，其他群成员会收到 `onSpecificationDidUpdate` 回调。
+创建群组完成后，群主或具备相应权限的群管理员可以调用 `ChatGroupManager#updateGroupAvatar` 设置或修改群头像。修改成功后，其他群成员会收到 `onSpecificationDidUpdate` 回调。
 
 ```dart
 try {
@@ -333,7 +333,7 @@ try {
 
 ## 更新群扩展字段
 
-仅群主和群管理员可以更新群组扩展字段。群扩展字段可用于存储 JSON 格式的自定义群组信息，长度不能超过 8 KB。
+群主或具备相应权限的群管理员可以更新群组扩展字段。群扩展字段可用于存储 JSON 格式的自定义群组信息，长度不能超过 8 KB。
 
 建议调用 `ChatGroupManager#updateGroupExtension` 单独更新群扩展字段。更新成功后，其他群成员会收到 `onSpecificationDidUpdate` 回调。该接口返回 `Future<void>`；如需读取更新后的值，应重新调用 `fetchGroupInfoFromServer`。
 

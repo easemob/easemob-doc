@@ -116,7 +116,9 @@ ChatClient.getInstance.chatRoomManager.addEventHandler(
 ```dart
 try {
   await ChatClient.getInstance.chatRoomManager.leaveChatRoom(chatRoomId);
+  // Android 端仅表示退出请求已提交。
 } on ChatError catch (e) {
+  print('退出聊天室请求失败：$e');
 }
 ```
 
@@ -132,7 +134,11 @@ final ChatOptions options = ChatOptions.withAppId(
 await ChatClient.getInstance.init(options);
 ```
 
-与群主无法退出群组不同，聊天室所有者可以离开聊天室，重新进入聊天室仍是该聊天室的所有者。`ChatOptions.isChatRoomOwnerLeaveAllowed` 默认为 `true`，表示允许聊天室所有者离开；若在初始化时将该参数设置为 `false`，聊天室所有者调用 `leaveChatRoom` 方法离开聊天室时会提示错误 706。
+`ChatOptions.isChatRoomOwnerLeaveAllowed` 默认为 `true`，聊天室所有者离开后重新进入，仍保留所有者身份。初始化时将该选项设为 `false` 可禁止所有者离开。
+
+:::warning
+Android 上，`leaveChatRoom` 的 Future 只确认请求已提交。即使原生 SDK 因所有者不允许离开而返回错误 706，该 Future 也不会抛出对应的 `ChatError`。请在退出前检查当前角色和初始化配置，避免仅凭 Future 正常返回就清空聊天室界面。iOS 会通过该 Future 返回原生退出操作的结果。
+:::
 
 ### 被移出
 
@@ -204,8 +210,8 @@ try {
 | `name` | `String?` | 聊天室名称。 |
 | `description` | `String?` | 聊天室描述。 |
 | `owner` | `String?` | 聊天室所有者的用户 ID。 |
-| `memberCount` | `int?` | 聊天室当前在线成员数。 |
-| `createTimestamp` | `int` | 聊天室创建时间戳，单位为毫秒。 |
+| `memberCount` | `int?` | 加入后可获取的聊天室成员数，包括所有者、管理员和普通成员。请勿用该值判断用户在线状态。 |
+| `createTimestamp` | `int` | 聊天室创建时间戳，单位为毫秒。仅在加入聊天室后可获取。 |
 
 ## 监听聊天室事件
 
@@ -220,10 +226,12 @@ ChatClient.getInstance.chatRoomManager.addEventHandler(
   chatRoomEventHandler,
 );
 
-// 移除聊天室回调。
-ChatClient.getInstance.chatRoomManager.removeEventHandler(
-  'UNIQUE_HANDLER_ID',
-);
+// 页面销毁或不再需要监听时调用。
+void removeRoomHandler() {
+  ChatClient.getInstance.chatRoomManager.removeEventHandler(
+    'UNIQUE_HANDLER_ID',
+  );
+}
 ```
 
 具体事件如下：

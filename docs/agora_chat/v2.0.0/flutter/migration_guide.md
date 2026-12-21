@@ -40,7 +40,8 @@ Agora Chat Flutter SDK 2.0.0 是一次重要的架构升级，围绕初始化与
 | iOS 原生 SDK | 由旧版插件管理 | 由 `agora_chat_sdk_ios` 插件自动引入，支持 CocoaPods / SPM |
 | Android 原生 SDK | 由旧版插件管理 | 由 `agora_chat_sdk_android` 插件自动引入 |
 | Dart / Flutter | `>=3.3.0` | `>=3.3.0`（最低支持版本未变） |
-| Android minSdk / iOS 部署目标 | 21 / 13.0 | 21 / 13.0（未变） |
+| Android minSdk | 21 | 21（未变） |
+| iOS 最低部署版本 | 12.0 | 13.0 |
 
 :::tip
 本指南保留旧版 API 与 Agora Chat Flutter SDK 2.0.0 的对照。旧版项目应根据实际使用的接口逐项迁移。
@@ -48,7 +49,9 @@ Agora Chat Flutter SDK 2.0.0 是一次重要的架构升级，围绕初始化与
 当前 SDK 支持通过 `ChatManager.getConversationsFromDB` 分页读取本地会话，调用前设置 `ChatOptions.autoLoadConversations: false`；`ChatOptions.enableChatroomConversation` 控制本地会话列表是否包含聊天室会话，默认 `false`。
 :::
 
-升级步骤：
+升级前，请将 iOS 应用及相关 target 的最低部署版本设为 13.0 或更高。使用 CocoaPods 时，请同时检查 `Podfile` 中的 `platform :ios` 设置。
+
+当 pub.dev 已发布主包、接口包和两个平台包的 2.0.0 版本时，可按以下步骤升级。若依赖尚不可用，请按 [通过本地 SDK 集成](integration.html#方式二-通过本地-sdk-集成)配置四个包的路径。
 
 ```yaml
 # pubspec.yaml
@@ -143,7 +146,7 @@ Flutter SDK 2.0.0 新增登录后自动数据同步机制。应用应在初始�
 | `ChatOptions` | `dataSyncType`（`int?`） | 设置登录后自动同步的数据类型；必须在调用 `ChatClient.getInstance.init(options)` 前配置。 |
 | `ConnectionEventHandler` | `onDataSyncStart(int type)` | 通知指定类型的数据开始同步。 |
 | `ConnectionEventHandler` | `onDataSyncFinish(int type, ChatError? error)` | 通知指定类型的数据同步结束；`error` 为空表示成功。 |
-| `ConnectionEventHandler` | `onDatabaseOpened(String username, ChatError? error)` | 通知指定账号的本地数据库已经打开；该事件不表示任何服务端数据已经同步完成。 |
+| `ConnectionEventHandler` | `onDatabaseOpened(String username, ChatError? error)` | 通知指定账号的本地数据库打开结果。仅当 `error == null` 时读取本地数据，服务端同步结果需另行判断。 |
 
 典型配置如下：
 
@@ -202,7 +205,7 @@ onDataSyncFinish: (type, error) {
 `getConversation` 的完整签名是 `getConversation(String conversationId, {ChatConversationType type = ChatConversationType.Chat, bool createIfNeed = true})`。`type` 默认为单聊，**获取群会话或聊天室会话时必须显式传入 `ChatConversationType.GroupChat` / `ChatConversationType.ChatRoom`**，否则会拿到（并因 `createIfNeed` 默认 `true` 而创建）一个同 ID 的单聊会话。不需要创建时可传 `createIfNeed: false`，会话不存在时返回 `null`。
 :::
 
-相应地，`ChatContactEventHandler.onContactSyncStart` 和 `onContactSyncFinish` 已删除。请改用 `ConnectionEventHandler.onDataSyncStart` 和 `onDataSyncFinish`，并判断 `type` 是否包含 `ChatDataSyncType.contacts`。详见 [监听器回调变化汇总](#监听器回调变化汇总)。
+如需自动同步好友，请在 `ChatOptions.dataSyncType` 中包含 `ChatDataSyncType.contacts`。通过 `ConnectionEventHandler.onDataSyncStart` 和 `onDataSyncFinish` 监听同步状态，并判断 `type` 是否包含该标志。详见[监听器回调变化汇总](#监听器回调变化汇总)。
 
 ## 已读回执体系重构
 
@@ -285,7 +288,7 @@ SDK 2.0.0 新增 `ChatMessageReadReceipt`，用于统一描述消息已读回执
 
 | 1.x API | 2.0.0 API | 说明 |
 | :--- | :--- | :--- |
-| 可读写的 `ChatMessage.hasReadAck` | 只读的 `ChatMessage.isPeerRead` | 判断消息对端是否已读；2.0.0 为只读属性。 |
+| 可读写的 `ChatMessage.hasReadAck` | 只读的 `ChatMessage.isPeerRead` | 单聊中，对收到的消息表示是否已发送已读回执，对发出的消息表示是否已收到对端的已读回执。本地已读状态请读取 `isRead`。 |
 | 可读写的 `ChatMessage.hasRead` | 只读的 `ChatMessage.isRead` | 属性改名，消息的本地已读状态由 SDK 内部维护。 |
 | `ChatMessage.needGroupAck` | `ChatMessage.isNeedReadReceipt` | 单聊和群聊均适用；发送消息前设置是否需要已读回执。 |
 | `Future<int> ChatMessage.groupAckCount()` | 只读的 `ChatMessage.groupReadReceiptCount` | 由异步方法改为同步只读属性，获取群聊消息的已读人数。 |
@@ -352,7 +355,7 @@ Flutter SDK 2.0.0 将群组可见性、入群审批和成员邀请权限从 `Cha
 从 `ChatGroup` 读回群组配置时存在平台差异，升级后需逐项确认：
 
 - `configs`、`isJoinApprovalRequired`、`isMemberAllowToInvite` 在 iOS 上依赖原生 `settings`，未拉取群详情时可能整体缺失（Dart 侧为 `null`）；Android 上总有值。读取前请先调 `fetchGroupInfoFromServer(groupId)`。
-- `maxUserCount` 与 `extension`（群扩展）在 iOS 上**不再下发**，恒为 `null`（1.x 在 `settings` 非空时会下发）；Android 正常。iOS 侧需要这两个值时改读 `group.configs?.maxCount` 与 `group.configs?.ext`。
+-  iOS 端不再返回 `group.maxUserCount`，请通过 `group.configs?.maxCount` 获取群成员人数上限。群扩展仍可通过 `group.extension` 或 `group.configs?.ext` 获取。 
 - 获取最新群组详情后，两端均可通过 `configs?.inviteNeedConfirm` 读取实际邀请确认配置；`configs` 缺失时应处理 `null`。
 :::
 
@@ -540,8 +543,8 @@ ChatClient.getInstance.addConnectionEventHandler(
 | 1.x API | 2.0.0 替代方式 |
 | :--- | :--- |
 | `ChatOptions.enableAPNs(certName)` | `ChatOptions.apnsCertName`（初始化时配置，仅 iOS） |
-| `ChatOptions.enableOppoPush(appKey, secret)`、`enableMiPush(appId, appKey)`、`enableMeiZuPush(appId, appKey)`、`enableFCM(appId)`、`enableVivoPush(agreePrivacyStatement)`、`enableHWPush()`、`enableHonorPush()` | `ChatPushManager.bindDeviceToken({required String deviceToken, String? notifierName})`，其中 `notifierName` 传厂商推送凭据（仅 Android 需要） |
-| `ChatPushManager.updateHMSPushToken(...)`、`updateFCMPushToken(...)`、`updateAPNsDeviceToken(...)` | `ChatPushManager.bindDeviceToken({deviceToken, notifierName})` |
+| `ChatOptions.enableFCM(appId)`、`ChatPushManager.updateFCMPushToken(...)` | Android 仅支持 FCM。调用 `bindDeviceToken` 时，`notifierName` 传 FCM Sender ID，`deviceToken` 传 FCM 注册 Token。 |
+| `ChatPushManager.updateAPNsDeviceToken(...)` | iOS 初始化时设置 `apnsCertName`，登录后调用 `bindDeviceToken` 绑定 APNs 设备 Token。 |
 
 `ChatOptions` 不再序列化 `pushConfig` 字段，承载厂商推送 appId / appKey 的 `ChatPushConfig` 类已删除（注意：与之名称相近的 `ChatPushConfigs`（推送通知设置）仍存在，两者无关）。iOS 的两个证书名以**独立字段**回到 `ChatOptions`（`apnsCertName`、`pushKitCertName`），由 Flutter 插件传递给原生初始化选项，`pushConfig` 不恢复。
 
@@ -553,24 +556,18 @@ ChatClient.getInstance.addConnectionEventHandler(
 :::
 
 :::warning
-`notifierName` 在 **Android 上是必填的厂商推送凭据**，必须与对应厂商及[Agora Console](https://console.agora.io/)配置匹配，不能传入任意证书别名或厂商标识字符串。在 SDK 已初始化且用户已登录的前提下，传入空值会返回 `110 INVALID_PARAM`；传入非空但错误的凭据，可能导致绑定失败或无法正常接收离线推送，不能保证返回参数非法错误。各厂商的凭据取值如下：
+Android 仅支持 Google FCM。虽然 `notifierName` 在 Dart 签名中可选，但在 Android 上必须传入与 [Agora Console](https://console.agora.io/) 配置匹配的 FCM Sender ID。SDK 初始化且用户登录后，传入空值会返回 `110 INVALID_PARAM`。非空但错误的值也可能导致绑定失败或无法接收离线推送。
 
 | 平台 / 厂商 | `notifierName` 取值 | 1.x 对应来源 |
 | :--- | :--- | :--- |
 | iOS | 忽略该参数，证书名见 `ChatOptions.apnsCertName` | `enableAPNs(certName)` 的 `certName` |
 | Android FCM | Sender ID | `enableFCM(appId)` 的 `appId` |
-| Android 小米 | App ID | `enableMiPush(appId, appKey)` 的 `appId` |
-| Android 魅族 | App ID | `enableMeiZuPush(appId, appKey)` 的 `appId` |
-| Android OPPO | App Key | `enableOppoPush(appKey, secret)` 的 `appKey` |
-| Android 华为 HMS | App ID | 原生工程配置（`enableHWPush()` 无参） |
-| Android 荣耀 | App ID | 原生工程配置（`enableHonorPush()` 无参） |
-| Android VIVO | `App ID` + `#` + `App Key` | 原生工程配置（`enableVivoPush(agreePrivacyStatement)`） |
 
-`deviceToken` 由厂商推送 SDK 或 APNs 在运行时返回，需业务自行接入对应推送插件获取。
+Android 的 `deviceToken` 传 FCM 注册 Token，iOS 的 `deviceToken` 传 APNs 设备 Token。
 :::
 
 :::warning
-厂商推送的**工程侧集成由业务侧负责**：应用需在 Android/iOS 原生工程中完成厂商推送 SDK 集成、平台能力和工程配置，以及设备 Token 获取；推送证书上传和推送通道凭据配置需在[Agora Console](https://console.agora.io/)完成。Flutter 侧通过 `ChatOptions` 配置 iOS 证书名称，并在获取 `deviceToken` 且登录成功后调用 `bindDeviceToken`。`enableVivoPush(agreePrivacyStatement)` 这类“隐私声明同意”参数在 Flutter SDK 2.0.0 中没有对应入口，需由业务侧按厂商 SDK 要求处理。
+应用需自行完成 Android FCM 或 iOS APNs 的工程配置并获取设备 Token，同时在 [Agora Console](https://console.agora.io/) 配置相应的推送凭据。登录成功且取得设备 Token 后，调用 `ChatPushManager.bindDeviceToken`。
 :::
 
 ```dart
@@ -585,7 +582,7 @@ await ChatClient.getInstance.pushManager.bindDeviceToken(
   deviceToken: apnsDeviceToken,
 );
 
-// Android：notifierName 传厂商凭据（下例为 FCM Sender ID）
+// Android：notifierName 传 FCM Sender ID，deviceToken 传 FCM 注册 Token。
 await ChatClient.getInstance.pushManager.bindDeviceToken(
   deviceToken: fcmToken,
   notifierName: fcmSenderId,
@@ -638,7 +635,7 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 | `ChatRoomManager` | `createChatRoom({...})` | 创建聊天室。 | 通过服务端 REST API 创建聊天室。 |
 | `ChatRoomManager` | `destroyChatRoom(roomId)` | 解散聊天室。 | 通过服务端 REST API 解散聊天室。 |
 | `ChatGroupManager` | `fetchPublicGroupsFromServer({pageSize, cursor})` | 分页获取服务端公开群组列表。 | 由业务服务维护可发现的群组目录。 |
-| `ChatPushConfig` | `ChatOptions.pushConfig` 不再序列化，承载厂商推送 appId / appKey / 证书名的 `ChatPushConfig` 类（及 `EMPushConfig` 兼容 typedef）已删除。 | 初始化时配置厂商推送参数。 | iOS 证书名改由 `ChatOptions.apnsCertName` / `pushKitCertName` 承担，Android 厂商凭据改由 `ChatPushManager.bindDeviceToken` 承担。 |
+| `ChatPushConfig` | `ChatOptions.pushConfig` 不再序列化，`ChatPushConfig` 类已删除。 | 初始化时配置推送参数。 | iOS 通过 `ChatOptions.apnsCertName` / `pushKitCertName` 设置证书名。Android 仅支持 FCM，调用 `ChatPushManager.bindDeviceToken` 时传入 FCM Sender ID 和注册 Token。 |
 
 ### 有替代方式
 
@@ -659,13 +656,14 @@ await ChatClient.getInstance.pushManager.unbindPushKitToken();
 | `ChatImageMessageBody.thumbnailSecret` | `ChatImageMessageBody.secret` | 图片消息的附件密钥。 | 图片原图、大图、缩略图共用一个密钥，改用 `secret`；视频消息的 `thumbnailSecret` 未废弃，保持不变。 |
 | `ChatMessage.groupAckCount()` | `ChatMessage.groupReadReceiptCount` | 群消息已读人数。 | 由异步方法改为同步只读属性。 |
 | `ChatGroupManager.fetchJoinedGroupsFromServer({pageSize, pageNum, needMemberCount, needRole})` | `ChatGroupManager.getJoinedGroups()` | 获取已加入的群组列表。 | 分页服务端拉取接口删除，改用本地接口配合数据同步事件。 |
-| 全部厂商推送 Token 接口：`updateHMSPushToken(...)`、`updateFCMPushToken(...)`、`updateAPNsDeviceToken(...)`（均已废弃） | `ChatPushManager.bindDeviceToken({deviceToken, notifierName})` | 上报推送设备 Token。 | 统一为一个入口；`notifierName` 仅 Android 需要（厂商推送凭据，**不是厂商标识串**），iOS 忽略该参数并在初始化时用 `ChatOptions.apnsCertName` 配置证书名，取值见“推送与设备 Token”一节。 |
+| `updateFCMPushToken(...)`、`updateAPNsDeviceToken(...)` | `ChatPushManager.bindDeviceToken({deviceToken, notifierName})` | 上报推送设备 Token。 | Android 的 `notifierName` 必须传 FCM Sender ID。iOS 忽略该参数，证书名在初始化时通过 `ChatOptions.apnsCertName` 设置。其他旧通道的处理见 [推送与设备 Token](#推送与设备-token)。 |
 
 ## 主要新增 API
 
 | 所属类 | 新增 API | 接口说明 |
 | :--- | :--- | :--- |
-| `ChatOptions` | `dataSyncType`、`ChatDataSyncType` | 配置登录后自动同步会话、好友和已加入群组，可按位组合。 |
+| `ChatOptions` | `dataSyncType` | `int?` 类型，配置登录后自动同步的数据，可按位或组合多个标志。 |
+| `ChatDataSyncType` | `none`、`conversations`、`contacts`、`joinedGroups` | 顶层常量类，提供不同步、会话、好友和已加入群组对应的整型标志。 |
 | `ConnectionEventHandler` | `onDatabaseOpened`、`onDataSyncStart`、`onDataSyncFinish` | 监听本地数据库打开及自动数据同步的开始和结束。 |
 | `ConnectionEventHandler` | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` | 统一接收所有断开原因，并可区分“退出”与“连接断开”。 |
 | `ChatDisconnectErrorCode` | 18 个原因码常量（13 个退出原因 + 5 个连接原因） | 断开原因码常量表，数值与原生平台错误码一致。 |
@@ -694,7 +692,7 @@ Flutter 侧的回调是事件处理器构造函数的命名参数：传入已删
 | `ConnectionEventHandler` | `onUserDidLoginFromOtherDevice`、`onUserDidRemoveFromServer`、`onUserDidForbidByServer`、`onUserDidChangePassword`、`onUserDidLoginTooManyDevice`、`onUserKickedByOtherDevice`、`onAppActiveNumberReachLimit` | `onDisconnected(int? errorCode, LoginExtensionInfo? info)` | 这 7 个旧回调删除，改为在 `onDisconnected` 内按 `errorCode` 分支；设备信息通过 `info` 获取。 |
 | `ConnectionEventHandler` | `onUserAuthenticationFailed` | 无一一对应的替代回调 | 不保证每次鉴权失败都会触发断开事件；应处理登录接口返回的鉴权错误及 `onTokenDidExpire`，原因码 `202` 的兼容处理见“原因码分类”。 |
 | `ConnectionEventHandler` | 无 | `onDataSyncStart(int type)`、`onDataSyncFinish(int type, ChatError? error)`、`onDatabaseOpened(String username, ChatError? error)` | 数据同步与本地数据库打开通知。 |
-| `ChatContactEventHandler` | `onContactSyncStart`、`onContactSyncFinish(ChatError?)` | `ConnectionEventHandler.onDataSyncStart`、`onDataSyncFinish` | 好友同步回调统一迁移至连接事件，并通过 `ChatDataSyncType.contacts` 识别类型。 |
+| `ConnectionEventHandler` | 无   | `onDataSyncStart(int type)`、`onDataSyncFinish(int type, ChatError? error)` | 新增好友同步状态监听，可通过 `ChatDataSyncType.contacts` 识别好友同步事件。 |
 | `ChatEventHandler` | `onMessagesRead(List<ChatMessage>)` | `onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 统一接收单聊和群聊的消息已读回执。 |
 | `ChatEventHandler` | `onGroupMessageRead(List<ChatGroupMessageAck>)` | `onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 群聊消息已读回执。 |
 | `ChatEventHandler` | `onReadAckForGroupMessageUpdated()` | `onMessageReadReceipts(List<ChatMessageReadReceipt>)` | 群聊消息已读回执状态变化通知。 |
@@ -747,7 +745,7 @@ ChatClient.getInstance.addConnectionEventHandler(
 
 6. **自动同步完成前，本地列表可能不完整**
 
-   `onDatabaseOpened` 只表示数据库可以访问。若 `dataSyncType` 包含相应类型，需要等待 `onDataSyncFinish` 成功（`error == null`）后，再将会话、好友或已加入群组的本地查询结果视为本次登录后的最新数据。
+   `onDatabaseOpened` 返回 `error == null` 时，可以读取本地缓存。若 `dataSyncType` 包含相应类型，需要等待 `onDataSyncFinish` 成功（`error == null`）后，再将会话、好友或已加入群组的本地查询结果视为本次登录后的最新数据。
 
 7. **登录成功与数据同步完成是两个阶段**
 
@@ -782,7 +780,7 @@ ChatClient.getInstance.addConnectionEventHandler(
 - **`ChatCursorResult.totalCount` 仅 iOS 有值**，Android 恒为 `null`，展示总已读数时需兜底。
 - **PushKit 接口仅 iOS 有效**：`bindPushKitToken` / `unbindPushKitToken` 在 Dart 层对非 iOS 平台是空实现（Android 原生 SDK 没有对应的 PushKit 能力，其通道路由返回“不支持”错误）；VoIP 推送的证书申请、`PKPushRegistry` 注册与 token 获取都由业务侧 iOS 工程承担，Flutter SDK 只负责在初始化时下发证书名（`ChatOptions.pushKitCertName`），并把运行时拿到的 token 交给原生 SDK 绑定。
 - **iOS 推送证书名不支持运行时修改**：`ChatOptions.apnsCertName` / `pushKitCertName` 只在 `ChatClient.init` 时下发给原生，`copyWith` 等运行期入口不会更新它们；`bindDeviceToken` 的 `notifierName` 在 iOS 上也不生效。
-- **群字段读取存在平台差异**：iOS 上 `ChatGroup.maxUserCount` / `extension` 不下发（改读 `configs?.maxCount` / `configs?.ext`），`configs` 本身也可能为 `null`；两端均返回实际的 `configs.inviteNeedConfirm`，读取时需处理配置缺失的情况。详见“群组配置模型重构”一节的 warning。
+- **群字段读取存在平台差异**。iOS 端请通过 `group.configs?.maxCount` 读取群人数上限。群扩展可读取 `group.extension` 或 `group.configs?.ext`。两端均可通过 `group.configs?.inviteNeedConfirm` 获取实际邀请确认配置，需处理配置缺失的情况。
 - **`onMessageReadReceipts` 需要双账号场景才能观察到**：自己发、自己读不会产生已读回执事件，联调时请用另一个账号读取消息。
 - **退出状态由业务按事件维护**：不要依赖原生登出与 Flutter 事件通知的固定先后顺序，也不要用 `isConnected()` / `getCurrentUserId()` 反推是否已退出。收到明确的退出原因或 `onTokenDidExpire` 后，应更新业务登录状态；重新登录前不要发起需要登录状态的调用。
 
@@ -798,7 +796,7 @@ ChatClient.getInstance.addConnectionEventHandler(
 - 已读回执改用 `sendMessageReadReceipts`，未读数清理改用 `clearConversationUnreadMessageCount` / `clearAllConversationUnreadMessageCount`；按 ID 加载消息时已注意 `loadMessagesWithIds` 单次 20 条上限
 - 群组创建与配置更新改用 `ChatGroupConfigs` 与 `updateGroupConfigs`，`ChatGroupStyle` / `ChatGroupOptions` / `ChatGroup.isMemberOnly` 引用已清理，并已处理群字段的可空与平台差异
 - 设备管理与踢下线接口改为 Token 参数形式
-- 推送配置改为 `ChatPushManager.bindDeviceToken`，已删除厂商推送开关引用；确认 `notifierName` 仅在 Android 使用、值为厂商凭据
+- 移除旧推送开关。Android 仅使用 FCM，调用 `ChatPushManager.bindDeviceToken` 时将 `notifierName` 设为 FCM Sender ID，`deviceToken` 设为 FCM 注册 Token。
 - iOS 已在 `ChatOptions` 初始化时配置 `apnsCertName`（需要 VoIP 推送时还有 `pushKitCertName`），且未依赖运行期修改证书名
 - 需要 VoIP 推送时，iOS 侧已实现 `PKPushRegistry` 并改用 `ChatPushManager.bindPushKitToken({deviceToken})`（与普通推送 token 相互独立，其他平台调用为空实现）
 - Android 应用模块 `compileSdk` ≥ 34（与当前 Android 插件配置保持一致）

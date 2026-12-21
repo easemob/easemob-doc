@@ -79,8 +79,10 @@ ChatClient.getInstance.addConnectionEventHandler(
   ),
 );
 
-// 不再需要监听时移除。
-ChatClient.getInstance.removeConnectionEventHandler(connectionHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConversationSyncHandler() {
+  ChatClient.getInstance.removeConnectionEventHandler(connectionHandlerId);
+}
 ```
 
 ### 会话相关选项
@@ -237,7 +239,6 @@ Future<String> conversationSummary(ChatConversation conversation) async {
         return summary == null || summary.isEmpty ? '[聊天记录]' : summary;
       case MessageType.MULTIBODY: return '[复合消息]';
       case MessageType.CMD: return '';
-      default: return '[消息]';
     }
   } on ChatError catch (error) {
     debugPrint('读取会话摘要失败：${error.code}，${error.description}');
@@ -281,8 +282,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除。
-ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+// 页面销毁或不再需要监听时调用。
+void removeConversationListHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
+}
 ```
 
 ## 接口最佳实践
@@ -293,7 +296,7 @@ ChatClient.getInstance.chatManager.removeEventHandler(chatHandlerId);
 | 展示会话列表 | 全量读取时，使用默认排序的 `loadAllConversations()`；自定义排序时传入 `isSort: false`；按需分页时初始化设置 `autoLoadConversations: false`，再调用 `getConversationsFromDB`。 |
 | 响应会话变化 | 注册 `ChatEventHandler`；收到 `onConversationsUpdate` 后，按当前使用的全量或分页模式重新读取并刷新 UI。 |
 | 管理监听器 | 页面或组件销毁时移除 `ConnectionEventHandler` 和 `ChatEventHandler`，避免重复回调和内存泄漏。 |
-| 读取本地缓存与最新同步数据 | `onDatabaseOpened` 表示本地数据库可读取；`onDataSyncFinish` 成功表示所配置的服务端数据已同步完成。 |
+| 读取本地缓存与最新同步数据 | `onDatabaseOpened` 回调中的 `error == null` 时可读取本地缓存。对应类型的 `onDataSyncFinish` 回调中的 `error == null` 时，才可将本地数据视为本次同步结果。 |
 
 ## 接口列表
 

@@ -225,7 +225,7 @@ void readSenderGroupNamecard(ChatMessage message) {
 }
 ```
 
-`ChatMessage.senderInfo` 是可空字段，由服务器下发，仅对收到的消息有效。`ChatMessageSenderInfo.groupNameCard` 的大小写与 `GroupMemberInfo.namecard` 不同，使用时请注意。
+从收到的消息中读取 `ChatMessage.senderInfo` 时，请先判断该字段是否为 `null`。它是获取该消息对象时可用的发送方信息快照，群成员名片也可能为空。请注意 `ChatMessageSenderInfo.groupNameCard` 与 `GroupMemberInfo.namecard` 的大小写差异。
 
 ## 注意事项
 

@@ -30,6 +30,10 @@ Future<void> initializeChatSdk() async {
 }
 ```
 
+:::tip
+在 iOS 上使用本地 2.0.0 插件时，App ID 配置能否传入原生 SDK 取决于插件的构建配置。请在实际使用的 CocoaPods 或 Swift Package Manager 构建中验证初始化和登录流程。若 `init` 正常返回但后续登录提示初始化或参数错误，请核对 App ID 和原生日志，并确认插件版本支持该初始化方式。
+:::
+
 下表列出 `ChatOptions.withAppId` 的常用参数，请在初始化 SDK 前完成配置。
 
 | 参数名称 | 描述 |
@@ -81,7 +85,7 @@ await ChatClient.getInstance.init(options);
 该配置仅对 iOS 生效，只控制插件是否自动转发生命周期事件，不会禁用系统的前后台切换。通常建议保持默认行为，仅在业务需要自行接管原生 SDK 生命周期处理时关闭自动转发。
 :::
 
-可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `ChatClient.getConnectionState`，详见 [连接状态](connection.html#获取连接状态)。
+可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `await ChatClient.getInstance.getConnectionState()`，详见 [连接状态](connection.html#获取连接状态)。
 
 ## 初始化后设置监听
 

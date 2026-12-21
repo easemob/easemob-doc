@@ -71,16 +71,16 @@
 
 ### 统一数据同步
 
-通过 `ChatOptions.dataSyncType`（`ChatDataSyncType`，可按位组合）配置登录后自动同步的数据类型：会话、好友和已加入群组。
+通过 `ChatOptions.dataSyncType`（`int?`）配置登录后自动同步的数据类型。使用 `ChatDataSyncType` 提供的整型常量，按位或组合会话、好友和已加入群组的同步标志。
 
-- `ConnectionEventHandler.onDatabaseOpened`：本地数据库已打开，此时即可读取本地数据。
+- `ConnectionEventHandler.onDatabaseOpened` 报告本地数据库打开结果。仅当 `error == null` 时读取本地数据。
 - `ConnectionEventHandler.onDataSyncStart` / `onDataSyncFinish`：指定类型数据开始 / 结束同步。
 
 如需展示本次登录后从服务端同步的最新数据，应等待对应类型同步成功，再读取本地数据并刷新界面。省略 `dataSyncType` 时双端默认同步会话。
 
 ### 群组配置模型重构
 
-- 移除 `ChatGroupStyle` 和 `ChatGroupOptions`；新增 `ChatGroupConfigs` 类和 `ChatGroupConfigsType` 枚举。
+- 移除 `ChatGroupStyle` 和 `ChatGroupOptions`；新增 `ChatGroupConfigs` 类和 `ChatGroupConfigsType` 常量类，可按位或组合多个配置字段的整型标志。
 - `ChatGroupManager.createGroup` 的 `options` 参数改为 `configs`。
 - `ChatGroup.isMemberOnly` 更名为 `isJoinApprovalRequired`。
 - 新增 `ChatGroupManager.updateGroupConfigs`，建群后按类型更新配置。
@@ -111,8 +111,8 @@
 
 ### 推送凭证
 
-- 移除 `ChatOptions` 的 8 个厂商推送开关（`enableOppoPush`、`enableMiPush`、`enableMeiZuPush`、`enableFCM`、`enableVivoPush`、`enableHWPush`、`enableAPNs`、`enableHonorPush`），统一改用 `ChatPushManager.bindDeviceToken`；`ChatPushConfig` 类及其文件一并删除，`ChatOptions` 不再序列化 `pushConfig` 字段。
-- `bindDeviceToken` 的 `notifierName` 参数在 iOS 上忽略（APNs 证书名来自 `ChatOptions.apnsCertName`），在 Android 上必填，为厂商推送凭证（FCM Sender ID、华为/荣耀 appId、小米/魅族 appId、OPPO appKey、vivo `appId#appKey`）。
+- 移除 `ChatOptions` 的 8 个厂商推送开关（`enableOppoPush`、`enableMiPush`、`enableMeiZuPush`、`enableFCM`、`enableVivoPush`、`enableHWPush`、`enableAPNs`、`enableHonorPush`）。`ChatPushConfig` 类及其文件一并删除，`ChatOptions` 不再序列化 `pushConfig` 字段。
+- 使用 `ChatPushManager.bindDeviceToken` 绑定普通推送设备 Token。Android 仅支持 Google FCM，`notifierName` 必须传 FCM Sender ID，`deviceToken` 传 FCM 注册 Token。iOS 忽略 `notifierName`，APNs 证书名来自 `ChatOptions.apnsCertName`。
 - iOS 证书名改为初始化选项：新增 `ChatOptions.apnsCertName`（APNs）和 `ChatOptions.pushKitCertName`（PushKit），初始化时传入，运行时不可修改。此前只向 `bindDeviceToken` 传证书名的应用，必须改为设置 `ChatOptions.apnsCertName`。
 - 新增 iOS 专属 PushKit（VoIP 推送）接口：`ChatPushManager.bindPushKitToken({deviceToken})` / `unbindPushKitToken()`；其他平台调用不执行任何操作。
 
@@ -133,7 +133,7 @@ iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享�
 | 数据类型 | 清理接口 | 替代方式 |
 | --- | --- | --- |
 | 会话 | `ChatManager.getConversationsFromServer`、`fetchConversationListFromServer`、`fetchConversation`、`fetchConversationsByOptions`、`fetchPinnedConversations` | 自动同步后使用 `loadAllConversations` 或 `getConversationsFromDB` 查询本地会话。 |
-| 好友 | `ChatContactManager.getAllContactsFromServer`、`fetchAllContacts`、`fetchAllContactIds`、`fetchContacts` | 自动同步后读取本地好友数据；`onContactSyncStart`、`onContactSyncFinish` 事件一并移除，统一使用连接级数据同步事件。 |
+| 好友 | `ChatContactManager.getAllContactsFromServer`、`fetchAllContacts`、`fetchAllContactIds`、`fetchContacts` | 在 `ChatOptions.dataSyncType` 中包含 `ChatDataSyncType.contacts`，通过 `ConnectionEventHandler.onDataSyncFinish` 确认好友同步成功后读取本地数据。 |
 | 群组 | `ChatGroupManager.fetchJoinedGroupsFromServer`、`fetchPublicGroupsFromServer` | 自动同步后读取本地群组列表；群详情、成员等按需查询接口保留。 |
 
 #### 2. 改为由业务服务器调用的接口
@@ -143,21 +143,21 @@ iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享�
 | 聊天室创建、销毁 | `ChatRoomManager.createChatRoom`、`destroyChatRoom` | 由业务服务器通过 REST API 管理聊天室生命周期。 |
 | 消息举报 | `ChatManager.reportMessage` | 客户端将举报信息提交至业务服务器，由业务服务器对接举报处理。 |
 
-#### 3. 删除已废弃（deprecated）接口
+#### 3. 移除或替换的旧接口
 
 | 模块 | 清理接口或字段 | 迁移方式 |
 | --- | --- | --- |
 | 账号登录 | `ChatClient.login`、`loginWithPassword`、`loginWithAgoraToken`、`isLoginBefore` 和 `ChatOptions.autoLogin` | 统一使用 `ChatClient.loginWithToken`；应用启动后主动登录，不再使用自动登录。 |
 | 用户注册 | `ChatClient.createAccount` | 由业务服务器注册用户、获取并下发 Token。 |
-| 设备管理 | `fetchLoggedInDevices`、`kickDevice`、`kickAllDevices` 的 `isPassword` 密码鉴权分支，以及废弃的 `getLoggedInDevicesFromServer` 别名 | 仅使用 Token 鉴权，查询已登录设备改用 `fetchLoggedInDevices`。 |
+| 设备管理 | `fetchLoggedInDevices`、`kickDevice`、`kickAllDevices` 的 `isPwd` 密码鉴权分支，以及废弃的 `getLoggedInDevicesFromServer` 别名 | 仅使用 Token 鉴权，查询已登录设备改用 `fetchLoggedInDevices`。 |
 | Token 续期 | `ChatClient.renewAgoraToken` | 更名为 `ChatClient.renewToken`。 |
-| 好友配置 | `ChatOptions.requireAck`、`enableAutoSyncContacts` 和 `ChatClient.updateRequireAckSetting` | 删除对旧配置与接口的依赖；好友自动同步改用 `ChatOptions.dataSyncType`。 |
+| 消息已读回执 | `ChatOptions.requireAck`、`ChatClient.updateRequireAckSetting` | 发送前通过 `ChatMessage.isNeedReadReceipt` 设置单条消息是否需要已读回执。 |
 | 历史消息 | `ChatManager.fetchHistoryMessages` | 使用 `fetchHistoryMessagesByOption`。 |
 | 消息搜索 | `ChatManager.searchMsgFromDB` | 使用关键词/类型搜索接口。 |
 | 好友 | `ChatContactManager.getAllContactsFromDB`、`getBlockListFromServer`、`getBlockListFromDB` | 使用对应的现行接口。 |
 | 群组 | `ChatGroupManager.changeGroupName`、`changeGroupDescription` | 使用 `updateGroupName`、`updateGroupDesc`。 |
 | 群资料字段 | `ChatGroup.name`、`ChatGroup.description`（含构造参数） | 使用 `ChatGroup` 现行字段。 |
-| 推送 Token | `ChatPushManager.updateHMSPushToken`、`updateFCMPushToken`、`updateAPNsDeviceToken` | 使用 `bindDeviceToken`。 |
+| 推送 Token | `ChatPushManager.updateHMSPushToken`、`updateFCMPushToken`、`updateAPNsDeviceToken` | FCM 和 APNs 改用 `bindDeviceToken`。Android 不支持 HMS 推送，`updateHMSPushToken` 无对应替代接口。 |
 | 漫游消息选项 | `FetchMessageOptions.from`（含构造参数） | 使用 `senders`。 |
 | 关键词搜索参数 | `ChatConversation.loadMessagesWithKeyword` 的 `sender` 参数 | 使用 `senders`。 |
 | 群/聊天室详情 | `fetchGroupInfoFromServer`、`fetchChatRoomInfoFromServer` 的 `fetchMembers` 参数 | 按需单独获取成员。 |
@@ -170,7 +170,7 @@ iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享�
 ### 网络连接优化
 
 - 长连接支持 WebSocket 协议。
-- 使用 `ChatClient.getConnectionState()` 查询连接状态，返回三态 `ChatConnectionState`（`connected` / `disconnected` / `connecting`）；`ChatClient.isConnected()` 废弃。
+- 使用 `await ChatClient.getInstance.getConnectionState()` 查询连接状态，返回三态 `ChatConnectionState`（`connected` / `disconnected` / `connecting`）；`ChatClient.isConnected()` 废弃。
 - 新增 `ChatOptions.disconnectNotifyThreshold`（单位：秒，默认 `10`，小于等于 `0` 关闭延迟）：连接发生可恢复断开且在宽限时间内恢复时，不回调 `onDisconnected`，减少短暂网络波动造成的断线提示。
 - 新增 `ChatOptions.ntpServers`，支持自定义 NTP 服务器；开启 NTP 对时后，使用校准时间判断 Token 是否过期，减少设备时间偏差的影响。
 - （Android）整体登录超时由 30 秒提升至 70 秒，TCP/WebSocket 连接超时由 5 秒提升至 20 秒，非附件 HTTP 请求超时由 10 秒提升至 20 秒。
@@ -179,7 +179,7 @@ iOS 支持 Swift Package Manager（SPM）集成，与 CocoaPods 共存（共享�
 
 - `ConnectionEventHandler` 的各类断连回调统一为 `onDisconnected(int? errorCode, LoginExtensionInfo? info)`，通过错误码携带原因。
 - 移除 8 个回调：`onUserDidLoginFromOtherDevice`、`onUserDidRemoveFromServer`、`onUserDidForbidByServer`、`onUserDidChangePassword`、`onUserDidLoginTooManyDevice`、`onUserKickedByOtherDevice`、`onUserAuthenticationFailed`、`onAppActiveNumberReachLimit`。
-- 原因码与原生 `EMError` 取值一致并原样透传，未列出的原因码也会下发，见 `ChatDisconnectErrorCode` 常量表：其中登出类原因（用户已登出，需重新登录）13 个，连接类原因（保持登录态，SDK 自动重连）5 个。
+- `ChatDisconnectErrorCode` 定义了 13 个退出原因码和 5 个连接原因码。Android 保留原生原因码，其中 `206` 通过原生登出回调获取。iOS 根据原生回调映射原因码，通用断开通知可能不携带原因码。应用还需处理 `null` 和未列出的原因码，详见[连接恢复与异常处理](connection.html#连接恢复与异常处理)。
 - 仅"其他设备登录"通过 `info` 携带设备信息；Token 过期仍只通过 `onTokenDidExpire` 通知，不触发 `onDisconnected`。
 
 ### 消息与附件处理优化

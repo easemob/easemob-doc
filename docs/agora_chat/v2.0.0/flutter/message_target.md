@@ -45,9 +45,11 @@ message.receiverList = <String>['user1', 'user2'];
 try {
   await ChatClient.getInstance.chatManager.sendMessage(message);
 } on ChatError catch (e) {
-  // 发送失败，根据错误码和错误信息处理。
+  // 提交失败，根据错误码和错误信息处理。
 }
 ```
+
+`sendMessage` 返回的 Future 只反映提交结果。如需获取最终发送结果，请在发送前注册 [ChatMessageEvent](message_send.html#发送过程回调)，用发送前保存的本地消息 ID 匹配回调。
 
 接收定向消息与接收普通消息的操作相同，详见 [接收消息](message_receive.html)。
 

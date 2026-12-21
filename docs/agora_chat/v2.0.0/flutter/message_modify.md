@@ -143,8 +143,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
   ),
 );
 
-// 不再需要监听时移除监听器。
-ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+// 页面销毁或不再需要监听时调用。
+void removeMessageModifyHandler() {
+  ChatClient.getInstance.chatManager.removeEventHandler(handlerId);
+}
 ```
 
 ## 接口列表
