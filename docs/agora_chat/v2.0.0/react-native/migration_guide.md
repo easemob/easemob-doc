@@ -4,7 +4,7 @@
 
 Agora Chat React Native SDK 2.0.0 是一次重要的架构升级，围绕初始化与登录流程、数据同步机制、消息已读回执体系和群组配置模型进行了系统性优化与重构。通过统一的数据同步与消息回执机制，以及更灵活的群组配置能力，2.0.0 旨在为您提供更统一、高效的开发体验。
 
-本次升级涉及部分接口的移除与替换，以及默认行为的调整。从基于原生 SDK 1.x 的 React Native SDK 1.x 升级至 1.0.0 时，请按照本文的迁移指引，检查并更新相关接口调用、配置和事件处理逻辑，确保业务功能正常运行。
+从 Agora Chat React Native SDK 1.x 升级到 2.0.0 时，请对照项目使用的旧版接口和配置，更新初始化、登录、数据同步和事件处理逻辑。
 
 主要变化如下：
 
@@ -15,7 +15,7 @@ Agora Chat React Native SDK 2.0.0 是一次重要的架构升级，围绕初始�
 3. **初始化不再自动登录，密码登录下线**
    SDK 初始化后不再自动登录，密码登录接口下线，仅保留 Token 登录。应用需自行管理用户 ID 与 Token，并在冷启动后主动调用 `ChatClient#loginWithToken` 完成登录。
 4. **数据同步机制调整**
-   登录后，SDK 可自动同步会话、好友和已加入的群组数据，并将数据保存到本地数据库，替代原先由应用主动调用服务端拉取接口。
+   Android 和 iOS 登录后默认只同步会话。如需同步好友和已加入的群组，请在初始化前通过 `ChatOptions.dataSyncType` 选择相应类型。
 5. **消息已读回执机制重构**
    已读回执由逐条发送调整为批量发送；清除本地未读数与向消息发送方发送已读回执相互独立；单聊和群聊使用统一的回执模型与回调。
 6. **群组配置模型与历史 API 精简**
@@ -27,16 +27,18 @@ Agora Chat React Native SDK 2.0.0 是一次重要的架构升级，围绕初始�
 
 ## SDK 集成与版本要求
 
-### 版本号与原生依赖对齐
+### React Native SDK 版本与原生依赖
 
-本指南选取 `1.20.0` 作为主要比较基线。基于原生 SDK 1.x 的 React Native SDK 还包括 `1.21.0`，从该版本升级时，应结合该版本已经提供的功能核对差异。更早的版本（例如 npm 上的 `1.18.0`，对应原生 SDK 4.22.1）同样适用，只需注意其原生依赖版本不同。
 
-| 项目 | 1.x（以 `1.20.0` 为例） | 2.0.0 |
+Agora Chat React Native SDK 2.0.0 依赖的 Android 和 iOS 原生 SDK 版本如下：
+
+| 项目             | 版本    |
 | :--- | :--- | :--- |
-| React Native SDK 版本号 | `1.x`（如 `1.20.0`） | `2.0.0`，与原生 SDK 同步 |
-| iOS 原生 SDK（`HyphenateChat`） | `~> 4.24.1` | `~> 2.0.0` |
-| Android 原生 SDK（`io.hyphenate:hyphenate-chat`） | `4.24.1` | `2.0.0` |
-| iOS 集成方式 | CocoaPods 为默认，SPM 已可选（`USE_FRAMEWORKS=dynamic`） | SPM 为推荐方式，需要满足动态链接等启用条件；默认 `pod install` 继续使用 CocoaPods。 |
+| React Native SDK | `2.0.0` |
+| Android 原生 SDK | `2.0.0` |
+| iOS 原生 SDK     | `2.0.0` |
+
+iOS 默认通过 CocoaPods 集成原生 SDK。满足以下条件时，推荐使用 Swift Package Manager（SPM）集成。
 
 ### iOS 集成方式选择
 
@@ -59,14 +61,14 @@ cd ios && USE_FRAMEWORKS=dynamic pod install
 - 源码中的 `#import <HyphenateChat/EMClient.h>` 等导入方式在两种集成方式下均无需修改。
 
 :::tip
-CocoaPods trunk 将于 2026-12-02 进入只读状态，已发布版本仍可 `pod install`，但无法再从 trunk 获取新版本。这也是 2.0.0 起推荐 SPM 的原因之一。
+CocoaPods Trunk 已进入只读状态，已发布的版本仍可通过 `pod install` 安装，但无法再向 Trunk 发布新版本。建议使用 Swift Package Manager（SPM）集成 iOS 原生 SDK。
 :::
 
 ### 其他环境要求
 
-- 插件自身的 Android 编译配置与 1.x 一致（`minSdkVersion 24`、`compileSdkVersion 36`）；`android/build.gradle` 相对 1.x 只改了原生 SDK 依赖版本。
-- 但原生 SDK 2.0.0 的传递依赖有增加：Android 侧新增 `androidx.core:core:1.12.0`、`androidx.annotation:annotation:1.6.0` 和 `androidx.lifecycle:lifecycle-process:2.6.2`。宿主工程如果 `compileSdk` 偏低，或锁定、排除了 androidx 版本，可能出现依赖解析或编译失败，需要相应放开。
-- 本项目在 React Native 0.83（仅新架构，`newArchEnabled=true`）上完成验证。新架构要求在 1.x 已经存在（Android 侧固定按 TurboModule 注册，`IS_NEW_ARCHITECTURE_ENABLED = true`），2.0.0 延续该要求：宿主工程需要已经启用新架构。跨 React Native 大版本升级（如 0.72 到 0.83）时，JSON 数据传输契约与桥接方式不受影响，但需注意 React Native 自身的类型重命名等变化。
+- **Android 编译配置**：React Native SDK 的 `minSdkVersion` 默认为 `24`，`compileSdkVersion` 默认为 `36`。宿主工程可覆盖上述配置。
+- **Android 传递依赖**：Android 原生 SDK 引入了 `androidx.core:core:1.12.0`、`androidx.annotation:annotation:1.6.0` 和 `androidx.lifecycle:lifecycle-process:2.6.2` 等依赖。如果宿主工程的 `compileSdk` 版本过低，或锁定、排除了相关 AndroidX 依赖，可能导致依赖解析或编译失败，请相应调整。
+- **React Native 新架构**：React Native SDK 2.0.0 仅支持新架构，宿主工程需启用新架构。React Native 0.82 及以上版本仅支持新架构。
 
 ## 初始化与登录
 
@@ -77,9 +79,9 @@ React Native SDK 2.0.0 不再提供自动登录配置和自动登录状态查询
 | 删除的 API | 替代方式 | 接口说明 |
 | :--- | :--- | :--- |
 | `ChatOptions.autoLogin` | 无直接替代。应用启动后主动调用 `ChatClient#loginWithToken`。 | 配置 SDK 初始化后是否自动登录。 |
-| `ChatClient#isLoginBefore` | 根据业务需要调用 `ChatClient#isConnected()` 或缓存登录状态。 | 查询 SDK 是否处于自动登录流程或自动登录状态。 |
+| `ChatClient#isLoginBefore` | 应用自行管理登录流程。如需查询连接状态，请调用 `await client.getConnectionState()`。 | 查询 SDK 是否处于自动登录流程或自动登录状态。 |
 
-`isConnected()` 表示是否连接至 Chat server，不能替代应用对用户凭证和 Token 生命周期的管理。
+`getConnectionState()` 返回已连接（`connected`）、连接中（`connecting`）或已断开（`disconnected`）。应用仍需自行管理用户 ID、Token 和登录状态。
 
 ### 密码登录下线
 
@@ -206,18 +208,20 @@ function removeConnectionListener(): void {
 
 ### 数据同步 API
 
-React Native SDK 2.0.0 新增登录后自动数据同步机制。应用应在初始化 SDK 前通过 `ChatOptions.dataSyncType` 指定同步的数据类型，并通过 `ChatConnectEventListener` 监听同步进度。同步完成后，从各模块的本地接口读取数据。
+React Native SDK 2.0.0 支持登录后自动同步数据。若需调整同步范围，请在初始化 SDK 前设置 `ChatOptions.dataSyncType`，通过 `ChatConnectEventListener` 监听各类数据的同步进度。
 
 | 所属类 | API 或配置 | 接口说明 |
 | :--- | :--- | :--- |
 | `ChatOptions` | `ChatDataSyncType` | 数据同步位掩码：`None = 0`、`Conversations = 1`、`Contacts = 2`、`JoinedGroups = 4`；多个类型可使用按位或组合。 |
-| `ChatOptions` | `dataSyncType` | 设置登录后自动同步的数据类型；必须在 `ChatClient#init` 前配置。**未设置时沿用原生 SDK 默认值，而 iOS 与 Android 的默认值不一致**，建议显式配置。 |
+| `ChatOptions` | `dataSyncType` | 设置登录后自动同步的数据类型。Android 和 iOS 默认都只同步会话（`Conversations`）。 |
 | `ChatConnectEventListener` | `onDataSyncStart(type)` | 通知指定类型的数据开始同步。 |
 | `ChatConnectEventListener` | `onDataSyncFinish(type, errorCode)` | 通知指定类型的数据同步结束；`errorCode` 为 `0` 表示成功。 |
 | `ChatConnectEventListener` | `onDatabaseOpened(username, errorCode)` | 通知指定账号的本地数据库已经打开；该事件不表示任何服务端数据已经同步完成。`errorCode` 为 `0` 表示成功；**Android 原生回调不带错误码，桥接层固定回填 `0`**，只有 iOS 会返回真实的打开失败错误码。 |
 
 :::tip
-在 React Native SDK 2.0.0 中，`ChatOptions.dataSyncType` 不设置时，SDK 不会下发该字段，由原生 SDK 使用自身默认值决定同步范围：iOS 2.0.0 默认同步会话（`Conversations`），Android 2.0.0 默认不自动同步（`None`）。为保证双端行为一致，建议显式设置 `dataSyncType`。
+如需在同步会话的同时同步好友或已加入的群组，请用按位或运算符（`|`）将 `Contacts` 或 `JoinedGroups` 与 `Conversations` 组合。若要关闭自动同步，请显式设置 `dataSyncType: ChatDataSyncType.None`。
+
+每种数据单独通知同步结果。请等对应类型的 `onDataSyncFinish(type, errorCode)` 返回 `errorCode === 0` 后，再读取该类型的本地数据并刷新界面。
 :::
 
 典型配置如下：
@@ -298,7 +302,9 @@ function removeDataSyncListener(): void {
 
 `sendMessageReadReceipts` 每次最多接收 50 条属于同一会话的消息。消息的 `isNeedReadReceipt` 必须为 `true`；该接口不会清除或修改会话的本地未读数。
 
-两个批量回执接口（`sendMessageReadReceipts`、`getGroupMessageReadReceipts`）的桥接层都先按消息 ID 读取**本地消息对象**：本地不存在的 ID 会被静默忽略，若整批都取不到消息，原生返回 `INVALID_PARAM`（110）。调用前请确认这些消息已存在于本地。
+`sendMessageReadReceipts` 和 `getGroupMessageReadReceipts` 会先用每个消息 ID 在当前设备上查找消息。例如，传入三条消息的 ID，其中一条已从本地删除，SDK 就会跳过该 ID。`sendMessageReadReceipts` 只为另外两条消息发送已读回执。查询群消息时，`getGroupMessageReadReceipts` 也只向服务器查询另外两条消息的已读回执汇总。
+
+如果本地一条也查不到，调用可能返回 `INVALID_PARAM`（110）。如果需要处理整批消息，可先调用 [`ChatManager#getMessage`](message_retrieve.html#根据消息-id-获取单个本地消息) 逐条检查。返回 `undefined` 表示当前设备上没有这条消息。
 
 `clearConversationUnreadMessageCount` 和 `clearAllConversationUnreadMessageCount` 会先清除本地未读数，再尝试同步至当前账号的其他设备。Promise 正常结束不代表其他设备已完成同步；接收端应以实际收到的多设备事件为准刷新界面。
 
@@ -424,7 +430,9 @@ React Native SDK 2.0.0 将群组可见性、入群审批和成员邀请权限从
 | `ext?: string` | 属性保持不变 |
 
 :::warning
-**默认群类型发生变化。** 1.x 中 `new ChatGroupOptions({})` 未指定 `style` 时默认为 `PublicJoinNeedApproval`（公开群 + 入群需审批）；2.0.0 中 `new ChatGroupConfigs({})` 的三个布尔属性默认全为 `false`，等价于「私有群 + 仅群主可邀请」。原先依赖默认值建群的代码升级后会静默创建出另一种群，请显式设置 `isPublic`、`joinApprovalRequired`、`allowInvites`。
+**默认群类型发生变化。** 在 1.x 中，`new ChatGroupOptions({})` 默认使用 `PublicJoinNeedApproval`，创建需审批才能加入的公开群。2.0.0 中，`new ChatGroupConfigs({})` 的三个布尔属性默认为 `false`，创建的是私有群，普通成员不能邀请他人。请按业务需要显式设置 `isPublic`、`joinApprovalRequired` 和 `allowInvites`。
+
+在私有群中，群主和管理员使用 `addMembers` 添加成员。仅当 `allowInvites` 为 `true` 时，普通成员才可使用 `inviteUser` 邀请他人。
 :::
 
 其中 `allowInvites` 仅对私有群生效，`joinApprovalRequired` 仅对公开群生效。
@@ -486,15 +494,16 @@ try {
 
 ## 推送与设备 Token
 
-1.x 通过 `ChatOptions.pushConfig`（`ChatPushConfig` 对象）在初始化时下发厂商推送参数与证书名，运行时再用 `ChatClient#updatePushConfig(config)` 上报设备 Token。2.0.0 把推送配置拆成两部分：**初始化时配置 iOS 证书名**，**运行时绑定设备 Token**：
+1.x 通过 `ChatOptions.pushConfig`（`ChatPushConfig` 对象）在初始化时配置推送参数，运行时调用 `ChatClient#updatePushConfig(config)` 上报设备 Token。
+
+2.0.0 移除了 `ChatOptions.pushConfig` 和 `ChatPushConfig` 类。Android 端需在原生工程中集成并初始化 FCM，iOS 端需在初始化 SDK 时配置 APNs 证书名。登录成功后，两端均通过 `ChatClient#bindDeviceToken` 绑定设备 Token。
 
 | 1.x API | 2.0.0 API | 接口说明 |
 | :--- | :--- | :--- |
-| `ChatOptions.pushConfig`（`ChatPushConfig`） | 已删除。iOS 证书名改用 `ChatOptions.apnsCertName` / `ChatOptions.pushKitCertName`；Android 厂商凭据改用 `ChatClient#bindDeviceToken` 的 `notifierName` 参数 | 初始化配置。 |
-| `ChatClient#updatePushConfig(config)` | `ChatClient#bindDeviceToken({ deviceToken, notifierName? })` | 绑定设备推送 Token；`notifierName` 仅 Android 使用。 |
-| `ChatPushConfig.deviceToken` | `ChatClient#bindDeviceToken` 的 `deviceToken` | 设备 Token，取值来源不变（厂商推送 SDK 或 APNs 回调）。 |
-| `ChatPushConfig.deviceId`（iOS 为 APNs 证书名，Android 为厂商推送凭据） | iOS：`ChatOptions.apnsCertName`；Android：`ChatClient#bindDeviceToken` 的 `notifierName` | 该字段两端语义不同，2.0.0 按平台拆分到不同入口。 |
-
+| `ChatOptions.pushConfig`（`ChatPushConfig`） | 已删除。iOS 端改用 `ChatOptions.apnsCertName`，Android 端在原生工程中配置 FCM。 | 配置推送参数。                                               |
+| `ChatClient#updatePushConfig(config)`        | `ChatClient#bindDeviceToken({ deviceToken, notifierName? })` | 绑定设备推送 Token。`notifierName` 在 Android 端必填，iOS 端忽略该参数。 |
+| `ChatPushConfig.deviceToken`                 | `ChatClient#bindDeviceToken` 的 `deviceToken`                | Android 端传入 FCM Token，iOS 端传入 APNs Token。            |
+| `ChatPushConfig.deviceId`                    | iOS：`ChatOptions.apnsCertName`；Android：`ChatClient#bindDeviceToken` 的 `notifierName`。 | iOS 端传入 APNs 证书名，Android 端传入 FCM Sender ID。       |
 ```typescript
 try {
   // 初始化：iOS 证书名只能在 init 时下发
@@ -506,11 +515,11 @@ try {
     })
   );
 
-  // 应用完成 Token 登录后，绑定 APNs 或厂商推送 SDK 返回的设备 Token
+  // 登录后绑定 FCM 或 APNs 返回的设备 Token
   await ChatClient.getInstance().loginWithToken(userId, token);
   await ChatClient.getInstance().bindDeviceToken({
     deviceToken: deviceToken,
-    // Android 必填的厂商推送凭据（下例为 FCM Sender ID），iOS 忽略
+    // Android 必须传 FCM Sender ID，iOS 忽略此参数
     notifierName: 'your_fcm_sender_id',
   });
 } catch (error: unknown) {
@@ -519,7 +528,7 @@ try {
 ```
 
 :::warning
-**Android 厂商推送的初始化责任转移到业务侧**：1.x 由 `ChatOptions.pushConfig` 的 `manufacturer` / `deviceId` 自动构建原生 `EMPushConfig`（`enableFCM` / `enableHWPush` / `enableOppoPush` 等）；2.0.0 删除该入口后，厂商推送的依赖、manifest 配置与 `EMPushConfig` 初始化都需要在原生 Android 工程侧完成（可借助 `react-native-push-collection` 等推送插件），SDK 侧只负责用 `bindDeviceToken` 上报 Token。
+**Android 应用需自行集成并初始化 FCM。** 请在原生工程中配置 FCM 依赖和 Android 清单文件。获取 FCM Token 后，调用 `bindDeviceToken` 时将 Token 传给 `deviceToken`，将 FCM Sender ID 传给 `notifierName`。
 :::
 
 :::warning
@@ -529,22 +538,9 @@ try {
 - 证书名无法在运行中修改。需要变更时，应更新初始化配置，并在应用进程重新启动后生效；对已初始化的实例再次调用 `ChatClient#init` 不会更新原生证书配置。
 :::
 
-`notifierName` 在 Android 上是**厂商推送凭据**，不是厂商标识串，传空或传错会直接导致推送不可用（原生返回参数非法错误）：
-
-| 平台 / 厂商 | 取值 | 1.x 对应来源 |
-| :--- | :--- | :--- |
-| iOS | 忽略该参数，证书名见 `ChatOptions.apnsCertName` | `ChatPushConfig.deviceId` 或 `updatePushConfig` 的 `deviceId` |
-| Android FCM | Sender ID | `ChatPushConfig.deviceId` |
-| Android 小米 / 魅族 | App ID | `ChatPushConfig.deviceId` |
-| Android OPPO | App Key | `ChatPushConfig.deviceId` |
-| Android 华为 HMS / 荣耀 | App ID | 原生工程配置 |
-| Android VIVO | `App ID` + `#` + `App Key` | 原生工程配置 |
-
 ### PushKit（VoIP 推送）
 
-VoIP 推送使用独立的 PushKit 证书与 PushKit token，与上面的普通推送（APNs / 厂商推送）不是同一套配置：`bindDeviceToken` 只处理普通推送 token，VoIP 推送需要下面这几个 **iOS 专用**入口。
-
-相对本文选用的 `1.20.0` 基线，2.0.0 提供以下 iOS 推送证书配置及 PushKit Token 管理入口。`1.21.0` 已提供这些入口，从该版本升级时可继续按对应用途使用，不应将其视为 2.0.0 才首次提供的能力。
+iOS VoIP 推送使用独立的 PushKit 证书和 Token。`bindDeviceToken` 只处理普通推送，VoIP 推送请使用下表中的接口。
 
 | API | 接口说明 |
 | :--- | :--- |
@@ -606,7 +602,6 @@ async function unbindVoipToken(): Promise<void> {
 | `ChatGroupManager` | `fetchPublicGroupsFromServer(pageSize, cursor?)` | 分页获取服务端公开群组列表。 | 由业务服务维护可发现的群组目录。 |
 | `ChatRoomManager` | `createChatRoom(subject, description?, welcome?, members?, maxCount)` | 创建聊天室。 | 通过服务端 REST API 创建聊天室。 |
 | `ChatRoomManager` | `destroyChatRoom(roomId)` | 解散聊天室。 | 通过服务端 REST API 解散聊天室。 |
-| `ChatPushConfig` | `ChatOptions.pushConfig` 不再序列化，承载厂商推送参数与证书名的 `ChatPushConfig` 类已删除。 | 初始化时配置厂商推送与证书名。 | iOS 证书名改由 `ChatOptions.apnsCertName` / `pushKitCertName` 承担，Android 厂商凭据改由 `ChatClient#bindDeviceToken` 的 `notifierName` 承担；Android 厂商推送初始化需在原生工程侧完成，详见[推送与设备 Token](#推送与设备-token)。 |
 
 ### 有替代方式的 API
 
@@ -630,11 +625,12 @@ async function unbindVoipToken(): Promise<void> {
 | `ChatRoomEventListener#onMuteListAdded` | `ChatRoomEventListener#onMuteListAddedV2` | 聊天室禁言名单变化通知。 | 使用新回调；负载中的 `expireTime` 不再下发，`mutes` 由 `Array<string>` 改为 `Record<string, number>`（成员 ID → 禁言到期时间）。 |
 | 公开的 `new ChatOptions(params)` 构造函数 | `ChatOptions#withAppKey(params)` 或 `ChatOptions#withAppId(params)` | 构造 SDK 初始化配置。 | 构造函数已改为私有，使用静态工厂方法。 |
 | 事件常量 `onMessagesRecalled`、`onMessageReadAck`、`onMessageDeliveryAck`、`onMessageStatusChanged` | `onMessagesRecalledInfo` 等现有回调 | 消息撤回、已读回执、送达回执和消息状态变化事件。 | 这些常量属于桥接层内部实现（不对外导出），仅在使用本仓库源码编译时相关；已废弃的事件常量删除后，对应事件由 `onMessagesRecalledInfo` 等回调承载。 |
-| `ChatClient#updatePushConfig(config)` | `ChatClient#bindDeviceToken({ deviceToken, notifierName? })` | 上报设备推送 Token。 | 方法改名并调整参数：原 `deviceId` 在 iOS 上是 APNs 证书名（改用初始化配置 `ChatOptions.apnsCertName`）、在 Android 上是厂商推送凭据（改用 `notifierName`）；原 `deviceToken` 名称不变。详见[推送与设备 Token](#推送与设备-token)。 |
+| `ChatOptions.pushConfig`、`ChatPushConfig` | Android 在原生工程中配置 FCM，iOS 在初始化时配置 `ChatOptions.apnsCertName`。 | 配置普通推送。 | 详见[推送与设备 Token](#推送与设备-token)。 |
+| `ChatClient#updatePushConfig(config)` | `ChatClient#bindDeviceToken({ deviceToken, notifierName? })` | 上报设备推送 Token。 | Android 将 FCM Sender ID 传给 `notifierName`，iOS 忽略该参数。 |
 
 ## 主要新增 API
 
-下表以本文选取的 `1.20.0` 为主要比较基线。其中，APNs / PushKit 证书配置及 PushKit Token 绑定、解绑入口在 `1.21.0` 中已提供，并非 2.0.0 首次新增。
+下表列出迁移至 2.0.0 时可使用的主要接口。请对照项目当前使用的 SDK 版本，按需接入。
 
 | 所属类 | 新增 API | 接口说明 |
 | :--- | :--- | :--- |
@@ -651,7 +647,7 @@ async function unbindVoipToken(): Promise<void> {
 | `ChatGroupManager` | `updateGroupConfigs(groupId, types, configs)` | 按 `ChatGroupConfigsType` 指定的字段更新群组配置。 |
 | `ChatMultiDeviceEvent` | `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`、`ALL_CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`、`GROUP_UPDATE` | 通知其他设备清除了单个会话或全部会话的未读数，以及其他设备更新了群组信息。 |
 | 模型 | `ChatMessageReadReceipt`、`ChatGroupReadReceipt`、`ChatGroupConfigs`、`ChatGroupConfigsType`、`ChatGroupMemberInfo`、`ChatDataSyncType`、`ChatDisconnectErrorCode` | 2.0.0 新增或替换的数据模型与枚举。 |
-| `ChatOptions` | `apnsCertName`、`pushKitCertName` | iOS 专用：APNs 与 PushKit 推送证书名，仅初始化时生效、运行时不可修改；承接 1.x `ChatPushConfig.deviceId` 与推送证书配置。 |
+| `ChatOptions` | `apnsCertName`、`pushKitCertName` | iOS 专用。分别指定 APNs 和 PushKit 的证书名，仅初始化时生效。旧版 `ChatPushConfig.deviceId` 中的 APNs 证书名迁移到 `apnsCertName`。 |
 | `ChatClient` | `bindDeviceToken({ deviceToken, notifierName? })` | 绑定设备推送 token（双端公用）；取代已移除的 `ChatClient#updatePushConfig`，`notifierName` 仅在 Android 使用。 |
 | `ChatClient` | `bindPushKitToken({ deviceToken })`、`unbindPushKitToken()` | 仅 iOS 有效；绑定和解绑 Apple PushKit（VoIP 推送）token，证书名由 `ChatOptions.pushKitCertName` 提供，详见[推送与设备 Token](#推送与设备-token)一节。 |
 
@@ -721,7 +717,7 @@ React Native SDK 的监听器回调都是可选方法（`?`）。保留已删除
 
 6. **默认群类型发生变化**
 
-   1.x 的 `ChatGroupOptions` 未指定 `style` 时默认为 `PublicJoinNeedApproval`（公开群 + 入群需审批）；2.0.0 的 `ChatGroupConfigs` 三个布尔属性默认全为 `false`，等价于私有群且仅群主可邀请。依赖默认值建群的代码需要显式设置 `isPublic`、`joinApprovalRequired`、`allowInvites`。
+   升级后，`ChatGroupConfigs` 默认创建私有群，普通成员不能邀请他人。群主和管理员可使用 `addMembers` 添加成员。若要延续 1.x 默认的公开群审批入群方式，请将 `isPublic` 和 `joinApprovalRequired` 都设为 `true`。
 
 7. **自动同步完成前，本地列表可能不完整**
 
@@ -731,9 +727,9 @@ React Native SDK 的监听器回调都是可选方法（`?`）。保留已删除
 
    当前账号在其他设备清除会话未读数时，本端会通过 `onConversationEvent(event, convId, convType)` 收到事件。收到 `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED` 或 `ALL_CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED` 后，应重新读取本地会话并刷新 UI。
 
-9. **需显式配置数据同步范围以保证双端行为一致**
+9. **登录后默认只同步会话**
 
-   `dataSyncType` 未设置时，iOS 默认同步会话，Android 默认不同步任何数据。依赖自动同步的业务应显式设置 `dataSyncType`。
+   Android 和 iOS 省略 `dataSyncType` 时均默认使用 `Conversations`。如需同时同步好友或已加入的群组，请按位或组合相应类型。关闭自动同步需显式设置 `ChatDataSyncType.None`。
 
 10. **部分回调字段从恒为 `undefined` 变为有值**
 
@@ -745,11 +741,11 @@ React Native SDK 的监听器回调都是可选方法（`?`）。保留已删除
 
 12. **Android 侧新增原生传递依赖**
 
-    原生 SDK 2.0.0 引入 `androidx.core:core:1.12.0`、`androidx.annotation:annotation:1.6.0` 和 `androidx.lifecycle:lifecycle-process:2.6.2`（前后台检测改用 `ProcessLifecycleOwner`）。宿主工程 `compileSdk` 过低，或锁定、排除了 androidx 版本时，需要相应调整。
+    从 1.x 升级时，请检查 Android 原生 SDK 2.0.0 新增的 AndroidX 和 AOSL 依赖能否正常解析，详见[其他环境要求](#其他环境要求)。
 
-13. **Android 厂商推送初始化改由原生工程承担**
+13. **Android 应用需自行初始化 FCM**
 
-    `ChatOptions.pushConfig` 删除后，SDK 不再构建原生 `EMPushConfig`（`enableFCM` / `enableHWPush` / `enableOppoPush` 等）。厂商推送的依赖、manifest 配置与初始化必须在原生 Android 工程侧完成，否则 `bindDeviceToken` 上报的 Token 不会生效。
+    移除 `ChatOptions.pushConfig` 后，请在 Android 原生工程中完成 FCM 配置与初始化。获取 FCM Token 后，再调用 `bindDeviceToken` 绑定。
 
 14. **iOS 推送证书名只能在初始化时配置**
 
@@ -763,19 +759,19 @@ React Native SDK 的监听器回调都是可选方法（`?`）。保留已删除
 
 建议按以下顺序执行升级并逐项验证：
 
-- [ ] **依赖与工程**：将 `react-native-agora-chat` 升级到 `2.0.0`；iOS 侧执行 `pod install`（使用 SPM 时加 `USE_FRAMEWORKS=dynamic`），Android 侧重新执行 Gradle 构建。
-- [ ] **登录改造**：删除 `createAccount`、`login`、`loginWithAgoraToken`、`isLoginBefore` 调用，改为服务端下发 Token 后调用 `loginWithToken`；将 `renewAgoraToken` 替换为 `renewToken`。
-- [ ] **初始化配置**：移除 `autoLogin`、`requireAck`、`enableAutoSyncContacts` 配置；按需设置 `dataSyncType`；确认 `ChatOptions` 通过 `withAppKey` 或 `withAppId` 构造。
-- [ ] **数据同步**：移除会话、好友、已加入群组的服务端拉取调用，改为读取本地接口，并在 `onDataSyncFinish` 成功后刷新 UI；将 `onContactSyncStart`/`onContactSyncFinish` 迁移到连接监听器。
-- [ ] **连接事件**：将 8 类强制下线回调统一为 `onDisconnected(errorCode, info)`；按“退出原因/连接原因”区分处理，并同时处理 `onTokenDidExpire`。
-- [ ] **已读回执**：给需要回执的单聊和群聊消息在发送前设置 `isNeedReadReceipt = true`（默认 `false`；1.x 群消息的 `needGroupAck` 也默认关闭）；将逐条已读回执改为 `sendMessageReadReceipts`；将清除未读数改为 `clearConversationUnreadMessageCount`/`clearAllConversationUnreadMessageCount`；将 `onMessagesRead`/`onGroupMessageRead`/`onConversationRead` 迁移到 `onMessageReadReceipts`；替换 `hasReadAck`、`needGroupAck`、`groupAckCount` 属性引用，移除对 `hasRead` 的赋值（已改名为只读的 `isRead`），并把 `groupReadCount` getter 改为 `groupReadReceiptCount`；将 `fetchGroupAcks` 改为 `fetchGroupMessageReadReceipts`，同时把 `ChatGroupMessageAck` 的 `msg_id`/`ack_id`/`from`（字符串）改为 `ChatGroupReadReceipt` 的 `msgId`/`ackId`/`from.memberId`。
-- [ ] **群组**：将建群参数从 `ChatGroupOptions`/`ChatGroupStyle` 迁移到 `ChatGroupConfigs`，并**显式设置** `isPublic`/`joinApprovalRequired`/`allowInvites`（默认群类型已变化）；将 `ChatGroup.options` 读取改为 `ChatGroup.configs`、`group.options.isDisabled` 改为 `group.isDisabled`；按需接入 `updateGroupConfigs`（仅群主和管理员）；将 `fetchGroupInfoFromServer(groupId, true)` 拆为 `fetchGroupInfoWithoutMembersFromServer` + `fetchMemberListFromServer`/`fetchMemberInfoListFromServer`；移除 `fetchJoinedGroupsFromServer`、`fetchPublicGroupsFromServer` 调用。
-- [ ] **本地消息接口**：将 `getMessages*`、`searchMsgFromDB`、`modifyMessageBody` 等调用替换为 `getMsgs*`、`getMsgsWithKeyword`、`modifyMsgBody`；将 `fetchHistoryMessages` 替换为 `fetchHistoryMessagesByOptions`，分页锚点由 `startMsgId` 改为 `cursor`。
-- [ ] **其他重命名**：`joinChatRoom` → `joinChatRoomEx`；`ChatImageMessageBody.thumbnailSecret` → `secret`；`ChatFetchMessageOptions.from` → `senders`；`ChatRoom.muteList` → `muteKVList`；`onMemberJoined`/`onMemberExited` → `onMembersJoined`/`onMembersExited`（单成员改为数组）；`onMuteListAdded` → `onMuteListAddedV2`（`mutes` 改为 `Record<string, number>`）。
-- [ ] **设备管理**：设备管理接口改为 Token 鉴权，Token 由业务服务器下发；删除多余的 `isPassword` 实参。
-- [ ] **推送配置**：将 `ChatClient#updatePushConfig` 改为 `ChatClient#bindDeviceToken`；删除 `ChatOptions.pushConfig` 与 `ChatPushConfig` 引用；确认 `notifierName` 仅在 Android 使用、值为厂商推送凭据。
-- [ ] **iOS 证书名**：已在 `ChatOptions` 初始化时配置 `apnsCertName`（需要 VoIP 推送时还有 `pushKitCertName`），且未依赖运行期修改证书名。
-- [ ] **Android 厂商推送**：厂商推送依赖、manifest 与 `EMPushConfig` 已在原生工程侧配置完成（SDK 不再负责）。
-- [ ] **VoIP 推送**：需要 VoIP 推送时，iOS 侧已实现 `PKPushRegistry` 并改用 `ChatClient#bindPushKitToken({ deviceToken })`（与普通推送 token 相互独立，其他平台调用为空实现）。
-- [ ] **Token 生命周期**：接入 `onTokenWillExpire`（申请新 Token 后调 `renewToken`）与 `onTokenDidExpire`（重新登录），并在冷启动时主动 `loginWithToken`。
-- [ ] **构建与验证**：iOS 与 Android 分别重新编译（Android 注意新增的 androidx 传递依赖能否正常解析）；重点验证 Token 登录、数据同步、会话未读数、单聊和群聊已读回执、群组创建与配置更新、好友列表、附件消息、推送设置和多端事件。
+- **依赖与工程**：将 `react-native-agora-chat` 升级到 `2.0.0`；iOS 侧执行 `pod install`（使用 SPM 时加 `USE_FRAMEWORKS=dynamic`），Android 侧重新执行 Gradle 构建。
+- **登录改造**：将注册迁移到服务端。用 `loginWithToken` 替换 `login` 和 `loginWithAgoraToken`，用 `renewToken` 替换 `renewAgoraToken`。移除 `isLoginBefore`，自行管理登录状态，通过 `getConnectionState()` 查询连接状态。
+- **初始化配置**：移除 `autoLogin`、`requireAck`、`enableAutoSyncContacts` 配置；按需设置 `dataSyncType`；确认 `ChatOptions` 通过 `withAppKey` 或 `withAppId` 构造。
+- **数据同步**：按需配置同步类型，在各类型的 `onDataSyncFinish` 回调中确认成功后读取本地数据并刷新界面。如使用了 `onContactSyncStart` / `onContactSyncFinish`，请迁移到连接监听器。
+- **连接事件**：将 8 类强制下线回调统一为 `onDisconnected(errorCode, info)`；按“退出原因/连接原因”区分处理，并同时处理 `onTokenDidExpire`。
+- **已读回执**：给需要回执的单聊和群聊消息在发送前设置 `isNeedReadReceipt = true`（默认 `false`；1.x 群消息的 `needGroupAck` 也默认关闭）；将逐条已读回执改为 `sendMessageReadReceipts`；将清除未读数改为 `clearConversationUnreadMessageCount`/`clearAllConversationUnreadMessageCount`；将 `onMessagesRead`/`onGroupMessageRead`/`onConversationRead` 迁移到 `onMessageReadReceipts`；替换 `hasReadAck`、`needGroupAck`、`groupAckCount` 属性引用，移除对 `hasRead` 的赋值（已改名为只读的 `isRead`），并把 `groupReadCount` getter 改为 `groupReadReceiptCount`；将 `fetchGroupAcks` 改为 `fetchGroupMessageReadReceipts`，同时把 `ChatGroupMessageAck` 的 `msg_id`/`ack_id`/`from`（字符串）改为 `ChatGroupReadReceipt` 的 `msgId`/`ackId`/`from.memberId`。
+- **群组**：将建群参数从 `ChatGroupOptions`/`ChatGroupStyle` 迁移到 `ChatGroupConfigs`，并**显式设置** `isPublic`/`joinApprovalRequired`/`allowInvites`（默认群类型已变化）；将 `ChatGroup.options` 读取改为 `ChatGroup.configs`、`group.options.isDisabled` 改为 `group.isDisabled`；按需接入 `updateGroupConfigs`（仅群主和管理员）；将 `fetchGroupInfoFromServer(groupId, true)` 拆为 `fetchGroupInfoWithoutMembersFromServer` + `fetchMemberListFromServer`/`fetchMemberInfoListFromServer`；移除 `fetchJoinedGroupsFromServer`、`fetchPublicGroupsFromServer` 调用。
+- **本地消息接口**：将 `getMessages*`、`searchMsgFromDB`、`modifyMessageBody` 等调用替换为 `getMsgs*`、`getMsgsWithKeyword`、`modifyMsgBody`；将 `fetchHistoryMessages` 替换为 `fetchHistoryMessagesByOptions`，分页锚点由 `startMsgId` 改为 `cursor`。
+- **其他重命名**：`joinChatRoom` → `joinChatRoomEx`；`ChatImageMessageBody.thumbnailSecret` → `secret`；`ChatFetchMessageOptions.from` → `senders`；`ChatRoom.muteList` → `muteKVList`；`onMemberJoined`/`onMemberExited` → `onMembersJoined`/`onMembersExited`（单成员改为数组）；`onMuteListAdded` → `onMuteListAddedV2`（`mutes` 改为 `Record<string, number>`）。
+- **设备管理**：设备管理接口改为 Token 鉴权，Token 由业务服务器下发；删除多余的 `isPassword` 实参。
+- **推送配置**：移除 `ChatOptions.pushConfig` 和 `ChatPushConfig`，将 `ChatClient#updatePushConfig` 替换为 `ChatClient#bindDeviceToken`。
+- **iOS 普通推送**：使用 APNs 时，在 SDK 初始化时配置 `ChatOptions.apnsCertName`。
+- **Android 推送**：在原生工程中集成并初始化 FCM，绑定设备 Token 时向 `notifierName` 传入 FCM Sender ID。
+- **iOS VoIP 推送**：初始化时配置 `ChatOptions.pushKitCertName`，通过 `PKPushRegistry` 获取 Token 并调用 `bindPushKitToken` 绑定。仅使用 PushKit 时，先等待 `unbindPushKitToken()` 成功，再退出登录。
+- **Token 生命周期**：接入 `onTokenWillExpire`（申请新 Token 后调 `renewToken`）与 `onTokenDidExpire`（重新登录），并在冷启动时主动 `loginWithToken`。
+- **构建与验证**：iOS 与 Android 分别重新编译（Android 注意新增的 AndroidX 和 AOSL 传递依赖能否正常解析）；重点验证 Token 登录、数据同步、会话未读数、单聊和群聊已读回执、群组创建与配置更新、好友列表、附件消息、推送设置和多端事件。

@@ -181,7 +181,7 @@ try {
 
 **推送 Token 解绑**
 
-如果应用集成了 FCM 等第三方推送，退出登录时建议将 `logout` 方法的 `unbindDeviceToken` 参数设置为 `true`，使 SDK 同时解绑当前设备的推送 Token。否则，退出登录后仍可能收到当前账号的离线推送通知。
+ 如果应用集成了 FCM（Android）或 APNs（iOS）推送，退出登录时建议将 `logout` 方法的 `unbindDeviceToken` 参数设置为 `true`（默认值），以便 SDK 尝试解绑当前设备的推送 Token。若未解绑，退出登录后仍可能收到当前账号的离线推送通知。 
 
 如果因网络异常导致推送 Token 解绑失败，`logout` 会返回失败。应用可以提示用户解绑失败及继续退出后可能仍收到推送的风险。若用户确认继续退出，可以将 `unbindDeviceToken` 设置为 `false`，再次调用 `logout`，仅退出 Agora Chat 账号而不解绑推送 Token。网络恢复后，应在适当时机处理遗留的推送 Token 解绑问题，不建议通过后台线程无限重试。
 

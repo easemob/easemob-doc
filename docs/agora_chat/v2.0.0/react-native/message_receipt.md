@@ -144,7 +144,7 @@ ChatClient.getInstance().chatManager.sendMessage(message, {
 - 每批最多 50 条消息，且必须属于同一会话。
 - 目标为接收方向的单聊或群聊消息，且 `isNeedReadReceipt` 为 `true`。
 - 应由业务侧记录已提交的回执，避免重复发送；视频、语音和文件可在用户实际查看内容后提交。
-- 原生桥接先按 ID 获取本地消息，不存在的 ID 会被忽略；不要传入本地不存在的消息 ID。
+- SDK 会根据 `msgIds` 在当前设备上查找消息，只为能查到的消息发送已读回执。例如，传入三条消息的 ID，其中一条消息已从本地删除，SDK 就会跳过这条消息，只处理另外两条。
 
 ```typescript
 async function sendReadReceipt(message: ChatMessage): Promise<void> {
@@ -203,7 +203,7 @@ manager.addMessageListener(listener);
 - `readCount`：该群消息的已读回执数量，可用于展示已读人数。
 - `isPeerReceipt`：回执来源标记。本接口用于查询群消息的已读回执汇总，不应使用该属性区分其他群成员与当前用户的其他登录设备。展示已读人数请使用 readCount。
 
-每次最多查询 20 条消息，且这些消息必须属于同一群聊会话。查询前，请确保目标消息已保存在本地；本地不存在的消息 ID 会被忽略。
+每次最多查询 20 条消息，且必须属于同一群聊会话。SDK 先按 ID 在当前设备上查找消息，再向服务器查询这些消息的已读回执汇总。如果某条消息已从本地删除，SDK 会跳过该 ID。返回结果中没有这条消息，不代表它的已读人数为 0。
 
 该接口不返回已读成员列表。如需查询指定消息的已读成员及回执时间等明细，可调用 `ChatManager#fetchGroupMessageReadReceipts` 分页获取。
 

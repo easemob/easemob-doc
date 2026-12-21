@@ -64,15 +64,15 @@ yarn
 
 也可以使用 npm 等其他工具。
 
-3. 在终端命令行，输入以下命令添加依赖:
+3. 在项目根目录下执行以下命令，添加 Chat SDK 依赖：
 
 ```sh
 yarn add react-native-agora-chat@2.0.0
 ```
 
-4. native 部分初始化
+4. 安装 iOS 原生依赖（仅限 iOS 平台）。
 
-iOS 平台需要使用 `cocoapods` 进行初始化。以下命令通过 CocoaPods 安装原生依赖；如需使用推荐的 SPM 方式，请参见 [添加依赖](integration.html#ios-原生依赖)。
+执行以下命令，通过 CocoaPods 安装原生依赖。如需使用 Swift Package Manager（SPM），请参见 [iOS 集成方式选择](migration_guide.html#ios-集成方式选择)。
 
 ```sh
 bundle install

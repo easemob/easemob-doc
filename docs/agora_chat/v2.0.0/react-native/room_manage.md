@@ -114,7 +114,7 @@ function removeJoinListener(): void {
 
 ## 退出聊天室
 
-用户退出聊天室时分为两三种情况：主动退出、被聊天室所有者或管理员移出、以及离线后自动退出。
+用户退出聊天室有三种情况：主动退出、被聊天室所有者或管理员移出，以及离线后自动退出。
 
 用户退出聊天室时，SDK 默认删除该聊天室所有本地消息，若要保留这些消息，可在 SDK 初始化时将 `ChatOptions.deleteMessagesAsExitChatRoom` 设置为 `false`，该属性默认为 `true`。
 

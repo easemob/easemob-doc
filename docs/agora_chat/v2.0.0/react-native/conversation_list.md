@@ -165,7 +165,7 @@ async function loadNextConversationPage(
 
 ### 一次性获取本地所有会话
 
-调用 `ChatManager#getAllConversations` 可以获取本地会话列表。SDK 优先读取内存，内存中无会话时读取本地数据库。该接口返回 `Promise<ChatConversation[]>`，不会主动向服务器请求会话列表。`isSort` 默认为 `true`，排序规则如下：
+如果初始化时将 `ChatOptions.autoLoadConversations` 设置为 `true`（默认值），可调用 `ChatManager#getAllConversations` 一次性获取本地所有会话。该方法返回 `Promise`，不会主动向服务器请求会话列表。`isSort` 默认为 `true`，排序规则如下：
 
 - 置顶会话排在非置顶会话之前。
 - 置顶状态相同时，按最新一条消息的时间戳倒序排列。
@@ -192,7 +192,7 @@ const conversations = await ChatClient.getInstance().chatManager
   .getAllConversations(false);
 ```
 
-分页模式下，应使用 `getConversationsFromDB` 持续读取，避免调用全量接口抵消按需加载的效果。
+如果  `ChatOptions.autoLoadConversations` 设置为 `false`，请调用 `ChatManager#getConversationsFromDB` [分页获取本地会话](#分页获取本地会话)。分页模式下，应使用 `getConversationsFromDB` 持续读取，避免调用全量接口抵消按需加载的效果。
 
 ## 获取会话名称和头像
 

@@ -31,7 +31,7 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 | 返回值 | `Future<ChatCursorResult<ChatMessage>>` | 拉取成功后，通过 `ChatCursorResult.data` 获取消息列表，通过 `cursor` 获取下一页游标。调用失败时抛出 `ChatError`。 |
 
 :::tip
-1. 默认可获取单聊和群组聊天的历史消息。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with the methods on this page.
+1. 默认可获取单聊和群组聊天的历史消息。 To retrieve chat room message history click **Open Chat Console** on the **Chat** card, click **Features Overview**, and turn on **Chatroom Message History Retrieval**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with `fetchHistoryMessagesByOption`.
 2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::

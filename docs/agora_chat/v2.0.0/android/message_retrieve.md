@@ -20,7 +20,7 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。
 你可以调用 `asyncFetchHistoryMessages` 方法基于 `FetchMessageOption` 类从服务端分页拉取单聊和群组聊天的历史消息。为确保数据可靠，我们建议你每次获取 20 条消息，最大不超过 50。
 
 :::tip
-1. 默认可获取单聊和群组聊天的历史消息。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, click **Features Overview**, and enable **Chatroom Messsage History Retrieval**.
+1. 默认可获取单聊和群组聊天的历史消息。To retrieve chat room message history click **Open Chat Console** on the **Chat** card, click **Features Overview**, and turn on **Chatroom Message History Retrieval**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with `asyncFetchHistoryMessages`.
 2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需 Contact [support@agora.io](mailto:support@agora.io) 开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead()` 或 `isDelivered()` 返回 `false`，应按“未回执／状态未知”处理。
 3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::

@@ -4,10 +4,10 @@
 
 React Native SDK 中，删除好友、退出群组或退出聊天室时，本地会话及本地消息的处理方式如下：
 
-| 删除项 | 默认情况 | 保留本地会话和消息的设置 |
+| 操作 | 默认行为 | 保留本地会话和消息的设置 |
 | :--- | :--- | :--- |
-| 删除好友 | Android 删除该好友对应的本地单聊会话及其中的本地消息；iOS 的参数处理与公开语义不一致。 | 不能依赖 `keepConversation` 实现双端一致的保留行为，详见 [删除好友时处理会话](#删除好友时处理会话)。 |
-| 退出群组 | 保留本地群聊会话；默认删除本地群聊消息。 | 本地群聊会话默认保留。若需保留本地消息，在初始化前设置 `ChatOptions.deleteMessagesAsExitGroup` 为 `false`。 |
+| 删除好友 | 默认删除该好友对应的本地单聊会话和消息。 | iOS 可将 `keepConversation` 设为 `true` 以保留会话和消息，默认值为 `false`。Android 忽略该参数。详见 [删除好友时处理会话](#删除好友时处理会话)。 |
+| 退出群组 | 默认删除本地群聊消息。 | 如需保留消息，在初始化时将 `ChatOptions.deleteMessagesAsExitGroup` 设为 `false`。退群后请重新查询[本地会话列表](conversation_list.html#获取会话列表)，确认群聊会话是否仍在列表中。 |
 | 退出聊天室 | 默认删除本地聊天室会话及其中的本地消息。 | 在初始化前设置 `ChatOptions.deleteMessagesAsExitChatRoom` 为 `false`。 |
 
 你还可以通过 `ChatManager` 删除当前用户服务端和本地的指定会话、仅删除本地会话、批量删除本地会话或清空全部会话；通过 `ChatConversation` 可删除指定的本地消息。
@@ -189,7 +189,7 @@ async function deleteLocalMessage(convId: string, msgId: string): Promise<void> 
 iOS 支持通过 `keepConversation` 控制是否保留本地会话及其消息：`true` 保留，`false` 删除。Android 会忽略该参数，删除好友时同时删除对应的本地单聊会话及消息。详见 [删除好友](user_relationship.html#删除好友)。
 :::
 
-以下示例展示删除好友。由于两端对 `keepConversation` 的处理不同，该调用不能保证在两端均保留本地会话及消息。
+以下示例省略 `keepConversation`，按默认设置删除好友及对应的本地会话和消息。
 
 ```typescript
 async function deleteFriend(userId: string): Promise<void> {

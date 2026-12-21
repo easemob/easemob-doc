@@ -109,14 +109,15 @@
 ### 推送凭证
 
 - 移除 `ChatOptions.pushConfig` 和 `ChatPushConfig` 类，以及 `ChatClient.updatePushConfig`。
-- 改用 `ChatClient.bindDeviceToken({ deviceToken, notifierName? })` 绑定设备推送 Token：`notifierName` 为 Android 厂商推送凭证（FCM Sender ID、华为/荣耀 appId、小米/魅族 appId、OPPO appKey、vivo `appId#appKey`），iOS 忽略该参数。
-- Android 厂商推送（FCM、华为、小米、魅族、OPPO、vivo）的初始化移至原生工程（推送依赖、Manifest、`EMPushConfig`），SDK 仅负责绑定设备 Token。
+- 改用 `ChatClient.bindDeviceToken({ deviceToken, notifierName? })` 绑定普通推送 Token。Android 仅支持 FCM，`notifierName` 必须传入 FCM Sender ID。iOS 使用 APNs，忽略 `notifierName`。
+- Android 应用需在原生工程中集成并初始化 FCM，获取 FCM Token 后再调用 `bindDeviceToken`。
 - iOS 证书名改为初始化选项：新增 `ChatOptions.apnsCertName`（APNs）和 `ChatOptions.pushKitCertName`（PushKit），初始化时传入，运行时不可修改。
-- 新增 iOS 专属 PushKit（VoIP 推送）接口：`ChatClient.bindPushKitToken({ deviceToken })` / `unbindPushKitToken()`。登录前绑定会缓存 Token，下次登录成功后自动绑定；`logout` 时 `unbindDeviceToken` 为 `true` 会同时解绑 PushKit Token。
+- iOS 使用 `ChatClient.bindPushKitToken({ deviceToken })` 和 `unbindPushKitToken()` 管理 VoIP 推送。登录前尝试绑定时，原生 SDK 会缓存有效的 Token，并在登录成功后重试。
+- iOS 调用 `logout(true)` 时，只有配置了 `apnsCertName` 且普通推送 Token 解绑成功，SDK 才会继续解绑 PushKit Token。仅使用 PushKit 时，请先等待 `unbindPushKitToken()` 成功，再退出登录。解绑失败时请按[退出登录](login.html#退出登录)中的说明处理。
 
 ### iOS 集成方式
 
-Swift Package Manager（SPM）成为推荐默认集成方式，CocoaPods 继续支持，`ChatSdk.podspec` 根据宿主 App 环境自动选择。
+默认使用 CocoaPods 安装 `HyphenateChat`。如果宿主工程提供 `spm_dependency` 并使用 `USE_FRAMEWORKS=dynamic` 安装依赖，`ChatSdk.podspec` 会选择推荐的 Swift Package Manager（SPM）方式。详见 [iOS 集成方式选择](migration_guide.html#ios-集成方式选择)。
 
 ### 历史接口清理
 

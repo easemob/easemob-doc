@@ -51,7 +51,7 @@ ChatClient.getInstance().chatManager
 
 :::tip
 1. 删除成功后应刷新业务消息列表，不要继续使用删除前的消息数组。底层 SDK 负责其支持范围内的本地缓存处理，业务侧不应假定所有已加载消息对象会自动失效。
-2. 聊天室消息漫游默认关闭。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with the methods on this page.
+2. 聊天室消息漫游默认关闭。To retrieve the chat room message history, on the **RTC Services** page in [Agora Console](https://console.agora.io/), click **Open Chat Console** on the **Chat** card, click **Features Overview**, and turn on **Chatroom Message History Retrieval**. 开启后，服务器不再向新加入的成员主动推送历史消息。客户端可调用 `ChatManager#fetchHistoryMessagesByOptions` [从服务器获取指定会话的消息](message_retrieve.html#从服务器获取指定会话的消息)。
 :::
 
 以下为两种独立的删除方式，按业务需求选择，不要为同一操作重复调用：

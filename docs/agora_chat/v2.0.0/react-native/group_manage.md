@@ -307,8 +307,8 @@ async function declineJoinRequest(groupId: string, applicant: string): Promise<v
 用户退出群组可分为两种情况：主动退出，以及被群主或管理员移出。
 
 退出群组时，用户的本地会话和消息的处理取决于初始化方法 `ChatOptions#deleteMessagesAsExitGroup`：
-- （默认值） `true`：删除本地会话及消息。
-- `false`：保留本地会话及消息。
+- （默认值） `true`：删除本地群聊会话及消息。
+- `false`：保留本地群聊会话及消息。
 
 ### 主动退出
 

@@ -42,7 +42,7 @@ Agora Chat 提供消息漫游功能，即将用户的所有会话的历史消息
 | `needSave` | `boolean` | 是 | 是否将拉取结果保存到本地数据库。 |
 
 :::tip
-1. 默认可获取单聊和群组聊天的历史消息。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with the methods on this page.
+1. 默认可获取单聊和群组聊天的历史消息。 To retrieve the chat room message history, on the **RTC Services** page in [Agora Console](https://console.agora.io/), click **Open Chat Console** on the **Chat** card, click **Features Overview**, and turn on **Chatroom Message History Retrieval**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with `ChatManager#fetchHistoryMessagesByOptions`.
 2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能默认关闭，如果需要，请 Contact [support@agora.io](mailto:support@agora.io) 开通。
 3. 历史消息在服务器上的存储时间与产品的套餐包相关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::

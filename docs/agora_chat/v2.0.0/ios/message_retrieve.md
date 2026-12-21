@@ -21,7 +21,7 @@ SDK 内部使用 SQLite 保存本地消息，你可以获取本地消息。本�
 若初始化时开启 `AgoraChatOptions#regardImportMessagesAsRead`，通过 [通过服务端接口](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fsecure-access-and-authentication%2Fauthentication#import-a-one-to-one-chat-message) 导入的消息在拉取后为已读状态，会话的 `unreadMessagesCount` 不增加；关闭时则会增加。
 
 :::tip
-1. 默认可获取单聊和群聊历史消息。 To retrieve chat room message history instead, turn on **Chatroom Message History Retrieval** in [Agora Console](https://console.agora.io/). On the **RTC Services** page, click **Open Chat Console** on the **Chat** card, then click **Features Overview**.
+1. 默认可获取单聊和群聊历史消息，聊天室漫游消息默认关闭。To retrieve chat room message history click **Open Chat Console** on the **Chat** card, click **Features Overview**, and turn on **Chatroom Message History Retrieval**. When this feature is on, Agora Chat servers stop pushing chat room messages to new members, and users retrieve chat room message history with `fetchMessagesFromServerBy`.
 2. 获取单聊历史消息时会读取服务端保存的消息送达状态和已读状态。该功能仅适用于单聊，默认关闭，**需 Contact [support@agora.io](mailto:support@agora.io) 开通**。只有收到对应的消息级已读回执或送达回执，才能确定相应状态；若 `isPeerRead` 或 `isDeliverAcked` 属性值为 `false`，应按“未回执／状态未知”处理。
 3. 历史消息在服务器上的存储时间与产品套餐包相关，详见 [Agora Chat 套餐包功能详情](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)。
 :::
