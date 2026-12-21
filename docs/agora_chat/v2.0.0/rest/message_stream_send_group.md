@@ -4,7 +4,7 @@
 
 Agora Chat supports streaming messages in one-to-one and group chats. Recipients can read each part of a message as it is generated and sent. This is useful for AI conversations, real-time collaborative writing, and other scenarios where long text appears in stages.
 
-Your application server generates streaming messages and sends them through the RESTful API. The [SDK receives the chunks, puts them in order, merges them, and invokes callbacks](/document/android/message_stream_receive.html). Clients cannot send streaming messages through the SDK.
+Your application server generates streaming messages and sends them through the RESTful API. The [SDK receives the chunks, puts them in order, merges them, and invokes callbacks](/android/message_stream_receive.html). Clients cannot send streaming messages through the SDK.
 
 ## Key concepts
 
@@ -20,8 +20,8 @@ Your application server generates streaming messages and sends them through the 
 
 - 会话类型：仅支持单聊和群聊，不支持聊天室。
 - 消息类型：仅支持文本类型的流式消息。
-- 发送方式：仅支持通过 [服务端 RESTful API](/document/server-side/message_stream_send_single.html) 发送。
-- 客户端能力：[SDK 仅支持接收](/document/android/message_stream_receive.html)，不支持发送。
+- 发送方式：仅支持通过 [服务端 RESTful API](message_stream_send_single.html) 发送。
+- 客户端能力：[SDK 仅支持接收](/android/message_stream_receive.html)，不支持发送。
 - 消息标识：`msgId` 标识整条流式消息。
 - 消息限制：发送一条流式消息的限制如下：
   - **分片发送间隔**：相邻分片的发送间隔不能超过 30 秒，超时则返回 [错误 14033](#error-codes) 并终止流式消息。
@@ -31,7 +31,7 @@ Your application server generates streaming messages and sends them through the 
 
 ## Sending and receiving streaming messages
 
-![img](/images/server-side/message_stream_flowchart.png)
+![img](/images/android/message_stream_flowchart.png)
 
 ## Sending a streaming message to a group
 
@@ -188,20 +188,20 @@ curl -L 'https://XXXX/app-id/{app_id}/stream_message/chatgroup' \
 | [发送消息](message_stream_send_single.html)         | 是（仅支持通过 RESTful API 发送） |
 | [消息漫游（客户端）](/android/message_retrieve.html#从服务器获取指定会话的消息)         | 是                                |
 | [消息扩展](message_stream_send_single_en.html#request-example)         | 是                                |
-| [定向发送](/android/message_target.html)         | 否                                |
+| [定向发送]（客户端）(/android/message_target.html)         | 否                                |
 | [消息已读回执（客户端）](/android/message_receipt.html)     | 否                                |
 | 消息输入状态 | 否                                |
-| [消息回复（Reaction）](reaction_add.html)         | 是                                |
-| [消息置顶（客户端）](/message_pin.html)         | 是                                |
-| [消息撤回](message_recall_single.html)         | 是                                |
+| [消息回复（Reaction）](https://docs.agora.io/en/api-reference/api-ref/im/reaction?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Foffline-push%2Ftranslate-push-notifications#createadd-a-reaction)         | 是                                |
+| [消息置顶（客户端）](/android/message_pin.html)         | 是                                |
+| [消息撤回](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Foffline-push%2Ftranslate-push-notifications#recall-a-message)         | 是                                |
 | [消息单向删除](message_delete_roam_single_msgid.html)     | 是                                |
-| [消息编辑](message_modify.html)         | 是                                |
+| [消息编辑](https://docs.agora.io/en/api-reference/api-ref/im/message-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Foffline-push%2Ftranslate-push-notifications#modify-a-text-or-custom-message)         | 是                                |
 | [消息搜索（客户端）](/android/message_search_local.html)         | 是                                |
-| [会话未读数（客户端）](/document/android/conversation_unread.html)       | 是                                |
+| [会话未读数（客户端）](/android/conversation_unread.html)       | 是                                |
 | 会话最后一条消息 | 是                                |
-| [离线推送](/server-side/push_settings_set.html)     | 是                                |
+| [离线推送](https://docs.agora.io/en/api-reference/api-ref/im/offline-push/offline-push-configuration?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Foffline-push%2Ftranslate-push-notifications)     | 是                                |
 | [消息翻译](message_translation_text.html)         | 是                                |
-| [发送前回调](/server-side/callback_presending.html)         | 否                               |
-| [发送后回调](/server-side/callback_postsending.html)         | 否      |
+| [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks)         | 否                               |
+| [发送后回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#post-delivery-callbacks)         | 否      |
 | 消息发送成功后在发送方多客户端同步        |   否  |
 | [发送方和接收方的本地数据库存储](limitation.html#消息存储)         | 是 |

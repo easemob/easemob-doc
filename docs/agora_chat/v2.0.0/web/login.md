@@ -93,7 +93,6 @@ await client.login({
 | `getConnectionState` | String | 获取当前连接状态。取值包括 `disconnected`、`connecting`、`connected`、`reconnecting` 和 `reconnectFailed`。 |
 | `getCurrentUserId` | String \| null | 获取当前登录用户 ID。未登录时返回 `null`。 |
 | `getClientResource` | String \| null | 获取当前连接的设备资源标识。未连接或尚未完成登录握手时返回 `null`。 |
-| `getRestContext` | RestContext | 获取当前登录会话的 REST 访问上下文，包括 REST 地址、App ID、用户 ID、Token 和设备资源标识。未登录或上下文不完整时会抛出错误。 |
 
 ```typescript
 const state = client.getConnectionState();
@@ -103,11 +102,6 @@ const clientResource = client.getClientResource();
 console.log('连接状态:', state);
 console.log('当前登录用户:', userId);
 console.log('设备资源标识:', clientResource);
-
-if (state === 'connected') {
-  const restContext = client.getRestContext();
-  console.log('REST 访问上下文:', restContext);
-}
 ```
 
 :::tip
@@ -161,7 +155,7 @@ await client.logout();
 | `useFixedDeviceId` | Boolean | 是否在同一浏览器中复用固定设备标识。默认值为 `true`，同一浏览器中的多个标签页通常视为同一设备；设置为 `false` 时，每个 SDK 实例使用随机设备 ID。 |
 | `deviceId` | String | 自定义设备标识；未传时使用 SDK 默认值。 |
 | `customOSPlatform` | Number | 自定义平台编号，取值范围为 1-100，用于区分不同端。 |
-| `customDeviceName` | String | 自定义设备名称，通常与 `customOSPlatform` 搭配使用。 |
+| `customDeviceName` | String | 自定义设备名称，仅在同时设置 `customOSPlatform` 时生效。 |
 | `loginExtensionInfo` | String | 登录自定义扩展信息。当多设备登录策略导致当前设备被踢下线时，可用于传递踢下线相关扩展信息，最大长度为 1024 个字符。 |
 
 示例代码如下：
@@ -214,7 +208,6 @@ console.log(otherDeviceIds);
 | [`getConnectionState`](#获取当前登录状态和信息) | `ChatClient` | 获取当前连接状态。 |
 | [`getCurrentUserId`](#获取当前登录状态和信息) | `ChatClient` | 获取当前登录用户 ID。 |
 | [`getClientResource`](#获取当前登录状态和信息) | `ChatClient` | 获取当前连接的设备资源标识。 |
-| [`getRestContext`](#获取当前登录状态和信息) | `ChatClient` | 获取当前登录会话的 REST 上下文。 |
 | [`renewToken`](#token-续期) | `ChatClient` | 为当前登录会话续期 Token。 |
 | [`logout`](#退出登录) | `ChatClient` | 退出当前登录会话。 |
 | [`getSelfIdsOnOtherPlatform`](#多设备登录) | `ChatClient` | 获取当前账号在其他已登录设备上的登录 ID。 |

@@ -37,7 +37,7 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 
 ## 技术原理
 
-流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。Web SDK 在分片到达时触发 `onStreamMessage` 回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
+流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。Web SDK 合并分片内容后触发 `onStreamMessage` 回调。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
 
 ![img](../image/android/message_stream_flowchart.png)
 
@@ -48,7 +48,7 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 接收流式消息的基本流程如下：
 
 1. 在 SDK 初始化完成后，调用 `client.chatManager.addEventHandler` 注册消息监听器。
-2. 监听流式消息回调 `onStreamMessage`。当新分片到达时，SDK 会按分片序号顺序处理后触发该回调。乱序分片会暂存等待，重复分片以及已完成消息的后续分片会被忽略。
+2. 监听流式消息回调 `onStreamMessage`。当分片到达时，SDK 会按分片序号顺序处理后触发该回调。乱序分片会暂存等待，重复分片以及已完成消息的后续分片会被忽略。
 3. 在回调中通过 `message.msgServerId` 定位同一条流式消息。
 4. 通过 `message.stream` 获取当前分片信息。
 5. 在 `onStreamMessage` 回调中，通过 `message.stream.fullText` 或 `message.body.content` 获取从首个已派发分片到当前分片的累计合并内容。
@@ -177,7 +177,7 @@ function handleStreamChunk(message: {
 
 ### 累计合并内容
 
-SDK 会自动按分片顺序在本地合并流式消息内容，并更新回调消息体。
+SDK 会自动按分片的序号在本地合并流式消息内容，并更新回调消息体。
 
 `message.stream.fullText` 用于获取从首个分片到当前分片的累计合并内容；`message.body.content` 在当前 SDK 中也会同步反映该累计结果。
 
@@ -209,15 +209,15 @@ UI 使用建议如下：
 
 你可以通过 `message.stream.status` 获取当前分片对应的流式消息传输状态。
 
-`StreamMessageStatus` 枚举说明如下：
+`onStreamMessage` 回调中 `message.stream.status` 的取值说明如下：
 
-| 状态 | 说明 | 建议处理 |
+| 状态   | 说明 | 建议处理  |
 | :--- | :--- | :--- |
 | `STREAM_START` | 首个分片到达，流式消息开始传输。 | 创建或定位对应消息项，初始化消息展示，并将该消息标记为“生成中”状态。 |
 | `STREAM_IN_PROGRESS` | 流式消息传输中。 | 使用累计合并内容持续刷新消息展示，并保持消息处于“生成中”状态。 |
-| `STREAM_COMPLETED` | 最后一个分片到达，流式消息正常完成。 | 展示最终合并内容，结束“生成中”状态，并按普通完成态处理。 |
-| `STREAM_FULL` | 流式消息在单个分片内完成，或在缺片场景下由携带完整文本的兜底末片完成。 | 直接按完整消息展示内容，并结束流式渲染流程。 |
-| `STREAM_ERROR` | 流式消息以错误态结束。 | 保留当前已接收内容，结束流式渲染，并结合 `errorType` 和 `finishReason` 展示异常结束状态或错误提示。 |
+| `STREAM_START_COMPLETED` | 流式消息在单个分片内完成。 | 直接展示完整消息内容，并结束流式渲染。  |
+| `STREAM_COMPLETED` | 流式消息正常完成，包括在缺片场景下通过携带完整文本的兜底分片完成。 | 展示最终合并内容，结束“生成中”状态。 |
+| `STREAM_ERROR` | 流式消息以错误态结束。| 保留当前已接收内容，结束流式渲染，并结合 `errorType` 和 `finishReason` 展示异常结束状态或错误提示。 |
 
 建议界面渲染优先使用累计合并内容，以确保用户始终看到当前最新的完整文本。对于异常结束的流式消息，建议保留已生成的内容，并结合业务需求展示“已中断”、“生成失败”或“已停止”等状态提示。
 
@@ -271,8 +271,8 @@ UI 使用建议如下：
 
 可通过 `message.stream.status` 判断，结束态包括：
 
+- `STREAM_START_COMPLETED`
 - `STREAM_COMPLETED`
-- `STREAM_FULL`
 - `STREAM_ERROR`
 
 #### 4. 为什么后续分片 `ext` 不生效？

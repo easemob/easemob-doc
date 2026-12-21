@@ -116,17 +116,7 @@ markedConversations.forEach(conversation => {
 });
 ```
 
-如果需要先从服务端刷新会话列表，可调用 `refreshSessionList`：
-
-```typescript
-await client.chatManager.refreshSessionList({
-  includeEmpty: false,
-});
-
-const markedConversations = client.chatManager.getConversationList({
-  mark: 0,
-});
-```
+如需筛选本次登录同步后的会话，请在 [会话列表自动同步](conversation_list.html#从服务端获取会话列表)成功后执行上述查询。
 
 :::tip
 `getConversationList` 读取的是 SDK 本地会话列表缓存，不会发起网络请求。该方法默认不返回最后一条消息为空的空会话。
@@ -164,4 +154,3 @@ client.chatManager.addEventHandler('conversation-mark-listener', {
 | [`addConversationMark`](#添加会话标记) | `ChatManager` | 为单个或多个会话添加指定标记。 |
 | [`removeConversationMark`](#移除会话标记) | `ChatManager` | 从单个或多个会话移除指定标记。 |
 | [`getConversationList`](#按标记筛选会话列表) | `ChatManager` | 从 SDK 本地会话列表缓存读取会话列表，并支持按标记筛选。 |
-| [`refreshSessionList`](#按标记筛选会话列表) | `ChatManager` | 从服务端刷新会话列表，并更新 SDK 本地会话列表缓存。 |

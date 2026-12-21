@@ -15,7 +15,7 @@ Agora Chat Web SDK 支持管理用户属性。
 开始前，请确保满足以下条件：
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
-- SDK 初始化时，已注册 `UserInfoManager`、`ContactManager` 和 `ChatManager`。
+- SDK 初始化时，已注册 `UserInfoManager`、`ContactManager` 和 `ChatManager`。如需开启 `enableUserInfoSync`，请在 `ChatClient.init` 中同时注册 `UserInfoManager` 和 `GroupManager`。
 - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 使用限制
@@ -45,15 +45,15 @@ const profile = await client.userInfoManager.updateOwnInfo({
 console.log(profile.userId, profile.nickname);
 ```
 
-客户端默认使用以下键名存储用户属性。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，若希望客户端可正常读取，请保持键名一致。
+下表列出 Web SDK 的属性名和类型。[调用 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除用户属性](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 时，请使用对应的服务端键名。头像字段在 SDK 中为 `avatarUrl`，在 RESTful API 中为 `avatarurl`。
 
-| 字段 | 类型 | 描述 |
+| Web SDK 字段 | SDK 类型 | 描述 |
 | :--- | :--- | :--- |
 | `nickname` | String | 用户昵称。长度不超过 64 字符。 |
-| `avatarurl` | String | 用户头像 URL。长度不超过 256 字符。若 [通过 RESTful 接口设置](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#setting-user-attributes) 或 [删除](https://docs.agora.io/en/api-reference/api-ref/im/user-attributes-management?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#deleting-user-attributes) 该字段，服务端键名为 `avatarurl`。 |
+| `avatarUrl` | String | 用户头像 URL。长度不超过 256 字符。RESTful API 使用 `avatarurl`。 |
 | `phone` | String | 用户联系方式。长度不超过 32 字符。 |
 | `mail` | String | 用户邮箱。长度不超过 64 字符。 |
-| `gender` | Number | 用户性别：<br/> - `1`：男；<br/> - `2`：女；<br/> - （默认）`0`：未知；<br/> - 其他值无效。  |
+| `gender` | String、Number 或 Boolean | 用户性别。业务可约定用 `0` 表示未知、`1` 表示男、`2` 表示女。实际可写入的值以服务端规则为准。 |
 | `sign` | String | 用户签名。长度不超过 256 字符。 |
 | `birth` | String | 用户生日。长度不超过 64 字符。 |
 | `ext` | String | 扩展字段。 |
@@ -75,7 +75,7 @@ console.log(profile.avatarUrl);
 
 ### 从服务端获取用户的所有属性
 
-你可以调用 `getUserInfoByUserId` 从服务端获取一个或多个用户的全部属性。每次调用最多可获取 100 个用户的用户属性。返回结果按照请求中 `userIds` 的顺序排列；未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用该接口的返回值更新 UI。
+你可以调用 `getUserInfoByUserId` 从服务端获取一个或多个用户的全部属性。每次调用最多可获取 100 个用户的用户属性。返回结果按照 `userIds` 中各用户 ID 首次出现的顺序排列，未查询到资料的用户也会返回仅包含 `userId` 的对象。调用成功后，SDK 会将返回的用户属性写入本地缓存，并将结果直接返回给调用方。如需在调用后立即刷新界面，建议直接使用该接口的返回值更新 UI。
 
 主动调用 `getUserInfoByUserId` 或 `getUserInfoByAttribute` 会更新本地缓存并返回查询结果，但不会因本次查询触发 `onUserInfoUpdated` 或 `onOwnInfoUpdated`。上述主动查询不要求开启 `enableUserInfoSync`，业务侧应使用 Promise 成功返回的属性刷新界面。
 
@@ -85,8 +85,9 @@ const users = await client.userInfoManager.getUserInfoByUserId({
   userIds: ['user1', 'unknown-user', 'user2'],
 });
 
-// 返回顺序与请求一致；未命中用户返回 { userId: 'unknown-user' }。
-console.log(users);
+// 未命中用户返回 { userId: 'unknown-user' }。
+const byId = new Map(users.map(user => [user.userId, user]));
+console.log(byId.get('user1'));
 ```
 
 ### 从服务端获取用户的指定属性

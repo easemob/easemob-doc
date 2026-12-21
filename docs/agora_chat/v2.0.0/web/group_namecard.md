@@ -108,7 +108,7 @@ Object.entries(result.items).forEach(([userId, attributes]) => {
 返回结果为按用户 ID 索引的群成员属性集合：
 
 ```typescript
-{
+const result = {
   items: {
     user1: {
       groupNamecard: '研发部-Alice',
@@ -117,7 +117,7 @@ Object.entries(result.items).forEach(([userId, attributes]) => {
       groupNamecard: '产品部-Bob',
     },
   },
-}
+};
 ```
 
 ## 通过消息自动同步群成员名片
@@ -185,5 +185,4 @@ SDK 中 消息对象的 `message.sender` 当前主要提供发送方基础用户
 | [`getGroup`](#设置群成员名片)  | `GroupManager` | 获取绑定指定群组 ID 的 `Group` 单群对象。 |
 | [`setMemberAttributes`](#设置群成员名片)  | `Group` | 通过 `Group` 单群对象设置群成员名片。 |
 | [`getMembersAttributes`](#从服务端获取群成员名片)  | `Group`        | 通过 `Group` 单群对象批量获取群成员名片。 |
-| [`getGroupMembersAttributes`](#从服务端获取群成员名片) | `GroupManager` | 通过 `GroupManager` 批量获取群成员名片。 |
 | [`ChatClient.init`](#通过消息自动同步群成员名片) | `ChatClient`   | 初始化 SDK，并可开启 `enableUserInfoSync` 以支持消息资料自动同步。 |

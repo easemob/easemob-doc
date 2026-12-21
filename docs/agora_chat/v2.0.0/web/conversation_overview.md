@@ -4,7 +4,7 @@
 
 会话是单聊、群聊或聊天室中消息列表和会话展示状态的集合，用于承载最近一条消息、未读数、置顶状态、会话标记、提醒状态以及会话展示名称和头像等信息。
 
-SDK 会在本地维护会话列表缓存，并可在登录后自动同步服务端会话列表，或由业务主动调用接口从服务端刷新会话列表。
+SDK 会在本地维护会话列表缓存，并可在登录后自动同步服务端会话列表。应用可以监听同步结果和本地列表变化。
 
 ## 前提条件
 
@@ -66,26 +66,22 @@ SDK 通过会话类型和会话 ID 唯一标识一个会话。不同会话类型
 
 SDK 初始化时，`enableSyncData` 默认包含 `conversation`。用户登录成功后，SDK 会自动从服务端同步会话列表，并更新本地会话列表缓存。
 
-如需主动从服务端获取最新会话列表，可调用 `refreshSessionList`。该方法会触发会话列表同步流程，并返回刷新后的会话列表。
+在登录前监听 `onSyncDataFinished`。当 `dataType` 为 `conversation` 且 `status` 为 `success` 时，再调用 `getConversationList()` 读取同步后的非空会话。同步失败时请检查 `error`，本地快照可能仍为旧数据。
 
 ## 会话列表与空会话
 
-SDK 提供两类会话列表读取方式：
+会话列表的同步和读取方式如下。
 
 | 方式 | 方法 | 说明 |
 | :--- | :--- | :--- |
-| 从服务端刷新 | `refreshSessionList` | 从服务端获取最新会话列表，并更新 SDK 本地会话列表缓存。可通过 `includeEmpty` 控制是否返回空会话。 |
+| 登录后自动同步 | `enableSyncData` 包含 `conversation` | 根据 `onSyncDataFinished` 判断同步结果。同步成功后读取本地快照。 |
 | 从本地读取 | `getConversationList` | 从 SDK 本地会话列表缓存中读取当前已有的非空会话，不发起网络请求，支持按置顶状态或会话标记过滤。 |
 
 空会话指没有消息或最近一条消息为空的会话。例如，当某个会话中的全部消息 [过期](https://docs.agora.io/en/realtime-media/im/reference/pricing-plan-details)、[清除](message_delete.html) 或 [撤回](message_recall.html) 后，该会话可能成为空会话。
 
-调用 `refreshSessionList` 时，默认不返回空会话；如需返回空会话，可将 `includeEmpty` 设置为 `true`。登录后自动同步会话列表时，也可以通过 `syncConversationListConfig.includeEmpty` 配置是否同步空会话。
+登录后自动同步默认不包含空会话。如需同步空会话，请在初始化时设置 `syncConversationListConfig.includeEmpty: true`。
 
 此外，也可以对空会话进行 [置顶](conversation_pin.html) 或 [添加标记](conversation_mark.html#会话标记)。
-
-:::tip
-`getConversationList` 从本地会话列表缓存中读取非空会话，不返回空会话。如需获取空会话，请使用 `refreshSessionList({ includeEmpty: true })` 的返回结果。
-:::
 
 ## 当前会话与未读数
 
@@ -95,8 +91,10 @@ SDK 提供两类会话列表读取方式：
 
 | 方法 | 说明 |
 | :--- | :--- |
-| `clearConversationUnreadMessageCount` | 清零指定单聊或群聊会话的未读数。调用成功后，SDK 会更新当前设备上的会话列表缓存；当前用户的其他已登录设备会收到 `onConversationUnreadMessageCountCleared` 事件。 |
-| `clearAllConversationUnreadMessageCount` | 清零全部会话的未读数。调用成功后，SDK 会更新当前设备上的会话列表缓存；当前用户的其他已登录设备会收到 `onAllConversationsUnreadMessageCountCleared` 事件。 |
+| `clearConversationUnreadMessageCount`    | 清零指定单聊或群聊会话的未读数。SDK 先更新当前设备的本地会话缓存，再向服务端发送清零请求。 |
+| `clearAllConversationUnreadMessageCount` | 清零全部会话的未读数。服务端请求成功后，SDK 更新当前设备的本地会话缓存。 |
+
+当本地会话列表发生变化时，SDK 会触发 `onConversationListUpdate` 事件。多设备登录时，当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知未读数清零操作。详见 [会话未读数清零](conversation_unread.html)。 
 
 :::tip
 会话未读数清零用于更新当前登录用户侧的会话未读状态，不会向会话对端发送消息已读回执。若需要让消息发送方感知某些消息已读，应使用 [消息已读回执](message_receipt.html)。
@@ -108,7 +106,7 @@ SDK 常用会话功能如下：
 
 | 功能 | 主要方法 | 说明 |
 | :--- | :--- | :--- |
-| 会话列表 | `refreshSessionList`、`getConversationList` | 从服务端刷新会话列表，或从本地缓存读取非空会话列表。详见 [会话列表](conversation_list.html)。 |
+| 会话列表 | `getConversationList` | 从本地缓存读取非空会话列表。登录后的自动同步结果通过 `onSyncDataFinished` 判断。详见[会话列表](conversation_list.html)。 |
 | 当前会话 | `setCurrentConversation`、`resetCurrentConversation`、`getCurrentConversation` | 标识当前正在浏览的会话，用于控制在线消息到达时的本地未读数累加行为。 |
 | 会话未读数 | `clearConversationUnreadMessageCount`、`clearAllConversationUnreadMessageCount` | 清零单个或全部会话的未读数。详见 [会话未读数清零](conversation_unread.html)。 |
 | 会话删除 | `deleteConversation`、`clearAllMessagesAndConversations` | 删除指定会话，或清空当前用户的所有会话和服务端漫游消息。详见 [删除会话](conversation_delete.html)。 |
@@ -134,15 +132,13 @@ SDK 通过 `client.chatManager.addEventHandler` 和 `client.addEventHandler` 提
 
 | 会话事件名称 | 触发时机 | 说明 |
 | :--- | :--- | :--- |
-| `onConversationUnreadMessageCountCleared` | 当前用户在其他设备上清零单个会话未读数后，本设备收到该事件。 | 用于多设备同步单个会话未读数清零状态，事件中包含 `conversationId`、`conversationType` 和 `timestamp`。 |
-| `onAllConversationsUnreadMessageCountCleared` | 当前用户在其他设备上清零全部会话未读数后，本设备收到该事件。 | 用于多设备同步全部会话未读数清零状态。该事件无事件载荷。 |
-| `onMultiDeviceConversation` | 当前用户在其他设备上执行会话相关操作时触发，例如删除会话、置顶或取消置顶会话、添加会话标记、会话免打扰变更等。 | 用于感知会话类多设备操作，事件中包含 `operation`、`conversationId`、`conversationType` 等信息。 |
+| `onMultiDeviceConversation` | 当前用户在其他设备上执行会话操作，例如删除、置顶、标记或清零未读数。 | 先检查 `operation`。`ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED` 表示全部清零，不含会话 ID 和类型。`CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED` 表示单个会话清零，可读取 `conversationId` 和可选的 `conversationType`。收到通知时，本地列表可能尚未更新。 |
 
 ## 最佳实践
 
 - 展示会话列表时，建议优先监听 `onConversationListUpdate`，并使用事件中的 `items` 刷新 UI。
 - 如需主动读取当前本地会话列表，可调用 `getConversationList`；该方法不发起网络请求，也不返回空会话。
-- 如需从服务端刷新会话列表或获取空会话，可调用 `refreshSessionList`。
+- 需要同步空会话时，在初始化时设置 `syncConversationListConfig.includeEmpty: true`。
 - 用户进入会话页面时，建议调用 `setCurrentConversation`；离开或切换会话页面时，调用 `resetCurrentConversation`。
 - 会话未读数清零和消息已读回执是不同功能：前者更新当前用户侧的会话未读状态，后者用于通知消息原始发送方消息已读。
 - 通过 RESTful 接口发送的消息默认不创建或写入会话列表。如需将 RESTful 接口发送的消息写入会话列表，需 Contact [support@agora.io](mailto:support@agora.io)。
@@ -151,7 +147,6 @@ SDK 通过 `client.chatManager.addEventHandler` 和 `client.addEventHandler` 提
 
 | API | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
-| [`refreshSessionList`](#会话列表与空会话) | `ChatManager` | 从服务端刷新会话列表，并可通过配置决定是否返回空会话。 |
 | [`getConversationList`](#会话列表与空会话) | `ChatManager` | 从 SDK 本地会话列表缓存读取当前已有的非空会话。 |
 | [`setCurrentConversation`](#当前会话与未读数) | `ChatManager` | 设置当前正在浏览的会话，避免该会话后续在线消息继续累加本地未读数。 |
 | [`resetCurrentConversation`](#当前会话与未读数) | `ChatManager` | 重置当前正在浏览的会话，恢复默认未读数累加规则。 |

@@ -30,7 +30,7 @@
 
 ## 创建聊天室
 
-创建聊天室需调用服务端 REST API [从服务端创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room)。创建成功后，客户端可 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](#)。
+创建聊天室需调用服务端 REST API [从服务端创建聊天室](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatrooms?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#creating-a-chat-room)。创建成功后，客户端可 [加入该聊天室](#加入聊天室)，也可以 [获取聊天室详情](room_attributes.html#获取聊天室详情)。
 
 ## 解散聊天室
 
@@ -170,7 +170,7 @@ client.chatRoomManager.addEventHandler('chatroom-member-count', {
 });
 ```
 
-2. 收到成员变更事件后调用 `getInfo` 或 `getChatRoomInfo` 重新 [获取聊天室详情](room_attributes.html#获取聊天室详情)，通过 `memberCount` 参数获取聊天室当前人数。
+2. 收到成员变更事件后调用 `chatRoom.getInfo()` 或 `chatRoom.refresh()` 重新 [获取聊天室详情](room_attributes.html#获取聊天室详情)，通过 `memberCount` 参数获取聊天室当前人数。
 
 ## 常用单聊天室操作
 

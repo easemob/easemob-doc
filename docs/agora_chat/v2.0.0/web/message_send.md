@@ -12,29 +12,34 @@ Agora Chat SDK 支持发送文本、图片、语音、视频、文件、位置�
 
 - 完成 SDK 初始化，详见 [初始化文档](initialization.html)。
 - 初始化 SDK 时已注册 `ChatManager`，能够通过 `client.chatManager` 调用会话与消息相关接口。
+- 已[登录](login.html)并等待 `client.login()` 成功。未登录时创建消息会抛出错误码 `201`。
 - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 发送消息统一流程
 
 发送消息的推荐流程如下：
 
-1. 确定消息类型、会话 ID 和会话类型。
+1. 登录成功后，确定消息类型、会话 ID 和会话类型。
 2. 准备该类型消息所需的业务数据，例如文本内容、本地文件、远程 URL、位置坐标、合并转发的原始消息列表。
 3. 调用 `client.chatManager.create*Message()` 创建消息对象。
 4. 调用 `client.chatManager.sendMessage(message, options?)` 发送消息。
 5. 监听发送回调或 `Promise` 结果，更新 UI、重试状态或上传进度。
 
-例如，发送文本消息的示例代码如下：
+例如，发送文本消息时，空文本会导致创建失败（错误码 `110`）。请在同一个 `try...catch` 中处理创建和发送阶段的错误。
 
 ```typescript
-const message = client.chatManager.createTextMessage({
-  conversationId: "user2",
-  // 单聊、群组聊天和聊天室分别为 `singleChat`、`groupChat` 和 `chatRoom`。
-  conversationType: "singleChat",
-  content: "Hello!",
-});
-
-const sentMessage = await client.chatManager.sendMessage(message);
+try {
+  const message = client.chatManager.createTextMessage({
+    conversationId: "user2",
+    // 单聊、群组聊天和聊天室分别为 `singleChat`、`groupChat` 和 `chatRoom`。
+    conversationType: "singleChat",
+    content: "Hello!",
+  });
+  const sentMessage = await client.chatManager.sendMessage(message);
+  console.log('发送成功:', sentMessage.msgServerId);
+} catch (error) {
+  console.error('创建或发送消息失败:', error);
+}
 ```
 
 :::tip
@@ -203,7 +208,7 @@ await client.chatManager.sendMessage(message);
 - `data`：传入本地文件对象，由 SDK 负责上传附件。
 - `originalUrl`：传入远程文件地址，适用于附件已上传到业务服务器或 CDN 的场景。此时 SDK 直接使用该地址构造消息，不再执行本地上传。详见 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
-由 SDK 自动上传附件时，请确保传入的 `File` 或 `Blob` 在 `onFileUploadComplete` 或 `onFileUploadError` 回调返回前持续可读。如果附件读取流程依赖通过 `URL.createObjectURL()` 创建的 Blob URL，请勿提前调用 `URL.revokeObjectURL()` 撤销该 URL。对于文件选择器、拖拽、剪贴板或临时链接提供的资源，建议先获取完整的 `File` 或 `Blob` 数据，再将其作为附件传入 SDK 发送。
+在浏览器中，请将本地附件作为 `File` 传入。普通 `Blob` 不能直接用作 `data`，请先根据实际文件名和媒体类型包装成 `File`，例如 `new File([blob], 'audio.wav', { type: blob.type })`。在 `onFileUploadComplete` 或 `onFileUploadError` 回调前，请确保文件持续可读。如果读取依赖 Blob URL，请勿提前调用 `URL.revokeObjectURL()`。
 
 #### 发送流程
 
@@ -214,11 +219,11 @@ await client.chatManager.sendMessage(message);
 3. **发送消息**：调用 `sendMessage()` 发送。
    - 传 `data` 时，SDK 先上传附件再发送消息体。
    - 传 `originalUrl` 时，SDK 直接使用远程地址发送。
-     对于图片消息，传入 `originalUrl` 后，SDK 会将该地址作为原图地址，并默认生成大图和缩略图对应的访问地址。
+     对于图片消息，SDK 默认根据 `originalUrl` 补全大图和缩略图地址。开启 `useCustomAttachmentUpload` 后，SDK 不再自动生成这两个地址。
 
 #### 资源处理说明
 
-- 图片消息发送后，服务端会自动生成缩略图。
+- 使用默认上传服务时，图片消息发送后，服务端会自动生成缩略图。
 - 视频消息发送后，通常以视频首帧作为缩略图。
 - 不同附件类型在创建消息时，除通用会话参数外，还需传入各自特有的业务参数，例如图片宽高、语音时长、视频时长、文件名等。
 
@@ -243,7 +248,7 @@ await client.chatManager.sendMessage(message);
 3. 发送图片消息。
    调用 `sendMessage` 发送消息。
    - 当传入 `data` 时，SDK 会先上传本地图片，再发送消息。
-   - 当传入 `originalUrl` 时，SDK 会使用远程地址构造并发送消息，不再执行本地上传。对于图片消息，SDK 会将该地址作为原图地址，并默认补全大图和缩略图对应的访问地址。详见 [上传消息附件至自有服务器](#上传消息附件至自有服务器)。
+   - 传入 `originalUrl` 时，SDK 直接使用远程原图地址，跳过本地上传。若启用 `useCustomAttachmentUpload`，请按需提供 `thumbnailUrl`。详见[上传消息附件至自有服务器](#上传消息附件至自有服务器)。
 
 下面的示例代码为传入本地图片文件，创建并发送图片消息：
 
@@ -269,7 +274,7 @@ const message = client.chatManager.createImageMessage({
   height: 600,
   // 可选：是否按原图发送。
   // `true` 表示按原图发送；`false` 表示按大图发送。
-  // 默认值为 `false`。
+  // 普通图片默认为 false，GIF 始终按原图发送。
   isOriginalImage: false,
 });
 
@@ -287,7 +292,7 @@ await client.chatManager.sendMessage(message);
 | `width`           | Number         | 可选                        | 聊天列表、预览展示 | 图片宽度。建议在已知时传入。                                      |
 | `height`          | Number         | 可选                        | 聊天列表、预览展示 | 图片高度。通常与 `width` 配合使用。                               |
 | `isGif`           | Boolean        | 可选                        | GIF 动图           | 标识当前图片是否为 GIF。                                          |
-| `isOriginalImage` | Boolean        | 可选                        | 原图发送           | `true` 表示按原图发送，`false` 表示按大图发送。默认值为 `false`。 |
+| `isOriginalImage` | Boolean        | 可选                        | 原图发送           | `true` 表示按原图发送，`false` 表示按大图发送。普通图片默认为 `false`。当 `isGif` 为 `true` 时，SDK 会强制使用原图。 |
 | `fileLength`      | Number         | 可选                        | 需要补充文件大小   | 对界面展示或业务校验有帮助时可传入。                              |
 | `thumbnailUrl`    | String         | 可选                        | 自定义缩略图资源   | 远程图片资源场景下较常见。                                        |
 
@@ -295,7 +300,7 @@ await client.chatManager.sendMessage(message);
 - `data` 和 `originalUrl` 至少传一个。
   - 传 `data` 时，SDK 会先使用本地文件创建消息，并在发送前自动上传。
   - 传 `originalUrl` 时，SDK 使用已有远程地址构造图片消息，不再负责本地上传。
-- `isOriginalImage` 用于表达是否按原图发送。在远程图片场景下，SDK 会按该语义组织图片消息信息。
+- 对于普通图片，`isOriginalImage` 控制是否按原图发送。GIF 始终按原图发送。
 - `width` 和 `height` 虽非必填，但建议在已知时传入，以提升前端渲染的稳定性和一致性。
 :::
 
@@ -314,7 +319,7 @@ GIF 图片消息属于图片消息的特殊场景，其创建方式与普通图�
 1. 准备 GIF 图片资源。
    可为本地 GIF 文件，也可为已上传的远程 GIF 地址。
 2. 创建图片消息。
-   调用 `createImageMessage`，并设置 `isGif: true`。
+调用 `createImageMessage` 并设置 `isGif: true`。即使传入 `isOriginalImage: false`，SDK 也会将其设为 `true`。
 3. 发送图片消息。
    调用 `sendMessage` 完成 GIF 图片消息发送。
 
@@ -412,7 +417,7 @@ const sendReactNativeVoice = async (voice: ReactNativeVoiceInput): Promise<void>
 :::tip
 
 - 浏览器只能把 Web `File` 作为本地语音 `data`；React Native 使用带 `uri` 的文件描述符。
-- `RecorderManager.start()` 的 `duration` 选项表示最长录音时间，并非消息的最终时长。本示例省略该选项并使用宿主的默认上限；在自动停止前，业务可随时调用 `stop()`，并以 `onStop` 结果计算 SDK 所需的语音秒数。
+- 录音和语音时长计算由应用自行完成。创建语音消息时，需通过 `duration` 参数传入语音的实际时长，单位为秒。
 - `filename`、`filetype` 和 `fileLength` 都是可选顶层字段。本地文件的元数据已包含在 `data` 中时无需重复传入；缺失时才作为回退值使用。
 - 使用远程语音时，改传 `originalUrl`，不要同时传本地 `data`；`duration` 仍然必填。
 
@@ -620,7 +625,7 @@ await client.chatManager.sendMessage(message);
 2. 获取附件的远程访问地址。
 3. SDK 初始化配置中开启 `useCustomAttachmentUpload`。
 4. 创建对应类型的消息时，不传本地文件 `data`，而是传入远程地址 `originalUrl`。
-   SDK 直接使用该远程地址构造并发送消息，不再执行本地上传。
+   SDK 直接使用该地址，跳过本地上传。对于图片，SDK 不会根据原图地址推导大图或缩略图地址。如需缩略图，请通过 `thumbnailUrl` 传入自有服务器上的缩略图地址。
 5. 调用 `sendMessage()` 发送消息。
 
 下面的示例代码为业务侧已将图片上传至自有服务器，创建并发送图片消息。
@@ -833,7 +838,7 @@ const message = client.chatManager.createCombineMessage({
   title: "聊天记录",
   // 合并消息摘要，通常用于消息列表中的预览展示。
   summary: "user1: Hello\nuser2: Hi",
-  // 可选：兼容展示文本。未传时 SDK 默认使用 `[版本过低]`。
+  // 显式指定旧版客户端展示的兼容文本。
   compatibleText: "[版本过低]",
   // 被合并的原始消息列表。
   messageList: [msg1, msg2, msg3],
@@ -848,7 +853,7 @@ await client.chatManager.sendMessage(message);
 | :--------------- | :--------------------- | :-------- | :--------------- | :----------------------------------------------- |
 | `title`          | String                 | 必填      | 聊天记录转发     | 合并消息标题。                                   |
 | `summary`        | String                 | 必填      | 聊天记录预览     | 合并消息摘要，通常用于列表预览展示。             |
-| `compatibleText` | String                 | 可选      | 兼容展示         | 兼容展示文本；未传时 SDK 默认使用 `[版本过低]`。 |
+| `compatibleText` | String                 | 可选      | 兼容展示         | 建议显式指定旧版客户端展示的兼容文本。 |
 | `messageList`    | `ReadonlyArray<Message>` | 必填      | 多条消息打包转发 | 被合并的原始消息列表。                           |
 
 #### 逻辑说明
@@ -974,9 +979,10 @@ await client.chatManager.sendMessage(message, {
 
 #### 发送进度与结果处理
 
-调用 `sendMessage()` 时，可通过 `onFileUploadProgress` 获取整条消息的附件上传进度，并通过返回的 Promise 处理发送结果：
+调用 `sendMessage()` 时，可通过 `onFileUploadProgress` 获取附件上传进度，并通过返回的 Promise 处理发送结果：
 
-- `onFileUploadProgress`：进度按整条消息的全部附件大小合计，`loaded`、`total` 表示累计完成字节数和总字节数，`percent` 表示 0–100 的总上传进度，回调不携带分段序号。
+- 各段附件大小均已知时，`onFileUploadProgress` 中的 `loaded` 和 `total` 分别为累计完成字节数和总字节数，`percent` 为整体进度（0–100）。回调不包含分段序号。
+- SDK 依次读取本地文件的 `size`、分段的 `fileLength` 和 `fileSize` 来确定大小。部分大小未知时，进度仅按已知大小加权。总大小为 0 时，SDK 直接返回当前分段的进度。大小不完整时，建议只显示“上传中”。
 - 只传远程地址、不含本地文件的附件分段不会再次上传。
 - 本地附件按段上传，全部成功后才发送整条消息；任一附件上传失败，整条消息不发送。
 - `onFileUploadComplete`、`onFileUploadError`：返回实际附件上传的完成或错误信息，均不带分段序号；这些回调不能替代整条消息的发送结果。
@@ -988,7 +994,7 @@ await client.chatManager.sendMessage(message, {
 
 - **创建校验**：`bodies` 少于 2 段、超过 20 段，或包含空、无效分段及不支持的类型组合时，`createMultiBodyMessage()` 抛出校验错误，错误码为 `110`。校验失败不会创建消息，也不会消耗已关联的本地文件。
 - **本地分段复用**：成功组装后，带本地文件的分段不能直接再用于另一条新消息；需要创建另一条消息时，应重新创建文件分段。重发同一条失败消息时，应优先使用 `onFailed` 返回的消息对象，保留已上传附件的信息；若未触发该回调，则使用当次传入的原消息对象。详见 [重新发送失败消息](#重新发送失败消息)。
-- **上传失败与重试**：本地附件按段处理，任一附件上传失败时整条消息不发送。重发时，已有有效远端地址的附件会跳过上传，并计入已完成进度；尚需上传的本地文件仍应可读取。
+- **上传失败与重试**：本地附件按段处理，任一附件上传失败时整条消息不发送。重发时，已有有效远端地址的附件会跳过上传，大小已知的部分计入已完成进度；尚需上传的本地文件仍应可读取。
 - **合并转发**：复合消息不能再嵌套其他复合消息，但可作为子消息放入合并消息。请使用已成功发送或接收的复合消息进行合并转发；下载解析后，该子消息仍为 `multi_body`，保留全部分段。详见 [发送合并消息](#发送合并消息)。
 **接入说明**：复合消息类型为 `multi_body`，消息正文及对应会话摘要的 `body` 直接为分段数组。通过 `downloadAttachment()` 下载复合消息附件时返回结果数组；展示和下载逻辑需分别适配。详见 [接收复合消息](message_receive.html#接收复合消息)。
 
@@ -1129,13 +1135,7 @@ await client.chatManager.sendMessage(message, {
 
 你可以基于 [聊天室自定义属性](room_attributes.html) 实现语聊房麦位状态管理和多端同步，例如记录麦位用户、麦位状态和音量状态等信息。
 
-Web SDK 的聊天室自定义属性采用 `Record<string, string>` 格式：
-
-```typescript
-Record<string, string>
-```
-
-因此，麦位列表或其他结构化数据不能直接作为数组、对象或嵌套结构写入。应用可以采用以下方式存储：
+Web SDK 的聊天室自定义属性采用 `Record<string, string>` 格式。麦位列表或其他结构化数据不能直接作为数组、对象或嵌套结构写入。应用可以采用以下方式存储：
 
 - 每个麦位使用一个独立属性，属性 Key 表示麦位编号，Value 为序列化后的麦位信息。
 - 将麦位列表序列化为 JSON 字符串后，作为单个属性值写入。
@@ -1145,8 +1145,8 @@ Record<string, string>
 ```typescript
 const roomId = 'roomId';
 
-const result = await client.chatRoomManager.setAttributes({
-  chatRoomId: roomId,
+const chatRoom = client.chatRoomManager.getChatRoom(roomId);
+const result = await chatRoom.setAttributes({
   attributes: {
     // Value 为序列化后的麦位信息。
     seat_1: JSON.stringify({
@@ -1171,7 +1171,7 @@ client.chatRoomManager.addEventHandler('room-attributes-listener', {
   onAttributesUpdate: event => {
     console.log('聊天室 ID:', event.chatRoomId);
     console.log('本次更新的属性:', event.attributes);
-    console.log('操作者:', event.operatorId);
+    console.log('操作者:', event.from?.userId);
 
     const seat = event.attributes.seat_1
       ? JSON.parse(event.attributes.seat_1)
@@ -1181,7 +1181,7 @@ client.chatRoomManager.addEventHandler('room-attributes-listener', {
     console.log('麦位信息:', seat);
   },
   onAttributesRemoved: event => {
-    console.log('被删除的属性:', event.keys);
+    console.log('被删除的属性:', event.keyList);
   },
 });
 ```

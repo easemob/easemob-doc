@@ -20,7 +20,7 @@
 const group = client.groupManager.getGroup('groupId');
 ```
 
-后续示例优先使用 `Group` 单群对象写法；如需直接按 `groupId` 调用，也可以使用对应的 `GroupManager` 接口。
+以下示例通过 `Group` 对象修改群组资料、配置和公告。
 
 ## 获取群组详情
 
@@ -100,8 +100,7 @@ await group.updateInfo({
   ext: JSON.stringify({ info: 'new group info' }),
 });
 
-await client.groupManager.updateGroupInfo({
-  groupId: 'groupId',
+await group.updateConfigs({
   public: true,
   joinApprovalRequired: true,
   allowInvites: false,
@@ -125,7 +124,7 @@ await client.groupManager.updateGroupInfo({
 | `maxMembers` | Number | 否 | 群组允许的最大成员数。 |
 
 :::tip
-`updateInfo` 和 `updateGroupInfo` 只更新传入的字段；未传入的字段不会被修改。
+`updateInfo` 和 `updateConfigs` 只更新传入的字段；未传入的字段不会被修改。
 :::
 
 ## 管理群组头像
@@ -282,8 +281,8 @@ await client.groupManager.getGroup('groupId').deleteSharedFile({
 
 - `getGroup` 只返回绑定指定群组 ID 的单群对象，不会发起网络请求；如需获取服务端最新详情，调用 `refresh`。
 - `getDetail` 会优先复用当前会话中可用的群组快照，必要时再从服务端拉取；`refresh` 会强制从服务端刷新。
-- `updateInfo` 用于更新群名称、描述、头像和扩展信息；`updateGroupInfo` 用于按群组 ID 直接修改群基础资料或群配置。
-- `updateInfo` 和 `updateGroupInfo` 只更新传入的字段，不建议传入空对象。
+- `updateInfo` 用于更新群名称、描述、头像和扩展信息。`updateConfigs` 用于修改入群审批等群组配置。
+- `updateInfo` 和 `updateConfigs` 只更新传入的字段，不建议传入空对象。
 - `ext` 是字符串字段，如需保存结构化业务信息，建议业务侧自行序列化为 JSON 字符串。
 - 文中共享文件下载示例中的 `secret` 为可选参数；是否需要传入取决于服务端返回的共享文件信息和下载校验要求。
 
@@ -298,7 +297,7 @@ await client.groupManager.getGroup('groupId').deleteSharedFile({
 | [`getGroupInfoList`](#获取群组详情) | `GroupManager` | 批量获取多个群组详情。 |
 | [`createGroup`](group_manage.html#创建群组) | `GroupManager` | 创建群组。 |
 | [`updateInfo`](#修改群组信息) | `Group` | 修改群组名称、描述、头像和扩展信息等基础资料。 |
-| [`updateGroupInfo`](#修改群组信息) | `GroupManager` | 按群组 ID 直接修改群组基础资料或群组配置。 |
+| [`updateConfigs`](#修改群组信息) | `Group` | 修改指定群组的配置。 |
 | [`getAnnouncement`](#获取群公告) | `Group` | 获取当前群组公告。 |
 | [`updateAnnouncement`](#设置群公告) | `Group` | 更新当前群组公告。 |
 | [`getSharedFileList`](#获取群共享文件列表) | `Group` | 分页获取当前群组共享文件列表。 |

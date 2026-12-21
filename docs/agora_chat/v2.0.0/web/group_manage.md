@@ -10,7 +10,7 @@
 
 | 群组分类 | 加群方式   |  获取群组信息       |
 | :------- | :---------- | :---------- |
-| 公开群   | 任何用户可以搜索到该群，可申请加入群或者被管理员和群主邀请入群。任何用户均可申请入群，是否需要群主和群管理员审批，取决于群组的设置。 | - 对于群组详情和公开群列表，用户即使不加入群也能获取。<br/> - 对于群公告和群共享文件列表，用户只有加入群时才能获取。 |
+| 公开群   | 用户可主动申请加入，或由群主和管理员邀请入群。是否需要审批取决于群组设置。 | - 未入群的用户也可以获取公开群详情。<br/> - 对于群公告和群共享文件列表，用户只有加入群时才能获取。 |
 | 私有群   | 群外用户不能搜索到此类群组，需要被邀请才能入群。除了群主和群管理员，群成员是否也能邀请其他用户进群取决于群组的设置。 | 用户只有加入群后才能获取群详情、群公告、群共享文件列表、和群成员列表等群组信息。   |
 
 ### 群组成员角色
@@ -66,7 +66,7 @@ console.log(result.groupId);
 | :--- | :--- | :--- | :--- |
 | `name` | String | 是 | 群组名称。 |
 | `description` | String | 是 | 群组描述。 |
-| `public` | Boolean | 是 | 是否为公开群。<br/> - `true` 表示公开群，可通过公开群列表查询到，用户可按群组设置主动申请加入。<br/> - `false` 表示私有群。不可被搜索到，用户不能主动申请加入，通常通过邀请方式入群。 |
+| `public` | Boolean | 是 | 是否为公开群。<br/> - `true` 表示公开群，用户可按群组设置主动申请加入。<br/> - `false` 表示私有群。不可被搜索到，用户不能主动申请加入，通常通过邀请方式入群。 |
 | `joinApprovalRequired` | Boolean | 是 | 用户申请加入群组时是否需要群主或管理员审批。 |
 | `allowInvites` | Boolean | 是 | 是否允许普通成员邀请其他用户加入群组。 |
 | `inviteNeedConfirm` | Boolean | 是 | 被邀请用户加入群组前是否需要确认邀请。 |
@@ -139,7 +139,7 @@ await client.groupManager.rejectInvitation({
 
 若用户申请加入公开群，可采用如下步骤：
 
-1. 用户可先获取 [公开群列表](group_manage.html#获取群组列表)。
+1. 从应用中获取要加入的公开群的群组 ID。
 2. 调用 `joinGroup` 方法并传入群组 ID，申请加入指定群组。
 
 ```typescript
@@ -199,24 +199,6 @@ await client.groupManager.getGroup('groupId').removeMembers({
 });
 ```
 
-## 获取群组列表
-
-### 获取公开群列表
-
-你可以调用 `getPublicGroupList` 方法分页获取公开群列表：
-
-```typescript
-const publicGroups = await client.groupManager.getPublicGroupList({
-  pageSize: 20,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
-  cursor: '',
-});
-
-console.log(publicGroups.items);
-console.log(publicGroups.cursor);
-console.log(publicGroups.hasMore);
-```
-
 ### 获取当前用户已加入的群组列表
 
 你可以调用 `getJoinedGroupList` 方法读取当前用户已加入群组的本地同步列表。该方法仅返回 SDK 当前内存中的运行时数据及本地已加载的同步快照，不会主动发起网络请求。
@@ -268,7 +250,7 @@ const group = client.groupManager.getGroup('groupId');
 | [添加管理员](group_members.html#添加群管理员) | `group.addAdmin({ userId })` | 将指定成员设为群管理员。 |
 | [移除管理员](group_members.html#移除群管理员) | `group.removeAdmin({ userId })` | 移除指定成员的管理员权限。 |
 | [获取禁言列表](group_members.html#获取禁言列表) | `group.getMuteList({ pageNum, pageSize })` | 分页获取当前群组的禁言列表。 |
-| [禁言成员](group_members.html#禁言指定成员) | `group.muteMembers({ userIds, muteDuration })` | 将指定成员加入禁言列表，`muteDuration` 单位为秒。 |
+| [禁言成员](group_members.html#禁言指定成员) | `group.muteMembers({ userIds, muteDuration })` | 将指定成员加入禁言列表，`muteDuration` 单位为毫秒。 |
 | [解除成员禁言](group_members.html#解除指定成员禁言) | `group.unmuteMembers({ userIds })` | 将指定成员移出禁言列表。 |
 | [开启全员禁言](group_members.html#开启全员禁言) | `group.muteAllMembers()` | 开启当前群组的全员禁言。 |
 | [关闭全员禁言](group_members.html#关闭全员禁言) | `group.unmuteAllMembers()` | 关闭当前群组的全员禁言。 |
@@ -296,7 +278,7 @@ const group = client.groupManager.getGroup('groupId');
 
 await group.muteMembers({
   userIds: ['user1'],
-  muteDuration: 3600,
+  muteDuration: 3_600_000, // 禁言 1 小时，单位为毫秒。
 });
 
 await group.updateAnnouncement({
@@ -484,7 +466,6 @@ client.groupManager.removeEventHandler('group-events');
 | [`rejectGroupJoinRequest`](#用户申请入群) | `GroupManager` | 群主或管理员拒绝入群申请。 |
 | [`leave`](#主动退出) | `Group` | 当前登录用户主动退出群组。 |
 | [`removeMembers`](#移出成员) | `Group` | 将一个或多个成员移出群组。 |
-| [`getPublicGroupList`](#获取公开群列表) | `GroupManager` | 分页获取公开群列表。 |
 | [`getJoinedGroupList`](#获取当前用户已加入的群组列表) | `GroupManager` | 读取当前用户已加入群组的本地同步列表。 |
 | [`refresh`](#检查当前用户是否已屏蔽群消息) | `Group` | 强制从服务端刷新当前群组详情。 |
 

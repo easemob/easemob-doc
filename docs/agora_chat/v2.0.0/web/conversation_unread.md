@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-会话未读数清零用于将当前登录用户侧的指定会话或全部会话未读消息数置为 `0`。典型场景是用户进入某个会话页面后，业务侧调用清零接口，SDK 将该会话在当前用户侧标记为已读，并同步更新本地会话列表缓存中的会话未读数（`unreadCount`）和 清零时间（`readAt`）。
+会话未读数清零用于将当前登录用户侧的指定会话或全部会话未读消息数置为 `0`。典型场景是用户进入某个会话页面后，业务侧调用清零接口，SDK 将该会话在当前用户侧标记为已读，并同步更新本地会话列表缓存中的会话未读数（`unreadCount`）和清零时间（`readAt`）。
 
 **目前，单聊和群聊支持会话未读数清零，聊天室不支持该功能。**
 
@@ -12,7 +12,7 @@
 
 - 已完成 SDK 初始化，并登录成功。
 - 初始化 SDK 时已注册 `ChatManager`，能够通过 `client.chatManager` 调用会话与消息相关接口。
-- 当前客户端已连接到服务器。清零动作需要通过连接通道发送到服务器。
+- 如需将清零动作同步到服务器，请确保客户端已连接。单个会话的本地更新可先于服务端确认。
 - 了解 Agora Chat 的使用限制，详见 [使用限制](limitation.html)。
 
 ## 会话未读数清零流程
@@ -25,10 +25,10 @@
 
 1. 用户进入会话页面时，可先调用 `setCurrentConversation` 设置当前正在浏览的会话，避免该会话后续收到在线消息时继续累加本地未读数。
 2. 如果该会话已有未读数，调用 `clearConversationUnreadMessageCount` 清零指定会话未读数。
-3. 调用成功后，SDK 会更新当前设备的本地缓存：将目标会话的 `unreadCount` 置为 `0`，并更新会话列表项的清零时间 `readAt`。
-4. 如果本地会话列表快照发生变化，SDK 会触发 `onConversationListUpdate`，你可据此刷新会话列表 UI。
-5. 多设备登录时，该清零动作不会通知会话对端，只会同步给当前用户的其他在线设备；其他设备收到 `onConversationUnreadMessageCountCleared`。
-6. 调用 `clearAllConversationUnreadMessageCount` 时，SDK 会清零当前设备本地缓存中的全部会话未读数，并通知当前用户的其他在线设备触发 `onAllConversationsUnreadMessageCountCleared`。
+3. SDK 先更新当前设备的本地缓存，将目标会话的 `unreadCount` 置为 `0`，并更新会话列表项的清零时间 `readAt`，然后向服务端发送清零请求。
+4. 本地会话列表快照发生变化时，SDK 会触发 `onConversationListUpdate` 事件，你可据此刷新会话列表 UI。
+5. 多设备登录时，该清零动作不会通知会话对端。当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知该操作，事件中的 `operation` 为 `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`。
+调用 `clearAllConversationUnreadMessageCount` 时，SDK 在服务端请求成功后清零当前设备本地缓存中的全部会话未读数。当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知该操作，事件中的 `operation` 为 `ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED`。
 
 :::tip
 - 清零会话未读数不会向会话对端发送通知，也不会触发对端的消息已读回执事件。若需要让消息发送方感知某些消息已读，应使用 [消息已读回执](message_receipt.html)。
@@ -79,13 +79,19 @@ await client.chatManager.clearConversationUnreadMessageCount({
 | `conversationId` | String | 是 | 会话 ID。单聊为对端用户 ID，群聊为群组 ID。 |
 | `conversationType` | String | 是 | 会话类型。仅支持 `singleChat` 和 `groupChat`。 |
 
-调用成功后：
+调用该方法后，SDK 会执行以下操作：
 
-- SDK 会向服务器发送会话未读数清零动作，且该动作不会发送给会话对端。
-- 当前设备本地缓存中目标会话的 `unreadCount` 会被置为 `0`。
-- 当前设备本地会话列表项中的 `readAt` 会更新为清零时间。
-- 如果本地会话列表发生变化，当前设备会触发 `onConversationListUpdate`，事件中的 `reason` 通常为 `local`。
-- 当前用户的其他在线设备会收到 `onConversationUnreadMessageCountCleared`。
+- 将当前设备本地缓存中目标会话的 `unreadCount` 置为 `0`。
+- 将当前设备本地会话列表项中的 `readAt` 更新为清零时间。
+- 如果本地会话列表发生变化，触发 `onConversationListUpdate` 事件，事件中的 `reason` 为 `local`。
+- 尝试向服务器发送会话未读数清零动作，该动作不会发送给会话对端。
+- 当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知该操作，事件中的 `operation` 为 `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`。
+
+:::tip 
+
+若本地缓存中存在目标会话，即使当前设备未连接到服务器或服务端同步失败，该方法仍会按本地清零成功处理。若本地缓存中不存在目标会话且服务端同步失败，该方法会抛出错误。
+
+:::
 
 ## 清零全部会话未读数
 
@@ -95,17 +101,24 @@ await client.chatManager.clearConversationUnreadMessageCount({
 await client.chatManager.clearAllConversationUnreadMessageCount();
 ```
 
+调用该方法后，SDK 会向服务器发送全部会话未读数清零动作，且该动作不会发送给会话对端。
+
 调用成功后：
 
-- SDK 会向服务器发送全部会话未读数清零动作，且该动作不会发送给会话对端。
 - 当前设备本地缓存中的全部会话 `unreadCount` 会被置为 `0`。
 - 当前设备本地会话列表项中的 `readAt` 会更新为清零时间。
-- 如果本地会话列表发生变化，当前设备会触发 `onConversationListUpdate`。
-- 当前用户的其他在线设备会收到 `onAllConversationsUnreadMessageCountCleared`。
+- 如果本地会话列表发生变化，当前设备会触发 `onConversationListUpdate` 事件，事件中的 `reason` 为 `local`。
+- 当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知该操作，事件中的 `operation` 为 `ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED`。
+
+:::tip 
+
+调用该方法时，客户端必须处于已连接状态。若服务端请求失败，SDK 不会清零本地会话未读数。
+
+ :::
 
 ## 监听当前设备会话列表更新
 
-调用单个或全部会话未读数清零接口成功后，如果 SDK 本地会话列表快照发生变化，会触发 `onConversationListUpdate`。建议业务侧监听该事件，并使用事件中的 `items` 刷新会话列表 UI。
+调用单个或全部会话未读数清零接口后，如果 SDK 本地会话列表发生变化，会触发 `onConversationListUpdate` 事件。建议业务侧监听该事件，并使用事件中的 `items` 刷新会话列表 UI。 
 
 ```typescript
 client.chatManager.addEventHandler('conversation-unread-listener', {
@@ -136,57 +149,53 @@ const conversations = client.chatManager.getConversationList();
 
 多设备上的会话未读数同步依赖多设备登录，详见 [在多个设备上登录](multi_device.html)。
 
-假设当前用户同时登录设备 A 和设备 B：
+假设当前用户同时登录设备 A 和设备 B。设备 B 收到设备 A 的清零通知时，可按以下方式区分操作。
 
 - 用户在设备 A 上清零指定会话的未读数后，设备 B 会收到 `onMultiDeviceConversation` 事件，事件中的 `operation` 为 `CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED`。
 - 用户在设备 A 上清零全部会话的未读数后，设备 B 会收到 `onMultiDeviceConversation` 事件，事件中的 `operation` 为 `ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED`。
 
-你需要通过 `client.addEventHandler` 注册多设备事件监听。收到事件后，建议重新读取 SDK 本地会话列表，并据此刷新会话列表、未读数或应用角标。
+你需要通过 `client.addEventHandler` 注册多设备事件监听。收到事件后，可根据事件中的 `operation` 更新会话列表、未读数或应用角标。此时，SDK 本地会话列表中的未读数可能尚未更新。
 
 ```typescript
 // 监听多设备会话未读数清零事件。
 client.addEventHandler('multi-device-conversation-unread-listener', {
   onMultiDeviceConversation: event => {
-    const conversations = client.chatManager.getConversationList();
-
     if (event.operation === 'CONVERSATION_UNREAD_MESSAGE_COUNT_CLEARED') {
       // 指定会话的未读数已在其他设备上清零。
-      const conversation = conversations.find(
-        item =>
-          item.conversationId === event.conversationId &&
-          item.conversationType === event.conversationType
-      );
-
-      const unreadCount = conversation?.unreadCount ?? 0;
-
-      // 根据最新 unreadCount 刷新该会话的未读数。
-      refreshConversationUnreadCount(event.conversationId, unreadCount);
+      console.log('会话 ID:', event.conversationId);
+      console.log('会话类型:', event.conversationType);
       return;
     }
 
     if (event.operation === 'ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED') {
       // 全部会话的未读数已在其他设备上清零。
-      const totalUnreadCount = conversations.reduce(
-        (total, conversation) => total + conversation.unreadCount,
-        0
-      );
-
-      // 根据最新会话列表刷新列表和应用角标。
-      refreshConversationList(conversations);
-      updateAppBadge(totalUnreadCount);
+      console.log('其他设备已清零全部会话的未读数');
     }
   },
 });
 
-function refreshConversationUnreadCount(
-  conversationId: string,
-  unreadCount: number
-) {
-  // 刷新指定会话 UI。
-}
+// 监听本地会话列表更新事件。
+client.chatManager.addEventHandler('conversation-unread-listener', {
+  onConversationListUpdate: event => {
+    // 获取更新后的本地会话列表。
+    const conversations = event.items;
 
-function refreshConversationList(conversations) {
-  // 刷新会话列表 UI。
+    // 计算全部会话的未读消息总数。
+    const totalUnreadCount = conversations.reduce(
+      (total, conversation) => total + conversation.unreadCount,
+      0
+    );
+
+    // 刷新会话列表和应用角标。
+    refreshConversationList(conversations);
+    updateAppBadge(totalUnreadCount);
+  },
+});
+
+function refreshConversationList(
+  conversations: ReadonlyArray<ConversationItem>
+) {
+  // 刷新会话列表及各会话的未读数。
 }
 
 function updateAppBadge(unreadCount: number) {
@@ -195,7 +204,7 @@ function updateAppBadge(unreadCount: number) {
 ```
 
 :::tip
-多设备事件仅表示当前用户在其他设备上的会话未读状态发生了变化。建议在回调中重新读取 SDK 本地会话列表数据，而不是只修改界面缓存中的数字。 `clearConversationUnreadMessageCount` 和 `clearAllConversationUnreadMessageCount` 调用成功后，当前设备会通过 `onConversationListUpdate` 感知本地会话列表变化；当前用户的其他设备会通过 `onMultiDeviceConversation` 感知多设备同步事件。
+ 多设备事件仅表示当前用户在其他设备上的会话未读状态发生了变化。收到该事件时，SDK 本地会话列表中的未读数可能尚未更新。 调用 `clearConversationUnreadMessageCount` 或 `clearAllConversationUnreadMessageCount` 后，如果本地会话列表发生变化，当前设备会触发 `onConversationListUpdate` 事件。当前用户的其他在线设备可通过 `onMultiDeviceConversation` 事件感知清零操作。 
 :::
 
 ## 与消息已读回执的区别
@@ -214,14 +223,14 @@ await client.chatManager.sendMessageReadReceipts({
 
 | 功能 | 作用对象 | 是否清零本地会话未读数 | 主要事件 |
 | :--- | :--- | :--- | :--- |
-| 会话未读数清零 | 当前用户侧的会话未读状态 | 是 | `onConversationListUpdate`、`onConversationUnreadMessageCountCleared`、`onAllConversationsUnreadMessageCountCleared` |
+| 会话未读数清零 | 当前用户侧的会话未读状态 | 是 | 本地列表变化时触发 `onConversationListUpdate`，其他设备通过 `onMultiDeviceConversation` 接收操作通知。 |
 | [消息已读回执](message_receipt.html#单聊消息已读回执) | 指定消息的已读状态 | 否 | `onMessageReadReceipts` |
 
 ## 注意事项
 
 - `clearConversationUnreadMessageCount` 仅支持单聊和群聊，`conversationType` 只能为 `singleChat` 或 `groupChat`，不支持聊天室。
 - 调用 `clearConversationUnreadMessageCount` 时，`conversationId` 不能为空，`conversationType` 必须合法；参数非法时 SDK 会抛出参数错误，错误码为 `110`。
-- 调用清零接口前，客户端需要处于已连接状态；未连接时会抛出连接相关错误。
+- 断网时，清零单个会话若命中缓存仍可完成本地更新。清零全部会话则需要服务端确认，未连接时会失败。
 - 清零会话未读数不会向会话对端发送通知，也不会触发对端的会话已读事件或消息已读回执事件。
 - 清零动作会更新当前登录用户侧的本地会话未读状态；若本地会话列表快照发生变化，会触发 `onConversationListUpdate`。
 - `setCurrentConversation` 只影响当前 SDK 实例内存中的在线消息未读累加规则；切换页面或离开会话时应调用 `resetCurrentConversation`。

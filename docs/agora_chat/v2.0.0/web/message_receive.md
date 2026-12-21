@@ -40,9 +40,9 @@ client.chatManager.addEventHandler(CHAT_HANDLER_ID, {
 | `msgServerId` | String | 服务端消息 ID。 |
 | `msgLocalId` | String | 本地消息 ID。 |
 | `from` | String | 消息发送方的用户 ID。 |
-| `to` | String | 消息接收方标识。单聊为对端用户 ID，群聊为群组 ID，聊天室为聊天室 ID。 |
+| `to` | String | 消息接收方标识。单聊为接收者的用户 ID，向同一账号的其他设备发送时可能为 `userId/resource`。群聊为群组 ID，聊天室为聊天室 ID。 |
 | `sender` | Sender | 发送方摘要信息。 |
-| `conversationId` | String | 所属会话 ID。 |
+| `conversationId` | String | 所属会话 ID。该参数与 `conversationType` 一起用于定位会话。例如，A 向 B 发送普通单聊消息，B 收到的消息中 `from` 为 A、`to` 为 B、`conversationId` 为 A。 |
 | `conversationType` | `'singleChat' \| 'groupChat' \| 'chatRoom'` | 会话类型。 |
 | `type` | MessageType | 消息类型。 |
 | `body` | MessageBody | 消息体。复合消息直接为分段数组，其他消息按各自类型读取正文。 |
@@ -64,7 +64,7 @@ client.chatManager.addEventHandler(CHAT_HANDLER_ID, {
 ```typescript
 client.chatManager.addEventHandler('message-listener', {
   onMessage: message => {
-    if (message.type === 'text') {
+    if (message.type === 'text' && 'content' in message.body) {
       console.log('文本内容:', message.body.content);
       console.log('扩展字段:', message.ext);
     }
@@ -108,17 +108,18 @@ client.chatManager.addEventHandler('image-message-listener', {
     if (message.type !== 'image') {
       return;
     }
+    const body = message.body as ImageMessageBody;
 
     // 缩略图地址，适合会话列表或聊天列表展示。
-    console.log('缩略图地址:', message.body.thumbnailUrl);
+    console.log('缩略图地址:', body.thumbnailUrl);
     // 大图地址，适合聊天详情页展示。
-    console.log('大图地址:', message.body.bigImageUrl);
+    console.log('大图地址:', body.bigImageUrl);
     // 原图地址，适合查看或保存原图。
-    console.log('原图地址:', message.body.originalImageUrl);
+    console.log('原图地址:', body.originalImageUrl);
     // 图片宽高。
-    console.log('图片尺寸:', message.body.width, message.body.height);
+    console.log('图片尺寸:', body.width, body.height);
     // 是否为 GIF 图片。
-    console.log('是否为 GIF:', message.body.isGif);
+    console.log('是否为 GIF:', body.isGif);
   },
 });
 ```
@@ -140,13 +141,14 @@ client.chatManager.addEventHandler('image-download-listener', {
     if (message.type !== 'image') {
       return;
     }
+    const body = message.body as ImageMessageBody;
 
     // 读取缩略图地址。
-    const thumbnailUrl = message.body.thumbnailUrl;
+    const thumbnailUrl = body.thumbnailUrl;
     // 读取大图地址。
-    const bigImageUrl = message.body.bigImageUrl;
+    const bigImageUrl = body.bigImageUrl;
     // 读取原图地址。
-    const originalImageUrl = message.body.originalImageUrl;
+    const originalImageUrl = body.originalImageUrl;
 
     console.log('缩略图地址:', thumbnailUrl);
     console.log('大图地址:', bigImageUrl);
@@ -199,15 +201,16 @@ client.chatManager.addEventHandler('gif-message-listener', {
     if (message.type !== 'image') {
       return;
     }
+    const body = message.body as ImageMessageBody;
 
     // 判断是否为 GIF 图片。
-    if (message.body.isGif !== true) {
+    if (body.isGif !== true) {
       return;
     }
 
     // 读取 GIF 图片资源地址。
-    console.log('GIF 缩略图:', message.body.thumbnailUrl);
-    console.log('GIF 原图:', message.body.originalImageUrl);
+    console.log('GIF 缩略图:', body.thumbnailUrl);
+    console.log('GIF 原图:', body.originalImageUrl);
   },
 });
 ```
@@ -240,13 +243,14 @@ client.chatManager.addEventHandler('voice-message-listener', {
     if (message.type !== 'voice') {
       return;
     }
+    const body = message.body as VoiceMessageBody;
 
     // 读取语音地址。
-    console.log('语音地址:', message.body.url);
+    console.log('语音地址:', body.url);
     // 读取语音时长。
-    console.log('语音时长:', message.body.duration);
+    console.log('语音时长:', body.duration);
     // 读取语音文件名。
-    console.log('文件名:', message.body.filename);
+    console.log('文件名:', body.filename);
 
     // 下载语音附件。
     const result = await client.chatManager.downloadAttachment({ message });
@@ -290,15 +294,16 @@ client.chatManager.addEventHandler('video-message-listener', {
     if (message.type !== 'video') {
       return;
     }
+    const body = message.body as VideoMessageBody;
 
     // 读取视频地址。
-    console.log('视频地址:', message.body.url);
+    console.log('视频地址:', body.url);
     // 读取视频缩略图地址。
-    console.log('缩略图地址:', message.body.thumbnailUrl);
+    console.log('缩略图地址:', body.thumbnailUrl);
     // 读取视频时长。
-    console.log('视频时长:', message.body.duration);
+    console.log('视频时长:', body.duration);
     // 读取视频尺寸。
-    console.log('视频尺寸:', message.body.width, message.body.height);
+    console.log('视频尺寸:', body.width, body.height);
 
     // 下载视频附件。
     const result = await client.chatManager.downloadAttachment({ message });
@@ -344,15 +349,16 @@ client.chatManager.addEventHandler('file-message-listener', {
     if (message.type !== 'file') {
       return;
     }
+    const body = message.body as FileMessageBody;
 
     // 读取文件地址。
-    console.log('文件地址:', message.body.url);
+    console.log('文件地址:', body.url);
     // 读取文件名。
-    console.log('文件名:', message.body.filename);
+    console.log('文件名:', body.filename);
     // 读取文件类型。
-    console.log('文件类型:', message.body.filetype);
+    console.log('文件类型:', body.filetype);
     // 读取文件大小。
-    console.log('文件大小:', message.body.fileSize ?? message.body.fileLength);
+    console.log('文件大小:', body.fileSize ?? body.fileLength);
 
     // 下载文件附件。
     const result = await client.chatManager.downloadAttachment({ message });
@@ -395,14 +401,15 @@ client.chatManager.addEventHandler('location-message-listener', {
     if (message.type !== 'location') {
       return;
     }
+    const body = message.body as LocationMessageBody;
 
     // 读取经纬度。
-    console.log('纬度:', message.body.latitude);
-    console.log('经度:', message.body.longitude);
+    console.log('纬度:', body.latitude);
+    console.log('经度:', body.longitude);
     // 读取地址描述。
-    console.log('地址描述:', message.body.address);
+    console.log('地址描述:', body.address);
     // 读取建筑名称。
-    console.log('建筑名称:', message.body.buildingName);
+    console.log('建筑名称:', body.buildingName);
   },
 });
 ```
@@ -439,11 +446,12 @@ client.chatManager.addEventHandler('cmd-message-listener', {
     if (message.type !== 'cmd') {
       return;
     }
+    const body = message.body as CmdMessageBody;
 
     // 读取命令动作。
-    console.log('命令动作:', message.body.action);
-    // 读取命令参数。
-    console.log('命令参数:', message.body.params);
+    console.log('命令动作:', body.action);
+    // 读取发送方在 ext 中传入的业务数据。
+    console.log('扩展字段:', message.ext);
   },
 });
 ```
@@ -453,7 +461,7 @@ client.chatManager.addEventHandler('cmd-message-listener', {
 | 字段 | 类型 | 必填/可选 | 适用场景 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `action` | String | 必填 | 业务指令分发 | 透传消息的命令动作。 |
-| `params` | `Record<string, String>` | 可选 | 协议兼容读取 | 命令参数。当前主要用于接收或协议兼容场景。 |
+| `message.ext` | Object | 可选 | 业务数据读取 | 从消息对象读取扩展字段。 |
 
 ## 接收自定义类型消息
 
@@ -476,11 +484,12 @@ client.chatManager.addEventHandler('custom-message-listener', {
     if (message.type !== 'custom') {
       return;
     }
+    const body = message.body as CustomMessageBody;
 
     // 读取自定义事件名。
-    console.log('事件名:', message.body.event);
+    console.log('事件名:', body.event);
     // 读取自定义参数。
-    console.log('业务参数:', message.body.params);
+    console.log('业务参数:', body.params);
   },
 });
 ```
@@ -500,7 +509,7 @@ client.chatManager.addEventHandler('custom-message-listener', {
 
 接收合并消息与接收普通消息的方式相同。应用可在 `onMessage` 回调中根据 `message.type === 'combine'` 识别合并消息。
 
-合并消息包含标题、摘要以及合并消息附件信息。收到合并消息后，可直接从消息体中读取 `title` 和 `summary`；如需获取合并消息中的原始消息列表，可调用 `downloadAndParseCombineMessage` 下载并解析合并消息附件。首次调用该方法时，SDK 会根据合并消息中的附件信息下载并解析附件，然后返回原始消息列表。后续调用时，若附件数据已可用，SDK 可直接解析并返回原始消息列表。
+合并消息包含标题、摘要以及合并消息附件信息。收到合并消息后，可直接从消息体中读取 `title` 和 `summary`。如需获取合并消息中的原始消息列表，可调用 `downloadAndParseCombineMessage` 下载并解析合并消息附件。每次调用该方法时，SDK 都会发起附件下载请求。如需避免重复请求，建议在应用层缓存已解析的原始消息列表。
 
 :::tip
 `compatibleText` 是创建合并消息时的可选参数，用于不支持合并转发消息的旧版本客户端进行兼容展示。当前 SDK 接收合并消息时，`message.body` 中不包含 `compatibleText` 字段。
@@ -516,11 +525,12 @@ client.chatManager.addEventHandler('combine-message-listener', {
     if (message.type !== 'combine') {
       return;
     }
+    const body = message.body as CombineMessageBody;
 
     // 读取合并消息标题。
-    console.log('标题:', message.body.title);
+    console.log('标题:', body.title);
     // 读取合并消息摘要。
-    console.log('摘要:', message.body.summary);
+    console.log('摘要:', body.summary);
     // 下载并解析原始子消息列表。
     const subMessages = await client.chatManager.downloadAndParseCombineMessage({
       message,
@@ -534,10 +544,16 @@ client.chatManager.addEventHandler('combine-message-listener', {
 也可以直接传入合并消息体中的最小下载参数：
 
 ```typescript
-const subMessages = await client.chatManager.downloadAndParseCombineMessage({
-  url: combineMessage.body.url!,
-  secret: combineMessage.body.secret,
-});
+if (combineMessage.type === 'combine') {
+  const body = combineMessage.body as CombineMessageBody;
+  if (body.url) {
+    const subMessages = await client.chatManager.downloadAndParseCombineMessage({
+      url: body.url,
+      secret: body.secret,
+    });
+    console.log('子消息列表:', subMessages);
+  }
+}
 ```
 
 `downloadAndParseCombineMessage()` 支持两种入参：`{ message }` 和 `{ url, secret }`。解析出的子消息可能为 `multi_body`，其 `body` 为分段数组，需按 [接收复合消息](#接收复合消息) 的方式展示。

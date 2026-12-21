@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-本地会话是 SDK 在当前登录用户侧维护的会话列表缓存。用户收发消息、登录后同步会话列表、主动刷新服务端会话列表，以及执行会话置顶、标记、删除、未读数清零等操作时，SDK 会创建或更新本地会话列表缓存，业务层可基于该缓存渲染会话列表。
+本地会话是 SDK 在当前登录用户侧维护的会话列表缓存。用户收发消息、登录后同步会话列表，以及执行会话置顶、标记、删除、未读数清零等操作时，SDK 会创建或更新本地会话列表缓存，业务层可基于该缓存渲染会话列表。
 
 本文介绍如何读取、刷新和维护本地会话列表缓存。会话列表更新相关事件仅在本文用于说明监听方式，不纳入文末接口列表中的事件统计。
 
@@ -19,9 +19,8 @@ SDK 的本地会话列表缓存主要来自以下路径：
 
 - 登录成功后，SDK 会初始化本地缓存，并读取当前用户此前已缓存到本地的会话列表。该步骤不依赖 `enableSyncData` 是否包含 `conversation`。
 - 如果 `enableSyncData` 包含 `conversation`，SDK 在读取本地缓存后，还会自动从服务端同步会话列表，并用同步结果更新本地缓存。
-- 业务侧可调用 `refreshSessionList` 主动从服务端刷新会话列表，并将刷新结果写入本地缓存。
 - 当前用户收发消息时，SDK 会创建或更新对应会话的最后一条消息、未读数、排序时间等本地展示信息。
-- 会话置顶、会话标记、删除会话、清空全部会话、清零会话未读数等操作成功后，SDK 会同步更新本地会话列表缓存。
+- 会话置顶、标记、删除、清空和未读数清零等操作都可能更新本地会话列表缓存。
 
 本地会话列表缓存用于展示会话列表，不等同于完整的用户属性、群组信息或全部历史消息。若业务需要更完整的用户、群组或消息内容，请按需调用对应模块的接口获取。
 
@@ -29,7 +28,7 @@ SDK 的本地会话列表缓存主要来自以下路径：
 
 SDK 初始化时，`enableSyncData` 默认包含 `conversation`。用户登录成功后，SDK 会先初始化并读取本地缓存；随后，如果 `enableSyncData` 包含 `conversation`，SDK 会自动同步服务端会话列表并刷新本地会话列表缓存。
 
-如果业务侧将 `enableSyncData` 配置为不包含 `conversation`，SDK 仍会初始化并读取本地已有会话列表缓存，但不会在登录后自动从服务端同步会话列表。此时如需获取服务端最新会话列表，可在合适时机主动调用 [refreshSessionList](conversation_list.html#从服务端获取会话列表)。
+如果业务侧将 `enableSyncData` 配置为不包含 `conversation`，SDK 仍会初始化并读取本地已有会话列表缓存，但不会在登录后自动从服务端同步会话列表。如需登录后自动同步，请在初始化时将 `conversation` 加入 `enableSyncData`。
 
 如果业务侧显式配置同步项，需保留 `conversation`：
 
@@ -85,34 +84,20 @@ const markedConversations = client.chatManager.getConversationList({
 | `mark` | Number | 否 | 会话标记，取值范围为 `0` 到 `19` 的整数。参数非法时 SDK 会抛出参数错误。 |
 
 :::tip
-`getConversationList` 只读取当前本地缓存，不会向服务端刷新数据。如需获取服务端最新会话列表，请先调用 `refreshSessionList`。
+`getConversationList` 只读取当前本地缓存。若需展示本次登录同步的结果，请等待 `conversation` 类型的 `onSyncDataFinished` 事件返回 `success`。
 :::
 
 ## 主动刷新本地会话列表缓存
 
-调用 `refreshSessionList` 可从服务端获取最新会话列表，并刷新 SDK 本地会话列表缓存。该接口返回刷新后的会话列表。
+建议使用[登录后自动同步](conversation_list.html#登录后自动同步会话列表)，在 `onSyncDataFinished` 中检查 `dataType`、`status` 和失败时的 `error`。
 
-```typescript
-const conversations = await client.chatManager.refreshSessionList({
-  includeEmpty: false,
-});
+Web SDK 2.0.0 将 `refreshSessionList` 标记为内部方法。已有代码若调用该方法，需注意其 Promise 返回当前列表快照。同步失败时可能返回旧快照，无缓存或未登录时可能返回空数组，并发调用可能复用同一请求。仅凭返回的数组无法判断服务端同步是否成功。
 
-console.log(conversations);
-```
-
-参数说明如下：
-
-| 参数 | 类型 | 是否必需 | 描述 |
-| :--- | :--- | :--- | :--- |
-| `includeEmpty` | Boolean | 否 | 是否返回空会话。默认不返回空会话；如需返回空会话，设置为 `true`。 |
-
-:::tip
-服务端会话列表更新可能存在一定延迟。登录后 SDK 默认会自动同步会话列表，业务侧通常无需在每次收发消息后立即调用 `refreshSessionList`。
-:::
+未传 `includeEmpty` 时沿用初始化配置 `syncConversationListConfig.includeEmpty`。详见[从服务端获取会话列表](conversation_list.html#从服务端获取会话列表)。
 
 ## 会话列表项字段说明
 
-`getConversationList` 和 `refreshSessionList` 返回的每个会话列表项均为 `ConversationItem`，主要字段如下：
+`getConversationList` 返回的每个会话列表项均为 `ConversationItem`，主要字段如下：
 
 | 字段 | 类型 | 描述 |
 | :--- | :--- | :--- |
@@ -155,7 +140,7 @@ console.log(currentConversation);
 
 ## 更新本地会话列表缓存的常见操作
 
-以下操作成功后，SDK 会同步更新本地会话列表缓存；如果本地会话列表快照发生变化，SDK 会触发会话列表更新事件，业务层可据此刷新 UI。
+以下操作可能更新本地会话列表缓存。当快照发生变化时，SDK 会触发会话列表更新事件，业务层可据此刷新 UI。
 
 | 场景 | API | 本地缓存变化 |
 | :--- | :--- | :--- |
@@ -164,8 +149,8 @@ console.log(currentConversation);
 | 移除会话标记 | `removeConversationMark` | 更新会话的 `marks`。 |
 | 删除指定会话 | `deleteConversation` | 从本地会话列表缓存中移除指定会话。 |
 | 清空全部会话和消息 | `clearAllMessagesAndConversations` | 清空当前用户本地 conversation/session-list 缓存。 |
-| 清零指定会话未读数 | `clearConversationUnreadMessageCount` | 将指定会话的 `unreadCount` 置为 `0`，并更新 `readAt`。 |
-| 清零全部会话未读数 | `clearAllConversationUnreadMessageCount` | 将本地会话列表中全部会话的 `unreadCount` 置为 `0`，并更新 `readAt`。 |
+| 清零指定会话未读数 | `clearConversationUnreadMessageCount` | 命中本地缓存时，先清零 `unreadCount` 并更新 `readAt`，再请求服务端。请求失败时，Promise 仍可成功完成。 |
+| 清零全部会话未读数 | `clearAllConversationUnreadMessageCount` | 服务端确认后，清零本地全部会话的 `unreadCount` 并更新 `readAt`。 |
 
 示例代码如下：
 
@@ -220,7 +205,7 @@ client.chatManager.addEventHandler('conversation-list-listener', {
 
 - 本地会话列表缓存由 SDK 内置维护，不需要额外集成本地存储插件。
 - `getConversationList` 只读本地缓存，不会刷新网络数据，并且会过滤 `lastMessage` 为 `null` 的空会话。
-- `refreshSessionList({ includeEmpty: true })` 可从服务端刷新并返回空会话；是否展示空会话由业务侧自行决定。
+- 自动同步包含空会话时，`getConversationList` 仍只返回非空会话。
 - `getConversationList({ mark })` 中的 `mark` 必须是 `0` 到 `19` 的整数，否则 SDK 会抛出参数错误。
 - `setCurrentConversation` 只影响当前 SDK 实例内存中的在线消息未读数累加规则，不会同步到其他设备，也不会持久化。
 - 删除会话、清空会话、会话未读数清零等操作可能需要客户端处于已连接状态；调用失败时请根据 SDK 返回的错误信息进行处理。
@@ -232,7 +217,6 @@ client.chatManager.addEventHandler('conversation-list-listener', {
 | :--- | :--- | :--- |
 | [`ChatClient.init`](#登录后自动同步会话列表) | `ChatClient` | 初始化 SDK，可注册 `ChatManager`，并配置会话列表自动同步参数。 |
 | [`getConversationList`](#从本地缓存读取会话列表) | `ChatManager` | 从 SDK 本地会话列表缓存中读取非空会话，并支持按置顶状态或会话标记筛选。 |
-| [`refreshSessionList`](#主动刷新本地会话列表缓存) | `ChatManager` | 从服务端获取最新会话列表，并刷新本地会话列表缓存。 |
 | [`setCurrentConversation`](#设置当前正在浏览的会话) | `ChatManager` | 设置当前正在浏览的会话，避免该会话后续在线消息继续累加本地未读数。 |
 | [`resetCurrentConversation`](#设置当前正在浏览的会话) | `ChatManager` | 重置当前正在浏览的会话，恢复默认未读数累加规则。 |
 | [`getCurrentConversation`](#设置当前正在浏览的会话) | `ChatManager` | 获取当前正在浏览的会话；未设置时返回 `null`。 |

@@ -38,7 +38,7 @@ client.contactManager.addEventHandler('contact-listener', {
 
   // 接收到好友请求。用户 B 向用户 A 发送好友请求，用户 A 收到该事件。
   onContactInvited: event => {
-    console.log('收到好友请求:', event.from, '附言:', event.status);
+    console.log('收到好友请求:', event.from, '附言:', event.message);
   },
 
   // 好友被删除。用户 B 将用户 A 从好友列表中删除后，用户 A 收到该事件。
@@ -121,7 +121,7 @@ await client.contactManager.setContactRemark({
 
 #### 从服务器获取好友列表
 
-如需主动从服务端刷新好友列表及好友信息，可调用 `client.refreshContactSnapshot`。该方法会触发好友数据同步，但不会直接返回好友列表结果。刷新完成后，你可以再调用 `client.contactManager.getContacts` 读取当前内存中的好友列表视图。
+在初始化时[开启好友列表自动同步](#开启自动同步)，并在登录前注册同步监听器。收到 `dataType` 为 `contact` 且 `status` 为 `success` 的 `onSyncDataFinished` 事件后，调用 `client.contactManager.getContacts()` 读取同步后的好友列表。
 
 返回结果中的每个好友对象均为 `Contact`。你可以通过该对象获取好友的信息：
 - `userId`：好友用户 ID。
@@ -130,11 +130,17 @@ await client.contactManager.setContactRemark({
 - `addTs`：好友添加时间。
 
 ```typescript
-await client.refreshContactSnapshot();
-
-const contacts = client.contactManager.getContacts();
-contacts.forEach(contact => {
-  console.log(contact.userId, contact.remark, contact.userInfo, contact.addTs);
+client.addEventHandler('read-contacts', {
+  onSyncDataFinished: payload => {
+    if (payload.dataType !== 'contact') return;
+    if (payload.status !== 'success') {
+      console.warn('好友同步失败:', payload.error);
+      return;
+    }
+    client.contactManager.getContacts().forEach(contact => {
+      console.log(contact.userId, contact.remark, contact.userInfo, contact.addTs);
+    });
+  },
 });
 ```
 
@@ -149,7 +155,7 @@ contacts.forEach(contact => {
 - `addTs`：好友添加时间。
 
 :::tip
-若需要最新的好友列表和好友信息，建议先调用 `client.refreshContactSnapshot`，或在初始化时 [开启登录后自动同步好友列表功能](#开启自动同步)。
+同步完成前，本地列表可能为空或包含旧数据。详见[从服务器获取好友列表](#从服务器获取好友列表)。
 :::
 
 ```typescript
@@ -181,7 +187,7 @@ SDK 通过初始化参数 `enableSyncData: ['contact']` 控制登录后自动同
 const client = ChatClient.init({
   appId: 'your-app-id',
   enableSyncData: ['conversation', 'contact'],
-  managers: [ContactManager, UserInfoManager],
+  managers: [ChatManager, ContactManager, UserInfoManager],
 });
 ```
 
@@ -294,7 +300,6 @@ console.log(blocklist);
 | [`declineContactInvite`](#添加好友)                  | `ContactManager`  | 拒绝好友申请。                                               |
 | [`deleteContact`](#删除好友)                         | `ContactManager`  | 删除好友。                                                   |
 | [`setContactRemark`](#设置好友备注)                  | `ContactManager`  | 设置或清空好友备注。                                         |
-| [`refreshContactSnapshot`](#从服务器获取好友列表)    | `ChatClient`      | 主动触发好友列表及好友信息同步刷新。                         |
 | [`getContacts`](#从本地获取好友列表)                 | `ContactManager`  | 读取当前内存中的好友列表视图。                               |
 | [`getUserInfoByUserId`](#从本地内存获取单个用户属性) | `UserInfoManager` | 从服务端获取指定用户的最新用户属性。                         |
 | [`ChatClient.init`](#开启自动同步)                   | `ChatClient`      | 通过 `enableSyncData` 配置登录后自动同步好友列表及好友信息。 |

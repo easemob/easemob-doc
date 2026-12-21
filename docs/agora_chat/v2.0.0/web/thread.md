@@ -153,7 +153,7 @@ const result = await client.chatThreadManager.getChatThreadMemberList({
   chatThreadId: 'thread1',
   // 每页返回的成员数量，默认 20，取值范围为 1-50。
   pageSize: 20,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
+  // 首次请求省略 cursor 或传空字符串，不可传 null。后续请求使用上一页返回的 cursor，游标为空时停止。
   cursor: '',
 });
 
@@ -171,7 +171,7 @@ const joined = await client.chatThreadManager.getJoinedChatThreadList({
   parentId: 'group1',
   // 每页返回的话题数量，默认 20，取值范围为 1-50。
   pageSize: 20,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
+  // 首次请求省略 cursor 或传空字符串，不可传 null。后续请求使用上一页返回的 cursor，游标为空时停止。
   cursor: '',
 });
 
@@ -187,7 +187,7 @@ const joinedInGroup = await client.chatThreadManager.getJoinedChatThreadList({
   parentId: 'group1',
   // 每页返回的话题数量，默认 20，取值范围为 1-50。
   pageSize: 20,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
+  // 首次请求省略 cursor 或传空字符串，不可传 null。后续请求使用上一页返回的 cursor，游标为空时停止。
   cursor: '',
 });
 
@@ -203,7 +203,7 @@ const result = await client.chatThreadManager.getChatThreadList({
   parentId: 'group1',
   // 每页返回的话题数量，默认 20，取值范围为 1-50。
   pageSize: 20,
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
+  // 首次请求省略 cursor 或传空字符串，不可传 null。后续请求使用上一页返回的 cursor，游标为空时停止。
   cursor: '',
 });
 

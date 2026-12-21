@@ -104,7 +104,9 @@ const detail = await client.chatManager.getReactionDetail({
   // 表示每页返回的添加该 Reaction 的用户条目数量，即返回结果中 `reactionUsers` 的数量上限。
   // 默认为 20，最大为 100。
   pageSize: 20,
-  // cursor：开始获取数据的游标位置。首次调用方法时传 `null` 、空字符串（''）或不传该字段。后续调用传入上一次查询结果的游标 res.data.cursor，若 cursor 的值为空字符串（''），表示当前为最后一页数据。
+  // 分页游标。首次调用时传入空字符串（''）或不传该字段。
+  // 后续调用传入上一次查询结果中的 detail.cursor。
+  // 若返回的 cursor 为空字符串（''），表示当前为最后一页。
   cursor: '',
 });
 

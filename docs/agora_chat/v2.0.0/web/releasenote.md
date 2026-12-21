@@ -101,7 +101,7 @@
 ### 会话管理增强
 
 - 通过 `chatManager.getConversationList()` 读取本地会话列表，可按 `isPinned` 或 `mark` 筛选。该接口不请求服务端。
-- 要展示本次登录后从服务端同步的最新列表，等 `'conversation'` 类型同步成功后再读；需要立刻拉取时，先调用 `chatManager.refreshSessionList()`。
+- 在登录前监听 `onSyncDataFinished`。等 `dataType` 为 `'conversation'` 且 `status` 为 `'success'` 后再读取本次同步的会话列表。同步失败时，本地快照可能仍为旧数据。
 - 通过 `onConversationListUpdate` 监听会话列表变化，载荷 `items` 是当前完整且已排序的会话列表。
 - 通过会话的 `conversationName` 和 `conversationAvatar` 获取展示名称与头像。
 - 通过 `chatManager.deleteConversation({ conversationId, conversationType, deleteRoamingMessages })` 删除一个会话。删除成功后从本地会话列表移除，并触发 `onConversationListUpdate`。`deleteRoamingMessages` 为 `true` 时同时删除服务端漫游消息。
@@ -111,4 +111,4 @@
 聊天室详情包含 `muteAllMembers`，用于判断该聊天室是否已开启全员禁言。下面的 `chatRoom` 由 `chatRoomManager.getChatRoom(chatRoomId)` 获取。
 
 - 通过 `chatRoom.getInfo()` 获取详情，全员禁言状态在 `muteAllMembers`。值为 `true` 时表示已开启全员禁言。
-- 通过 `chatRoomManager.getChatRoomInfo({ chatRoomId })` 获取同一详情和字段。
+- 也可以调用 `chatRoom.refresh()` 获取同一详情和字段。

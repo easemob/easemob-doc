@@ -84,11 +84,11 @@ const client = ChatClient.init({ appId: 'yourAppId' })
 | `isHttpDNS` | - | 新 SDK 默认处理，无需显式配置。 |
 | `useOwnUploadFun` | `useCustomAttachmentUpload` | 参数重命名。 |
 | `useReplacedMessageContents` | `useReplacedMessageContents` | 保持一致。 |
-| `customDeviceName` | `customDeviceName` | 保持一致。 |
+| `customDeviceName` | `customDeviceName` | 仅在同时设置 `customOSPlatform` 时生效。 |
 | `customOSPlatform` | `customOSPlatform` | 保持一致。 |
 | `apiUrl` / `url` | `serviceConfig` | 服务地址配置合并为对象。 |
 | `autoReconnectNumMax` | - | 新 SDK 内置重连策略，无需配置。 |
-| `isDebug` | - | 使用 `logger.setLevel()` 设置日志级别。 |
+| `isDebug` | `setLogLevel` | 使用公开函数设置日志级别，详见[日志](log.html)。 |
 
 ### 注意事项
 
@@ -366,7 +366,7 @@ client.chatRoomManager.addEventHandler('chatroom-handler', {
 ```typescript
 // 旧 SDK
 const result = await conn.getGroupInfo({ groupId: 'group1' });
-const groupInfo = result.data[0];
+const oldGroupInfo = result.data[0];
 
 // 新 SDK
 const groupInfo = await client.groupManager.getGroupInfo({ groupId: 'group1' });
@@ -380,7 +380,7 @@ const groupInfo = await client.groupManager.getGroupInfo({ groupId: 'group1' });
 | `AsyncResult<GroupDetailInfo[]>` | `GroupDetail` | 群组详情直接返回详情对象。 |
 | `AsyncResult<{ groupId }>` | `CreateGroupResult` | 创建群组直接返回业务结果。 |
 | `AsyncResult<SendMsgResult>` | `Message` | 发送消息后返回完整消息对象。 |
-| `AsyncResult<ServerConversations>` | `ReadonlyArray<ConversationItem>` 或分页结果 | 会话列表接口按具体 API 返回本地列表或服务端分页结果。 |
+| `AsyncResult<ServerConversations>` | `ReadonlyArray<ConversationItem>` 或 `Promise<ReadonlyArray<ConversationItem>>` | `getConversationList` 同步返回本地数组，内部刷新方法异步返回快照数组。两者均无分页对象或下一页游标。 |
 
 ### 错误处理写法
 
@@ -465,19 +465,19 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 
 ### 变更说明
 
-会话相关 API 迁移到 `client.chatManager`。
+会话相关 API 迁移到 `client.chatManager`。建议使用登录后自动同步，在 `onSyncDataFinished` 中确认 `dataType` 为 `conversation` 且 `status` 为 `success` 后，再调用 `getConversationList` 读取本地非空会话。
 
 ### API 对照
 
 | 旧 SDK | 新 SDK | 说明 |
 | :--- | :--- | :--- |
-| `conn.getServerConversations(params)` | `chatManager.refreshSessionList(params)` | 从服务端刷新会话列表并更新本地缓存。 |
-| - | `chatManager.getConversationList(filter?)` | 从本地缓存读取会话列表，支持按置顶、标记等条件筛选。 |
+| `conn.getServerConversations(params)` | 登录后自动同步，监听 `onSyncDataFinished` | 同步成功后调用 `chatManager.getConversationList()`，无需传入分页游标。 |
+| - | `chatManager.getConversationList(filter?)` | 同步返回本地会话数组 `ReadonlyArray<ConversationItem>`，支持按置顶、标记等条件筛选。 |
 | `conn.deleteConversation({ channel, chatType, deleteRoam })` | `chatManager.deleteConversation({ conversationId, conversationType, deleteRoamingMessages })` | 参数重命名。 |
 | `conn.pinConversation({ conversationId, conversationType, isPinned })` | `chatManager.setConversationPinned({ conversationId, conversationType, isPinned })` | 方法重命名。 |
-| `conn.getServerPinnedConversations(params)` | `chatManager.getConversationList({ isPinned: true })` | 从本地会话列表缓存筛选置顶会话；如需服务端最新数据，先调用 `refreshSessionList`。 |
+| `conn.getServerPinnedConversations(params)` | `chatManager.getConversationList({ isPinned: true })` | 从本地会话列表缓存筛选置顶会话。如需使用本次登录同步的结果，请等待会话列表同步成功。 |
 | `conn.markConversation({ conversations, mark, isMarked })` | `chatManager.addConversationMark(params)` / `chatManager.removeConversationMark(params)` | 拆分为添加标记和移除标记两个接口。 |
-| `conn.getServerConversationsByFilter({ filter: { mark } })` | `chatManager.getConversationList({ mark })` | 从本地会话列表缓存按标记筛选会话；如需服务端最新数据，先调用 `refreshSessionList`。 |
+| `conn.getServerConversationsByFilter({ filter: { mark } })` | `chatManager.getConversationList({ mark })` | 从本地会话列表缓存按标记筛选会话。如需使用本次登录同步的结果，请等待会话列表同步成功。 |
 | - | `chatManager.clearConversationUnreadMessageCount(params)` | 清空指定会话未读数。 |
 | - | `chatManager.clearAllConversationUnreadMessageCount()` | 清空全部会话未读数。 |
 | - | `chatManager.setCurrentConversation(params)` | 设置当前会话。 |
@@ -494,7 +494,7 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 | 旧 SDK | 新 SDK | 说明 |
 | :--- | :--- | :--- |
 | `conn.updateOwnUserInfo(params)` | `userInfoManager.updateOwnInfo(params)` | 方法重命名。 |
-| `conn.updateOwnUserInfo('nickname', value)` | `userInfoManager.updateOwnInfoByAttribute({ attribute, value })` | 按单个属性更新。 |
+| `conn.updateOwnUserInfo('nickname', value)` | `userInfoManager.updateOwnInfoByAttribute('nickname', value)` | 按单个属性更新。 |
 | `conn.fetchUserInfoById({ userId })` | `userInfoManager.getUserInfoByUserId({ userIds })` | 参数改为用户 ID 数组。 |
 | - | `userInfoManager.getUserInfoByAttribute({ userIds, attributes })` | 按指定属性查询用户属性。 |
 | - | `userInfoManager.subscribeUsersInfo({ userIds })` | 订阅用户属性变更。 |
@@ -526,7 +526,11 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 
 ### 变更说明
 
-群组相关 API 从 `conn.xxx` 迁移到 `client.groupManager.xxx`。新版 SDK 中成员 ID 参数统一使用 `userId` 或 `userIds`，分页大小通常使用 `pageSize`。
+创建群组、申请入群等操作使用 `client.groupManager`。对于指定群组，先获取 `Group` 对象，再调用下表中的实例方法，无需重复传入 `groupId`。
+
+```typescript
+const group = client.groupManager.getGroup('group1');
+```
 
 ### API 对照
 
@@ -535,64 +539,68 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 | `conn.createGroupVNext(params)` | `groupManager.createGroup(params)` | 方法重命名。 |
 | `conn.getGroupInfo({ groupId })` | `groupManager.getGroupInfo({ groupId })` | 能力保留。 |
 | `conn.getJoinedGroups(params)` | `groupManager.getJoinedGroupList()` | 获取已加入群组列表。 |
-| `conn.modifyGroup(params)` | `groupManager.updateGroupInfo(params)` | 方法重命名。 |
-| `conn.destroyGroup({ groupId })` | `groupManager.destroyGroup({ groupId })` | 能力保留。 |
-| `conn.leaveGroup({ groupId })` | `groupManager.leaveGroup({ groupId })` | 能力保留。 |
-| `conn.changeGroupOwner(params)` | `groupManager.changeGroupOwner(params)` | 能力保留。 |
+| `conn.modifyGroup(params)` | `group.updateInfo({ name, description, avatar, ext })` / `group.updateConfigs({ maxMembers })` | 分别修改群组基础资料和配置。 |
+| `conn.destroyGroup({ groupId })` | `group.destroy()` | 能力保留。 |
+| `conn.leaveGroup({ groupId })` | `group.leave()` | 能力保留。 |
+| `conn.changeGroupOwner(params)` | `group.changeOwner({ newOwner })` | 能力保留。 |
 | `conn.inviteUsersToGroup(params)` | `groupManager.inviteUsersToGroup({ groupId, userIds })` | `users` 改为 `userIds`。 |
 | `conn.joinGroup({ groupId, message })` | `groupManager.joinGroup({ groupId, message })` | 能力保留，`message` 为可选入群申请附言。 |
-| `conn.getGroupMembers({ groupId, cursor, limit })` | `groupManager.getGroupMemberList({ groupId, cursor, pageSize })` | `limit` 改为 `pageSize`。 |
-| `conn.removeGroupMembers(params)` | `groupManager.removeGroupMembers({ groupId, userIds })` | 成员 ID 参数统一为 `userIds`。 |
-| `conn.setGroupAdmin({ groupId, username })` | `groupManager.addGroupAdmin({ groupId, userId })` | `username` 改为 `userId`。 |
-| `conn.removeGroupAdmin({ groupId, username })` | `groupManager.removeGroupAdmin({ groupId, userId })` | `username` 改为 `userId`。 |
-| `conn.getGroupMuteList(params)` | `groupManager.getGroupMuteList(params)` | 能力保留。 |
-| `conn.muteGroupMember({ username, muteDuration, groupId })` | `groupManager.muteGroupMembers({ groupId, userIds })` | 支持批量。 |
-| `conn.unmuteGroupMember({ groupId, username })` | `groupManager.unmuteGroupMembers({ groupId, userIds })` | 支持批量。 |
-| `conn.disableSendGroupMsg({ groupId })` | `groupManager.muteAllGroupMembers({ groupId })` | 方法重命名。 |
-| `conn.enableSendGroupMsg({ groupId })` | `groupManager.unmuteAllGroupMembers({ groupId })` | 方法重命名。 |
-| `conn.blockGroupMembers({ groupId, usernames })` | `groupManager.blockGroupMembers({ groupId, userIds })` | `usernames` 改为 `userIds`。 |
-| `conn.getGroupBlocklist({ groupId })` | `groupManager.getGroupBlocklist({ groupId })` | 能力保留。 |
-| `conn.unblockGroupMembers(params)` | `groupManager.unblockGroupMembers({ groupId, userIds })` | 成员 ID 参数统一为 `userIds`。 |
-| `conn.fetchGroupAnnouncement({ groupId })` | `groupManager.getGroupAnnouncement({ groupId })` | 方法重命名。 |
-| `conn.updateGroupAnnouncement(params)` | `groupManager.updateGroupAnnouncement(params)` | 能力保留。 |
-| `conn.uploadGroupSharedFile(params)` | `groupManager.uploadGroupSharedFile(params)` | 能力保留。 |
-| `conn.deleteGroupSharedFile(params)` | `groupManager.deleteGroupSharedFile(params)` | 能力保留。 |
-| `conn.downloadGroupSharedFile(params)` | `groupManager.downloadGroupSharedFile(params)` | 能力保留。 |
+| `conn.getGroupMembers({ groupId, cursor, limit })` | `group.getMembers({ cursor, pageSize })` | `limit` 改为 `pageSize`。 |
+| `conn.removeGroupMembers(params)` | `group.removeMembers({ userIds })` | 成员 ID 参数统一为 `userIds`。 |
+| `conn.setGroupAdmin({ groupId, username })` | `group.addAdmin({ userId })` | `username` 改为 `userId`。 |
+| `conn.removeGroupAdmin({ groupId, username })` | `group.removeAdmin({ userId })` | `username` 改为 `userId`。 |
+| `conn.getGroupMuteList(params)` | `group.getMuteList({ pageNum, pageSize })` | 能力保留。 |
+| `conn.muteGroupMember({ username, muteDuration, groupId })` | `group.muteMembers({ userIds, muteDuration })` | 支持批量禁言。`muteDuration` 必填，单位为毫秒，1 小时传 `3_600_000`。 |
+| `conn.unmuteGroupMember({ groupId, username })` | `group.unmuteMembers({ userIds })` | 支持批量解除禁言，无需传入时长。 |
+| `conn.disableSendGroupMsg({ groupId })` | `group.muteAllMembers()` | 方法重命名。 |
+| `conn.enableSendGroupMsg({ groupId })` | `group.unmuteAllMembers()` | 方法重命名。 |
+| `conn.blockGroupMembers({ groupId, usernames })` | `group.blockMembers({ userIds })` | `usernames` 改为 `userIds`。 |
+| `conn.getGroupBlocklist({ groupId })` | `group.getBlocklist()` | 能力保留。 |
+| `conn.unblockGroupMembers(params)` | `group.unblockMembers({ userIds })` | 成员 ID 参数统一为 `userIds`。 |
+| `conn.fetchGroupAnnouncement({ groupId })` | `group.getAnnouncement()` | 方法重命名。 |
+| `conn.updateGroupAnnouncement(params)` | `group.updateAnnouncement({ announcement })` | 能力保留。 |
+| `conn.uploadGroupSharedFile(params)` | `group.uploadSharedFile({ file })` | 能力保留。 |
+| `conn.deleteGroupSharedFile(params)` | `group.deleteSharedFile({ fileId })` | 能力保留。 |
+| `conn.downloadGroupSharedFile(params)` | `group.downloadSharedFile({ fileId, secret })` | `secret` 可选。 |
 
 ## 聊天室 API 迁移
 
 ### 变更说明
 
-聊天室相关 API 从 `conn.xxx` 迁移到 `client.chatRoomManager.xxx`。
+获取聊天室列表和加入聊天室等操作使用 `client.chatRoomManager`。对于指定聊天室，先获取 `ChatRoom` 对象，再调用下表中的实例方法，无需重复传入 `chatRoomId`。
+
+```typescript
+const chatRoom = client.chatRoomManager.getChatRoom('room1');
+```
 
 ### API 对照
 
 | 旧 SDK | 新 SDK | 说明 |
 | :--- | :--- | :--- |
 | `conn.getChatRooms(params)` | `chatRoomManager.getChatRoomList(params)` | 方法重命名。 |
-| `conn.getChatRoomDetails({ chatRoomId })` | `chatRoomManager.getChatRoomInfo({ chatRoomId })` | 方法重命名。 |
+| `conn.getChatRoomDetails({ chatRoomId })` | `chatRoom.getInfo()` | 获取指定聊天室的详情。 |
 | `conn.joinChatRoom({ roomId })` | `chatRoomManager.joinChatRoom({ chatRoomId })` | `roomId` 改为 `chatRoomId`。 |
-| `conn.leaveChatRoom({ roomId })` | `chatRoomManager.leaveChatRoom({ chatRoomId })` | `roomId` 改为 `chatRoomId`。 |
-| `conn.modifyChatRoom(params)` | `chatRoomManager.updateChatRoomInfo(params)` | 方法重命名。 |
-| `conn.getChatRoomMembers({ chatRoomId, cursor, limit })` | `chatRoomManager.getMemberList({ chatRoomId, cursor, pageSize })` | `limit` 改为 `pageSize`。 |
-| `conn.removeChatRoomMember(params)` | `chatRoomManager.removeMembers({ chatRoomId, userIds })` | 支持批量移除。 |
-| `conn.setChatRoomAdmin({ chatRoomId, username })` | `chatRoomManager.addAdmin({ chatRoomId, userId })` | `username` 改为 `userId`。 |
-| `conn.removeChatRoomAdmin({ chatRoomId, username })` | `chatRoomManager.removeAdmin({ chatRoomId, userId })` | `username` 改为 `userId`。 |
-| `conn.getChatRoomMuteList(params)` | `chatRoomManager.getMuteList(params)` | 方法重命名。 |
-| `conn.muteChatRoomMember(params)` | `chatRoomManager.muteMembers({ chatRoomId, userIds, duration })` | 支持批量禁言。 |
-| `conn.unmuteChatRoomMember(params)` | `chatRoomManager.unmuteMembers({ chatRoomId, userIds })` | 支持批量解除禁言。 |
-| `conn.getChatRoomBlocklist(params)` | `chatRoomManager.getBlocklist(params)` | 方法重命名。 |
-| `conn.blockChatRoomMembers(params)` | `chatRoomManager.blockMembers({ chatRoomId, userIds })` | 支持批量加入黑名单。 |
-| `conn.unblockChatRoomMembers(params)` | `chatRoomManager.unblockMembers({ chatRoomId, userIds })` | 支持批量移出黑名单。 |
-| `conn.fetchChatRoomAnnouncement(params)` | `chatRoomManager.getAnnouncement(params)` | 方法重命名。 |
-| `conn.updateChatRoomAnnouncement(params)` | `chatRoomManager.updateAnnouncement(params)` | 方法重命名。 |
-| `conn.getChatRoomAttributes(params)` | `chatRoomManager.getAttributes(params)` | 方法重命名。 |
-| `conn.setChatRoomAttributes(params)` | `chatRoomManager.setAttributes(params)` | 方法重命名。 |
-| `conn.removeChatRoomAttributes(params)` | `chatRoomManager.removeAttributes(params)` | 方法重命名。 |
+| `conn.leaveChatRoom({ roomId })` | `chatRoom.leaveChatRoom()` | 退出当前聊天室。 |
+| `conn.modifyChatRoom(params)` | `chatRoom.updateInfo({ name, description, maxMembers })` | 按需传入要修改的字段。 |
+| `conn.getChatRoomMembers({ chatRoomId, cursor, limit })` | `chatRoom.getMembers({ cursor, pageSize })` | `limit` 改为 `pageSize`。 |
+| `conn.removeChatRoomMember(params)` | `chatRoom.removeMembers({ userIds })` | 支持批量移除。 |
+| `conn.setChatRoomAdmin({ chatRoomId, username })` | `chatRoom.addAdmin({ userId })` | `username` 改为 `userId`。 |
+| `conn.removeChatRoomAdmin({ chatRoomId, username })` | `chatRoom.removeAdmin({ userId })` | `username` 改为 `userId`。 |
+| `conn.getChatRoomMuteList(params)` | `chatRoom.getMuteList({ pageNum, pageSize })` | 分页获取禁言列表。 |
+| `conn.muteChatRoomMember(params)` | `chatRoom.muteMembers({ userIds, duration })` | 支持批量禁言。`duration` 的单位为秒。 |
+| `conn.unmuteChatRoomMember(params)` | `chatRoom.unmuteMembers({ userIds })` | 支持批量解除禁言。 |
+| `conn.getChatRoomBlocklist(params)` | `chatRoom.getBlocklist({ pageNum, pageSize })` | 分页获取黑名单。 |
+| `conn.blockChatRoomMembers(params)` | `chatRoom.blockMembers({ userIds })` | 支持批量加入黑名单。 |
+| `conn.unblockChatRoomMembers(params)` | `chatRoom.unblockMembers({ userIds })` | 支持批量移出黑名单。 |
+| `conn.fetchChatRoomAnnouncement(params)` | `chatRoom.getAnnouncement()` | 获取聊天室公告。 |
+| `conn.updateChatRoomAnnouncement(params)` | `chatRoom.updateAnnouncement({ announcement })` | 更新聊天室公告。 |
+| `conn.getChatRoomAttributes(params)` | `chatRoom.getAttributes({ keys })` | 获取指定属性。 |
+| `conn.setChatRoomAttributes(params)` | `chatRoom.setAttributes({ attributes })` | 设置聊天室属性。 |
+| `conn.removeChatRoomAttributes(params)` | `chatRoom.removeAttributes({ keys })` | 删除指定属性。 |
 
 ### 注意事项
 
-- 新版 SDK 还支持通过 `chatRoomManager.getChatRoom(chatRoomId)` 获取聊天室实体对象，再通过实体对象调用相关操作。
+- 聊天室禁言时长 `duration` 的单位为秒，群组禁言时长 `muteDuration` 的单位为毫秒。
 - 聊天室消息发送仍通过 `client.chatManager.sendMessage` 完成，消息的 `conversationType` 需设置为 `'chatRoom'`。
 
 ## 用户在线状态 API 迁移
@@ -704,7 +712,7 @@ const sentMessage = await client.chatManager.sendMessage(msg);
 | 事件监听 | 是否已调整消息事件、群组事件、聊天室事件和多设备事件的监听方式。 |
 | 返回值访问 | 是否已移除不再需要的 `.data` 访问。 |
 | 错误处理 | 是否已从全局 `onError` 调整为 Promise reject 和错误类型处理。 |
-| 会话列表 | 是否区分了本地缓存读取 `getConversationList` 和服务端刷新 `refreshSessionList`。 |
+| 会话列表 | 是否通过 `onSyncDataFinished` 判断自动同步结果，再用 `getConversationList` 读取本地快照。 |
 | 已移除 API | 是否已替换所有无等价客户端能力的旧 API。 |
 
 ## 常见问题

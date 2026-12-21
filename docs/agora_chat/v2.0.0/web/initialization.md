@@ -65,7 +65,7 @@ SDK 支持在初始化时通过 `enableSyncData` 配置登录后自动同步的�
 | 配置项 | 登录后自动同步内容 | 本地读取方式 | 需要注册的 Manager | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `conversation` | 会话列表 | `client.chatManager.getConversationList` | `ChatManager` | 默认开启。同步后可读取当前本地会话列表快照。 |
-| `contact` | 好友列表及好友信息 | `client.contactManager.getContacts` | `ContactManager`、`UserInfoManager` | 不包含黑名单；黑名单需调用 `client.contactManager.getBlocklist` 获取。<br/> 建议注册 `UserInfoManager`，以满足好友属性读取能力。 |
+| `contact` | 好友列表及好友信息 | `client.contactManager.getContacts` | `ContactManager`、`UserInfoManager` | 不包含黑名单；黑名单需调用 `client.contactManager.getBlocklist` 获取。<br/> 使用内置模块时，必须同时注册这两个 Manager。 |
 | `group` | 当前用户已加入的群组列表 | `client.groupManager.getJoinedGroupList` | `GroupManager` | 同步后可读取当前本地已加入群组列表。 |
 
 ### 配置方式
@@ -142,26 +142,38 @@ client.addEventHandler('sync-listener', {
 
 ### 登录后读取同步结果
 
-自动同步完成后，可通过对应 Manager 从 SDK 本地缓存或本地快照中读取数据。
+登录成功后，SDK 分别启动各类数据的同步任务。`await client.login(...)` 返回时，本地快照可能仍为空或只包含旧数据。请在登录前注册监听器，按 `dataType` 分别处理同步结果。以下示例假设已开启三类同步并注册了对应的 Manager。
 
 ```typescript
+client.addEventHandler('read-snapshots', {
+  onSyncDataFinished: payload => {
+    if (payload.status !== 'success') {
+      console.warn('同步失败:', payload.dataType, payload.error);
+      return;
+    }
+    switch (payload.dataType) {
+      case 'conversation':
+        console.log('会话列表:', client.chatManager.getConversationList());
+        break;
+      case 'contact':
+        console.log('好友列表:', client.contactManager.getContacts());
+        break;
+      case 'group':
+        console.log('已加入群组:', client.groupManager.getJoinedGroupList());
+        break;
+    }
+  },
+});
+
 await client.login({
   userId: 'your-user-id',
   token: 'your-token',
 });
-
-const conversations = client.chatManager.getConversationList();
-const contacts = client.contactManager.getContacts();
-const joinedGroups = client.groupManager.getJoinedGroupList();
-
-console.log(conversations);
-console.log(contacts);
-console.log(joinedGroups);
 ```
 
 ## 开启用户信息自动管理
 
-用户信息自动管理与联系人自动同步相互独立。`enableUserInfoSync` 默认关闭；开启后会在登录成功时同步当前用户的属性，但不会在登录时自动获取所有好友的昵称和头像。其他用户属性通过消息触发、主动获取等方式更新，详见 [用户信息自动管理](userinfo_provider.html)。
+用户信息自动管理与联系人自动同步相互独立。`enableUserInfoSync` 默认关闭。使用内置模块时，开启该功能必须在 `ChatClient.init` 中同时注册 `UserInfoManager` 和 `GroupManager`。开启后会在登录成功时同步当前用户的属性，但不会在登录时自动获取所有好友的昵称和头像。其他用户属性通过消息触发、主动获取等方式更新，详见 [用户信息自动管理](userinfo_provider.html)。
 
 ## 获取 SDK 版本号
 

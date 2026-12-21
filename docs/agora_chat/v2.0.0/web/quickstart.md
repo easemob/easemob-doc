@@ -102,7 +102,7 @@ To generate a temporary user token for testing, in the Chat **Basic Information*
                     <div class="input-field">
                         <label>Peer Message</label>
                         <input type="text" placeholder="Peer message" id="peerMessage">
-                        <button type="button" id="send_peer_message">send</button>
+                        <button type="button" id="send_peer_message" disabled>send</button>
                     </div>
                 </div>
             </div>
@@ -124,88 +124,127 @@ import { ChatClient, ChatManager } from 'agora-chat';
 
 const appId = 'your-app-id';
 
-const appendLog = (text) => {
-    document
-        .getElementById('log')
-        .appendChild(document.createElement('div'))
-        .append(text);
+/** @param {string} text */
+const appendLog = text => {
+  const log = document.getElementById('log');
+  if (log) log.appendChild(document.createElement('div')).append(text);
 };
 
 // 初始化 SDK，并注册 ChatManager。相关参数配置详见初始化文档。
 const client = ChatClient.init({
-    appId,
-    managers: [ChatManager],
+  appId,
+  managers: [ChatManager],
 });
 
-// 监听连接状态。
+const sendButton = /** @type {HTMLButtonElement} */ (document.getElementById('send_peer_message'));
+const loginButton = /** @type {HTMLButtonElement} */ (document.getElementById('login'));
+const logoutButton = /** @type {HTMLButtonElement} */ (document.getElementById('logout'));
+/** @param {string} id */
+function readInput(id) {
+  const input = document.getElementById(id);
+  return input instanceof HTMLInputElement ? input.value.trim() : '';
+}
+
+let loggedIn = false;
+function updateSendButton() {
+  sendButton.disabled = !loggedIn || client.getConnectionState() !== 'connected';
+}
+
+// 同时检查登录结果和连接状态。
 client.addEventHandler('connection', {
-    onConnected: () => {
-        appendLog('Connect success!');
-    },
-    onDisconnected: () => {
-        appendLog('Disconnected.');
-    },
+  onConnecting: () => {
+    sendButton.disabled = true;
+  },
+  onConnected: () => {
+    updateSendButton();
+    appendLog('Connect success!');
+  },
+  onReconnectFailed: () => {
+    sendButton.disabled = true;
+  },
+  onDisconnected: () => {
+    sendButton.disabled = true;
+    appendLog('Disconnected.');
+  },
 });
 
 // 监听消息。普通消息统一通过 onMessage 回调接收。
 client.chatManager.addEventHandler('message', {
-    onMessage: (message) => {
-        console.log(message);
-        if (message.type === 'text') {
-            appendLog('Message from: ' + message.from + ' Message: ' + message.body.content);
-        }
-    },
+  onMessage: message => {
+    console.log(message);
+    if (message.type === 'text' && 'content' in message.body) {
+      appendLog('Message from: ' + message.from + ' Message: ' + message.body.content);
+    }
+  },
 });
 
 // 按钮行为定义。
 window.onload = function () {
-    // 登录。
-    document.getElementById('login').onclick = async function () {
-        const userId = document.getElementById('userID').value.trim();
-        const token = document.getElementById('token').value.trim();
+  // 登录。
+  loginButton.onclick = async function () {
+    const userId = readInput('userID');
+    const token = readInput('token');
+    if (!userId || !token) {
+      appendLog('Enter a user ID and token.');
+      return;
+    }
+    loggedIn = false;
+    updateSendButton();
 
-        try {
-            await client.login({
-                userId,
-                token,
-            });
-            appendLog('Login success.');
-        } catch (e) {
-            console.log('login failed', e);
-            appendLog('Login failed.');
-        }
-    };
+    try {
+      await client.login({
+        userId,
+        token,
+      });
+      loggedIn = true;
+      updateSendButton();
+      appendLog('Login success.');
+    } catch (e) {
+      console.log('login failed', e);
+      appendLog('Login failed.');
+    }
+  };
 
-    // 登出。
-    document.getElementById('logout').onclick = async function () {
-        try {
-            await client.logout();
-            appendLog('Logout success.');
-        } catch (e) {
-            console.error('logout failed', e);
-            appendLog('Logout failed.');
-        }
-    };
+  // 登出。
+  logoutButton.onclick = async function () {
+    sendButton.disabled = true;
+    try {
+      await client.logout();
+      loggedIn = false;
+      appendLog('Logout success.');
+    } catch (e) {
+      console.error('logout failed', e);
+      updateSendButton();
+      appendLog('Logout failed.');
+    }
+  };
 
-    // 发送一条单聊文本消息。
-    document.getElementById('send_peer_message').onclick = async function () {
-        const peerId = document.getElementById('peerId').value.trim();
-        const peerMessage = document.getElementById('peerMessage').value;
+  // 发送一条单聊文本消息。
+  sendButton.onclick = async function () {
+    if (!loggedIn || client.getConnectionState() !== 'connected') {
+      appendLog('Log in and wait for the connection.');
+      return;
+    }
+    const peerId = readInput('peerId');
+    const peerMessage = readInput('peerMessage');
+    if (!peerId || !peerMessage) {
+      appendLog('Enter a peer user ID and a message.');
+      return;
+    }
 
-        const message = client.chatManager.createTextMessage({
-            conversationId: peerId,          // 单聊时为对端用户 ID。
-            conversationType: 'singleChat', // 会话类型，设置为单聊。
-            content: peerMessage,           // 文本消息内容。
-        });
-
-        try {
-            await client.chatManager.sendMessage(message);
-            appendLog('Message send to: ' + peerId + ' Message: ' + peerMessage);
-        } catch (e) {
-            console.log('send private text failed', e);
-            appendLog('Message send failed.');
-        }
-    };
+    try {
+      const message = client.chatManager.createTextMessage({
+        conversationId: peerId,
+        conversationType: 'singleChat',
+        content: peerMessage,
+      });
+      await client.chatManager.sendMessage(message);
+      appendLog('Message send to: ' + peerId + ' Message: ' + peerMessage);
+    } catch (e) {
+      console.log('send private text failed', e);
+      appendLog('Message send failed.');
+    }
+  };
 };
 ```
 

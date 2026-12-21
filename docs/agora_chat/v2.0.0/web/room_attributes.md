@@ -21,7 +21,7 @@
 const chatRoom = client.chatRoomManager.getChatRoom('chatroomId');
 ```
 
-后续示例优先使用 `ChatRoom` 单聊天室对象写法；如需直接按 `chatRoomId` 调用，也可以使用对应的 `ChatRoomManager` 接口。
+以下示例使用绑定了 `chatRoomId` 的 `ChatRoom` 对象操作聊天室属性。
 
 ## 管理聊天室基本属性
 

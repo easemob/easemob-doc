@@ -95,9 +95,11 @@ const client = ChatClient.init({
 
 ##### 4. 使用注册的模块
 
-注册所需模块后，即可通过 SDK 实例上的对应 Manager 属性调用相关功能。
+注册模块后，可以通过 SDK 实例上的 Manager 属性访问相应功能。创建和发送消息前，请先 [登录](login.html) 并等待登录成功。
 
 ```typescript
+await client.login({ userId: 'your-user-id', token: 'your-token' });
+
 // 创建并发送文本消息。
 const message = client.chatManager.createTextMessage({
   conversationId: "userId",
@@ -107,8 +109,8 @@ const message = client.chatManager.createTextMessage({
 
 await client.chatManager.sendMessage(message);
 
-// 获取好友列表。
-const contacts = await client.contactManager.getContacts();
+// 读取当前本地好友列表。登录后的自动同步可能尚未完成。
+const contacts = client.contactManager.getContacts();
 ```
 
 ##### 支持按需导入的 SDK 模块

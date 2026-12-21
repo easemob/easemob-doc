@@ -16,7 +16,7 @@
 
 ## 删除单个会话
 
-删除指定会话前，你需要先获取会话 ID 和会话类型。若需要从当前会话列表中选择待删除会话，可调用 [getConversationList](conversation_list.html#获取本地会话列表) 从 SDK 本地会话列表缓存中读取会话列表；若需要先从服务端刷新会话列表，可调用 `refreshSessionList`，详见 [从服务端获取会话列表](conversation_list.html#从服务端获取会话列表)。
+删除指定会话时，需要传入会话 ID 和会话类型。若需要从当前会话列表中选择待删除的会话，可调用 [getConversationList](conversation_list.html#获取本地所有或筛选的会话) 读取 SDK 本地缓存中的会话列表。
 
 获取会话 ID 和会话类型后，调用 `deleteConversation` 删除当前用户侧的指定会话，并通过 `deleteRoamingMessages` 控制是否同时删除该会话的服务端漫游消息。该操作仅影响当前登录用户，不会删除会话对端或群组中其他成员的会话和消息。
 
@@ -46,7 +46,7 @@ if (targetConversation) {
 
 ## 删除多个指定会话
 
-如需删除多个指定会话，可由应用侧遍历调用 `deleteConversation`。关于 `deleteRoamingMessage` 的设置，详见 [删除单个会话](#删除单个会话)。
+如需删除多个指定会话，可由应用侧遍历调用 `deleteConversation`。关于 `deleteRoamingMessages` 的设置，详见 [删除单个会话](#删除单个会话)。
 
 ```typescript
 const conversations = [

@@ -8,7 +8,7 @@
 
 SDK 提供 `GroupManager` 管理器和 `Group` 单群对象用于管理群组成员：
 
-- `client.groupManager` 适合处理入群申请、群邀请，以及直接按 `groupId` 操作群成员。
+- `client.groupManager` 用于处理入群申请和群邀请。
 - `client.groupManager.getGroup(groupId)` 可获取绑定指定群组的 `Group` 对象，适合在已知群组 ID 的页面内连续执行成员列表、退出、移除、管理员、禁言、白名单、黑名单和成员属性等操作。
 
 ## 前提条件
@@ -116,14 +116,14 @@ console.log('user-1 的角色标签:', user1Attrs?.roleTag);
 返回结果为按用户 ID 索引的成员属性集合：
 
 ```typescript
-{
+const result = {
   items: {
     user1: {
       department: 'product team',
       roleTag: 'speaker',
     },
   },
-}
+};
 ```
 
 ## 管理群主和群管理员
@@ -284,7 +284,8 @@ await client.groupManager.getGroup('groupId').muteMembers({
   // 被禁言的用户 ID 列表。
   userIds: ['user1'],
   // 禁言时长，单位为秒。传 -1 表示永久禁言。
-  muteDuration: 3600,
+  // 以下设置为传入 1 小时。
+  muteDuration: 3_600_000,
 });
 ```
 
@@ -353,7 +354,7 @@ await client.groupManager.getGroup('groupId').unmuteAllMembers();
 - `groupId`、`userId` 和 `userIds` 均不能为空；参数非法时 SDK 会抛出参数错误。
 - `userIds` 用于批量操作成员，不能为空数组；SDK 会对重复用户 ID 做归一化处理。
 - `getMembers` 使用游标分页；`getMuteList` 和 `getBlocklist` 使用页码分页。
-- `muteMembers` 和 `unmuteMembers` 的禁言时长参数为 `muteDuration`，单位为秒。
+- 禁言时调用 `group.muteMembers({ userIds, muteDuration })`，时长单位为毫秒。解除禁言时调用 `group.unmuteMembers({ userIds })`，无需传入时长。
 - `checkIfInAllowList` 和 `checkIfInMuteList` 查询的是当前登录用户自身状态，不支持传入其他用户 ID。
 - `setMemberAttributes` 的 `memberAttributes` 常用于设置群成员名片。
 - 群成员属性参数名为 `memberAttributes`，key 和 value 均应为字符串。

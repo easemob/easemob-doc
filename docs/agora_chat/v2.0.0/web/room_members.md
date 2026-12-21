@@ -8,7 +8,7 @@
 
 SDK 提供 `ChatRoomManager` 管理器和 `ChatRoom` 单聊天室对象用于管理聊天室成员：
 
-- `client.chatRoomManager` 适合处理直接按 `chatRoomId` 操作聊天室成员。
+- 使用 `client.chatRoomManager` 加入聊天室或监听成员变化。
 - `client.chatRoomManager.getChatRoom(chatRoomId)` 可获取绑定指定聊天室的 `ChatRoom` 对象，适合在已知聊天室 ID 的页面内连续执行成员列表、管理员、禁言、白名单、黑名单和公告等操作。
 - 对于成员列表、管理员、禁言、白名单和黑名单等单聊天室操作，推荐优先使用 `ChatRoom` 单聊天室对象写法。
 
@@ -30,7 +30,7 @@ SDK 提供 `ChatRoomManager` 管理器和 `ChatRoom` 单聊天室对象用于管
 const chatRoom = client.chatRoomManager.getChatRoom('chatroomId');
 
 const result = await chatRoom.getMembers({
-  // 分页游标。首次请求可不传，或在运行时传 `null` / `''`；后续请求传入上次返回结果中的 `cursor`。当返回的 `cursor` 为空字符串时，表示已到达最后一页。
+  // 首次请求省略 cursor 或传空字符串。后续请求传入上一页返回的 result.cursor。
   cursor: '',
   // 每页获取的成员数。取值范围为 [1,50]，默认为 50。
   pageSize: 50,
@@ -41,7 +41,7 @@ console.log(result.cursor);
 console.log(result.hasMore);
 ```
 
-返回结果中，`items` 为当前页成员列表；`cursor` 为下一页游标，若服务端未返回游标则该字段可能为空；`hasMore` 表示是否还有下一页，服务端未返回时该字段可能为空。
+`result.items` 为当前页的成员列表。没有下一页时，`result.cursor` 可能为 `undefined`，`result.hasMore` 为 `false`。当 `!result.hasMore || !result.cursor` 时停止翻页。
 
 `items` 中的每一项均为 `ChatRoomMemberEntry`，主要字段如下：
 

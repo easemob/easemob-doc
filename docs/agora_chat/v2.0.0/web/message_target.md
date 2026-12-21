@@ -31,7 +31,7 @@ const message = client.chatManager.createTextMessage({
   // 会话类型：群聊和聊天室分别为 `groupChat` 和 `chatRoom`。
   conversationType: 'groupChat',
   content: '这条消息只有指定的人能看到',
-  // 消息的接收方列表。最多可传 20 个接收方的用户 ID。若不设置该字段或传入数组类型之外的值，如字符串，则消息发送给群组或聊天室的所有成员。
+  // 指定接收方的用户 ID，最多 20 个。
   receiverList: ['user1', 'user2', 'user3'],
 });
 
@@ -40,8 +40,8 @@ await client.chatManager.sendMessage(message);
 
 `receiverList` 参数说明如下：
 
-- `receiverList` 属于消息创建消息的参数，不是 `sendMessage` 的回调选项。
-- `receiverList` 需为非空字符串数组；若不设置，则发送普通群消息。
+- `receiverList` 为创建消息时传入的参数，不属于 `sendMessage` 的回调选项。
+- `receiverList` 需为非空数组，且每个元素均为非空字符串。若不设置该字段，则发送群组消息或聊天室的普通消息。
 
 接收定向消息与接收普通消息的操作相同，详见 [各类消息的接收描述](message_receive.html)。
 

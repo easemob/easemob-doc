@@ -273,8 +273,7 @@ console.log('是否还有更多:', result.hasMore);
 
 ```typescript
 const details = await client.chatManager.getGroupMessageReadReceipts({
-  conversationId: 'group_1',
-  conversationType: 'groupChat',
+  groupId: 'group_1',
   // 最多可传入 20 个消息 ID。
   messageIds: ['msg-id-1', 'msg-id-2'],
 });

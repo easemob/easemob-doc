@@ -59,7 +59,7 @@ console.log(unpinnedResult);
 
 ## 获取置顶会话列表
 
-设置置顶后，可以通过 [getConversationList({ isPinned: true })](conversation_list.html#获取本地会话列表) 从 SDK 本地会话列表缓存中读取置顶会话。该方法不会发起网络请求，适合在渲染会话列表时直接使用。
+设置置顶后，可以通过 [getConversationList({ isPinned: true })](conversation_list.html#获取本地所有或筛选的会话) 从 SDK 本地会话列表缓存中读取置顶会话。该方法不会发起网络请求，适合在渲染会话列表时直接使用。
 
 ```typescript
 const pinnedConversations = client.chatManager.getConversationList({
@@ -74,17 +74,7 @@ pinnedConversations.forEach(conversation => {
 });
 ```
 
-如果需要先从服务端同步最新会话列表，可先调用 [refreshSessionList](conversation_list.html#从服务端获取会话列表)，然后再读取本地置顶会话：
-
-```typescript
-await client.chatManager.refreshSessionList({
-  includeEmpty: false,
-});
-
-const pinnedConversations = client.chatManager.getConversationList({
-  isPinned: true,
-});
-```
+如需筛选本次登录同步后的会话，请在[会话列表自动同步](conversation_list.html#从服务端获取会话列表)成功后执行上述查询。
 
 `getConversationList` 返回的每一项为 `ConversationItem`，和会话置顶最相关的字段如下：
 
@@ -201,7 +191,7 @@ console.log('自定义排序后的会话列表:', sortedConversations);
 
 - 调用 `setConversationPinned` 时，`conversationId` 不能为空，`conversationType` 必须为合法会话类型，`pinned` 必须为布尔值；参数非法时 SDK 会抛出参数错误，错误码为 `110`。
 - 会话置顶会写入服务端，并同步回写 SDK 本地会话列表缓存；如果本地数据发生变化，会触发 `onConversationListUpdate`。
-- 本地会话列表默认不返回 `lastMessage` 为空的空会话。如需从服务端刷新空会话，可调用 `refreshSessionList({ includeEmpty: true })` 并使用其返回结果。
+- `getConversationList` 不返回 `lastMessage` 为空的空会话，即使同步时包含空会话。
 - 会话置顶不影响消息收发、会话未读数、消息已读状态或会话标记。
 - 服务端会话列表存在数量限制（对每个终端用户默认为 100）。若服务端会话列表达到上限，不活跃会话可能被服务端移出会话列表，对应会话的置顶状态在会话列表中也可能不再可见。
 
@@ -211,4 +201,3 @@ console.log('自定义排序后的会话列表:', sortedConversations);
 | :--- | :--- | :--- |
 | [`setConversationPinned`](#设置或取消置顶会话) | `ChatManager` | 设置或取消指定会话的置顶状态。 |
 | [`getConversationList`](#获取置顶会话列表) | `ChatManager` | 从 SDK 本地会话列表缓存读取会话列表，并支持通过 `isPinned` 筛选置顶会话。 |
-| [`refreshSessionList`](#获取置顶会话列表) | `ChatManager` | 从服务端刷新会话列表，并更新 SDK 本地会话列表缓存。 |

@@ -106,14 +106,16 @@ try {
 
 ## 会话
 
+下表列出会话列表同步相关错误的映射。同步失败时也可能直接返回底层错误码，请结合错误描述排查。
+
 | 错误码 | 错误信息 | 描述和可能原因 | 解决办法 |
 | :--- | :--- | :--- | :--- |
-| 811001 | `SESSION_LIST_SOCKET_FAILED` | 会话列表同步链路失败，可能是同步 WebSocket 建立失败或同步过程中连接异常。 | 检查连接状态和网络后重试。 |
-| 811002 | `SESSION_LIST_PROTO_DECODE_FAILED` | 会话列表同步协议解码失败。 | 检查同步返回数据；若持续出现，升级 SDK 或 Contact [support@agora.io](mailto:support@agora.io)。 |
-| 811003 | `SESSION_LIST_REQUEST_INVALID` | 会话列表同步请求无效，可能是请求参数或游标异常。 | 检查请求参数和游标；必要时重新发起同步。 |
-| 811004 | `SESSION_LIST_FETCH_FAILED` | 会话列表同步拉取失败。 | 稍后重试，并检查服务端会话列表服务状态。 |
-| 811005 | `SESSION_LIST_SERVICE_DISABLED` | 会话列表同步服务不可用。 | 会话列表基础能力无需单独申请；请结合错误描述和日志排查服务状态，如需协助请 Contact [support@agora.io](mailto:support@agora.io)。 |
-| 811006 | `SESSION_LIST_CANCELLED` | 会话列表同步被取消。 | 如仍需同步，重新发起同步或重新登录触发自动同步。 |
+| 300 | `SESSION_LIST_SOCKET_FAILED` | 会话列表同步链路失败，可能是同步 WebSocket 建立失败或同步过程中连接异常。 | 检查连接状态和网络后重试。 |
+| 500 | `SESSION_LIST_PROTO_DECODE_FAILED` | 会话列表同步协议解码失败。 | 检查同步返回数据；若持续出现，升级 SDK 或 Contact [support@agora.io](mailto:support@agora.io)。 |
+| 110 | `SESSION_LIST_REQUEST_INVALID` | 会话列表同步请求无效，可能是请求参数或游标异常。 | 检查请求参数和游标；必要时重新发起同步。 |
+| 303 | `SESSION_LIST_FETCH_FAILED` | 会话列表同步拉取失败。 | 稍后重试，并检查服务端会话列表服务状态。 |
+| 305 | `SESSION_LIST_SERVICE_DISABLED` | 会话列表同步服务不可用。 | 会话列表基础能力无需单独申请；请结合错误描述和日志排查服务状态，如需协助请 Contact [support@agora.io](mailto:support@agora.io)。 |
+| 1 | `SESSION_LIST_CANCELLED` | 会话列表同步被取消。 | 如仍需同步，重新发起同步或重新登录触发自动同步。 |
 
 ## 群组
 

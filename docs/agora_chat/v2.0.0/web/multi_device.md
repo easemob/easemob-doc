@@ -109,9 +109,14 @@ client.addEventHandler('multiDevice', {
   // 会话相关多设备事件
   onMultiDeviceConversation: event => {
     console.log('会话多设备操作:', event.operation);
-    console.log('会话 ID:', event.conversationId);
-    console.log('会话类型:', event.conversationType);
     console.log('来源设备 ID:', event.deviceId);
+    if (event.operation === 'ALL_CONVERSATIONS_UNREAD_MESSAGE_COUNT_CLEARED') {
+      return;
+    }
+    console.log('会话 ID:', event.conversationId);
+    if (event.conversationType !== undefined) {
+      console.log('会话类型:', event.conversationType);
+    }
   },
   // 漫游消息删除多设备事件
   onMultiDeviceMessageRemoved: event => {
