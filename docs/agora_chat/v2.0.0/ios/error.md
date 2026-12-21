@@ -2,13 +2,9 @@
 
 本文介绍 Agora Chat iOS SDK 中接口调用或者回调中的错误码。可以根据具体错误码判断具体错误原因。
 
-iOS 中错误码的类为 `AgoraChatError`。
+`AgoraChatError` 表示错误对象，其实例属性 `code` 的类型为枚举 `AgoraChatErrorCode`。
 
-如：注册时用户返回已存在的错误可以这样检测：`AgoraChatError.code == AgoraChatErrorUserAlreadyExist`。
-
-iOS 的错误码只有当操作出错的时候才会有返回值，否则返回 `nil`。
-
-示例：
+以登录回调为例，登录成功时错误对象 `error` 为 `nil`。登录失败时，先确认 `error` 非空，再比较 `error.code` 与相应的错误码：
 
 ```objectivec
 [[AgoraChatClient sharedClient] loginWithUsername:userId
@@ -67,19 +63,19 @@ iOS 的错误码只有当操作出错的时候才会有返回值，否则返回 
 | 203    |       `AgoraChatErrorUserAlreadyExist`       | 用户已经存在：注册用户时，传入的的用户 ID 已经存在会提示该错误。 | 需要使用其他的用户 ID 注册，或者可认为已成功注册。 |
 | 204    |         `AgoraChatErrorUserNotFound`         | 用户不存在：例如，登录或获取用户会话列表时，用户 ID 不存在。| 检查调用的 API，传入的 userId 参数是否正确。 |
 | 205    |     `AgoraChatErrorUserIllegalArgument`      | 用户参数不正确：例如，创建用户或更新用户属性时，用户 ID 为空或无效。 | 检查调用的 API 传入的参数是否正确。 |
-| 206    |   `AgoraChatErrorUserLoginOnAnotherDevice`   | 用户在其他设备登录：如果未开启多设备登录，则在其他设备登录会将当前登录设备踢下线，用户会在当前设备收到该错误。 | 设备被踢时，会触发回调 `AgoraChatClientDelegate#userAccountDidLoginFromOtherDevice`。收到该回调时，需重新登录。 |
+| 206    |   `AgoraChatErrorUserLoginOnAnotherDevice`   | 用户在其他设备登录：如果未开启多设备登录，则在其他设备登录会将当前登录设备踢下线，用户会在当前设备收到该错误。 | 设备被踢时，会触发回调 `AgoraChatClientDelegate#userAccountDidLoginFromOtherDeviceWithInfo:`。收到该回调时，需重新登录。 |
 | 207    |         `AgoraChatErrorUserRemoved`          | 用户已被注销：当前的登录用户 ID 从 [Agora Console](https://console.agora.io/) 删除会收到该错误。| 账号被注销时，会触发 `AgoraChatClientDelegate#userAccountDidRemoveFromServer` 事件,收到该事件时，该账号已不可用，需要回到登录页面。 |
 | 209    |   `AgoraChatErrorUpdateApnsConfigsFailed`    | 更新推送配置错误：例如，用户更新推送昵称或设置免打扰配置时失败。 | 检查报错的 API，延迟一段时间后，重新调用。 |
 | 210    |     `AgoraChatErrorUserPermissionDenied`     | 用户无权限：例如，如果用户被添加到黑名单后，发送消息时会提示该错误。其他报错情况包括用户修改其他用户发出的消息、修改其他用户设置的群成员属性以及普通群成员试图解散消息话题（仅消息话题所在群组的群主和群管理员有权解散消息话题）。 | 检查用户是否有操作权限。 |
 | 211    |  `AgoraChatErrorUserBindDeviceTokenFailed`   | 绑定设备 token 失败。      | 检查调用绑定设备推送 token 的接口中传入的 token 是否为空。 |
-| 213    |    `AgoraChatErrorUserBindAnotherDevice`     |用户已在其他设备登录：在单设备登录场景中，默认情况下，后登录的设备会踢掉当前设备的登录。若设置为先登录的设备优先，则后登录设备登录失败并提示该错误。| 可修改为多设备登录，或先使用 `AgoraChatClient#kickDevice` 踢掉其他设备再登录。 |
-| 214    |   `AgoraChatErrorUserLoginTooManyDevices`    | 用户登录设备数超过限制。 | 可增加同时在线的设备数量，或先使用 `AgoraChatClient#kickDevice` 踢掉其他设备再登录。 |
+| 213    |    `AgoraChatErrorUserBindAnotherDevice`     |用户已在其他设备登录：在单设备登录场景中，默认情况下，后登录的设备会踢掉当前设备的登录。若设置为先登录的设备优先，则后登录设备登录失败并提示该错误。| 可修改为多设备登录，或先使用 `AgoraChatClient#kickDeviceWithUserId:token:resource:completion:` 踢掉其他设备再登录。 |
+| 214    |   `AgoraChatErrorUserLoginTooManyDevices`    | 用户登录设备数超过限制。 | 可增加同时在线的设备数量，或先使用 `AgoraChatClient#kickDeviceWithUserId:token:resource:completion:` 踢掉其他设备再登录。 |
 | 215    |          `AgoraChatErrorUserMuted`           | 用户在群组聊天室中被禁言：用户被禁言后发送消息时提示该错误。 | 用户在群组/聊天室内被禁言情况下，不能发送消息，可在 UI 上限制。 |
 | 216    |  `AgoraChatErrorUserKickedByChangePassword`  | 用户密码更新：当前登录的用户密码被修改后，当前登录会断开并提示该错误。 | 密码更新会收到回调`AgoraChatClientDelegate#userAccountDidForcedToLogout`，需要在收到该回调时，调用 `AgoraChatClient#logout` 方法，并回到登录页面。|
 | 217    |   `AgoraChatErrorUserKickedByOtherDevice`    | 用户被踢下线：开启多设备服务后，如果用户在其他设备上通过调用 API 或者 [Agora Console](https://console.agora.io/) 将当前设备登录的 ID 强制退出登录，SDK 会提示该错误。 | 被踢设备会收到回调`AgoraChatClientDelegate#userAccountDidForcedToLogout`。收到该回调时，需调用 `AgoraChatClient#logout` 方法，并回到登录页面。 |
-| 218    |   `AgoraChatErrorUserAlreadyLoginAnother`    | 其他用户已登录：用户在同一台设备上退出登录前又使用另一账户登录。 | 如果在已登录情况下，要登录另一个账号，需要先调用 `AgoraChatClient#logut` 退出账号。 |
+| 218    |   `AgoraChatErrorUserAlreadyLoginAnother`    | 其他用户已登录：用户在同一台设备上退出登录前又使用另一账户登录。 | 请调用 `AgoraChatClient#logout:completion:` 退出当前账号。若需解绑推送 Token，请将首个参数设为 `YES` 并处理解绑错误。确认退出成功后再登录另一个账号，详见[退出登录](login.html#退出登录)。 |
 | 219    |       `AgoraChatErrorUserMutedByAdmin`       | 用户被禁言：用户在群组/聊天室开启全员禁言时发送消息时提示该错误。  | 在群组/聊天室开启全员禁言的情况下，不能发送消息，可在 UI 上限制。 |
-| 220    |       `AgoraChatErrorUserDeviceChanged`       | 用户的登录设备与上次不一致。  | 登录失败的设备会收到 `AgoraChatClientDelegate#userAccountDidLoginFromOtherDevice` 事件。收到该事件时，需调用 `AgoraChatClient#logout` 方法，并回到登录页面。 |
+| 220    |       `AgoraChatErrorUserDeviceChanged`       | 用户的登录设备与上次不一致。  | 收到 `AgoraChatClientDelegate#userAccountDidLoginFromOtherDeviceWithInfo:` 回调后，调用 `AgoraChatClient#logout:completion:` 退出账号，退出成功后返回登录页面。 |
 | 221 | `AgoraChatErrorUserNotOnRoster` | 非好友禁止发消息。若仅允许好友聊天，需 Contact [support@agora.io](mailto:support@agora.io) 开通好友关系检查。 | 先添加好友并等待对方接受申请，再发送消息。 |
 | 300    |      `AgoraChatErrorServerNotReachable`      | 服务器不可达：例如，发送或撤回消息时，如果 SDK 与 Chat server 未保持连接，会返回该错误；操作群组、好友等请求时因网络不稳定导致失败，也会返回该错误 | 调用登录 API 返回该错误码，可能是由于网络受限，或域名被封禁，可尝试切换设备网络。如果用户在沙特/菲律宾等地区，需要 Contact [support@agora.io](mailto:support@agora.io)，开启 dnsconfig 中 TLS 加密。其他操作返回该错误码，一般是网络问题，可在切换网络或延迟一段时间后重新调用。 |
 | 301    |        `AgoraChatErrorServerTimeout`         | 请求服务超时：如果调用 API 在特定时间内服务器未响应则返回该错误，一般为 30 秒或 60 秒。| 一般是网络问题，可在切换网络或延迟一段时间后重新调用 API。 |
@@ -145,7 +141,7 @@ iOS 的错误码只有当操作出错的时候才会有返回值，否则返回 
 | 703    |   `AgoraChatErrorChatroomPermissionDenied`   | 无权限的聊天室操作：例如，聊天室普通成员没有权限设置聊天室管理员。 | 检查是否有权限调用该 API。 |
 | 704    |     `AgoraChatErrorChatroomMembersFull`      | 聊天室已满：聊天室成员数量已达到创建聊天室时设置的最大人数。| 检查创建聊天室时指定的最大人数。 |
 | 705    |       `AgoraChatErrorChatroomNotExist`       | 聊天室不存在：尝试对不存在的聊天室进行操作时提示该错误。 | 检查调用的 API 中传入的聊天室 ID 是否正确，或传入了已解散或之前加入失败的聊天室 ID。 |
-| 706 | `AgoraChatErrorChatroomOwnerNotAllowLeave` | 聊天室所有者不允许离开聊天室。若初始化时，`AgoraChatOptions#allowChatroomOwnerLeave` 参数设置为 `false`，聊天室所有者调用 `leaveChatroom` 方法离开聊天室时会提示该错误。 | 检查 SDK 初始化时 `AgoraChatOptions#allowChatroomOwnerLeave` 设置的值。 |
+| 706 | `AgoraChatErrorChatroomOwnerNotAllowLeave` | 聊天室所有者不允许离开聊天室。若初始化时，`AgoraChatOptions#canChatroomOwnerLeave` 参数设置为 `false`，聊天室所有者调用 `leaveChatroom` 方法离开聊天室时会提示该错误。 | 如需允许所有者离开，请在初始化 SDK 前将 `AgoraChatOptions#canChatroomOwnerLeave` 设为 `YES`（默认值）。 |
 | 707    | `AgoraChatErrorChatroomUserInBlockList`        | 该用户在聊天室黑名单中。聊天室黑名单中的用户进行某些操作时，例如，加入聊天室，会提示该错误。   | 检查用户是否在聊天室的黑名单中。|
 
 ## 用户属性

@@ -12,9 +12,9 @@ iOS SDK 使用 `AgoraChatGroupConfigs` 的多个字段定义群组类型：
 
 | 群组类型 | Swift 配置 | 说明 |
 | :--- | :--- | :--- |
-| 私有群，仅群主邀请 | `isPublic = false`、`allowInvites = false` | 普通成员不能邀请其他用户。 |
+| 私有群，仅群主和群管理员可邀请 | `isPublic = false`、`allowInvites = false` | 普通成员不能邀请其他用户。 |
 | 私有群，成员可邀请 | `isPublic = false`、`allowInvites = true` | 普通成员可以邀请其他用户。 |
-| 公开群，申请需审批 | `isPublic = true`、`joinApprovalRequired = true` | 用户提交入群申请后，等待群主审批。 |
+| 公开群，申请需审批 | `isPublic = true`、`joinApprovalRequired = true` | 用户提交入群申请后，等待群主或群管理员审批。 |
 | 公开群，可直接加入 | `isPublic = true`、`joinApprovalRequired = false` | 用户可直接加入群组。 |
 
 :::tip
@@ -28,7 +28,7 @@ iOS SDK 使用 `AgoraChatGroupConfigs` 的多个字段定义群组类型：
 | 角色 | 说明 |
 | :--- | :--- |
 | 群主 | 创建群组的用户，拥有解散群组、转让群主、修改群配置和移出成员等权限。 |
-| 群管理员 | 由群主设置，具备部分群管理权限。例如，审批入群申请、邀请或移出成员，以及管理禁言、白名单和黑名单等。 |
+| 群管理员 | 由群主设置，具备部分群管理权限。例如，审批入群申请、邀请用户入群、移出普通成员，以及管理禁言、白名单和黑名单等。 |
 | 普通成员 | 可以在权限允许的范围内收发群消息、退出群组，以及在私有群允许邀请时邀请其他用户。 |
 
 如需了解群组消息相关能力，参见[消息管理](message_overview.html)。
@@ -56,7 +56,7 @@ iOS SDK 使用 `AgoraChatGroupConfigs` 的多个字段定义群组类型：
 | `setting.isPublic`             | `Bool`            | 否       | 是否为公开群；默认值为 `false`。                             |
 | `setting.joinApprovalRequired` | `Bool`            | 否       | 公开群的入群申请是否需要审批；仅对公开群生效，默认值为 `false`。 |
 | `setting.allowInvites`         | `Bool`            | 否       | 私有群的普通成员是否可邀请其他用户；仅对私有群生效，默认值为 `false`。 |
-| `setting.isInviteNeedConfirm`  | `Bool`            | 否       | 邀请用户入群时是否需要对方确认；`false` 时被邀请用户自动入群，默认值为 `true`。 |
+| `setting.IsInviteNeedConfirm` | `Bool` | 否 | 邀请用户入群时是否需要对方确认。默认值为 `true`，设为 `false` 时被邀请用户自动入群。 |
 | `setting.ext`                  | `String`          | 否       | 群组扩展信息；默认值为空字符串，可存储 JSON 字符串。         |
 
 ```swift
@@ -116,7 +116,7 @@ AgoraChatClient.shared().groupManager?.destroyGroup(
 
 ## 加入群组
 
-用户可以通过邀请加入群组，也可以主动申请加入公开群。具体流程由群组的 `setting.isPublic`、`setting.joinApprovalRequired`、`setting.allowInvites` 和 `setting.isInviteNeedConfirm` 配置决定。
+用户可以受邀加入群组，也可以主动申请加入公开群。入群流程取决于群组类型、邀请权限、邀请确认设置和入群审批设置。
 
 ### 邀请用户入群
 
@@ -148,9 +148,9 @@ AgoraChatClient.shared().groupManager?.addMembers(
 
 邀请处理流程由建群时的 `isInviteNeedConfirm` 与受邀用户客户端的 `AgoraChatOptions#autoAcceptGroupInvitation` 共同决定：
 
-- `isInviteNeedConfirm = false`：受邀用户直接加入群组，并收到 `didJoinGroup` 回调；客户端是否自动接受邀请不影响结果。
-- `isInviteNeedConfirm = true` 且 `autoAcceptGroupInvitation = true`：SDK 自动接受邀请，受邀用户收到 `didJoinGroup` 回调。
-- `isInviteNeedConfirm = true` 且 `autoAcceptGroupInvitation = false`：受邀用户收到 `groupInvitationDidReceive` 回调，可调用 `acceptInvitationFromGroup` 或 `declineGroupInvitation` 接受或拒绝邀请。
+- 群组不要求确认邀请（`isInviteNeedConfirm = false`）：受邀用户直接加入群组，并收到 `didJoinGroup` 回调；客户端是否自动接受邀请不影响结果。
+- 群组要求确认邀请（`isInviteNeedConfirm = true`）且 `autoAcceptGroupInvitation = true`：SDK 自动接受邀请，受邀用户收到 `didJoinGroup` 回调。
+- 群组要求确认邀请（`isInviteNeedConfirm = true`）且 `autoAcceptGroupInvitation = false`：受邀用户收到 `groupInvitationDidReceive` 回调，可调用 `acceptInvitationFromGroup` 或 `declineGroupInvitation` 接受或拒绝邀请。
 
 邀请被接受后，邀请人会收到 `groupInvitationDidAccept` 回调；邀请被拒绝后，邀请人会收到 `groupInvitationDidDecline` 回调。
 
@@ -237,7 +237,7 @@ AgoraChatClient.shared().groupManager?.request(
 }
 ```
 
-需要审批时，群主和群管理员会收到 `joinGroupRequestDidReceive` 回调后，并选择同意或拒绝申请：
+需要审批时，群主或群管理员收到 `joinGroupRequestDidReceive` 回调后，可以同意或拒绝申请：
 - 申请被同意后，申请人会收到 `joinGroupRequestDidApprove` 回调。
 - 申请被拒绝后，申请人会收到 `joinGroupRequestDidDecline` 回调。
 
@@ -290,7 +290,7 @@ AgoraChatClient.shared().groupManager?.leaveGroup(
 
 ### 移出成员
 
-仅群主可以调用 `removeMembers` 将一个或多个成员移出群组。被移出的用户会收到 `didLeaveGroup` 回调，离开原因为 `.beRemoved`；其他成员会收到`userDidLeaveGroup` 回调。
+群主和群管理员可以调用 `removeMembers` 将一个或多个普通成员移出群组。操作成功后，被移出的用户会收到 `didLeaveGroup` 回调，离开原因为 `.beRemoved`。其他成员会收到 `userDidLeaveGroup` 回调。
 
 ```swift
 AgoraChatClient.shared().groupManager?.removeMembers(

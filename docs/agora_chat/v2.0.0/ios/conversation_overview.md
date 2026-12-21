@@ -130,9 +130,11 @@ iOS SDK 提供以下本地会话列表读取方式：
 | 方式 | API | 说明 |
 | :--- | :--- | :--- |
 | 排序列表 | `getAllConversations` | `isSort` 传 `true` 时，置顶会话优先；置顶和非置顶会话内部均按最新消息时间倒序排列。 |
-| 未指定排序的列表 | `getAllConversations` | 等同于 `getAllConversations(false)`，返回本地会话数组。 |
+| 未指定排序的列表 | `getAllConversations` | 等同于 `getAllConversations(false)`，不保证返回顺序。 |
 | 数据库分页 | `getConversationsFromDBWithCursor` |初始化前需关闭本地会话自动全量加载，详见 [分页获取本地会话](conversation_list.html#分页获取本地会话)。 |
 | 数据库筛选 | `filterConversationsFromDB` | 从本地数据库加载全部会话或按闭包条件筛选会话，可选择先清理会话内存缓存。 |
+
+`getAllConversations` 优先读取内存中的会话。分页加载或清理缓存后，不要假定返回结果包含数据库中的全部会话。若需完整列表，请使用 `filterConversationsFromDB`。调用 `getAllConversations(true)` 时，置顶状态和最新消息时间均相同的会话不保证先后顺序。
 
 ```swift
 let sortedConversations =

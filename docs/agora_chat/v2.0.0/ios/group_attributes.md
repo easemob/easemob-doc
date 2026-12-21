@@ -59,7 +59,7 @@ AgoraChatClient.shared().groupManager?.getGroupSpecificationFromServer(
 | `.joinApprovalRequired` | `joinApprovalRequired` | 公开群的入群申请是否需要审批。 |
 | `.allowInvites` | `allowInvites` | 私有群普通成员是否可以邀请其他用户。 |
 | `.maxUsers` | `maxUsers` | 群组最大成员数，默认值为 200。 |
-| `.inviteNeedConfirm` | `isInviteNeedConfirm` | 邀请其他用户入群时是否需要对方确认。 |
+| `.inviteNeedConfirm` | `IsInviteNeedConfirm` | 邀请其他用户入群时是否需要对方确认。 |
 | `.ext` | `ext` | 群组扩展字段。 |
 
 以下示例仅修改群组最大成员数：

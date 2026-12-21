@@ -14,20 +14,25 @@
 
 ## 初始化 SDK
 
-通过项目的 App ID 创建 `AgoraChatOptions`，根据业务需要完成其他配置后，将其传入 `AgoraChatClient.initializeSDK(with:)`。
+从 Agora Console 获取项目的 App ID，并在创建 `AgoraChatOptions` 前检查 App ID 是否为空。按业务需要设置选项后，调用 `AgoraChatClient.initializeSDK(with:)` 初始化 SDK。
 
 ```swift
-let options = AgoraChatOptions(appId: "your-app-id")
+let appId = "your-app-id" // 替换为项目的 App ID。
+if appId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+    print("请填写项目的 App ID。")
+} else {
+    let options = AgoraChatOptions(appId: appId)
+    options.enableConsoleLog = true
+    // 本例由用户手动处理好友邀请。
+    options.autoAcceptFriendInvitation = false
 
-// 根据业务需要继续设置其他 AgoraChatOptions 配置。
-options.enableConsoleLog = true
-
-if let error = AgoraChatClient.shared().initializeSDK(with: options) {
-    print("SDK 初始化失败：\(error.errorDescription)")
+    if let error = AgoraChatClient.shared().initializeSDK(with: options) {
+        print("SDK 初始化失败：\(error.errorDescription)")
+    }
 }
 ```
 
-`initializeSDK(with:)` 同步返回 `AgoraChatError?`：返回 `nil` 表示初始化成功；返回非空错误表示初始化失败。App ID 为空或格式不合法时，会返回参数错误。
+`initializeSDK(with:)` 同步返回 `AgoraChatError?`。返回 `nil` 表示初始化成功，返回非空的错误对象表示初始化失败。请核对 App ID 与控制台中的值是否一致。
 
 下表列出初始化时常用的 `AgoraChatOptions` 属性。全部属性以 SDK 发布包中 `AgoraChatOptions.h` 的公开声明为准。
 

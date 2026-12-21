@@ -51,7 +51,7 @@ end
 ### 方法三：手动导入 SDK
 
 1. 获取并解压 Agora Chat iOS SDK 2.0.0 发布包。
-2. 将 SDK 包内的 `AgoraChat.xcframework` 拖入 Xcode 项目。
-3. 在 **TARGETS > Project Name > General > Frameworks, Libraries, and Embedded Content** 中确认`AgoraChat.xcframework` 已添加，并将其 **Embed** 设置为 **Embed & Sign**。
-
-添加完成后，Xcode 会自动链接 SDK 依赖的系统库。
+2. 在 Xcode 中选择应用的 Target，将 **iOS Deployment Target** 设为 iOS 10.0 或更高版本。
+3. 将 `AgoraChat.xcframework` 拖入 Xcode 项目，选择要集成 SDK 的应用 Target。
+4. 在该 Target 的 **General > Frameworks, Libraries, and Embedded Content** 中确认已添加 `AgoraChat.xcframework`，并将 **Embed** 设为 **Embed & Sign**。
+5. 在 Xcode 中选择 **Product > Build**，编译项目，确认 SDK 已成功集成。

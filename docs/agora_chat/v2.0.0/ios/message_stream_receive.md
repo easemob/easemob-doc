@@ -38,7 +38,7 @@ Agora Chat 支持在单聊和群组聊天中接收流式消息。流式消息是
 
 流式消息由业务服务端生成，并通过 Agora Chat 服务端按分片方式下发至客户端 SDK。iOS SDK 在分片到达时触发消息回调，并根据分片顺序自动合并消息内容。你可结合当前分片信息、累计合并内容和传输状态实时更新界面，直到整条消息完成或异常结束。
 
-![img](../image/ios/message_stream_flowchart.png)
+![流式消息从服务端发送到客户端展示的流程](../image/android/message_stream_flowchart.png)
 
 ## 接入流程与示例
 
@@ -117,9 +117,9 @@ private func handleStreamChunk(_ message: AgoraChatMessage) {
 | :--- | :--- | :--- |
 | `text` | String | 获取当前分片的文本内容。 |
 | `status` | AgoraChatStreamChunkStatus | 获取当前分片对应的流式消息传输状态。 |
-| `customType` | String | 获取自定义透传类型，例如，用于标识文本格式的 `"markdown"`。 |
-| `errorCode` | Int | 获取错误码。默认值 `0` 表示正常。其他值详见 [错误码文档](error.html)。 |
-| `finishReason` | Int | 获取完成原因码。默认值 `0` 表示无异常。 |
+| `customType` | String? | 自定义透传类型，例如，标识文本格式的 `"markdown"`。未设置时可为 `nil`。 |
+| `errorCode` | Int16 | 获取错误码。默认值 `0` 表示正常。其他值详见 [错误码文档](error.html)。 |
+| `finishReason` | Int16 | 获取完成原因码。默认值 `0` 表示无异常。 |
 
 :::tip
 - `text` 获取的是当前分片的内容。

@@ -40,7 +40,7 @@ AgoraChatClient.shared().chatManager?.pinConversation(
 | 参数 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `conversationId` | String | 会话 ID。<br/> - 单聊：对端用户 ID。<br/> - 群聊：群组 ID。<br/> 不支持聊天室会话。 |
-| `isPinned` | Boolean | 是否置顶。<br/> - `true`：置顶。<br/> - `false`：取消置顶。 |
+| `isPinned` | Bool | 是否置顶。<br/> - `true`：置顶。<br/> - `false`：取消置顶。 |
 | `completionBlock` | `(AgoraChatError?) -> Void` | 异步操作结果。`error == nil` 表示成功，否则可通过 `AgoraChatError#code` 和 `AgoraChatError#errorDescription` 处理失败。 |
 
 `pinConversation` 不直接返回更新后的会话对象。调用成功后，可以重新读取本地会话并检查置顶状态：
@@ -107,7 +107,7 @@ AgoraChatClient.shared().removeDelegate(syncListener)
 | :--- | :--- | :--- |
 | `conversationId` | String | 会话 ID。 |
 | `type` | `AgoraChatConversationType` | 会话类型，取值为 `.chat`、`.groupChat` 或 `.chatRoom`。 |
-| `isPinned` | Boolean | 会话是否置顶。 |
+| `isPinned` | Bool | 会话是否置顶。 |
 | `pinnedTime` | Int64 | 会话置顶的 UNIX 时间戳，单位为毫秒；未置顶时为 `0`。 |
 
 :::tip

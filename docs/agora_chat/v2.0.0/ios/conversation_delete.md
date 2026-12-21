@@ -177,10 +177,10 @@ if let error {
 
 ### 删除好友时处理会话
 
-删除好友时，可使用异步接口并通过 `isDeleteConversation` 控制是否同时删除与该好友的本地会话：
+调用 `deleteContact` 删除好友时，必须通过 `isDeleteConversation` 指定如何处理本地会话和消息：
 
-- `isDeleteConversation = true`：删除好友，并同步删除与该好友的本地会话。
-- `isDeleteConversation = false`：只删除好友，保留本地会话。
+- `isDeleteConversation = true`：删除好友，并同步删除与该好友的本地会话及其中的消息。
+- `isDeleteConversation = false`：只删除好友，保留本地会话及其中的消息。
 
 ```swift
 AgoraChatClient.shared().contactManager?.deleteContact(

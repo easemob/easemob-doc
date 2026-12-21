@@ -33,7 +33,9 @@
 
 ## 获取所有会话的未读消息数
 
-你可以调用 `getUnreadMessageCount` 方法直接获取本地符合统计条件的会话未读消息总数，无需遍历会话列表并手动累加。
+调用 `getUnreadMessageCount` 可获取符合统计条件的会话未读消息总数。
+
+如果关闭了自动全量加载（`autoLoadConversations = false`）、只加载了部分会话或刚清理过会话缓存，返回值可能仅覆盖已加载的会话。需要统计全部本地会话时，请先确保会话已完整加载，或调用 `filterConversationsFromDB` 从本地数据库读取会话，按以下条件筛选后累加 `unreadMessagesCount`。
 
 该接口的统计范围如下：
 
@@ -186,7 +188,7 @@ extension ConversationListViewController: AgoraChatMultiDevicesDelegate {
 | :--- | :--- | :--- | :--- |
 | [`getUnreadMessageCount`](#获取所有会话的未读消息数) | `IAgoraChatManager` | 否 | 获取符合统计条件的本地会话未读消息总数。 |
 | [`filterConversationsFromDB`](#获取所有会话的未读消息数) | `IAgoraChatManager` | 是 | 从本地数据库加载全部或筛选后的会话。 |
-| [`cleanConversationsMemoryCache`](#获取所有会话的未读消息数) | `IAgoraChatManager` | 是 | 清理内存中的全部会话缓存；会影响后续未读数统计的完整性。 |
+| [`cleanConversationsMemoryCache`](#获取所有会话的未读消息数) | `IAgoraChatManager` | 是 | 清理内存中的全部会话缓存，可能影响后续未读数统计的完整性。 |
 | [`getConversation`](#获取指定会话的未读消息数) | `IAgoraChatManager` | 是 | 获取指定类型的本地会话对象。 |
 | [`unreadMessagesCount`](#获取指定会话的未读消息数) | `AgoraChatConversation` | 是 | 获取指定会话的本地未读消息数。 |
 | [`clearAllConversationUnreadMessageCount`](#将所有会话的未读消息数清零) | `IAgoraChatManager` | 是 | 清空全部本地会话的未读数，并同步当前账号其他设备。 |

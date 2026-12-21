@@ -139,7 +139,7 @@
 | 群资料与生命周期 | 修改群名称、描述、扩展信息、公告，退群、解散群、屏蔽/取消屏蔽群及删除共享文件等同步方法 | 使用 `updateGroupSubject:forGroup:completion:`、`updateDescription:forGroup:completion:`、`updateGroupExtWithId:ext:completion:`、`updateGroupAnnouncementWithId:announcement:completion:`、`leaveGroup:completion:`、`destroyGroup:finishCompletion:` 等异步方法。 |
 | 群权限与入群处理 | 转让群主、增删管理员、成员/全员禁言及解除、增删白名单、加入公开群、申请入群、审批申请及处理邀请等同步方法 | 使用对应异步方法；申请入群改用 `requestToJoinPublicGroup:message:completion:`，审批改用 `approveJoinGroupRequest:sender:completion:` / `declineJoinGroupRequest:sender:reason:completion:`。 |
 | 创建群组 | `createGroupWithSubject:description:invitees:message:setting:error:` | 使用带 `avatar:` 的异步创建接口及 `AgoraChatGroupConfigs`；旧异步创建重载也随群组配置重构移除。 |
-| 本地消息搜索 | 不带完成回调的 `loadMessagesWithType:timestamp:count:fromUser:searchDirection:`、`loadMessagesWithKeyword:timestamp:count:fromUser:searchDirection:` | 分别使用 `searchMessagesWithTypes:timestamp:count:fromUser:searchDirection:completion:`、带 `scope:completion:` 的关键词搜索接口；旧单类型异步搜索及不带 `scope:` 的异步关键词搜索也已移除。 |
+| 本地消息搜索（`IAgoraChatManager`） | 不带完成回调的 `loadMessagesWithType:timestamp:count:fromUser:searchDirection:`、`loadMessagesWithKeyword:timestamp:count:fromUser:searchDirection:` | 分别使用 `searchMessagesWithTypes:timestamp:count:fromUser:searchDirection:completion:`、带 `scope:completion:` 的关键词搜索接口。旧单类型异步搜索及不带 `scope:` 的异步关键词搜索也已移除。 |
 | 推送设置 | `updatePushDisplayStyle:`、`updatePushDisplayName:`、`getPushOptionsFromServerWithError:` | 使用 `updatePushDisplayStyle:completion:`、`updatePushDisplayName:completion:`、`getPushNotificationOptionsFromServerWithCompletion:`。 |
 
 #### 4. 使用会话、好友、群组数据同步后不再需要的接口

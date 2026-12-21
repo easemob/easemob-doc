@@ -204,7 +204,7 @@ AgoraChatClient.shared().chatManager?.send(
 
 创建和发送图片消息的示例代码如下：
 
-```swif
+```swift
 // 从系统相册或文件选择器获取图片后，将其保存到应用可访问的本地路径。
 let imagePath = selectedImagePath
 let displayName = "image.jpg"
@@ -579,15 +579,19 @@ if let error = AgoraChatClient.shared().initializeSDK(with: options) {
 }
 ```
 
-应用将图片上传至自有服务器并获取远程地址后，创建并发送图片消息：
+本例使用 `AgoraChatImageMessageBody(localPath:displayName:)` 创建图片消息体，即使图片已上传至自有服务器，仍需传入本地图片路径。
 
 ```swift
 func sendPrivateImage(
     conversationId: String,
     remoteURL: String,
-    localPreviewPath: String? = nil
+    localPreviewPath: String
 ) {
-    // localPreviewPath 可选，仅用于发送方本地预览或占位。
+    guard FileManager.default.isReadableFile(atPath: localPreviewPath) else {
+        print("无法读取本地图片，请检查文件路径和访问权限。")
+        return
+    }
+
     let body = AgoraChatImageMessageBody(
         localPath: localPreviewPath,
         displayName: "IMG_111.png"
@@ -1107,7 +1111,7 @@ iOS SDK 无需在 `AgoraChatMessage` 上单独设置状态回调。调用 `IAgor
 
 #### 示例代码
 
-```objectivec
+```swift
 AgoraChatClient.shared().chatManager?.send(
     message,
     progress: { progress in

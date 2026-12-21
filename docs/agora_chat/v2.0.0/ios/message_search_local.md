@@ -96,7 +96,7 @@ if let conversation = AgoraChatClient.shared().chatManager?.getConversationWithC
 | `fromUser` | `NSString *` | 指定发送方用户 ID；传 `nil` 表示不限制。 |
 | `searchDirection` | `AgoraChatMessageSearchDirection` | 消息搜索方向：<br/> - `AgoraChatMessageSearchDirectionUp`：按消息时间戳降序搜索。<br/> - `AgoraChatMessageSearchDirectionDown`：按消息时间戳升序搜索。 |
 
-```swift
+```objectivec
 NSArray<NSNumber *> *types = @[@(AgoraChatMessageBodyTypeText), @(AgoraChatMessageBodyTypeImage)];
 [[AgoraChatClient sharedClient].chatManager searchMessagesWithTypes:types timestamp:-1 count:10 fromUser:@"user123" searchDirection:AgoraChatMessageSearchDirectionUp completion:^(NSArray<AgoraChatMessage *> *messages, AgoraChatError *error) {
     // 处理 messages 或 error。
@@ -118,7 +118,7 @@ NSArray<NSNumber *> *types = @[@(AgoraChatMessageBodyTypeText), @(AgoraChatMessa
 | `fromUser` | `NSString *` | 指定发送方用户 ID；传 `nil` 表示不限制。 |
 | `searchDirection` | `AgoraChatMessageSearchDirection` | 消息搜索方向：<br/> - `AgoraChatMessageSearchDirectionUp`：按消息时间戳降序搜索。<br/> - `AgoraChatMessageSearchDirectionDown`：按消息时间戳升序搜索。 |
 
-```swift
+```objectivec
 AgoraChatConversation *conversation = [[AgoraChatClient sharedClient].chatManager getConversationWithConvId:@"conversationId"];
 NSArray<NSNumber *> *types = @[@(AgoraChatMessageBodyTypeText), @(AgoraChatMessageBodyTypeImage)];
 [conversation searchMessagesWithTypes:types timestamp:-1 count:20 fromUser:@"user123" searchDirection:AgoraChatMessageSearchDirectionUp completion:^(NSArray<AgoraChatMessage *> *messages, AgoraChatError *error) {

@@ -99,7 +99,7 @@ message.isChatThreadMessage = YES;
 
 ### 从本地获取单个消息话题的消息
 
-调用 `getAllConversations` 方法只能获取单聊或群聊会话。要获取本地单个消息话题会话中的消息，参考以下示例代码：
+调用 `getAllConversations` 方法只能获取单聊或群聊会话。要获取本地单个消息话题会话中的消息，请将话题 ID 作为 `conversationId` 传入，并设置 `isThread:YES`。
 
 ```objectivec
 // 需设置会话类型为 `AgoraChatConversationTypeGroupChat` 和 `isThread` 为 `YES`

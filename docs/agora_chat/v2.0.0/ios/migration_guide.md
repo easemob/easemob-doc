@@ -311,15 +311,14 @@ iOS SDK 2.0.0 将群组可见性、入群审批和成员邀请权限从 `AgoraCh
 
 1. **未读消息总数的统计范围发生变化**
 
-   `IAgoraChatManager#getUnreadMessageCount` 获取本地单聊和群聊会话的未读消息总数。该接口的统计范围如下：
-   该接口的统计范围如下：
+   `IAgoraChatManager#getUnreadMessageCount` 获取本地单聊和群聊会话的未读消息总数，统计范围如下：
 
    - 不统计聊天室会话。
    - 不统计消息话题（Thread）的未读消息数。
    - 不统计推送通知方式为 `AgoraChatPushRemindTypeMentionOnly` 或 `AgoraChatPushRemindTypeNone` 的会话。这些会话即使存在未读消息，也不纳入统计。
    - 仅统计推送通知方式为 `AgoraChatPushRemindTypeAll` 的单聊和群聊会话。
 
-  如果业务需要其他统计口径，应遍历 `getAllConversations` 并根据会话类型和 `disturbType` 自行累加 `unreadMessagesCount`。
+如果业务需要自定义未读消息的统计范围，可遍历 `getAllConversations` 返回的会话列表，根据会话类型和 `disturbType` 自行累加 `unreadMessagesCount`。 
 
 2. **清除未读数不会发送消息已读回执**
 

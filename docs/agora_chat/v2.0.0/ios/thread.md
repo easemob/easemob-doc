@@ -67,7 +67,7 @@ The thread feature is supported by all types of [Pricing Plans](https://docs.ago
 
 ## 加入消息话题
 
-消息话题所在群组的所有成员均可以调用 `joinChatThread` 方法加入群组，
+消息话题所在群组的所有成员均可以调用 `joinChatThread` 加入该群组中的消息话题。
 
 加入消息话题的具体步骤如下：
 
@@ -76,13 +76,19 @@ The thread feature is supported by all types of [Pricing Plans](https://docs.ago
 
 多设备登录时，其他设备会同时收到 `multiDevicesChatThreadEventDidReceive` 回调，回调事件为 `AgoraChatMultiDevicesEventChatThreadJoin`。
 
-示例代码如下：
+以下示例中，`message` 是已关联消息话题的群消息（`AgoraChatMessage`）。你可以从 `message.chatThread` 获取话题 ID。该属性可能为 `nil`，请先检查话题 ID 是否有效。
 
 ```objectivec
-// 异步方法
-[AgoraChatClient.sharedClient.threadManager joinChatThread:model.message.threadOverView.threadId completion:^(AgoraChatThread *thread,AgoraChatError *aError) {
-    if (!aError || aError.code == AgoraChatErrorUserAlreadyExist) {
+NSString *threadId = message.chatThread.threadId;
+if (threadId.length == 0) {
+    return;
+}
 
+[AgoraChatClient.sharedClient.threadManager joinChatThread:threadId completion:^(AgoraChatThread *thread, AgoraChatError *aError) {
+    if (!aError || aError.code == AgoraChatErrorUserAlreadyExist) {
+        // 已加入消息话题。
+    } else {
+        NSLog(@"加入消息话题失败：%@", aError.errorDescription);
     }
 }];
 ```

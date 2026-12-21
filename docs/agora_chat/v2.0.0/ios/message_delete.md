@@ -70,7 +70,7 @@ if (!conversation) {
 [conversation removeMessagesFromServerWithTimeStamp:beforeTimeStamp
                                           completion:^(AgoraChatError *error) {
     if (!error) {
-        // 服务端和当前设备该会话中的对应历史消息已删除。
+        // 重新读取当前会话的本地消息并刷新列表。
     } else {
         // 删除失败。
     }

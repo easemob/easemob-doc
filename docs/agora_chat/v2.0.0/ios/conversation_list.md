@@ -172,12 +172,14 @@ let unreadConversations = AgoraChatClient.shared().chatManager?
 
 ### 一次性获取本地所有会话
 
-调用 `getAllConversations(_:)` 获取本地会话数组。传 `true` 时，SDK 返回排序后的会话列表，排序规则如下：
+`getAllConversations(_:)` 优先读取内存中的会话。如果内存中只有部分会话，返回结果可能不完整。需要读取数据库中的全部会话时，请使用 `filterConversationsFromDB`。
+
+向 `getAllConversations(_:)` 传入 `true` 时，SDK 按以下规则排序：
 
 - 置顶会话排在非置顶会话之前。
 - 置顶状态相同时，按最新一条消息的时间戳倒序排列。
 
-置顶状态和时间戳均相同的会话，不保证其排列顺序。
+置顶状态和时间戳均相同时，`getAllConversations(true)` 不保证会话的先后顺序。按会话 ID 倒序排列的规则仅适用于上述数据库分页接口。
 
 当前实现会过滤消息话题（thread）会话。
 
@@ -198,7 +200,7 @@ let conversations =
 初始化 SDK 前，可以通过 `AgoraChatOptions#autoLoadConversations` 设置登录成功后是否自动将本地数据库中的会话加载到内存：
 
 - （默认）`true`：登录后自动加载本地会话，应用可以直接读取内存中的会话及单个会话未读数。
--  `false`：登录后不自动加载全部会话，可减少内存占用。需要完整或筛选后的数据库会话时，应显式调用 `filterConversationsFromDB`。
+- `false`：登录后不自动加载全部会话，可减少内存占用。需要完整或筛选后的数据库会话时，应显式调用 `filterConversationsFromDB`。
 
 :::tip
 `dataSyncType` 和 `autoLoadConversations` 控制不同的数据处理阶段：

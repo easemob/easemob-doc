@@ -223,7 +223,7 @@ GIF 图片缩略图的下载与普通图片消息相同，详见 [接收图片�
 
    为避免重复下载，建议优先检查本地是否已存在对应的视频文件或缩略图；如果本地已有可用资源，可直接复用。
 
-```typescript
+```objectivec
 // 下载视频文件。
 [[AgoraChatClient sharedClient].chatManager downloadMessageAttachment:message
                                                       progress:^(int progress) {

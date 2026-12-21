@@ -296,7 +296,7 @@ AgoraChatClient.shared().renewToken("newToken") { error in
 - 使用 `connectionState` 查询当前连接状态，使用 `isLoggedIn` 查询登录状态，并结合代理回调更新 UI。宽限期内请勿因未收到断开回调而认定连接仍然可用。
   **注意**：连接状态查询主要用于 UI 展示及业务判断。调用发送消息或加入群组、聊天室等 API 前，无需统一增加连接状态检查；应通过各接口的完成回调处理操作结果。
 - 收到 `tokenWillExpire(_:)` 后尽快续期 Token；收到 `tokenDidExpire(_:)` 后获取新 Token 并重新登录。
-- 使用账号异常回调处理设备、账号和服务限制，并根据 `AgoraChatError.code` 给出明确提示。
+- 使用账号异常回调处理设备、账号和服务限制。如果回调返回了 `AgoraChatError` 实例 `error`，请根据 `error.code` 给出明确提示。
 - 不再需要监听时调用 `removeDelegate(_:)`，避免重复回调。
 - 使用自定义回调队列时，不要直接更新 UI 或执行耗时操作。
 
