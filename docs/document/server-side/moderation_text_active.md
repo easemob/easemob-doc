@@ -83,7 +83,7 @@ curl -X POST 'https://XXXX/XXX/XXX/moderation/txt/check' \
 | `code`             | Int        | 请求状态。若请求成功，返回 `200`。 |
 | `data`             | JSON Array | 响应中的数据详情。                     |
 | - `type`           | String     | 审核结果: <br/> - `PASS`：通过，即文本无风险。<br/> - `REVIEWED`：疑似，即文本可能有风险。<br/> - `REJECT`：拒绝，即文本存在风险。<br/> - `UNKNOWN`：未知，即文本风险未知。 |
-| - `riskType`       | String     | 风险类型，例如，`无风险`、`涉政`、`仇恨言论`、`色情`、`成人内容`、`暴恐`、`违禁`、`广告`、`二维码` 和 `未知`。 |
+| - `riskType`       | String     | 风险类型，例如，`无风险`、`涉政`、`仇恨言论`、`成人内容（色情）`、`暴恐`、`违禁`、`广告`、`二维码` 和 `未知`。 |
 | - `riskLabel`      | String     | 风险标签，例如，`NONE`：无；`POLITICS`：涉政；`VIOLENCE`：暴恐；`PORN`：色情；`BAN`：违禁；`ABUSE`：辱骂；`AD`：广告；`QR`：二维码；`UNKNOWN`：未知。 |
 | - `exchangeText`   | String     | 替换后的文本。该字段的返回内容取决于内容审核厂商。 |
 | - `sensitiveWords` | JSON Array | 审核的文本内容中包含的敏感词。   |

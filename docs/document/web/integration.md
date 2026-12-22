@@ -14,7 +14,10 @@ SDK 支持以下平台：
 
 - Web 和 H5。
 - 微信、支付宝、QQ、百度和抖音小程序。
-- 通过 uniapp/uniappX/taro 编译的 Android 和 iOS 原生应用和小程序应用。
+- 通过 uni-app、uni-app x 或 Taro 编译的 Android 和 iOS 原生应用及小程序。
+- 通过 uni-app（Vue 3）编译的 HarmonyOS NEXT（鸿蒙）原生应用。
+
+使用 uni-app 开发移动应用时，参见 [uni-app 构建移动 App 和小程序](/document/web/uniappnativeapp.html)，了解 Android、iOS 和鸿蒙的环境配置、真机调试及打包步骤。
 
 ## 导入流程
 
