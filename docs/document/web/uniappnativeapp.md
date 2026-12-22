@@ -2,9 +2,9 @@
 
 ## 概述
 
-本文面向 HBuilderX 4.x / 5.x 的 uni-app Vue 3 项目，介绍如何集成当前版本的环信 Web SDK，并构建 Android 和 iOS 原生应用。不同 HBuilderX 补丁版本提供的宿主 API 可能存在差异，最终应以目标版本和真机验证结果为准。
+本文介绍如何在 uni-app Vue 3 项目中集成环信 Web SDK，并使用 HBuilderX 4.x / 5.x 构建 Android、iOS 和 HarmonyOS NEXT（鸿蒙）原生应用。三个平台共用下文的 SDK 初始化、登录和消息收发示例。
 
-当前 SDK 使用 `ChatClient.init()` 创建客户端，通过 Manager 注册消息、好友、群组等领域能力。
+使用 `ChatClient.init()` 创建客户端，按需注册消息、好友、群组等功能管理器（Manager）。各模块的导入方式和使用示例见 [导入 SDK](/document/web/integration.html)。
 
 uni-app 原生 App 中，SDK 通过平台适配层调用 `uni.request`、`uni.connectSocket`、`uni.uploadFile`、文件系统、网络状态和应用前后台等宿主能力。
 
@@ -17,7 +17,9 @@ uni-app 原生 App 中，SDK 通过平台适配层调用 `uni.request`、`uni.co
 - 环信账号以及已经创建的应用，参见 [注册并创建应用](/product/console/app_create.html)；
 - 应用的 `appKey`；
 - 由业务服务端获取的用户 ID 和用户 Token；
-- 用于运行和调试应用的 Android 或 iOS 设备。
+- 用于运行和调试应用的 Android、iOS 或鸿蒙设备。
+
+开发鸿蒙应用还需注册华为开发者账号，并安装与 HBuilderX 版本匹配的 DevEco Studio。真机调试需要 HarmonyOS 5.0.0（API 12）或以上版本。在 HBuilderX 的 **工具 > 设置 > 运行配置 > 鸿蒙运行配置** 中设置 DevEco Studio 的安装路径。版本要求见 [DCloud 鸿蒙开发环境要求](https://uniapp.dcloud.net.cn/tutorial/harmony/runbuild.html#env)。
 
 :::warning
 用户 Token 应由业务服务端获取，不要将 App Secret、固定测试 Token 或其他敏感凭证写入前端源码。
@@ -35,22 +37,34 @@ uni-app 原生 App 中，SDK 通过平台适配层调用 `uni.request`、`uni.co
 6. 使用用户 ID 和 Token 登录；
 7. 在真机上验证消息收发和附件上传；
 8. 如需原生离线推送，按 [uni-app 原生离线推送集成](/document/web/push/uniapp_push.html) 配置推送插件，并在自定义基座或正式包中验证 Token 绑定、退出解绑和通知接收；
-9. 使用 HBuilderX 进行云打包或离线打包。
+9. 按目标平台的要求 [打包发布](#打包发布)。
 
 :::tip
-uni-app 原生离线推送使用 `easemob-push` UTS 插件。Android、iOS 和 HarmonyOS 均由插件自动获取推送 Token，再由 IM SDK 上传并绑定至环信账号。HarmonyOS 的环境要求、证书配置和 SDK 上传示例见 [接入 HarmonyOS 推送](/document/web/push/uniapp_push_harmony.html)。标准运行基座不包含插件原生代码，需使用包含插件的构建包进行真机验证。
+uni-app 原生离线推送使用 `easemob-push` UTS 插件。标准运行基座不包含插件原生代码，请使用包含插件的构建包进行真机验证。
+
+鸿蒙端需使用 0.2.0 或以上版本的插件。当前 Web SDK 的 `setNativePush()` 不支持自动绑定鸿蒙通道（`push_type = 9`）。注册 `PushManager` 并完成 IM 登录后，调用 `client.pushManager.uploadPushToken()` 绑定插件获取的 Token。退出登录或切换账号前，由业务服务端解绑。具体步骤见 [接入 HarmonyOS 推送](/document/web/push/uniapp_push_harmony.html)。
 :::
 
 ## 运行配套 Demo
 
-当前 SDK 仓库提供 `uniapp-demo/`，覆盖以下主路径：
+SDK 仓库中的 `uniapp-demo/` 提供以下功能的示例：
 
 - SDK 初始化、登录和登出；
 - 文本、图片、语音、视频、文件、位置、命令和自定义消息收发；
 - uni-app 请求、WebSocket、上传、存储、文件和运行时适配；
 - 合并消息下载与解析。
 
-然后使用 HBuilderX 打开 `uniapp-demo/`，选择 **运行** > **运行到手机或模拟器**，再选择 Android 或 iOS 设备。
+安装项目依赖后，在 SDK 仓库根目录执行以下命令，构建 SDK 并将其安装到 Demo。
+
+```bash
+npm run build
+npm run uniapp-demo:install-sdk
+```
+
+使用 HBuilderX 打开 `uniapp-demo/`，选择 **运行 > 运行到手机或模拟器**。
+
+- **Android 和 iOS**：选择对应的真机或模拟器。
+- **鸿蒙**：在真机上开启开发者模式和 USB 调试，连接电脑。选择 **运行到鸿蒙**，选中设备并配置调试签名。应用启动后，使用两个测试账号验证消息收发和附件上传。
 
 ## 集成 SDK
 
@@ -223,10 +237,9 @@ uni.chooseImage({
 
 语音、视频和文件消息分别使用 `createVoiceMessage()`、`createVideoMessage()` 和 `createFileMessage()` 创建。不同 uni-app 运行端的文件选择 API 不完全一致，应以目标端实际支持的 `uni.chooseImage`、`uni.chooseVideo`、录音管理器和文件选择能力为准。
 
-
 ## 打包发布
 
-HBuilderX 支持云打包和离线打包两种方式。
+Android 和 iOS 可选择云打包或离线打包。鸿蒙使用 HBuilderX 的 App-Harmony 本地打包功能。
 
 ### 打包前检查
 
@@ -236,9 +249,10 @@ HBuilderX 支持云打包和离线打包两种方式。
 - App 图标和启动页；
 - Android 包名、签名和系统权限；
 - iOS Bundle ID、证书、描述文件和系统权限说明；
+- 鸿蒙应用在 `manifest.json` 中配置的 `app-harmony.distribute.bundleName` 与华为开发者联盟登记的包名一致，签名证书与应用匹配；
 - 相机、麦克风、相册、文件和定位等业务实际使用的权限；
 - 生产环境 `appKey`、REST、消息 WebSocket，以及按需使用的数据同步地址；
-- Android 与 iOS 网络安全策略允许访问 `https://`、`wss://` 服务；
+- 目标平台的网络安全策略允许访问 `https://`、`wss://` 服务；
 - Token 由业务服务端获取，前端包内不包含 App Secret；
 - 真机已验证登录、断网重连、前后台切换、消息收发和附件上传；如接入原生离线推送，还应验证 Token 绑定、退出解绑和通知接收。
 
@@ -248,7 +262,11 @@ HBuilderX 支持云打包和离线打包两种方式。
 
 ### 离线打包
 
-需要修改原生工程、集成原生插件或进行深度定制时，在 HBuilderX 中选择 **发行** > **生成本地打包 App 资源**，再按照 DCloud 对应版本的原生 App 离线打包指南操作。
+Android 或 iOS 应用需要修改原生工程、集成原生插件或进行深度定制时，在 HBuilderX 中选择 **发行** > **生成本地打包 App 资源**，再按照 DCloud 对应版本的原生 App 离线打包指南操作。
+
+### 鸿蒙本地打包
+
+如需额外权限，在 `harmony-configs/entry/src/main/module.json5` 的 `module.requestPermissions` 中声明，并保留原有模块配置。配置发布签名后，在 HBuilderX 中选择 **发行 > App-Harmony-本地打包**，生成已签名的 `.app` 发布包。详见 [DCloud 鸿蒙应用运行和发行指南](https://uniapp.dcloud.net.cn/tutorial/harmony/runbuild.html#publish)。
 
 ### 发布前验证
 
@@ -257,7 +275,9 @@ HBuilderX 支持云打包和离线打包两种方式。
 ## 兼容性说明
 
 - uni-app H5、小程序和原生 App 的文件、上传、WebSocket 及文件系统能力存在差异，应分别进行真机验证；
-- Android 和 iOS 应优先使用 `https://` 与 `wss://` 地址，避免系统网络安全策略拦截明文请求；
+- 各平台应优先使用 `https://` 与 `wss://` 地址，避免系统网络安全策略拦截明文请求；
+- 鸿蒙原生应用的条件编译标识为 `APP-HARMONY`。三端共用代码可使用 `APP`。`APP-PLUS` 仅覆盖 Android 和 iOS，`MP-HARMONY` 对应鸿蒙元服务；
+- 在鸿蒙端发送合并消息时，SDK 使用 `uni.env.USER_DATA_PATH` 和 `uni.getFileSystemManager()` 写入并清理临时文件。请确认目标版本支持 `writeFile` 和 `unlink`，详见 [DCloud 文件系统 API](https://uniapp.dcloud.net.cn/api/file/getFileSystemManager.html)；
 - 不要只依赖 HBuilderX 标准运行基座验证原生插件和权限，发布前应使用自定义基座或正式包验证；
 - 文件选择能力在不同平台并不完全一致，必要时使用条件编译提供平台专属实现；
 - 应在应用销毁时移除事件处理器，避免页面重复进入后出现重复回调。
@@ -274,7 +294,11 @@ HBuilderX 支持云打包和离线打包两种方式。
 
 #### 为什么原生 App 中提示缺少 request、socket 或 upload 能力？
 
-确认初始化时传入了 `platformAdapterOptions.runtimeInput: { uni }`，并确认当前运行端提供 `uni.request`、`uni.connectSocket` 和 `uni.uploadFile`。附件发送还需要对应的文件系统和图片处理能力。
+先检查当前运行端是否提供 `uni.request`、`uni.connectSocket` 和 `uni.uploadFile`。如果 SDK 未能自动识别运行环境，可在 `ChatClient.init()` 的配置中传入 `platformAdapterOptions: { runtimeInput: { uni } }`。附件发送还需要对应的文件系统和图片处理能力。
+
+#### 为什么鸿蒙 Demo 启动后一直停留在启动页？
+
+如果 `app-harmony` 编译产物只有 `index.html` 和 `assets`，请检查 `uniapp-demo/` 是否已安装与 uni-app 编译器版本匹配的 `@dcloudio/uni-app-harmony`。安装依赖后重新运行到鸿蒙设备，确认编译器已生成 `app-service.js` 和 `uni_modules/index.generated.ets`。不要手动创建空文件。
 
 #### 为什么附件消息创建成功但发送失败？
 
