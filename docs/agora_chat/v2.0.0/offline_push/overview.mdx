@@ -1,0 +1,848 @@
+---
+title: "Overview"
+description: "Introduces offline push notification services."
+---
+
+<PlatformStructured platform="ios">
+
+## 功能说明
+
+Agora Chat 通过 Apple Push Notification service（APNs）向 iOS 离线用户发送普通消息通知。VoIP 来电场景还可单独配置 PushKit，使用独立的推送证书和 Token。
+
+离线推送用于提醒用户有新消息。用户重新打开应用、登录并恢复连接后，SDK 按消息同步规则获取离线期间的消息。推送通知与 Agora Chat 消息同步是两个过程，收到通知不等于 SDK 已收到对应的完整消息；通知角标或推送中的离线消息数也不等同于会话实际未读数。
+
+要体验离线推送，可使用 [iOS Demo](https://testflight.apple.com/join/MO0UuYJH)，或按 [APNs 集成与测试](./integrate-test#ios-integrate-apns) 验证自己的应用。
+
+## 前提条件
+
+### SDK 与运行环境
+
+- 已在 [Agora Console](https://console.agora.io/) 创建项目并启用 Agora Chat，获取有效的 App ID。
+- 已完成 [iOS SDK 接入](../ios/integration.html)，并了解 Agora Chat 的 [使用限制](limitation.html)。
+- 设备、应用标识、签名和推送环境满足所用通道的要求；实际推送效果应在真机验证。
+
+准备满足 SDK 环境要求的 iOS 真机，按 [测试 APNs 推送](./integrate-test#ios-test-apns) 验证效果。
+
+### 推送证书与 device token
+
+| 概念 | 作用 |
+| :--- | :--- |
+| 推送证书 | Chat 服务器调用推送服务所需的凭据配置。客户端使用的证书名称、推送项目和环境需与 Agora Console 中的配置对应。 |
+| 推送 Token（Device Token） | 推送服务为设备上的应用实例生成的标识，用于确定通知目标，需与当前 Agora Chat 账号绑定。 |
+
+推送 Token 与用于用户登录的 Agora Chat 用户 Token 不同，不能混用。获取 Token、将其绑定到 Chat 服务器及获得系统通知展示权限是不同环节；绑定成功不代表通知权限已开启，也不保证每条通知都能送达。
+
+### APNs 与控制台配置
+
+准备具备推送配置权限的 Apple 开发者账号，为应用配置推送能力，创建与 Bundle ID、签名和描述文件匹配的凭据。Agora Console 中的推送环境需与安装包的开发或生产环境一致。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面点击 **Create**，选择 **Apple** 并上传相应凭据。证书创建步骤见 [APNs 接入](./integrate-test#ios-integrate-apns)，控制台上传步骤见 [APNs 证书配置](./integrate-test#ios-apns-certificate)。
+
+控制台证书配置属于接入准备。初始化时通过 `AgoraChatOptions.apnsCertName` 设置证书名称，再通过 `registerForRemoteNotificationsWithDeviceToken:completion:` 将 APNs Device Token 交给 SDK。登录前提交时，SDK 会保存 Token 并在登录后尝试绑定；应检查完成回调并在登录后确认服务器绑定结果，取得新 Token 时及时更新。完整步骤见 [APNs 客户端集成](./integrate-test#ios-apns-client)。
+
+### 系统通知权限
+
+在 Xcode 中开启 **Push Notifications** 能力。如需显示横幅、声音或角标，还应申请相应通知授权，并确认系统设置允许展示对应通知。根据业务需要配置 **Background Modes**，不要将后台能力配置当作已获得通知展示授权。
+
+获取 APNs Token、绑定账号与系统通知授权应分别检查。未收到通知时，可按 [APNs 测试与排查](./integrate-test#ios-test-apns) 检查证书环境、Token、登录状态和权限。
+
+### iOS PushKit 推送
+
+VoIP 推送使用独立的证书和 Token。初始化前设置 `AgoraChatOptions.pushKitCertName`，通过 `PKPushRegistry` 获取 PushKit Token，登录成功后使用 `registerPushKitToken:completion:` 绑定；普通 APNs Token 不能传入 PushKit 绑定接口。
+
+Token 更新后重新绑定；保持登录时可用 `unRegisterPushKitTokenWithCompletion:` 单独停用 VoIP 推送。推送到达后的来电上报和处理需符合 Apple 的 PushKit／CallKit 要求。具体步骤见 [集成 PushKit](./integrate-test#integrate-pushkit)。
+
+推送通知方式、免打扰模式和模板可按需配置，见 [开通功能](#ios-push-advanced-features)。
+
+## Understand the tech
+
+The following figure shows the APNs offline push workflow for iOS:
+
+![APNs offline push workflow](/image/ios/push_apns_workflow.png)
+
+1. User B registers for remote notifications with APNs.
+2. APNs returns a push token.
+3. User B uploads the push certificate name and push token to the Agora Chat server.
+4. User A sends a message to User B.
+5. The Agora Chat server checks whether user B is online. If so, the server directly sends the message to user B.
+6. If user B is offline, the Agora Chat server determines whether the user has APNs configured.
+7. The Chat server sends a push notification request to APNs.
+8. The APNs push server sends the message to user B.
+
+:::warning
+APNs device token 用于标识当前应用和设备，可能发生变化。调用 `UIApplication` 的 `registerForRemoteNotifications` 发起注册，在 `application:didRegisterForRemoteNotificationsWithDeviceToken:` 回调中获取 Token，再通过 `AgoraChatClient` 的 `registerForRemoteNotificationsWithDeviceToken:completion:` 提交给 Chat SDK。该注册方法不会直接返回 Token，每次取得最新 Token 时都应提交更新；推送 Token 与 Agora Chat 用户登录 Token 不同，不能混用。
+
+调用 `logout:completion:` 时若将 `aIsUnbindDeviceToken` 设为 `NO`，则保留绑定。在推送证书和 Token 有效、且满足服务端推送条件时，设备仍可能收到该账号的离线推送通知。
+:::
+
+## 推送触发条件
+
+<a id="ios-push-conditions"></a>
+
+### 用户离线与连接状态
+
+应用进入后台、设备锁屏或应用进程未运行，都应结合实际连接情况与服务端状态判断，不能仅根据应用界面状态认定用户已经离线。客户端与 Chat 服务器仍保持长连接时，消息通过长连接接收，不会仅因进入后台而向该设备发送离线推送。
+
+是否发送离线推送，由 Chat 服务器结合在线状态、有效的证书与 Token 绑定、多设备推送策略、推送通知方式和免打扰等配置决定，不以客户端是否收到断开回调为依据。聊天室不支持离线消息推送；设置为仅在线投递的消息也不会触发离线推送。
+
+设置 `AgoraChatMessage.deliverOnlineOnly = YES` 的消息仅向在线用户投递，不触发离线推送。断线回调宽限期也不控制 APNs 的发送时间，需结合下文的连接状态规则判断。
+
+### 应用前后台切换
+
+完成 SDK 初始化后，需要将应用的整体前后台生命周期事件转发给 SDK：
+
+| 状态变化 | 调用 | 行为 |
+| :--- | :--- | :--- |
+| 进入后台 | `applicationDidEnterBackground:` | 已登录时主动断开长连接，服务端判定离线且满足推送条件后发送 APNs 通知。 |
+| 返回前台 | `applicationWillEnterForeground:` | 已登录时检查连接并尝试重连，恢复后接收离线消息；已登出或被强制下线时需重新登录。 |
+
+这两个方法传入 `UIApplication` 实例。后台断连不以 Token 已绑定为前提，测试推送前需先完成证书配置和绑定。使用 `SceneDelegate` 的多窗口应用应统一判断整体前后台状态，避免重复转发或某个场景进入后台时断开其他活跃场景仍需使用的连接。示例见 [转发应用生命周期](./integrate-test#forward-app-lifecycle)。
+
+### 断线通知宽限期
+
+初始化前设置 `AgoraChatOptions.disconnectNotifyThreshold`，单位为秒，默认 `10`；小于或等于 `0` 时立即通知。登录已成功建立连接后，网络异常等可恢复断线可暂缓触发 `connectionStateDidChange:` 的未连接通知；宽限期内恢复连接则不发出该次暂缓通知，到期仍未恢复则发出通知。首次登录失败应处理登录完成回调；被踢下线、账号异常、Token 过期等原因仍需分别处理对应的登录状态或 Token 回调。
+
+该设置只改变相关断线回调的通知时机，不延迟实际连接状态变化或自动重连，也不控制 APNs 发送时间。可通过 `AgoraChatClient.sharedClient.connectionState` 查询当前连接状态。主动后台断连与网络异常的可恢复断线不同，不能把回调宽限期当作后台等待时间。
+
+### 多设备离线推送策略
+
+同一账号登录多台设备时，在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面的 **Multi-device push strategy** 中选择：
+
+- **All devices are offline**：所有设备离线时才发送推送。
+- **Any device is offline**：任一设备离线时，向满足推送条件的离线设备发送推送。
+
+该配置对所有推送通道生效。判断某台设备能否收到通知，还需结合其绑定信息及推送设置，不能仅凭另一台设备在线，就判定所有设备均不会收到推送。
+
+多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送。被踢下线与主动登出保留 Token 绑定是不同场景，不能直接套用相同的推送行为。
+
+<a id="ios-push-token-unbinding"></a>
+
+### 退出登录后的推送
+
+主动登出时，是否解除账号与 Device Token 的绑定，会影响后续通知。调用 `logout:completion:`，通过 `aIsUnbindDeviceToken` 控制：
+
+| 参数值 | 行为 |
+| :--- | :--- |
+| `YES` | 请求解绑。成功解绑后，该设备不再通过该绑定接收此账号的推送；解绑失败时应处理完成回调返回的错误。 |
+| `NO` | 保留绑定。证书和 Token 有效且满足服务端条件时，设备仍可能收到此账号的离线推送。 |
+
+接口用法见 [退出登录](../ios/login.html#退出登录)。保持登录时若只需停用 VoIP 推送，可调用 `unRegisterPushKitTokenWithCompletion:`；普通 APNs 与 PushKit Token 分别管理，不能混用。
+
+## 推送高级功能
+
+<a id="ios-push-advanced-features"></a>
+
+[推送通知方式](./set-dnd-mode)、[免打扰模式](./set-dnd-mode) 和 [推送模板](./set-display-content) 是可按业务需要使用的高级功能，默认开启，无需另行申请开通。基础推送仍需先完成推送服务接入、证书配置、SDK 初始化、登录和 Token 绑定。
+
+如需关闭推送高级功能，请 Contact [support@agora.io](mailto:support@agora.io)。关闭会删除高级功能相关的所有配置，应先确认这些配置不再用于当前业务。
+
+### 推送通知方式
+
+支持以下三种通知方式：
+
+- 接收所有离线消息的推送通知。
+- 仅接收提及当前用户的消息通知。
+- 不接收离线消息的推送通知。
+
+可分别设置应用级别及单聊、群聊会话级别的通知方式。会话级别设置优先于应用级别；会话未单独设置时继承应用配置。例如，应用设置为仅在被提及时推送、某个会话设置为接收全部通知时，该会话接收所有推送，其他会话仍按应用设置处理。
+
+接口及优先级规则见 [推送通知方式](./set-dnd-mode)。
+
+### 免打扰模式
+
+完成 SDK 初始化并成功登录后，可在应用级别或单聊、群聊会话级别设置免打扰，暂停相应范围的离线推送通知：
+
+- 应用级别可设置每天重复的免打扰时间段、一次性的免打扰时长，或按规则开启全天免打扰。
+- 会话级别可设置免打扰时长，不支持每天重复的免打扰时间段。
+- 同时设置时间段和时长时，在两者覆盖时间的并集内免打扰；关闭时应分别处理已配置的规则。
+
+免打扰规则优先于普通推送通知方式。业务需要在免打扰期间通知指定用户时，可使用 [强制推送](./configure-push-notifications#ios-force-push)，但仍需满足有效的设备绑定等推送条件。具体配置见 [免打扰模式](./set-dnd-mode)。
+
+### 推送模板
+
+服务器提供的默认推送标题和内容不满足业务需要时，可通过模板设置全局显示格式。支持内置模板 `default`、`detail` 和自定义模板。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Template** 页面编辑 `default`，或点击 **Create** 创建模板，填写后点击 **Save**。
+
+发送方可在消息扩展字段中指定模板和参数，接收方也可选择默认使用的模板。发送方已为消息指定模板时，按发送方模板显示。配置步骤及各端接口见 [推送显示内容与模板](./set-display-content)。
+
+### 推送语言与扩展功能
+
+接收方可设置离线推送首选语言，配合消息翻译显示相应语言的消息内容。首选语言与消息翻译服务的开通、发送方的自动翻译设置是不同配置，单独设置首选语言不会启用翻译服务。
+
+发送方还可通过 [自定义推送字段](./configure-push-notifications#ios-custom-push-fields) 传递业务信息、设置 [强制推送](./configure-push-notifications#ios-force-push)，或将消息设为 [静默消息](./configure-push-notifications#ios-silent-message)，使其不触发离线通知。静默消息与接收方免打扰设置的配置方不同，消息上线后的同步仍按 SDK 规则处理。 iOS 还可配置 [自定义铃声](./configure-push-notifications#ios-custom-ringtones) 和 [富文本推送](./configure-push-notifications#ios-rich-text-push)。
+
+详见 [设置推送翻译](./translate-push-notifications) 和 [推送扩展功能](./configure-push-notifications)。
+
+</PlatformStructured>
+
+<PlatformStructured platform="android">
+
+## 功能说明
+
+Agora Chat 通过 Google Firebase Cloud Messaging（FCM）向 Android 离线用户发送消息通知。Android 离线推送仅支持 FCM，不支持华为、小米、vivo 等中国国内厂商推送通道。
+
+离线推送用于提醒用户有新消息。用户重新打开应用、登录并恢复连接后，SDK 按消息同步规则获取离线期间的消息。推送通知与 Agora Chat 消息同步是两个过程，收到通知不等于 SDK 已收到对应的完整消息；通知角标或推送中的离线消息数也不等同于会话实际未读数。
+
+要体验离线推送，可下载 [Android Demo](https://download.agora.io/sdk/release/agorachatdemo_android_1.1.0.apk)，或按 [FCM 集成与测试](./integrate-test#android-integrate-fcm) 验证自己的应用。
+
+## 前提条件
+
+### SDK 与运行环境
+
+- 已在 [Agora Console](https://console.agora.io/) 创建项目并启用 Agora Chat，获取有效的 App ID。
+- 已完成 [Android SDK 接入](../android/integration.html)，并了解 Agora Chat 的 [使用限制](limitation.html)。
+- 设备、应用标识、签名和推送环境满足所用通道的要求；实际推送效果应在真机验证。
+
+| 推送通道 | 设备与运行环境要求 |
+| :--- | :--- |
+| Google FCM | 设备支持并启用 Google Play 服务，且可访问 Google／FCM 服务。 |
+
+### 推送证书与推送 Token
+
+| 概念 | 作用 |
+| :--- | :--- |
+| 推送证书 | Chat 服务器调用推送服务所需的凭据配置。客户端使用的证书名称、推送项目和环境需与 Agora Console 中的配置对应。 |
+| 推送 Token（Device Token） | 推送服务为设备上的应用实例生成的标识，用于确定通知目标，需与当前 Agora Chat 账号绑定。 |
+
+推送 Token 与用于用户登录的 Agora Chat 用户 Token 不同，不能混用。获取 Token、将其绑定到 Chat 服务器及获得系统通知展示权限是不同环节；绑定成功不代表通知权限已开启，也不保证每条通知都能送达。
+
+### 推送服务与控制台配置
+
+在 Firebase 中注册与实际 Android 包名一致的应用，取得 Sender ID 和 FCM V1 服务账号私钥。在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面点击 **Create**，选择 **Google**，使用 **V1** 凭据。
+
+控制台的 **Certificate Name** 使用 FCM Sender ID，并与客户端 `PushConfig.Builder#enableFCM(String)` 传入的值一致。证书上传属于接入准备；设备 Token 与账号的绑定需在 SDK 初始化及登录后确认，Token 更新后及时提交最新值。具体步骤见 [上传 FCM 证书](./integrate-test#android-fcm-certificate) 和 [FCM 客户端集成](./integrate-test#android-fcm-client)。
+
+### 系统通知权限
+
+按 Android 系统及目标 SDK 版本配置、申请所需的通知权限，并确认系统设置允许应用及对应通知渠道展示通知。Android 13 及以上版本需申请 `POST_NOTIFICATIONS` 运行时权限。
+
+设备已获取 Token 或完成 Token 绑定，不代表通知展示权限已开启；通知渠道被禁用时也可能无法显示通知。
+
+## Understand the tech
+
+The following figure shows the basic workflow of offline push:
+
+![1655713515869](https://web-cdn.agora.io/docs-files/1655713515869)
+
+1. User B initializes the FCM push SDK and checks whether FCM push is configured.
+2. User B obtains the device token from the FCM push server according to the configured FCM push SDK.
+3. The FCM push server returns the device token to user B.
+4. User B uploads the push certificate name and device token to the Agora Chat server.
+5. User A sends a message to User B.
+6. The Agora Chat server checks whether user B is online. If so, the server directly sends the message to user B.
+7. If user B is offline, the Agora server determines whether the user has configured FCM push.
+8. The Agora server sends the message to the FCM push server.
+9. The FCM push server sends the message to user B.
+
+## 推送触发条件与消息接收策略
+
+<a id="android-push-conditions"></a>
+
+### 在线状态与应用前后台状态
+
+应用进入后台、设备锁屏或应用进程未运行，都应结合实际连接情况与服务端状态判断，不能仅根据应用界面状态认定用户已经离线。客户端与 Chat 服务器仍保持长连接时，消息通过长连接接收，不会仅因进入后台而向该设备发送离线推送。
+
+是否发送离线推送，由 Chat 服务器结合在线状态、有效的证书与 Token 绑定、多设备推送策略、推送通知方式和免打扰等配置决定，不以客户端是否收到断开回调为依据。聊天室不支持离线消息推送；设置为仅在线投递的消息也不会触发离线推送。
+
+<a id="android-后台连接策略"></a>
+
+<a id="配置后台消息接收策略"></a>
+
+### 配置后台消息接收策略
+
+初始化前通过 `ChatOptions#setUsePushInBackground(boolean)` 配置后台消息接收策略，通过 `isUsePushInBackground()` 查询配置：
+
+| 配置 | 行为 |
+| :--- | :--- |
+| `false`（默认） | SDK 不因进入后台而主动断开长连接，后台连接仍受系统限制及应用保活策略影响。 |
+| `true` | 切入后台时，若推送通道有效且本地已有对应 Token，SDK 安排约 10 秒后断开长连接；满足服务端推送条件后，通过 FCM 接收通知。切入后台时条件不满足，则不安排该任务。 |
+
+回到前台会取消尚未执行的后台断连任务。应用已处于后台时，如果连接成功且该开关开启、推送通道有效，SDK 会直接断连，不再等待约 10 秒。该开关不会自动完成 FCM 集成、通知授权或 Token 绑定，配置示例见 [集成 FCM](./integrate-test#android-fcm-client)。
+
+### 确认推送通道有效
+
+通过 `PushHelper.getInstance().isPushTokenBound()` 查询当前推送通道是否满足后台断连所需的条件。该方法无参数，返回 `boolean`：
+
+- `true`：当前推送类型非空、非 `PushType.NORMAL`，且本地保存的对应 Token 非空，SDK 据此判断通道有效。
+- `false`：不满足上述条件，SDK 尚未确认有效的推送通道。
+
+Token 绑定是异步过程，登录成功后立即查询可能返回 `false`。可在 `PushListener#onBindTokenSuccess(PushType, String)` 回调后查询，监听及 Token 上传示例见 [FCM 客户端集成](./integrate-test#android-fcm-client)。
+
+该方法根据当前推送类型和本地 Token 判断，不会实时请求服务器，也不表示每条通知都能送达。仅开启 `usePushInBackground` 不代表通道已有效，仍需分别检查 FCM 接入、Token 绑定、证书及系统通知权限。
+
+### 后台断连与断线通知宽限期
+
+后台断连等待时间与断线通知宽限期是两项独立机制，分别影响后台长连接的主动断开时间和可恢复断线回调的通知时机：
+
+| 机制 | 作用与配置 |
+| :--- | :--- |
+| 后台断连等待时间（`usePushInBackground`） | 初始化前通过 `ChatOptions#setUsePushInBackground(boolean)` 开启后台断连策略，默认 `false`。开启后，切入后台且推送通道有效时，SDK 安排约 10 秒后执行断连任务；任务执行时检查连接状态，已连接则发起断连。回到前台时，SDK 异步取消尚未执行的任务，不会中止已经开始执行的任务。应用已处于后台时，连接成功且满足上述条件，会直接断连，不再等待约 10 秒。详见 [配置后台消息接收策略](#配置后台消息接收策略)。 |
+| 断线通知宽限期（`disconnectNotifyThreshold`） | 本次登录已成功建立连接后，发生网络异常等可恢复断线时，SDK 可暂缓触发 `ConnectionListener#onDisconnected(int)`。初始化前通过 `ChatOptions#setDisconnectNotifyThreshold(int seconds)` 配置，单位为秒，默认 `10`；小于或等于 `0` 时立即通知。 |
+
+`usePushInBackground` 控制是否启用后台断连策略，其中约 10 秒的等待时间不由 `setDisconnectNotifyThreshold` 配置。可通过 `isUsePushInBackground()` 查询后台策略开关，通过 `getDisconnectNotifyThreshold()` 查询断线通知宽限期。
+
+宽限期内恢复连接则不发出该次暂缓的断开通知，到期仍未恢复则通知一次。首次登录失败应处理登录结果，被踢下线、账号异常等不可恢复原因不等待该宽限期，Token 过期通过相应 Token 回调处理。
+
+断线通知宽限期只影响断开回调的触发时机，不延迟实际连接状态变化或自动重连。未收到 `onDisconnected` 不代表长连接仍然可用，可通过 `ChatClient.getInstance().getConnectionState()` 查询当前状态。
+
+断线通知宽限期不是离线推送的额外等待时间，不能将其与后台断连等待时间简单相加来推算推送触发或送达时间，也不能用是否收到断开回调判断服务端是否已经判定离线。
+
+### 多设备离线推送策略
+
+同一账号登录多台设备时，在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面的 **Multi-device push strategy** 中选择：
+
+- **All devices are offline**：所有设备离线时才发送推送。
+- **Any device is offline**：任一设备离线时，向满足推送条件的离线设备发送推送。
+
+该配置对所有推送通道生效。判断某台设备能否收到通知，还需结合其绑定信息及推送设置，不能仅凭另一台设备在线，就判定所有设备均不会收到推送。
+
+多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送。被踢下线与主动登出保留 Token 绑定是不同场景，不能直接套用相同的推送行为。
+
+<a id="android-push-token-unbinding"></a>
+
+### 退出登录与 Token 解绑
+
+调用 `ChatClient#logout(boolean unbindToken, CallBack callback)` 时，`unbindToken` 控制是否解绑账号与设备 Token：
+
+| 参数值 | 行为 |
+| :--- | :--- |
+| `true` | 请求退出并解绑 Token。成功解绑后，不再通过该绑定接收此账号的离线推送。 |
+| `false` | 退出登录并保留 Token 绑定；证书和 Token 有效且满足服务端条件时，设备仍可能收到此账号的通知。 |
+
+处理完成回调中的登出或解绑错误，接口用法见 [退出登录](../android/login.html#退出登录)。不要先调用解绑 Token 的登出接口再测试离线通知，也不要将主动登出的行为直接套用于被踢下线。
+
+## 推送高级功能
+
+<a id="android-push-advanced-features"></a>
+
+[推送通知方式](./set-dnd-mode)、[免打扰模式](./set-dnd-mode) 和 [推送模板](./set-display-content) 是可按业务需要使用的高级功能，默认开启，无需另行申请开通。基础推送仍需先完成推送服务接入、证书配置、SDK 初始化、登录和 Token 绑定。
+
+如需关闭推送高级功能，请 Contact [support@agora.io](mailto:support@agora.io)。关闭会删除高级功能相关的所有配置，应先确认这些配置不再用于当前业务。
+
+### 推送通知方式
+
+支持以下三种通知方式：
+
+- 接收所有离线消息的推送通知。
+- 仅接收提及当前用户的消息通知。
+- 不接收离线消息的推送通知。
+
+可分别设置应用级别及单聊、群聊会话级别的通知方式。会话级别设置优先于应用级别；会话未单独设置时继承应用配置。例如，应用设置为仅在被提及时推送、某个会话设置为接收全部通知时，该会话接收所有推送，其他会话仍按应用设置处理。
+
+接口及优先级规则见 [推送通知方式](./set-dnd-mode)。
+
+### 免打扰模式
+
+完成 SDK 初始化并成功登录后，可在应用级别或单聊、群聊会话级别设置免打扰，暂停相应范围的离线推送通知：
+
+- 应用级别可设置每天重复的免打扰时间段、一次性的免打扰时长，或按规则开启全天免打扰。
+- 会话级别可设置免打扰时长，不支持每天重复的免打扰时间段。
+- 同时设置时间段和时长时，在两者覆盖时间的并集内免打扰；关闭时应分别处理已配置的规则。
+
+免打扰规则优先于普通推送通知方式。业务需要在免打扰期间通知指定用户时，可使用 [强制推送](./configure-push-notifications#android-force-push)，但仍需满足有效的设备绑定等推送条件。具体配置见 [免打扰模式](./set-dnd-mode)。
+
+### 推送模板
+
+服务器提供的默认推送标题和内容不满足业务需要时，可通过模板设置全局显示格式。支持内置模板 `default`、`detail` 和自定义模板。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Template** 页面编辑 `default`，或点击 **Create** 创建模板，填写后点击 **Save**。
+
+发送方可在消息扩展字段中指定模板和参数，接收方也可选择默认使用的模板。发送方已为消息指定模板时，按发送方模板显示。配置步骤及各端接口见 [推送显示内容与模板](./set-display-content)。
+
+### 推送语言与扩展功能
+
+接收方可设置离线推送首选语言，配合消息翻译显示相应语言的消息内容。首选语言与消息翻译服务的开通、发送方的自动翻译设置是不同配置，单独设置首选语言不会启用翻译服务。
+
+发送方还可通过 [自定义推送字段](./configure-push-notifications#android-custom-push-fields) 传递业务信息、设置 [强制推送](./configure-push-notifications#android-force-push)，或将消息设为 [静默消息](./configure-push-notifications#android-silent-message)，使其不触发离线通知。静默消息与接收方免打扰设置的配置方不同，消息上线后的同步仍按 SDK 规则处理。
+
+详见 [设置推送翻译](./translate-push-notifications) 和 [推送扩展功能](./configure-push-notifications)。
+
+</PlatformStructured>
+
+<PlatformStructured platform="flutter">
+
+## 功能说明
+
+Agora Chat 支持通过第三方推送服务，在用户离线时向设备发送消息通知。Flutter 的 Android 应用仅支持 Google FCM；iOS 应用可接入 APNs 普通通知，VoIP 场景可单独配置 PushKit。
+
+离线推送用于提醒用户有新消息。用户重新打开应用、登录并恢复连接后，SDK 按消息同步规则获取离线期间的消息。推送通知与 Agora Chat 消息同步是两个过程，收到通知不等于 SDK 已收到对应的完整消息；通知角标或推送中的离线消息数也不等同于会话实际未读数。
+
+具体工程配置及验证方法见 [Flutter 推送集成与测试](./integrate-test#flutter-integrate-fcm)。
+
+## 前提条件
+
+### SDK 与运行环境
+
+- 已在 [Agora Console](https://console.agora.io/) 创建项目并启用 Agora Chat，获取有效的 App ID。
+- 已完成 [Flutter SDK 接入](../flutter/integration.html)，并了解 Agora Chat 的 [使用限制](limitation.html)。
+- 设备、应用标识、签名和推送环境满足所用通道的要求；实际推送效果应在真机验证。
+
+| 推送通道 | 设备与运行环境要求 |
+| :--- | :--- |
+| Google FCM | Android 设备支持并启用 Google Play 服务，且可访问 Google／FCM 服务。 |
+| APNs | iOS 设备已配置正确的推送能力、应用签名及推送环境。 |
+| PushKit | iOS VoIP 场景，需单独配置证书并注册获取 PushKit Token。 |
+
+### 推送证书与推送 Token
+
+| 概念 | 作用 |
+| :--- | :--- |
+| 推送证书 | Chat 服务器调用推送服务所需的凭据配置。客户端使用的证书名称、推送项目和环境需与 Agora Console 中的配置对应。 |
+| 推送 Token（Device Token） | 推送服务为设备上的应用实例生成的标识，用于确定通知目标，需与当前 Agora Chat 账号绑定。 |
+
+推送 Token 与用于用户登录的 Agora Chat 用户 Token 不同，不能混用。获取 Token、将其绑定到 Chat 服务器及获得系统通知展示权限是不同环节；绑定成功不代表通知权限已开启，也不保证每条通知都能送达。
+
+### 推送服务与控制台配置
+
+在 Firebase 或 Apple Developer 中注册应用并配置推送服务，再在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面上传对应凭据。
+
+Android FCM 使用 **Google**／**V1** 配置，**Certificate Name** 为 Sender ID。iOS 使用 **Apple** 配置，证书名称、Bundle ID、签名及开发／生产环境应与安装包一致。证书配置属于接入准备；账号与设备 Token 的绑定在 SDK 初始化和登录后确认。
+
+### 系统通知权限
+
+按 Android、iOS 系统版本及所用推送服务要求配置并申请通知权限，确认系统设置允许应用展示通知。Android 13 及以上版本需处理 `POST_NOTIFICATIONS` 运行时权限，通知渠道也应允许展示通知；iOS 需配置 **Push Notifications** 能力并申请横幅、声音及角标等通知授权。
+
+设备已获取或绑定 Token，不代表通知展示权限已开启。推送插件的授权结果、Token 获取结果和 Chat 绑定结果应分别检查。
+
+### 配置推送接口
+
+Flutter SDK 的配置顺序为：完成推送服务的工程配置，初始化时设置 iOS 证书名称，登录成功并取得设备 Token 后绑定。Android 的 FCM Sender ID 在绑定时传入，不通过 `ChatOptions` 配置厂商推送开关。
+
+1. 在已有初始化流程中，通过 `ChatOptions.withAppId` 使用 Agora Console 项目的 App ID，按需设置 iOS 证书名称。这些名称只在初始化时生效，Android 会忽略它们。
+
+```dart
+Future<void> initializeChatSdk(String appId) async {
+  final options = ChatOptions.withAppId(
+    appId,
+    apnsCertName: 'your_apns_cert_name',
+    // 仅 VoIP 场景需要配置独立的 PushKit 证书名称。
+    // pushKitCertName: 'your_pushkit_cert_name',
+  );
+  await ChatClient.getInstance.init(options);
+}
+```
+
+2. 使用 Agora Chat 用户登录 Token 登录；不要传入设备推送 Token。
+
+```dart
+Future<void> loginChat(String userId, String userToken) async {
+  await ChatClient.getInstance.loginWithToken(userId, userToken);
+}
+```
+
+3. 应用通过推送插件或原生推送 SDK 获取 Token，在登录成功后绑定，并在 Token 更新时提交最新值。下列方法分别用于 Android FCM 和 iOS APNs 的 Token 获取／更新回调。
+
+```dart
+Future<void> bindAndroidFcmToken(String deviceToken, String senderId) async {
+  try {
+    await ChatClient.getInstance.pushManager.bindDeviceToken(
+      deviceToken: deviceToken,
+      notifierName: senderId, // FCM Sender ID，与控制台证书名称一致。
+    );
+  } on ChatError catch (error) {
+    print('绑定 FCM Token 失败：${error.code}，${error.description}');
+  }
+}
+
+Future<void> bindApnsToken(String deviceToken) async {
+  try {
+    await ChatClient.getInstance.pushManager.bindDeviceToken(
+      deviceToken: deviceToken,
+      // iOS 不传 notifierName，证书名称取初始化时的 apnsCertName。
+    );
+  } on ChatError catch (error) {
+    print('绑定 APNs Token 失败：${error.code}，${error.description}');
+  }
+}
+```
+
+若 Token 在登录前取得，应用先保存，登录成功后绑定；Token 更新后同样需绑定最新值。绑定失败应结合错误信息、证书名称和登录状态排查，并由业务安排重试，不要输出完整设备 Token。初始化的通用要求见 [Flutter 初始化](../flutter/initialization.html)。
+
+### iOS PushKit 推送
+
+VoIP 推送使用独立于普通 APNs 的证书和 Token：
+
+1. 初始化时，通过 `ChatOptions.pushKitCertName` 设置 Agora Console 中的独立 PushKit 证书名称。
+2. 应用通过 `PKPushRegistry` 获取 PushKit Token，转换为不含尖括号或空格的十六进制字符串。
+3. Chat 登录成功后调用 `ChatPushManager.bindPushKitToken` 绑定。普通推送的 `bindDeviceToken` 不用于绑定 PushKit Token，Token 更新后重新绑定最新值。
+
+保持登录时可用 `ChatPushManager.unbindPushKitToken` 单独解绑 VoIP Token。这两个接口仅 iOS 生效，其他平台调用不做处理；推送到达后的来电上报和处理需符合 Apple 的 PushKit／CallKit 要求。登出解绑规则见 [退出登录与 Token 解绑](#flutter-push-token-unbinding)。
+
+### 混淆配置
+
+若 Flutter 工程的 Android 应用模块开启 R8／ProGuard 混淆，将以下规则放入应用的混淆文件（如 `android/app/proguard-rules.pro`），并确保发布构建使用该文件：
+
+```text
+-keep class com.hyphenate.** {*;}
+-dontwarn com.hyphenate.**
+```
+
+还需按 FCM 和所用推送插件的指引补充第三方推送依赖的规则。推送通知方式、免打扰模式和模板可按需配置，见 [开通功能](#flutter-push-advanced-features)。
+
+## Understand the tech
+
+The following figure shows the basic workflow of offline push:
+
+![1655713515869](https://web-cdn.agora.io/docs-files/1655713515869)
+
+1. User B initializes the FCM push SDK and checks whether FCM push is configured.
+2. User B obtains the device token from the FCM push server according to the configured FCM push SDK.
+3. The FCM push server returns the device token to user B.
+4. User B uploads the push certificate name and device token to the Agora Chat server.
+5. User A sends a message to User B.
+6. The Agora Chat server checks whether user B is online. If so, the server directly sends the message to user B.
+7. If user B is offline, the Agora server determines whether the user has configured FCM push.
+8. The Agora server sends the message to the FCM push server.
+9. The FCM push server sends the message to user B.
+
+:::warning
+推送 Token 用于标识设备上的应用实例，与 `loginWithToken` 使用的 Chat 用户登录 Token 不同，不能混用。上面的流程和 `FirebaseMessaging.instance.getToken()` 获取的是 FCM Token；iOS 普通 APNs 与 PushKit 分别使用各自的 Token。Flutter Chat SDK 不申请推送权限，也不负责获取这些 Token，应用需自行集成推送插件或原生推送 SDK。
+:::
+
+
+## 推送触发条件与消息接收策略
+
+<a id="flutter-push-conditions"></a>
+
+### 在线状态与应用前后台状态
+
+应用进入后台、设备锁屏或应用进程未运行，都应结合实际连接情况与服务端状态判断，不能仅根据应用界面状态认定用户已经离线。客户端与 Chat 服务器仍保持长连接时，消息通过长连接接收，不会仅因进入后台而向该设备发送离线推送。
+
+是否发送离线推送，由 Chat 服务器结合在线状态、有效的证书与 Token 绑定、多设备推送策略、推送通知方式和免打扰等配置决定，不以客户端是否收到断开回调为依据。聊天室不支持离线消息推送；设置为仅在线投递的消息也不会触发离线推送。
+
+### Android 后台连接与推送
+
+Flutter SDK 未提供 Android 原生的 `usePushInBackground` 配置项。后台连接能否持续保持，受系统限制及应用保活策略影响，不能仅凭应用处于后台或 Token 已绑定，就判断长连接已经断开。
+
+连接仍在线时通过 Agora Chat 长连接收取消息，满足服务端离线推送条件后才经 FCM 通知。请正常完成推送接入与 Token 绑定，不要通过登出账号来触发离线推送。
+
+### iOS 应用前后台切换
+
+iOS 原生桥接默认监听应用进入后台和返回前台的系统通知，并转发给原生 SDK。已登录时，后台调用配合主动断开长连接，前台调用检查连接或尝试重连；已登出或被强制下线时需按业务流程重新登录。
+
+后台断连不以 Token 已绑定为前提，所以应先完成证书和 Token 绑定，再验证后台接收推送。应用不应把后台状态、断开回调或 Token 绑定成功单独当作必定能收到通知的依据。
+
+### 断线通知宽限期
+
+初始化前通过 `ChatOptions.disconnectNotifyThreshold` 设置可恢复断线通知宽限期，单位为秒，默认 `10`；小于或等于 `0` 时立即通知。该配置仅在初始化时生效，应合并到现有初始化选项中。
+
+本次登录已成功建立连接后，网络异常等可恢复断线可暂缓触发 `onDisconnected`。宽限期内恢复则不发出该次暂缓通知，到期仍未恢复则通知一次。首次登录失败应处理登录结果，被踢下线、账号异常等不可恢复原因不等待该宽限期，Token 过期仍需处理专用回调。
+
+宽限期只影响断开回调的通知时机，不延迟实际连接状态变化或自动重连，也不是离线推送的额外等待时间。可通过 `await ChatClient.getInstance.getConnectionState()` 查询当前连接状态，不能只凭是否收到断开回调判断连接仍然在线。完整连接规则见 [配置断线通知宽限期](../flutter/connection.html#配置断线通知宽限期)。
+
+### 多设备离线推送策略
+
+同一账号登录多台设备时，在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面的 **Multi-device push strategy** 中选择：
+
+- **All devices are offline**：所有设备离线时才发送推送。
+- **Any device is offline**：任一设备离线时，向满足推送条件的离线设备发送推送。
+
+该配置对所有推送通道生效。判断某台设备能否收到通知，还需结合其绑定信息及推送设置，不能仅凭另一台设备在线，就判定所有设备均不会收到推送。
+
+多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送。被踢下线与主动登出保留 Token 绑定是不同场景，不能直接套用相同的推送行为。
+
+<a id="flutter-push-token-unbinding"></a>
+
+### 退出登录与 Token 解绑
+
+调用 `ChatClient.getInstance.logout()` 退出登录时，可选的位置参数 `unbindDeviceToken` 默认为 `true`：
+
+| 参数值 | 行为 |
+| :--- | :--- |
+| `true`（默认） | 请求在退出登录时解绑设备 Token；成功解绑后，不再通过该绑定接收此账号的离线推送。 |
+| `false` | 退出登录并保留绑定。证书和 Token 有效且满足服务端条件时，设备仍可能收到此账号的离线推送。 |
+
+例如，`await ChatClient.getInstance.logout(false)` 表示保留绑定。需等待异步调用完成并处理错误，不要在已解绑后测试离线推送。主动登出与被踢下线是不同场景，具体接口见 [退出登录](../flutter/login.html#退出登录)。
+
+iOS 调用 `logout(true)` 时，同时请求解绑普通推送 Token 和 PushKit Token。保持登录时若仅需停用 VoIP 推送，可调用 `ChatClient.getInstance.pushManager.unbindPushKitToken()`。
+
+## 推送高级功能
+
+<a id="flutter-push-advanced-features"></a>
+
+[推送通知方式](./set-dnd-mode)、[免打扰模式](./set-dnd-mode) 和 [推送模板](./set-display-content) 是可按业务需要使用的高级功能，默认开启，无需另行申请开通。基础推送仍需先完成推送服务接入、证书配置、SDK 初始化、登录和 Token 绑定。
+
+如需关闭推送高级功能，请 Contact [support@agora.io](mailto:support@agora.io)。关闭会删除高级功能相关的所有配置，应先确认这些配置不再用于当前业务。
+
+### 推送通知方式
+
+支持以下三种通知方式：
+
+- 接收所有离线消息的推送通知。
+- 仅接收提及当前用户的消息通知。
+- 不接收离线消息的推送通知。
+
+可分别设置应用级别及单聊、群聊会话级别的通知方式。会话级别设置优先于应用级别；会话未单独设置时继承应用配置。例如，应用设置为仅在被提及时推送、某个会话设置为接收全部通知时，该会话接收所有推送，其他会话仍按应用设置处理。
+
+接口及优先级规则见 [推送通知方式](./set-dnd-mode)。
+
+### 免打扰模式
+
+完成 SDK 初始化并成功登录后，可在应用级别或单聊、群聊会话级别设置免打扰，暂停相应范围的离线推送通知：
+
+- 应用级别可设置每天重复的免打扰时间段、一次性的免打扰时长，或按规则开启全天免打扰。
+- 会话级别可设置免打扰时长，不支持每天重复的免打扰时间段。
+- 同时设置时间段和时长时，在两者覆盖时间的并集内免打扰；关闭时应分别处理已配置的规则。
+
+免打扰规则优先于普通推送通知方式。业务需要在免打扰期间通知指定用户时，可使用 [强制推送](./configure-push-notifications#flutter-force-push)，但仍需满足有效的设备绑定等推送条件。具体配置见 [免打扰模式](./set-dnd-mode)。
+
+### 推送模板
+
+服务器提供的默认推送标题和内容不满足业务需要时，可通过模板设置全局显示格式。支持内置模板 `default`、`detail` 和自定义模板。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Template** 页面编辑 `default`，或点击 **Create** 创建模板，填写后点击 **Save**。
+
+发送方可在消息扩展字段中指定模板和参数，接收方也可选择默认使用的模板。发送方已为消息指定模板时，按发送方模板显示。配置步骤及各端接口见 [推送显示内容与模板](./set-display-content)。
+
+### 推送语言与扩展功能
+
+接收方可设置离线推送首选语言，配合消息翻译显示相应语言的消息内容。首选语言与消息翻译服务的开通、发送方的自动翻译设置是不同配置，单独设置首选语言不会启用翻译服务。
+
+发送方还可通过 [自定义推送字段](./configure-push-notifications#flutter-custom-push-fields) 传递业务信息、设置 [强制推送](./configure-push-notifications#flutter-force-push)，或将消息设为 [静默消息](./configure-push-notifications#flutter-silent-message)，使其不触发离线通知。静默消息与接收方免打扰设置的配置方不同，消息上线后的同步仍按 SDK 规则处理。
+
+详见 [设置推送翻译](./translate-push-notifications) 和 [推送扩展功能](./configure-push-notifications)。
+
+</PlatformStructured>
+
+<PlatformStructured platform="react-native">
+
+## 功能说明
+
+Agora Chat 支持通过第三方推送服务，在用户离线时向设备发送消息通知。React Native 的 Android 应用仅支持 Google FCM；iOS 应用可接入 APNs 普通通知，VoIP 场景可单独配置 PushKit。
+
+离线推送用于提醒用户有新消息。用户重新打开应用、登录并恢复连接后，SDK 按消息同步规则获取离线期间的消息。推送通知与 Agora Chat 消息同步是两个过程，收到通知不等于 SDK 已收到对应的完整消息；通知角标或推送中的离线消息数也不等同于会话实际未读数。
+
+具体工程配置及验证方法见 [React Native 推送集成与测试](./integrate-test#rn-integrate-fcm)。
+
+## 前提条件
+
+### SDK 与运行环境
+
+- 已在 [Agora Console](https://console.agora.io/) 创建项目并启用 Agora Chat，获取有效的 App ID。
+- 已完成 [React Native SDK 接入](../react-native/integration.html)，并了解 Agora Chat 的 [使用限制](limitation.html)。
+- 设备、应用标识、签名和推送环境满足所用通道的要求；实际推送效果应在真机验证。
+
+| 推送通道 | 设备与运行环境要求 |
+| :--- | :--- |
+| Google FCM | Android 设备支持并启用 Google Play 服务，且可访问 Google／FCM 服务。 |
+| APNs | iOS 设备已配置正确的推送能力、应用签名及推送环境。 |
+| PushKit | iOS VoIP 场景，需单独配置证书并注册获取 PushKit Token。 |
+
+### 推送证书与推送 Token
+
+| 概念 | 作用 |
+| :--- | :--- |
+| 推送证书 | Chat 服务器调用推送服务所需的凭据配置。客户端使用的证书名称、推送项目和环境需与 Agora Console 中的配置对应。 |
+| 推送 Token（Device Token） | 推送服务为设备上的应用实例生成的标识，用于确定通知目标，需与当前 Agora Chat 账号绑定。 |
+
+推送 Token 与用于用户登录的 Agora Chat 用户 Token 不同，不能混用。获取 Token、将其绑定到 Chat 服务器及获得系统通知展示权限是不同环节；绑定成功不代表通知权限已开启，也不保证每条通知都能送达。
+
+### 推送服务与控制台配置
+
+在 Firebase 或 Apple Developer 中注册应用并配置推送服务，再在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面上传对应凭据。
+
+Android FCM 使用 **Google**／**V1** 配置，**Certificate Name** 为 Sender ID。iOS 使用 **Apple** 配置，证书名称、Bundle ID、签名及开发／生产环境应与安装包一致。证书配置属于接入准备；账号与设备 Token 的绑定在 SDK 初始化和登录后确认。
+
+### 系统通知权限
+
+按 Android、iOS 系统版本及所用推送服务要求配置并申请通知权限，确认系统设置允许应用展示通知。Android 13 及以上版本需处理 `POST_NOTIFICATIONS` 运行时权限，通知渠道也应允许展示通知；iOS 需配置 **Push Notifications** 能力并申请横幅、声音及角标等通知授权。
+
+设备已获取或绑定 Token，不代表通知展示权限已开启。推送插件的授权结果、Token 获取结果和 Chat 绑定结果应分别检查。
+
+### 配置推送接口
+
+React Native SDK 的配置顺序为：完成推送服务的工程配置，初始化时设置 iOS 证书名称，登录成功并取得设备 Token 后绑定。Android 的 FCM Sender ID 在绑定时传入，不通过 `ChatOptions` 配置厂商推送开关。
+
+1. 在已有初始化流程中，通过 `ChatOptions.withAppId` 使用 Agora Console 项目的 App ID，按需设置 iOS 证书名称。这些名称只在初始化时生效，Android 会忽略它们。
+
+```typescript
+async function initializeChatSdk(appId: string): Promise<void> {
+  const options = ChatOptions.withAppId({
+    appId,
+    apnsCertName: 'your_apns_cert_name',
+    // 仅 VoIP 场景需要配置独立的 PushKit 证书名称。
+    // pushKitCertName: 'your_pushkit_cert_name',
+  });
+  await ChatClient.getInstance().init(options);
+}
+```
+
+2. 使用 Agora Chat 用户登录 Token 登录；不要传入设备推送 Token。初始化或登录失败时，应处理 Promise 错误并停止后续绑定流程。
+
+```typescript
+async function loginChat(userId: string, userToken: string): Promise<void> {
+  await ChatClient.getInstance().loginWithToken(userId, userToken);
+}
+```
+
+3. 应用通过推送插件或原生推送 SDK 获取 Token，在登录成功后绑定，并在 Token 更新时提交最新值。下列方法分别用于 Android FCM 和 iOS APNs 的 Token 获取／更新回调。
+
+```typescript
+async function bindAndroidFcmToken(deviceToken: string, senderId: string): Promise<void> {
+  try {
+    await ChatClient.getInstance().bindDeviceToken({
+      deviceToken,
+      notifierName: senderId, // FCM Sender ID，与控制台证书名称一致。
+    });
+  } catch (error: unknown) {
+    console.error('绑定 FCM Token 失败：', error);
+  }
+}
+
+async function bindApnsToken(deviceToken: string): Promise<void> {
+  try {
+    // iOS 不传 notifierName，证书名称取初始化时的 apnsCertName。
+    await ChatClient.getInstance().bindDeviceToken({ deviceToken });
+  } catch (error: unknown) {
+    console.error('绑定 APNs Token 失败：', error);
+  }
+}
+```
+
+若 Token 在登录前取得，应用先保存，登录成功后绑定；Token 更新后同样需绑定最新值。绑定失败应结合错误信息、证书名称和登录状态排查，并由业务安排重试，不要输出完整设备 Token。初始化的通用要求见 [React Native 初始化](../react-native/initialization.html)。
+
+### iOS PushKit 推送
+
+VoIP 推送使用独立于普通 APNs 的证书和 Token：
+
+1. 初始化时，通过 `ChatOptions.pushKitCertName` 设置 Agora Console 中的独立 PushKit 证书名称。
+2. 应用通过 `PKPushRegistry` 获取 PushKit Token，转换为不含尖括号或空格的十六进制字符串。
+3. Chat 登录成功后调用 `ChatClient.bindPushKitToken` 绑定。普通推送的 `bindDeviceToken` 不用于绑定 PushKit Token，Token 更新后重新绑定最新值。
+
+保持登录时可用 `ChatClient.unbindPushKitToken` 单独解绑 VoIP Token。这两个接口仅 iOS 生效，其他平台调用不做处理；推送到达后的来电上报和处理需符合 Apple 的 PushKit／CallKit 要求。登出解绑规则见 [退出登录与 Token 解绑](#rn-push-token-unbinding)。
+
+### 混淆配置
+
+若 React Native 工程的 Android 应用模块开启 R8／ProGuard 混淆，将以下规则放入应用的混淆文件（如 `android/app/proguard-rules.pro`），并确保发布构建使用该文件：
+
+```text
+-keep class com.hyphenate.** {*;}
+-dontwarn com.hyphenate.**
+```
+
+还需按 FCM 和所用推送插件的指引补充第三方推送依赖的规则。推送通知方式、免打扰模式和模板可按需配置，见 [开通功能](#rn-push-advanced-features)。
+
+## Understand the tech
+
+The following figure shows the basic workflow of offline push:
+
+![1655713515869](https://web-cdn.agora.io/docs-files/1655713515869)
+
+1. User B initializes the FCM push SDK and checks whether FCM push is configured.
+2. User B obtains the device token from the FCM push server according to the configured FCM push SDK.
+3. The FCM push server returns the device token to user B.
+4. User B uploads the push certificate name and device token to the Agora Chat server.
+5. User A sends a message to User B.
+6. The Agora Chat server checks whether user B is online. If so, the server directly sends the message to user B.
+7. If user B is offline, the Agora server determines whether the user has configured FCM push.
+8. The Agora server sends the message to the FCM push server.
+9. The FCM push server sends the message to user B.
+
+:::warning
+推送 Token 由 FCM、APNs 或 PushKit 获取，与 `loginWithToken` 使用的 Agora Chat 用户 Token 不同。React Native SDK 不负责集成第三方推送服务、申请通知权限或获取推送 Token。Token 在登录前获取时由应用先保存，登录成功后再绑定；Token 更新后需重新绑定。Android 的 `bindDeviceToken` 必须传 FCM Sender ID 作为 `notifierName`；iOS 忽略该参数，普通 APNs 证书名称通过初始化选项 `apnsCertName` 设置，PushKit 证书名称通过 `pushKitCertName` 设置，两者不能在运行时切换。绑定成功不代表通知授权已开启，也不保证每条通知都能送达。
+:::
+
+## 推送触发条件与消息接收策略
+
+<a id="rn-push-conditions"></a>
+
+### 在线状态与应用前后台状态
+
+应用进入后台、设备锁屏或应用进程未运行，都应结合实际连接情况与服务端状态判断，不能仅根据应用界面状态认定用户已经离线。客户端与 Chat 服务器仍保持长连接时，消息通过长连接接收，不会仅因进入后台而向该设备发送离线推送。
+
+是否发送离线推送，由 Chat 服务器结合在线状态、有效的证书与 Token 绑定、多设备推送策略、推送通知方式和免打扰等配置决定，不以客户端是否收到断开回调为依据。聊天室不支持离线消息推送；设置为仅在线投递的消息也不会触发离线推送。
+
+### Android 后台连接与推送
+
+React Native SDK 未提供 Android 原生的 `usePushInBackground` 配置项。后台连接能否持续保持，受系统限制及应用保活策略影响，不能仅凭应用处于后台或 Token 已绑定，就判断长连接已经断开。
+
+连接仍在线时通过 Agora Chat 长连接收取消息，满足服务端离线推送条件后才经 FCM 通知。请正常完成推送接入与 Token 绑定，不要通过登出账号来触发离线推送。
+
+### iOS 应用前后台切换
+
+iOS 原生桥接默认监听应用进入后台和返回前台的系统通知，并转发给原生 SDK。已登录时，后台调用配合主动断开长连接，前台调用检查连接或尝试重连；已登出或被强制下线时需按业务流程重新登录。
+
+后台断连不以 Token 已绑定为前提，所以应先完成证书和 Token 绑定，再验证后台接收推送。应用不应把后台状态、断开回调或 Token 绑定成功单独当作必定能收到通知的依据。
+
+### 断线通知宽限期
+
+初始化前通过 `ChatOptions.disconnectNotifyThreshold` 设置可恢复断线通知宽限期，单位为秒，默认 `10`；小于或等于 `0` 时立即通知。该配置仅在初始化时生效，应合并到现有初始化选项中。
+
+本次登录已成功建立连接后，网络异常等可恢复断线可暂缓触发 `onDisconnected`。宽限期内恢复则不发出该次暂缓通知，到期仍未恢复则通知一次。首次登录失败应处理登录结果，被踢下线、账号异常等不可恢复原因不等待该宽限期，Token 过期仍需处理专用回调。
+
+宽限期只影响断开回调的通知时机，不延迟实际连接状态变化或自动重连，也不是离线推送的额外等待时间。可通过 `await ChatClient.getInstance().getConnectionState()` 查询当前连接状态，不能只凭是否收到断开回调判断连接仍然在线。完整连接规则见 [配置断线通知宽限期](../react-native/connection.html#配置断线通知宽限期)。
+
+### 多设备离线推送策略
+
+同一账号登录多台设备时，在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Certificate** 页面的 **Multi-device push strategy** 中选择：
+
+- **All devices are offline**：所有设备离线时才发送推送。
+- **Any device is offline**：任一设备离线时，向满足推送条件的离线设备发送推送。
+
+该配置对所有推送通道生效。判断某台设备能否收到通知，还需结合其绑定信息及推送设置，不能仅凭另一台设备在线，就判定所有设备均不会收到推送。
+
+多端登录时，被踢下线的设备即使已接入离线推送，也不会再收到该账号的离线推送。被踢下线与主动登出保留 Token 绑定是不同场景，不能直接套用相同的推送行为。
+
+<a id="rn-push-token-unbinding"></a>
+
+### 退出登录与 Token 解绑
+
+调用 `ChatClient.getInstance().logout()` 退出登录时，可选的位置参数 `unbindDeviceToken` 默认为 `true`：
+
+| 参数值 | 行为 |
+| :--- | :--- |
+| `true`（默认） | 请求在退出登录时解绑设备 Token；成功解绑后，不再通过该绑定接收此账号的离线推送。 |
+| `false` | 退出登录并保留绑定。证书和 Token 有效且满足服务端条件时，设备仍可能收到此账号的离线推送。 |
+
+例如，`await ChatClient.getInstance().logout(false)` 表示保留绑定。需等待异步调用完成并处理错误，不要在已解绑后测试离线推送。主动登出与被踢下线是不同场景，具体接口见 [退出登录](../react-native/login.html#退出登录)。
+
+iOS 当前桥接在未配置 `ChatOptions.apnsCertName` 时，会跳过登出时的 Token 解绑。若仅使用 PushKit 且需要解除绑定，应先 `await ChatClient.getInstance().unbindPushKitToken()`，确认成功后再登出。保持登录时也可用该接口单独解绑 VoIP Token。
+
+## 推送高级功能
+
+<a id="rn-push-advanced-features"></a>
+
+[推送通知方式](./set-dnd-mode)、[免打扰模式](./set-dnd-mode) 和 [推送模板](./set-display-content) 是可按业务需要使用的高级功能，默认开启，无需另行申请开通。基础推送仍需先完成推送服务接入、证书配置、SDK 初始化、登录和 Token 绑定。
+
+如需关闭推送高级功能，请 Contact [support@agora.io](mailto:support@agora.io)。关闭会删除高级功能相关的所有配置，应先确认这些配置不再用于当前业务。
+
+### 推送通知方式
+
+支持以下三种通知方式：
+
+- 接收所有离线消息的推送通知。
+- 仅接收提及当前用户的消息通知。
+- 不接收离线消息的推送通知。
+
+可分别设置应用级别及单聊、群聊会话级别的通知方式。会话级别设置优先于应用级别；会话未单独设置时继承应用配置。例如，应用设置为仅在被提及时推送、某个会话设置为接收全部通知时，该会话接收所有推送，其他会话仍按应用设置处理。
+
+接口及优先级规则见 [推送通知方式](./set-dnd-mode)。
+
+### 免打扰模式
+
+完成 SDK 初始化并成功登录后，可在应用级别或单聊、群聊会话级别设置免打扰，暂停相应范围的离线推送通知：
+
+- 应用级别可设置每天重复的免打扰时间段、一次性的免打扰时长，或按规则开启全天免打扰。
+- 会话级别可设置免打扰时长，不支持每天重复的免打扰时间段。
+- 同时设置时间段和时长时，在两者覆盖时间的并集内免打扰；关闭时应分别处理已配置的规则。
+
+免打扰规则优先于普通推送通知方式。业务需要在免打扰期间通知指定用户时，可使用 [强制推送](./configure-push-notifications#rn-force-push)，但仍需满足有效的设备绑定等推送条件。具体配置见 [免打扰模式](./set-dnd-mode)。
+
+### 推送模板
+
+服务器提供的默认推送标题和内容不满足业务需要时，可通过模板设置全局显示格式。支持内置模板 `default`、`detail` 和自定义模板。
+
+在 [Agora Console](https://console.agora.io/) 选择项目，进入 **RTC Services**，点击 **Chat** 卡片上的 **Open Chat Console**，在 **Push Template** 页面编辑 `default`，或点击 **Create** 创建模板，填写后点击 **Save**。
+
+发送方可在消息扩展字段中指定模板和参数，接收方也可选择默认使用的模板。发送方已为消息指定模板时，按发送方模板显示。配置步骤及各端接口见 [推送显示内容与模板](./set-display-content)。
+
+### 推送语言与扩展功能
+
+接收方可设置离线推送首选语言，配合消息翻译显示相应语言的消息内容。首选语言与消息翻译服务的开通、发送方的自动翻译设置是不同配置，单独设置首选语言不会启用翻译服务。
+
+发送方还可通过 [自定义推送字段](./configure-push-notifications#rn-custom-push-fields) 传递业务信息、设置 [强制推送](./configure-push-notifications#rn-force-push)，或将消息设为 [静默消息](./configure-push-notifications#rn-silent-message)，使其不触发离线通知。静默消息与接收方免打扰设置的配置方不同，消息上线后的同步仍按 SDK 规则处理。
+
+详见 [设置推送翻译](./translate-push-notifications) 和 [推送扩展功能](./configure-push-notifications)。
+
+</PlatformStructured>
