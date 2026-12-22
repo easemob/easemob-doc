@@ -24,7 +24,6 @@
 
 - 完成 SDK 初始化，详见 [快速开始](quickstart.html)。
 - 了解 Agora Chat 的 [使用限制](limitation.html)。
-- 了解 Agora Chat 不同版本的聊天室相关数量限制，详见 [Agora Chat 价格](https://www.easemob.com/pricing/Agora Chat)。
 - 只有超级管理员才有创建聊天室的权限，因此你还需要确保已调用 RESTful API 添加了超级管理员，详见 [添加聊天室超级管理员](https://docs.agora.io/en/api-reference/api-ref/im/chatroom-management/manage-chatroom-admins?from=%2Fen%2Frealtime-media%2Fim%2Fbuild%2Fnotifications-and-event-handling%2Fsetup-webhooks#adding-a-chat-room-super-admin)。
 
 ## 创建聊天室

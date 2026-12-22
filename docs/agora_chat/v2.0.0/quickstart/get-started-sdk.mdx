@@ -36,6 +36,7 @@ In order to follow the procedure on this page, you must have:
 
 <PlatformStructured platform="android">
 
+- This quickstart uses the Agora Chat Android SDK 2.x APIs.
 - Install Android Studio with an Android SDK and a compatible JDK. The example uses Java, AndroidX, and Android SDK Platform 35. Use JDK 17 or a newer version supported by your Android Gradle plugin.
 - Prepare two Android devices or emulators. The SDK supports Android 5.0 (API 21) and later. Each device must also meet your app's minimum SDK requirement.
 
@@ -43,6 +44,7 @@ In order to follow the procedure on this page, you must have:
 
 <PlatformStructured platform="ios">
 
+- This quickstart uses the Agora Chat iOS SDK 2.x APIs.
 - Install Xcode 14.1 or later on a Mac. This example uses UIKit, a storyboard, and Swift 5 language mode.
 - Prepare two iPhones or iOS simulators. The SDK supports iOS 10.0 and later. This example uses `keyboardLayoutGuide`, so both devices must run iOS 15.0 or later and meet your app's deployment target.
 
@@ -50,6 +52,7 @@ In order to follow the procedure on this page, you must have:
 
 <PlatformStructured platform="flutter">
 
+- This quickstart uses the Agora Chat Flutter SDK 2.x APIs.
 - Use the **App ID** of your Chat-enabled project for `ChatOptions.withAppId`. You can find it in [Agora Console](https://console.agora.io/).
 - Install [Flutter](https://docs.flutter.dev/get-started/install) with Dart 3.3.0 or later, below 4.0.0. Flutter 3.19.0 is the first stable release that includes Dart 3.3.0.
 - For Android, install Android Studio and the Android SDK. Use an emulator or device running Android 5.0 (API 21) or later.
@@ -80,7 +83,7 @@ These are the Chat plugin's platform requirements. Keep any higher minimum versi
 
 In Android Studio, select **New Project** > **Phone and Tablet** > **Empty Views Activity**. Choose **Java**, use `com.example.chatquickstart` as the package name, and set **Minimum SDK** to API 21 or higher. Keep the higher minimum if your template requires it. This example uses XML layouts and a single app process.
 
-### Add Agora Chat Android SDK 2.0.0
+### Add the Agora Chat Android SDK
 
 Use one installation method. In `settings.gradle.kts` or `settings.gradle`, verify that `dependencyResolutionManagement.repositories` includes `google()` and `mavenCentral()`. In `gradle.properties`, set `android.useAndroidX=true`.
 
@@ -90,26 +93,27 @@ Add the following dependency to the app module's `build.gradle.kts` or `build.gr
 
 ```gradle
 dependencies {
-    // Replace 2.0.0 with the SDK version you want to integrate.
-    implementation("io.agora.rtc:chat-sdk:2.0.0")
+    implementation("io.agora.rtc:chat-sdk:x.y.z")
 }
 ```
 
-For the latest SDK version, see [Maven Central](https://central.sonatype.com/artifact/io.agora.rtc/chat-sdk/versions). If version `2.0.0` is not listed yet, use the manual installation steps below.
+**Note:** Replace `x.y.z` with the version number of the Agora Chat Android SDK you want to install. For available versions, see [Maven Central](https://central.sonatype.com/artifact/io.agora.rtc/chat-sdk/versions).
 
 Gradle includes the native libraries automatically. If you previously installed Chat manually, remove the local Chat JAR dependency and the native libraries you copied from its release package. Select **Sync Now**, then proceed to [Configure the manifest](#configure-the-manifest).
 
 #### Install from the Android SDK release package
 
-Use the JAR and native libraries from the same Agora Chat Android SDK **2.0.0** release package. If you need the package before it is available on Maven Central, contact [Agora support](mailto:support@agora.io).
+Use the JAR and native libraries from the same Agora Chat Android SDK release package. If you need the package, contact [Agora support](mailto:support@agora.io).
 
-1. Copy `libs/agorachat_2.0.0.jar` from the release package to `app/libs/`.
+**Note:** Replace `x.y.z` in the JAR filename and Gradle dependency with the SDK version number from the release package.
+
+1. Copy `libs/agorachat_x.y.z.jar` from the release package to `app/libs/`.
 2. For each device architecture (ABI) your app supports, copy the three native libraries from `libs/<ABI>/` to `app/src/main/jniLibs/<ABI>/`. The package contains `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`. For example, an ARM64 device and an x86-64 emulator use the following files.
 
    ```text
    app/
    ├── libs/
-   │   └── agorachat_2.0.0.jar
+   │   └── agorachat_x.y.z.jar
    └── src/main/jniLibs/
        ├── arm64-v8a/
        │   ├── libagora-chat-sdk.so
@@ -125,7 +129,7 @@ Use the JAR and native libraries from the same Agora Chat Android SDK **2.0.0** 
 
    ```kotlin
    dependencies {
-       implementation(files("libs/agorachat_2.0.0.jar"))
+       implementation(files("libs/agorachat_x.y.z.jar"))
        implementation("androidx.core:core:1.12.0")
        implementation("androidx.lifecycle:lifecycle-process:2.6.2")
    }
@@ -168,35 +172,19 @@ In production, [generate user tokens on your app server](https://docs.agora.io/e
 2. Set the app target's minimum deployment to iOS 15.0 or later. In **Build Settings**, set **Swift Language Version** to **Swift 5**. Keep the generated `Main.storyboard`, `ViewController.swift`, and `SceneDelegate.swift`.
 3. To run on a physical device, select your team under **Signing & Capabilities** and enable **Automatically manage signing**.
 
-### Add Agora Chat iOS SDK 2.0.0
+### Add the Agora Chat iOS SDK
 
-Choose one of the following installation methods. We recommend Swift Package Manager (SPM). If your package manager does not list version `2.0.0`, use the iOS SDK release package.
+You can install the Agora Chat iOS SDK using Swift Package Manager (SPM) or manually from the SDK release package. We recommend using SPM.
 
 #### Install with Swift Package Manager (recommended)
 
-1. Check the [Agora Chat iOS package tags](https://github.com/AgoraIO/AgoraChat_iOS/tags) for version `2.0.0`.
+1. Choose an SDK version from the [Agora Chat iOS package tags](https://github.com/AgoraIO/AgoraChat_iOS/tags).
 2. In Xcode, select **File** > **Add Package Dependencies** (**Add Packages** in earlier versions of Xcode) and enter `https://github.com/AgoraIO/AgoraChat_iOS.git`.
-3. Select **Exact Version**, enter `2.0.0`, and add the **AgoraChat** product to the app target. Let Swift Package Manager resolve the dependencies.
-
-#### Install with CocoaPods
-
-If you use [CocoaPods](https://guides.cocoapods.org/using/getting-started.html#getting-started), check that [Agora_Chat_iOS](https://cocoapods.org/pods/Agora_Chat_iOS) lists version `2.0.0`.
-
-In the project directory, run `pod init` if you don't have a `Podfile`. Add the dependency to your app target. Replace `ChatQuickstart` with your target name and match the deployment target to your project.
-
-```ruby
-platform :ios, '15.0'
-
-target 'ChatQuickstart' do
-  pod 'Agora_Chat_iOS', '2.0.0'
-end
-```
-
-Run `pod install`, then open the generated `.xcworkspace` file in Xcode. 
+3. Select **Exact Version**, enter the version number you chose in step 1, and add the **AgoraChat** product to the app target. Let Swift Package Manager resolve the dependencies.
 
 #### Install from the iOS SDK release package
 
-1. Extract `AgoraChat.xcframework` from the Agora Chat iOS SDK **2.0.0** release package. If you need the package, contact [Agora support](mailto:support@agora.io).
+1. Extract `AgoraChat.xcframework` from the Agora Chat iOS SDK release package. If you need the package, contact [Agora support](mailto:support@agora.io).
 2. Download and extract [AOSL 1.3.0](https://download.agora.io/swiftpm/AgoraInfra_iOS/1.3.0/aosl.xcframework.zip). If another Agora SDK already supplies a compatible copy of `aosl.xcframework`, reuse it.
 3. In Xcode, select the app target and open **General** > **Frameworks, Libraries, and Embedded Content**. Add `AgoraChat.xcframework` and, if needed, `aosl.xcframework`. Select **Embed & Sign** for each framework you add manually.
 
@@ -222,13 +210,13 @@ flutter create quick_start
 cd quick_start
 ```
 
-### Add Agora Chat SDK 2.0.0
+### Add the Agora Chat Flutter SDK
 
-The sample uses the two-argument `onDisconnected` callback in version 2.0.0. Choose one of the following installation methods.
+Choose one of the following installation methods.
 
 **From the repository**
 
-1. Download the [agora-2.0.0 source archive](https://github.com/easemob/im_flutter_sdk/archive/refs/heads/agora-2.0.0.zip). Extract it and rename the directory that contains the four packages to `agora`. Place it next to `quick_start`.
+1. Download the [Agora Chat Flutter SDK source archive](https://github.com/easemob/im_flutter_sdk/archive/refs/heads/agora-2.0.0.zip). Extract it and rename the directory that contains the four packages to `agora`. Place it next to `quick_start`.
 
    ```text
    parent/
@@ -263,10 +251,12 @@ The sample uses the two-argument `onDisconnected` callback in version 2.0.0. Cho
 
 **From pub.dev**
 
-Once all four packages are available at version 2.0.0 on [pub.dev](https://pub.dev/packages/agora_chat_sdk/versions), you can install the main package directly in a new project. Flutter resolves the other three packages automatically.
+In the `quick_start` directory, run the following command to add `agora_chat_sdk` to your project. Flutter resolves the other three packages automatically.
+
+**Note:** Replace `x.y.z` with the version number of the Agora Chat Flutter SDK you want to install. For available versions, see [pub.dev](https://pub.dev/packages/agora_chat_sdk/versions).
 
 ```bash
-flutter pub add agora_chat_sdk:2.0.0
+flutter pub add agora_chat_sdk:x.y.z
 ```
 
 ### Configure your target platform
@@ -2268,7 +2258,7 @@ This section contains content that completes the information in this page, or po
 
 #### Resolve duplicate copies of `libaosl.so`
 
-If you integrate Agora Chat SDK 2.0.0 with the Agora RTC SDK or Signaling SDK, multiple SDKs may supply `libaosl.so` for the same device architecture (ABI). Gradle can then report a packaging error like this one.
+If you integrate the Agora Chat SDK with the Agora RTC SDK or Signaling SDK, multiple SDKs may supply `libaosl.so` for the same device architecture (ABI). Gradle can then report a packaging error like this one.
 
 ```text
 com.android.builder.merge.DuplicateRelativeFileException: More than one file was found with OS independent path 'lib/x86/libaosl.so'
@@ -2353,15 +2343,15 @@ Rebuild the app and test Chat and the other Agora SDK on each supported ABI.
 - If sign-in fails, check that the App ID, user ID, and unexpired user token belong to the same project. The app displays the SDK error code.
 - If sending fails with error `221` (`AgoraChatErrorUserNotOnRoster`), check whether your project requires the two users to be contacts.
 
-Agora Chat iOS SDK 2.0.0 includes `PrivacyInfo.xcprivacy`. For your app's own declarations, see [How can I add a privacy manifest to my iOS app?](/en/api-reference/faq/other/ios_privacy_manifest).
+The Agora Chat iOS SDK includes `PrivacyInfo.xcprivacy`. For your app's own declarations, see [How can I add a privacy manifest to my iOS app?](/en/api-reference/faq/other/ios_privacy_manifest).
 
 </PlatformStructured>
 
 <PlatformStructured platform="flutter">
 
-### Flutter SDK 2.0.0 reference
+### Flutter SDK reference
 
-See the [Agora Chat Flutter SDK 2.0.0 source](https://github.com/easemob/im_flutter_sdk/tree/agora-2.0.0/agora_chat_sdk) for the APIs used in this example.
+See the [Agora Chat Flutter SDK source](https://github.com/easemob/im_flutter_sdk/tree/agora-2.0.0/agora_chat_sdk) for the APIs used in this example.
 
 - [ChatOptions.withAppId](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/models/chat_options.dart) configures the project App ID.
 - [ChatClient](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/managers/chat_client.dart) provides `init`, `startCallback`, `loginWithToken`, `renewToken`, and `logout`.
