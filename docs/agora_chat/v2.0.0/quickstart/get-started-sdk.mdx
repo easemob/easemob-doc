@@ -49,62 +49,14 @@ In order to follow the procedure on this page, you must have:
 
 </PlatformStructured>
 
-<PlatformStructured platform="web">
-
-- A Windows or macOS computer that meets the following requirements:
-  - A browser supported by the Agora Chat SDK:
-    - Internet Explorer 9 or later
-    - FireFox 10 or later
-    - Chrome 54 or later
-    - Safari 6 or later
-  - Access to the Internet. If your network has a firewall, follow the instructions in [Firewall Requirements](https://docs.agora.io/en/Agora%20Platform/firewall) to access Agora services.
-- [Node.js and npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
-
-</PlatformStructured>
-
 <PlatformStructured platform="flutter">
-- Flutter 2.10 or higher.
-- Dart 2.16 or higher.
 
-- If your target platform is iOS:
-    - macOS
-    - Xcode 12.4 or higher with Xcode Command Line Tools
-    - CocoaPods
-    - An iOS emulator or a physical iOS device running iOS 10.0 or higher
+- Use the **App ID** of your Chat-enabled project for `ChatOptions.withAppId`. You can find it in [Agora Console](https://console.agora.io/).
+- Install [Flutter](https://docs.flutter.dev/get-started/install) with Dart 3.3.0 or later, below 4.0.0. Flutter 3.19.0 is the first stable release that includes Dart 3.3.0.
+- For Android, install Android Studio and the Android SDK. Use an emulator or device running Android 5.0 (API 21) or later.
+- For iOS, use macOS with Xcode and CocoaPods, and a simulator or device running iOS 13.0 or later.
 
-- If your target platform is Android:
-    - macOS or Windows
-    - Android Studio 4.0 or higher with JDK 1.8 or higher
-    - An Android emulator or a physical Android device running Android SDK API 21 or higher
-
-</PlatformStructured>
-
-<PlatformStructured platform="react-native">
-
-If your target platform is iOS:
-
-- macOS 10.15.7 or later
-- Xcode 12.4 or later, including command line tools
-- React Native 0.66.5 or later
-- NodeJs 16 or later, including npm package management tool
-- CocoaPods package management tool
-- Yarn compile and run tool
-- Watchman debugging tool
-- A physical or virtual mobile device running iOS 10.0 or later
-
-If your target platform is Android:
-
-- macOS 10.15.7 or later, or Windows 10 or later
-- Android Studio 4.0 or later, including JDK 1.8 or later
-- React Native 0.66.5 or later
-- CocoaPods package management tool if your operating system is macOS.
-- Powershell 5.1 or later if your operating system is Windows.
-- NodeJs 16 or later, including npm package management tool
-- Yarn compile and run tool
-- Watchman debugging tool
-- A physical or virtual mobile device running Android 6.0 or later
-
-For more information, see [Setting up the environment](https://reactnative.dev/docs/environment-setup).
+These are the Chat plugin's platform requirements. Keep any higher minimum versions required by your Flutter project.
 
 </PlatformStructured>
 
@@ -244,161 +196,92 @@ The [privacy updates for App Store submissions](https://developer.apple.com/news
 
 </PlatformStructured>
 
-<PlatformStructured platform="web">
-
-To create the environment necessary to add peer-to-peer messaging into your app, do the following:
-
-1. Use VITE to create a new project. If VITE is not installed, run `npm i vite -g` to install it. Then, run `npm create vite@latest agora_quickstart`. In this example, we choose "React + JavaScript" to create the project.
-
-    The project directory now has the following structure:
-
-    ```text
-    agora_quickstart
-    ├─ index.html
-    ├─ main.js
-    └─ package.json
-    ```
-
-2. Integrate the Agora Chat SDK into your project through npm.
-   Add 'agora-chat' and 'vite' to the 'package.json' file.
-
-   ```json
-    {
-        "name": "agora_quickstart",
-        "private": true,
-        "version": "0.0.0",
-        "type": "module",
-        "scripts": {
-            "dev": "vite",
-            "build": "vite build",
-            "preview": "vite preview"
-        },
-        "dependencies":{
-            "agora-chat": "latest"
-        },
-        "devDependencies": {
-            "vite": "^3.0.7"
-        }
-    }
-   ```
-</PlatformStructured>
-
 <PlatformStructured platform="flutter">
 
-To integrate Chat into your app, do the following:
+### Create the Flutter project
 
-1. **Set up a Flutter environment for a Chat project**
+Check your toolchain and resolve any issues for the platforms you plan to use. Then create the app and open its directory.
 
-    In the terminal, run the following command:
+```bash
+flutter doctor
+flutter create quick_start
+cd quick_start
+```
 
-    ```bash
-    flutter doctor
-    ```
-    Flutter checks your development device and helps you [set up](https://docs.flutter.dev/get-started/editor) your local development environment. Make sure that your system passes all the checks.
+### Add Agora Chat SDK 2.0.0
 
-1. **Create a new Flutter app**
+The sample uses the two-argument `onDisconnected` callback in version 2.0.0. Choose one of the following installation methods.
 
-    In the IDE of your choice, create a new [Flutter Application project](https://docs.flutter.dev/development/tools/android-studio#creating-a-new-project).
+**From the repository**
 
-    You can also create a new project from the terminal using the following command:
+1. Download the [agora-2.0.0 source archive](https://github.com/easemob/im_flutter_sdk/archive/refs/heads/agora-2.0.0.zip). Extract it and rename the directory that contains the four packages to `agora`. Place it next to `quick_start`.
 
-    ```bash
-    flutter create <--insert project name-->
-    ```
-
-1. **Add Chat SDK to your project**
-
-    Add the following line to the `<project_folder>/pubspec.yaml` file under `dependencies`:
-
-    ```yaml
-    dependencies:
-    ...
-      # For x.y.z, fill in a specific SDK version number. For example, 1.0.9
-      agora_chat_sdk: ^x.y.z
-    ...
-    ```
-    To get the latest device Chat SDK version number, visit [pub.dev](https://pub.dev/packages?q=agora_chat_sdk).
-
-    You can also add the Chat SDK dependency to your project by running the following command in the project folder:
-
-    ```bash
-    flutter pub add agora_chat_sdk
-    ```
-
-1. **Use the Flutter framework to download dependencies to your app**
-
-    Open a terminal window and execute the following command in the project folder:
-
-    ```bash
-    flutter pub get
-    ```
-
-1. **Add platform specific requirements**
-
-    Update the minimum version requirements for your target platforms as follows:
-
-    * **Android**
-
-        * In the `<project_folder>/android/app/build.gradle` file, set the Android `minSdkVersion` to `21` under `defaultConfig {`.
-
-            ``` json
-            android {
-                defaultConfig {
-                    minSdkVersion 21
-                }
-            }
-            ```
-
-        * In the `<project_folder>/android/app/proguard-rules.pro` file, add the following lines to prevent code obfuscation:
-
-            ```bash
-            -keep class com.hyphenate.** {*;}
-            -dontwarn  com.hyphenate.**
-            ```
-
-    * **iOS**
-
-        Open the `<project_folder>/ios/Runner.xcodeproj` file in **Xcode**, and select **TARGETS** > **Runner** in the left sidebar. In the **General** > **Deployment Info** section, set the minimum iOS version to `iOS 10.0`.
-
-</PlatformStructured>
-
-<PlatformStructured platform="react-native">
-
-Follow these steps to create a React Native project and add Agora Chat into your app.
-
-1. Prepare the development environment according to your development system and target platform.
-
-2. In your terminal, navigate to the directory where you want to create the project, and run the following command to create a React Native project:
-
-   ```sh
-   npx @react-native-community/cli@latest init --version 0.76 simple_demo
+   ```text
+   parent/
+   ├── agora/
+   │   ├── agora_chat_sdk/
+   │   ├── agora_chat_sdk_interface/
+   │   ├── agora_chat_sdk_android/
+   │   └── agora_chat_sdk_ios/
+   └── quick_start/
+       └── pubspec.yaml
    ```
 
-   The created project name is `simple_demo`.
+2. In `quick_start/pubspec.yaml`, add `agora_chat_sdk` under the existing `dependencies` key. Add `dependency_overrides` at the top level so that Flutter resolves all four packages from the same branch. Keep the other generated settings.
 
-   Initialize the project:
+   ```yaml
+   dependencies:
+     flutter:
+       sdk: flutter
+     agora_chat_sdk:
+       path: ../agora/agora_chat_sdk
 
-   ```sh
-   cd simple_demo
-   yarn set version 1.22.19
-   yarn
+   dependency_overrides:
+     agora_chat_sdk_interface:
+       path: ../agora/agora_chat_sdk_interface
+     agora_chat_sdk_android:
+       path: ../agora/agora_chat_sdk_android
+     agora_chat_sdk_ios:
+       path: ../agora/agora_chat_sdk_ios
    ```
 
-You can use npm or other tools.
+3. Run `flutter pub get` in `quick_start`.
 
-3. In the terminal, run the following command to add dependencies:
+**From pub.dev**
 
-   ```sh
-   yarn add react-native-agora-chat
-   ```
+Once all four packages are available at version 2.0.0 on [pub.dev](https://pub.dev/packages/agora_chat_sdk/versions), you can install the main package directly in a new project. Flutter resolves the other three packages automatically.
 
-4. Initialize the native part.
+```bash
+flutter pub add agora_chat_sdk:2.0.0
+```
 
-   For iOS platform, use `cocoapods` to initialize:
+### Configure your target platform
 
-   ```sh
-   cd ios && pod install && cd ..
-   ```
+**Android**
+
+In `android/app/build.gradle.kts` (Kotlin) or `android/app/build.gradle` (Groovy), check the following settings. Keep higher values if your project already uses them.
+
+| Setting | Kotlin DSL | Groovy |
+| --- | --- | --- |
+| Compile SDK in `android` | `compileSdk = 34` | `compileSdkVersion 34` |
+| Minimum SDK in `defaultConfig` | `minSdk = 21` | `minSdkVersion 21` |
+
+Flutter merges the plugin's network permissions into the app manifest. If you enable code shrinking for release builds, include the following rules in the ProGuard file used by the release build, typically `android/app/proguard-rules.pro`.
+
+```proguard
+-keep class com.hyphenate.** { *; }
+-dontwarn com.hyphenate.**
+```
+
+**iOS**
+
+Open `ios/Runner.xcworkspace` in Xcode. Select **Runner** under **TARGETS** and set **iOS Deployment Target** to 13.0 or later. If your project uses CocoaPods, set the same deployment target in `ios/Podfile`, for example `platform :ios, '13.0'`.
+
+### Prepare two test users
+
+In the same Agora project, [register two Chat users](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [generate a temporary user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token) for each user. Keep each token with its matching user ID. Both devices use the same App ID.
+
+In production, [generate tokens on your app server](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication). Keep the App Certificate on the server.
 
 </PlatformStructured>
 
@@ -1113,957 +996,258 @@ To implement this workflow in your app, take the following steps:
 
 </PlatformStructured>
 
-<PlatformStructured platform="web">
-
-Copy the following code to the `App.jsx` file to implement the UI:
-
-```jsx
-import { useEffect, useState, useRef } from "react";
-import "./App.css";
-import { ChatClient, ChatManager } from "agora-chat";
-
-function App() {
-  // Replaces <Your App ID> with your App ID.
-  const appId = "<Your App ID>";
-  const [userId, setUserId] = useState("");
-  const [token, setToken] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [peerId, setPeerId] = useState("");
-  const [message, setMessage] = useState("");
-  const [logs, setLogs] = useState([]);
-  const chatClient = useRef(null);
-
-  // Logs into Agora Chat.
-  const handleLogin = async () => {
-    if (userId && token) {
-      try {
-        await chatClient.current.login({ userId, token });
-      } catch (error) {
-        addLog(`Login failed: ${error.message}`);
-      }
-    } else {
-      addLog("Please enter userId and token");
-    }
-  };
-
-  // Logs out.
-  const handleLogout = async () => {
-    try {
-      await chatClient.current.logout();
-      setIsLoggedIn(false);
-      setUserId("");
-      setToken("");
-      setPeerId("");
-      addLog("Logged out");
-    } catch (error) {
-      addLog(`Logout failed: ${error.message}`);
-    }
-  };
-
-  // Sends a peer-to-peer message.
-  const handleSendMessage = async () => {
-    if (peerId.trim() && message.trim()) {
-      try {
-        const msg = chatClient.current.chatManager.createTextMessage({
-          conversationType: "singleChat", // Sets the conversation type.
-          conversationId: peerId, // Sets the recipient user ID.
-          content: message, // Sets the text content.
-        });
-
-        await chatClient.current.chatManager.sendMessage(msg);
-        addLog(`Message sent to ${peerId}: ${message}`);
-        setMessage("");
-      } catch (error) {
-        addLog(`Message send failed: ${error.message}`);
-      }
-    } else {
-      addLog("Please enter a recipient user ID and message content");
-    }
-  };
-
-  // Add log.
-  const addLog = (log) => {
-    setLogs((prevLogs) => [...prevLogs, log]);
-  };
-
-  useEffect(() => {
-    // Initializes the Web client.
-    const client = ChatClient.init({ appId }).use(ChatManager);
-    chatClient.current = client;
-
-    // Adds the event handler.
-    client.addEventHandler("connection&message", {
-      // Occurs when the app is connected to Agora Chat.
-      onConnected: () => {
-        setIsLoggedIn(true);
-        addLog("Connected to Agora Chat");
-      },
-      // Occurs when the app is disconnected from Agora Chat.
-      onDisconnected: () => {
-        setIsLoggedIn(false);
-        addLog("Disconnected from Agora Chat");
-      },
-      // Occurs when a text message is received.
-      onMessage: (message) => {
-        if (message.type === "txt") {
-          addLog(`${message.from}: ${message.body.content}`);
-        }
-      },
-      // Occurs when the token is about to expire.
-      onTokenWillExpire: () => {
-        addLog("Token is about to expire");
-      },
-      // Occurs when the token has expired.
-      onTokenExpired: () => {
-        addLog("Token has expired");
-      },
-    });
-
-    return () => {
-      client.removeEventHandler("connection&message");
-    };
-  }, []);
-
-  return (
-    <>
-      <div
-        style={{
-          width: "500px",
-          display: "flex",
-          gap: "10px",
-          flexDirection: "column",
-        }}
-      >
-        <h2>Agora Chat Examples</h2>
-        {!isLoggedIn ? (
-          <>
-            <div>
-              <label>UserID: </label>
-              <input
-                type="text"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                placeholder="Enter the user ID"
-              />
-            </div>
-            <div>
-              <label>Token: </label>
-              <input
-                type="text"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                placeholder="Enter the token"
-              />
-            </div>
-            <button onClick={handleLogin}>Login</button>
-          </>
-        ) : (
-          <>
-            <h3>Welcome, {userId}</h3>
-            <button onClick={handleLogout}>Logout</button>
-            <div>
-              <label>Peer userID: </label>
-              <input
-                type="text"
-                value={peerId}
-                onChange={(e) => setPeerId(e.target.value)}
-                placeholder="Enter the peer user ID"
-              />
-            </div>
-            <div>
-              <label>Peer message: </label>
-              <input
-                type="text"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Input message"
-              />
-              <button onClick={handleSendMessage}>Send</button>
-            </div>
-          </>
-        )}
-
-        <h3>Operation log</h3>
-        <div
-          style={{
-            height: "300px",
-            overflowY: "auto",
-            border: "1px solid #ccc",
-            padding: "10px",
-            textAlign: "left",
-          }}
-        >
-          {logs.map((log, index) => (
-            <div key={index}>{log}</div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
-
-export default App;
-```
-
-<a name="test"></a>
-
-</PlatformStructured>
-
 <PlatformStructured platform="flutter">
 
-### Handle the system logic
+### Implement the Flutter app
 
-Import the Chat SDK package and set up the app framework.
+Replace the contents of `lib/main.dart` with the following code. Replace `YOUR_APP_ID` with your project's App ID. Enter each user's ID and token in the app when you test it.
 
-1. **Add the Chat SDK package**
-
-    Open the file `/lib/main.dart` and add the following `import` statement at the top of the file:
-
-    ```dart
-    import 'package:agora_chat_sdk/agora_chat_sdk.dart';
-    ```
-
-1. **Declare global variables**
-
-    In `/lib/main.dart` add the following declaration after the `import` statements:
-
-    ```dart
-    // Global key to access the scaffold messenger
-    final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
-        GlobalKey<ScaffoldMessengerState>();
-    ```
-
-1. **Enable SnackBar messages**
-
-    Update the root widget to add the `scaffoldMessengerKey` for showing SnackBar messages, and set the background color. In `/lib/main.dart`, replace the `MyApp` class with the following:
-
-    ```dart
-    class MyApp extends StatelessWidget {
-      const MyApp({Key? key}) : super(key: key);
-      // This widget is the root of your application.
-      @override
-      Widget build(BuildContext context) {
-        return MaterialApp(
-          title: 'Flutter Demo',
-          scaffoldMessengerKey: scaffoldMessengerKey,
-          theme: ThemeData(
-            scaffoldBackgroundColor: const Color(0xFFECE5DD),
-          ),
-          home: const MyHomePage(title: 'Agora Chat Quickstart'),
-        );
-      }
-    }
-    ```
-
-1. **Set up the app framework**
-
-    To set up a Flutter app framework for Chat, you do the following:
-
-    1. Create a stateful widget
-    1. Declare variables to manage the connection and access UI elements
-    1. Add a method to display information to the user
-
-    To do this, replace the `_MyHomePageState` class with the following:
-
-    ```dart
-    class _MyHomePageState extends State<MyHomePage> {
-      static const String appId = "<App ID from Agora console>";
-      static const String userId = "<User ID of the local user>";
-      String token = "<Your authentication token>";
-
-      late ChatClient agoraChatClient;
-      bool isJoined = false;
-
-      ScrollController scrollController = ScrollController();
-      TextEditingController messageBoxController = TextEditingController();
-      String messageContent = "", recipientId = "";
-      final List<Widget> messageList = [];
-
-      showLog(String message) {
-        scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(
-          content: Text(message),
-        ));
-      }
-
-    }
-    ```
-
-### Build the UI
-
-In the quickstart app, you create a simple UI that consists of the following elements:
-
-* An `ElevatedButton` to log in or out of Agora Chat
-* A `TextField` to specify the recipient user ID
-* A `TextField` to enter a text message
-* An `ElevatedButton` to send the text message
-* A `ListView.builder` to display sent and received messages
-
-To create this UI, add the following `build` method to the `_MyHomePageState` class:
+The app initializes the SDK, registers the event handlers, and calls `startCallback()` before enabling **Sign in**. It enables **Send** only after both `loginWithToken` succeeds and `onConnected` fires.
 
 ```dart
-@override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
+import 'package:agora_chat_sdk/agora_chat_sdk.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: ChatPage()));
+
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key});
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  static const appId = 'YOUR_APP_ID';
+  static const handlerId = 'quickstart';
+
+  final client = ChatClient.getInstance;
+  final userId = TextEditingController();
+  final token = TextEditingController();
+  final peerId = TextEditingController();
+  final text = TextEditingController();
+  final log = <String>[];
+
+  bool ready = false;
+  bool signedIn = false;
+  bool connected = false;
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    initialize();
+  }
+
+  void report(String line) {
+    if (mounted) setState(() => log.insert(0, line));
+  }
+
+  Future<void> initialize() async {
+    try {
+      await client.init(ChatOptions.withAppId(appId));
+      if (!mounted) return;
+      registerHandlers();
+      await client.startCallback();
+      if (!mounted) return;
+      setState(() => ready = true);
+      report('Ready to sign in');
+    } catch (e) {
+      report('Initialization failed: $e');
+    }
+  }
+
+  void registerHandlers() {
+    client.addConnectionEventHandler(
+      handlerId,
+      ConnectionEventHandler(
+        onConnected: () {
+          setState(() => connected = true);
+          report('Connected');
+        },
+        onDisconnected: (code, info) {
+          // A temporary disconnection does not end the login session.
+          const temporary = <int?>{
+            null, // iOS can omit the reason for a network interruption.
+            ChatDisconnectErrorCode.NETWORK_ERROR,
+            ChatDisconnectErrorCode.EXCEED_SERVICE_LIMIT,
+            ChatDisconnectErrorCode.SERVER_NOT_REACHABLE,
+            ChatDisconnectErrorCode.SERVER_UNKNOWN_ERROR,
+            ChatDisconnectErrorCode.SERVER_DECRYPTION_FAILED,
+          };
+          if (temporary.contains(code)) {
+            setState(() => connected = false);
+            report('Connection lost. Waiting for the SDK to reconnect.');
+          } else {
+            resetSession('Signed out ($code). Sign in again.');
+          }
+        },
+        onTokenWillExpire: () => report('Token expires soon. Get a new token.'),
+        onTokenDidExpire: () => resetSession('Sign in with a new token.'),
       ),
-      body: Container(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 40,
-                    child: TextField(
-                      decoration: const InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        hintText: "Enter recipient's userId",
-                      ),
-                      onChanged: (chatUserId) => recipientId = chatUserId,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 80,
-                  height: 40,
-                  child: ElevatedButton(
-                    onPressed: joinLeave,
-                    child: Text(isJoined ? "Leave" : "Join"),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollController,
-                itemBuilder: (_, index) {
-                  return messageList[index];
-                },
-                itemCount: messageList.length,
-              ),
-            ),
-            Row(children: [
-              Expanded(
-                child: SizedBox(
-                  height: 40,
-                  child: TextField(
-                    controller: messageBoxController,
-                    decoration: const InputDecoration(
-                      filled: true,
-                      fillColor: Colors.white,
-                      hintText: "Message",
-                    ),
-                    onChanged: (msg) => messageContent = msg,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 50,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: sendMessage,
-                  child: const Text(">>"),
-                ),
-              ),
-            ]),
-          ],
-        ),
+    );
+
+    client.chatManager.addEventHandler(
+      handlerId,
+      ChatEventHandler(
+        onMessagesReceived: (messages) {
+          for (final message in messages) {
+            final body = message.body;
+            if (message.chatType == ChatType.Chat &&
+                body is ChatTextMessageBody) {
+              report('From ${message.from}: ${body.content}');
+            }
+          }
+        },
+      ),
+    );
+
+    client.chatManager.addMessageEvent(
+      handlerId,
+      ChatMessageEvent(
+        onSuccess: (id, message) {
+          final body = message.body;
+          if (message.direction == MessageDirection.SEND &&
+              message.chatType == ChatType.Chat &&
+              body is ChatTextMessageBody) {
+            report('Sent to ${message.to}: ${body.content}');
+          }
+        },
+        onError: (id, message, error) {
+          report('Send failed (${error.code}): ${error.description}');
+        },
       ),
     );
   }
-```
 
-### Send and receive messages
+  void resetSession(String reason) {
+    token.clear();
+    peerId.clear();
+    text.clear();
+    setState(() {
+      signedIn = false;
+      connected = false;
+      log.clear();
+    });
+    report(reason);
+  }
 
-When a user opens the app, you instantiate and initialize a `ChatClient`. When the user taps the **Join** button, the app logs in to Agora Chat. When a user types a message in the text box and then presses **Send**, the typed message is sent to Agora Chat. When the app receives a message from the server, the message is displayed in the message list. This simple workflow enables you to rapidly build a Chat client with basic functionality.
-
-The following figure shows the API call sequence for implementing this workflow.
-
-<details>
-<summary>API call sequence</summary>
-
-![image](https://assets-docs.agora.io/images/im/chat-call-logic-flutter.svg)
-</details>
-
-To implement this workflow in your app, take the following steps:
-
-1. **Set up Chat when the app starts**
-
-    When the app starts, you create an instance of the `ChatClient` and set up callbacks to handle Chat events.
-    To do this, add the following `initState` method to the `_MyHomePageState` class:
-
-    ```dart
-    @override
-    void initState() {
-      super.initState();
-      setupChatClient();
+  Future<void> signInOrOut() async {
+    final id = userId.text.trim();
+    final value = token.text.trim();
+    if (!signedIn && (id.isEmpty || value.isEmpty)) {
+      report('Enter your user ID and token.');
+      return;
     }
-    ```
-
-1. **Instantiate the `ChatClient`**
-
-    To implement peer-to-peer messaging, you use Chat SDK to initialize a `ChatClient` instance. In the `_MyHomePageState` class, add the following method after `initState`.
-
-    ```dart
-    void setupChatClient() async {
-      ChatOptions options = ChatOptions.withAppId(appId);
-      agoraChatClient = ChatClient.getInstance;
-      await agoraChatClient.init(options);
-      setupListeners();
-      // Notify the SDK that the UI and event handlers are ready.
-      await agoraChatClient.startCallback();
-    }
-    ```
-
-1.  **Handle and respond to Chat events**
-
-    To receive notification of Chat events such as connection, disconnection, and token expiration, you add a `ConnectionEventHandler`. To handle message delivery and new message notifications, you add a `ChatEventHandler`. When you receive the `onMessagesReceived` notification, you display the message to the user. Register a `ChatMessageEvent` once to receive message sending results, and remove it in `dispose`.
-
-    In the `_MyHomePageState` class, add the following methods after `setupChatClient`:
-
-    ```dart
-    void setupListeners() {
-
-      agoraChatClient.addConnectionEventHandler(
-        "CONNECTION_HANDLER",
-        ConnectionEventHandler(
-          onConnected: onConnected,
-          onDisconnected: onDisconnected,
-          onTokenWillExpire: onTokenWillExpire,
-          onTokenDidExpire: onTokenDidExpire
-        ),
-      );
-
-      agoraChatClient.chatManager.addEventHandler(
-        "MESSAGE_HANDLER",
-        ChatEventHandler(onMessagesReceived: onMessagesReceived),
-      );
-
-      agoraChatClient.chatManager.addMessageEvent(
-        "MESSAGE_STATUS_HANDLER",
-        ChatMessageEvent(
-          onSuccess: (msgId, msg) {
-            showLog("Message sent successfully");
-            if (msg.body.type == MessageType.TXT) {
-              final body = msg.body as ChatTextMessageBody;
-              displayMessage(body.content, true);
-            }
-          },
-          onProgress: (msgId, progress) {
-            showLog("Message upload progress: $progress%");
-          },
-          onError: (msgId, msg, error) {
-            showLog("Message failed, code: ${error.code}, desc: ${error.description}");
-          },
-        ),
-      );
-    }
-
-    void onMessagesReceived(List<ChatMessage> messages) {
-      for (var msg in messages) {
-        if (msg.body.type == MessageType.TXT) {
-          ChatTextMessageBody body = msg.body as ChatTextMessageBody;
-          displayMessage(body.content, false);
-          showLog("Message from ${msg.from}");
-        } else {
-          String msgType = msg.body.type.name;
-          showLog("Received $msgType message, from ${msg.from}");
-        }
+    setState(() => busy = true);
+    try {
+      if (signedIn) {
+        await client.logout();
+        if (mounted) resetSession('Signed out');
+      } else {
+        await client.loginWithToken(id, value);
+        if (!mounted) return;
+        setState(() => signedIn = true);
+        token.clear();
+        report('Signed in as $id');
       }
+    } catch (e) {
+      report('Account operation failed: $e');
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
+  }
 
-    void onTokenWillExpire() {
-      // The token is about to expire. Get a new token
-      // from the token server and renew the token.
+  Future<void> send() async {
+    final to = peerId.text.trim();
+    final content = text.text.trim();
+    if (to.isEmpty || content.isEmpty) {
+      report('Enter a recipient ID and a message.');
+      return;
     }
-    void onTokenDidExpire() {
-      // The token has expired
-    }
-    void onDisconnected(int? errorCode, LoginExtensionInfo? info) {
-      // Disconnected from the Chat server
-    }
-    void onConnected() {
-      showLog("Connected");
-    }
-    ```
-
-1. **Log in to Agora Chat**
-
-    When a user presses **Join**, your app logs in to Agora Chat. When a user presses **Leave**, the app logs out of Agora Chat.
-
-    To implement this logic, in the `_MyHomePageState` class, add the following method before `showLog`:
-
-    ```dart
-    void joinLeave() async {
-      if (!isJoined) { // Log in
-        try {
-          await agoraChatClient.loginWithToken(userId, token);
-          showLog("Logged in successfully as $userId");
-          setState(() {
-            isJoined = true;
-          });
-        } on ChatError catch (e) {
-          if (e.code == 200) { // Already logged in
-            setState(() {
-              isJoined = true;
-            });
-          } else {
-            showLog("Login failed, code: ${e.code}, desc: ${e.description}");
-          }
-        }
-      } else { // Log out
-        try {
-          await agoraChatClient.logout(true);
-          showLog("Logged out successfully");
-          setState(() {
-            isJoined = false;
-          });
-        } on ChatError catch (e) {
-          showLog("Logout failed, code: ${e.code}, desc: ${e.description}");
-        }
-      }
-    }
-
-    ```
-
-1. **Send a message**
-
-    To send a message to Agora Chat when a user presses the **Send** button, add the following method to the `_MyHomePageState` class, after `joinLeave`:
-
-    ```dart
-    void sendMessage() async {
-      if (recipientId.isEmpty || messageContent.isEmpty) {
-        showLog("Enter recipient user ID and type a message");
-        return;
-      }
-
-      var msg = ChatMessage.createTxtSendMessage(
-        targetId: recipientId,
-        content: messageContent,
+    setState(() => busy = true);
+    try {
+      final message = ChatMessage.createTxtSendMessage(
+        targetId: to,
+        content: content,
       );
-      try {
-        await agoraChatClient.chatManager.sendMessage(msg);
-      } on ChatError catch (error) {
-        showLog("Message failed, code: ${error.code}, desc: ${error.description}");
-      }
+      await client.chatManager.sendMessage(message);
+      // ChatMessageEvent reports the final result.
+      if (mounted) text.clear();
+    } catch (e) {
+      report('Could not submit the message: $e');
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
-    ```
+  }
 
-1. **Display chat messages**
-
-    To display the messages the current user has sent and received in your app, add the following method to the `_MyHomePageState` class:
-
-    ```dart
-    void displayMessage(String text, bool isSentMessage) {
-      messageList.add(Row(children: [
-        Expanded(
-          child: Align(
-            alignment:
-            isSentMessage ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              margin: EdgeInsets.fromLTRB(
-                  (isSentMessage ? 50 : 0), 5, (isSentMessage ? 0 : 50), 5),
-              decoration: BoxDecoration(
-                color: isSentMessage
-                    ? const Color(0xFFDCF8C6)
-                    : const Color(0xFFFFFFFF),
-              ),
-              child: Text(text),
-            ),
+  @override
+  Widget build(BuildContext context) {
+    final canSend = signedIn && connected && !busy;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Agora Chat')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: userId,
+            enabled: !signedIn && !busy,
+            decoration: const InputDecoration(labelText: 'User ID'),
           ),
-        ),
-      ]));
-
-      setState(() {
-        scrollController.jumpTo(scrollController.position.maxScrollExtent + 50);
-      });
-    }
-    ```
-
-1. **Remove event handlers on exit**
-
-    When a user closes the app, you remove the message and connection event handlers. To do this, add the following `dispose` method to the `_MyHomePageState` class:
-
-    ```dart
-    @override
-    void dispose() {
-      agoraChatClient.chatManager.removeEventHandler("MESSAGE_HANDLER");
-      agoraChatClient.chatManager.removeMessageEvent("MESSAGE_STATUS_HANDLER");
-      agoraChatClient.removeConnectionEventHandler("CONNECTION_HANDLER");
-      super.dispose();
-    }
-    ```
-</PlatformStructured>
-
-<PlatformStructured platform="react-native">
-
-## Implementation
-
-This section introduces the codes you need to add to your project to start one-to-one messaging.
-
-### Implement one-to-one messaging
-
-To send a one-to-one message, users must register a Chat account, log in to Agora Chat, and send a text message.
-
-Open `simple_demo/App.js`, and replace the code with the following:
-
-```javascript
-// Imports dependencies.
-import React, {useEffect} from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import {
-  ChatClient,
-  ChatOptions,
-  ChatMessageChatType,
-  ChatMessage,
-} from 'react-native-agora-chat';
-
-// Defines the App object.
-const App = () => {
-  // Defines the variable.
-  const title = 'AgoraChatQuickstart';
-  // Replaces <your App ID> with your App ID.
-  const appId = '<your App ID>';
-  // Replaces <your userId> with your user ID.
-  const [username, setUsername] = React.useState('<your userId>');
-  // Replaces <your agoraToken> with your Agora token.
-  const [chatToken, setChatToken] = React.useState('<your token>');
-  const [targetId, setTargetId] = React.useState('');
-  const [content, setContent] = React.useState('');
-  const [logText, setWarnText] = React.useState('Show log area');
-  const chatClient = ChatClient.getInstance();
-  const chatManager = chatClient.chatManager;
-
-  // Outputs console logs.
-  useEffect(() => {
-    logText.split('\n').forEach((value, index, array) => {
-      if (index === 0) {
-        console.log(value);
-      }
-    });
-  }, [logText]);
-
-  // Outputs UI logs.
-  const rollLog = text => {
-    setWarnText(preLogText => {
-      let newLogText = text;
-      preLogText
-        .split('\n')
-        .filter((value, index, array) => {
-          if (index > 8) {
-            return false;
-          }
-          return true;
-        })
-        .forEach((value, index, array) => {
-          newLogText += '\n' + value;
-        });
-      return newLogText;
-    });
-  };
-
-  useEffect(() => {
-    // Registers listeners for messaging.
-    const setMessageListener = () => {
-      let msgListener = {
-        onMessagesReceived(messages) {
-          for (let index = 0; index < messages.length; index++) {
-            rollLog('received msgId: ' + messages[index].msgId);
-          }
-        },
-        onCmdMessagesReceived: messages => {},
-        onMessageReadReceipts: receipts => {},
-        onMessagesDelivered: messages => {},
-        onMessagesRecalledInfo: info => {},
-        onConversationsUpdate: () => {},
-      };
-
-      chatManager.removeAllMessageListener();
-      chatManager.addMessageListener(msgListener);
-    };
-
-    // Initializes the SDK.
-    // Initializes any interface before calling it.
-    const init = () => {
-      let o = ChatOptions.withAppId({
-        appId: appId,
-      });
-      chatClient.removeAllConnectionListener();
-      chatClient
-        .init(o)
-        .then(() => {
-          rollLog('init success');
-          let listener = {
-            onTokenWillExpire() {
-              rollLog('token expire.');
-            },
-            onTokenDidExpire() {
-              rollLog('token did expire');
-            },
-            onConnected() {
-              rollLog('onConnected');
-              setMessageListener();
-            },
-            onDisconnected(errorCode) {
-              rollLog('onDisconnected:' + errorCode);
-            },
-          };
-          chatClient.addConnectionListener(listener);
-        })
-        .catch(error => {
-          rollLog(
-            'init fail: ' +
-              (error instanceof Object ? JSON.stringify(error) : error),
-          );
-        });
-    };
-
-    init();
-  }, [chatClient, chatManager, appId]);
-
-  // Logs in with an account ID and a token.
-  const login = () => {
-    rollLog('start login ...');
-    chatClient
-      .loginWithToken(username, chatToken)
-      .then(() => {
-        rollLog('login operation success.');
-      })
-      .catch(reason => {
-        rollLog('login fail: ' + JSON.stringify(reason));
-      });
-  };
-
-  // Logs out from server.
-  const logout = () => {
-    rollLog('start logout ...');
-    chatClient
-      .logout()
-      .then(() => {
-        rollLog('logout success.');
-      })
-      .catch(reason => {
-        rollLog('logout fail:' + JSON.stringify(reason));
-      });
-  };
-
-  // Sends a text message to somebody.
-  const sendmsg = () => {
-    let msg = ChatMessage.createTextMessage(
-      targetId,
-      content,
-      ChatMessageChatType.PeerChat,
+          if (!signedIn)
+            TextField(
+              controller: token,
+              enabled: !busy,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(labelText: 'User token'),
+            ),
+          ElevatedButton(
+            onPressed: ready && !busy ? signInOrOut : null,
+            child: Text(signedIn ? 'Sign out' : 'Sign in'),
+          ),
+          TextField(
+            controller: peerId,
+            enabled: canSend,
+            decoration: const InputDecoration(labelText: 'Recipient ID'),
+          ),
+          TextField(
+            controller: text,
+            enabled: canSend,
+            decoration: const InputDecoration(labelText: 'Message'),
+          ),
+          ElevatedButton(
+            onPressed: canSend ? send : null,
+            child: const Text('Send'),
+          ),
+          const Divider(),
+          for (final line in log) Text(line),
+        ],
+      ),
     );
-    const callback = new (class {
-      onProgress(locaMsgId, progress) {
-        rollLog(`send message process: ${locaMsgId}, ${progress}`);
-      }
-      onError(locaMsgId, error) {
-        rollLog(`send message fail: ${locaMsgId}, ${JSON.stringify(error)}`);
-      }
-      onSuccess(message) {
-        rollLog('send message success: ' + message.localMsgId);
-      }
-    })();
-    rollLog('start send message ...');
-    chatClient.chatManager
-      .sendMessage(msg, callback)
-      .then(() => {
-        rollLog('send message: ' + msg.localMsgId);
-      })
-      .catch(reason => {
-        rollLog('send fail: ' + JSON.stringify(reason));
-      });
-  };
+  }
 
-  // Renders the UI.
-  return (
-    <SafeAreaView>
-      <View style={styles.titleContainer}>
-        <Text style={styles.title}>{title}</Text>
-      </View>
-      <ScrollView>
-        <View style={styles.inputCon}>
-          <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter username"
-            onChangeText={text => setUsername(text)}
-            value={username}
-            autoCapitalize={'none'}
-          />
-        </View>
-        <View style={styles.inputCon}>
-          <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter chatToken"
-            onChangeText={text => setChatToken(text)}
-            value={chatToken}
-            autoCapitalize={'none'}
-          />
-        </View>
-        <View style={styles.buttonCon}>
-          <Text style={styles.eachBtn} onPress={login}>
-            SIGN IN
-          </Text>
-          <Text style={styles.eachBtn} onPress={logout}>
-            SIGN OUT
-          </Text>
-        </View>
-        <View style={styles.inputCon}>
-          <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter the username you want to send"
-            onChangeText={text => setTargetId(text)}
-            value={targetId}
-            autoCapitalize={'none'}
-          />
-        </View>
-        <View style={styles.inputCon}>
-          <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter content"
-            onChangeText={text => setContent(text)}
-            value={content}
-            autoCapitalize={'none'}
-          />
-        </View>
-        <View style={styles.buttonCon}>
-          <Text style={styles.btn2} onPress={sendmsg}>
-            SEND TEXT
-          </Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{logText}</Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{}</Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{}</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
-};
-
-// Sets UI styles.
-const styles = StyleSheet.create({
-  titleContainer: {
-    height: 60,
-    backgroundColor: '#6200ED',
-  },
-  title: {
-    lineHeight: 60,
-    paddingLeft: 15,
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  inputCon: {
-    marginLeft: '5%',
-    width: '90%',
-    height: 60,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-  },
-  inputBox: {
-    marginTop: 15,
-    width: '100%',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  buttonCon: {
-    marginLeft: '2%',
-    width: '96%',
-    flexDirection: 'row',
-    marginTop: 20,
-    height: 26,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  eachBtn: {
-    height: 40,
-    width: '28%',
-    lineHeight: 40,
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    backgroundColor: '#6200ED',
-    borderRadius: 5,
-  },
-  btn2: {
-    height: 40,
-    width: '45%',
-    lineHeight: 40,
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    backgroundColor: '#6200ED',
-    borderRadius: 5,
-  },
-  logText: {
-    padding: 10,
-    marginTop: 10,
-    color: '#ccc',
-    fontSize: 14,
-    lineHeight: 20,
-  },
-});
-
-export default App;
+  @override
+  void dispose() {
+    client.removeConnectionEventHandler(handlerId);
+    client.chatManager.removeEventHandler(handlerId);
+    client.chatManager.removeMessageEvent(handlerId);
+    userId.dispose();
+    token.dispose();
+    peerId.dispose();
+    text.dispose();
+    super.dispose();
+  }
+}
 ```
 
-<a name="build"></a>
+### Handle messages and connection changes
 
-### Build and run your project
-
-To build and run the app on iOS platform:
-
-```sh
-yarn run ios
-```
-
-To build and run the app on Android platform:
-
-```sh
-yarn run android
-```
-
-To start the debug service:
-
-```sh
-yarn run start
-```
-
-If the project runs properly, the following user interface appears:
-
-- Android platform
-
-![Android React Native quickstart app interface](https://web-cdn.agora.io/doc-cms/uploads/1742458543456-android_rn_quickstart.png)
-
-- iOS platform
-
-![iOS React Native quickstart app interface](https://web-cdn.agora.io/doc-cms/uploads/1742458548797-ios_rn_quickstart.png)
+- `ChatMessage.createTxtSendMessage` defaults to a one-to-one chat. Set `targetId` to the other user's ID. The app displays the outgoing text when `ChatMessageEvent.onSuccess` fires. A successful send does not confirm that the recipient has read the message.
+- `ChatEventHandler.onMessagesReceived` supplies a list of messages. The sample displays the sender and text of each one-to-one text message.
+- During a temporary disconnection, the SDK reconnects automatically. The app disables **Send** until `onConnected` fires again. If the session ends, the app clears the message log and prompts the user to sign in again.
+- The sample uses temporary tokens. In production, request a new user token from your server when `onTokenWillExpire` fires and call `await client.renewToken(newToken)`. When `onTokenDidExpire` fires, the SDK has signed the user out. Call `loginWithToken` with a valid token to sign in again.
 
 </PlatformStructured>
 
@@ -3023,101 +2207,14 @@ To ensure that you have implemented Peer-to-Peer Messaging in your app:
 
 </PlatformStructured>
 
-<PlatformStructured platform="web">
-
-Use vite to build the project. You can run below commands to run the project.
-
-```bash
-$ npm install
-```
-```bash
-$ npm run dev
-```
-
-The following page opens in your browser:
-
-![Agora chat examples web](https://assets-docs.agora.io/images/im/agora-chat-examples-empty.png)
-
-To validate the peer-to-peer messaging you have just integrated into your Web app using Agora Chat:
-
-1. Log in
-
-   Fill in the user ID of the sender (`Leo`) in the **user id** box and agora token in the **token** box, and click **Login** to log in to the app.
-
-1. Send a message
-
-   Fill in the user ID of the receiver (`Roy`) in the **single chat id** box and type in the message ("Hi, how are you doing?") to send in the **message content** box, and click **Send** to send the message.
-
-    ![Send a message](https://assets-docs.agora.io/images/im/send-message-web.png)
-
-1. Log out
-
-   Click **Logout** to log out of the app.
-
-1. Receive the message
-
-   Open the same page in a new window, log in as the receiver (`Roy`) and receive the message ("Hi, how are you doing?") sent from **Leo**.
-
-   ![Receive a message](https://assets-docs.agora.io/images/im/receive-message-web.png)
-
-</PlatformStructured>
-
 <PlatformStructured platform="flutter">
 
-1. Create an app instance for the first user:
-
-    1. [Register a user](./get-started/enable#register-a-user) in [Agora Console](https://console.agora.io/) and [Generate a user token](./get-started/enable#generate-a-user-token).
-
-    1. In the `_MyHomePageState` class, update `appId`, `token`, and `userId` with values from Agora Console.  To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
-
-    1. Connect a physical test device to your development device.
-
-    1. In your IDE, click **Run app** or launch your app from the terminal using `flutter run lib/main.dart`. A moment later you see the project installed on your device.
-
-1. Create an app instance for the second user:
-
-    1. Register a second user in Agora Console and generate a user token.
-
-    1. In the `_MyHomePageState` class, update `userId` and `token` with values for the second user. Make sure you use the same `appId` as for the first user.
-
-    1. Run the modified app on a device emulator or a second physical test device.
-
-1. On each device, click **Join** to log in to Agora Chat.
-
-1. Edit the recipient name on each device to show the user ID of the user logged in to the other device.
-
-1. Type a message in the **Message** box of either device and press **`>>`**.
-
-    The message is sent and appears on the other device.
-
-1. Press **Leave** to log out of Agora Chat.
-
-</PlatformStructured>
-
-<PlatformStructured platform="react-native">
-
-:::info
-You can log in to the app by either modifying the fields in the <code>App.js</code> file as stated below, or entering the required fields in the user interface.
-:::
-
-To validate the peer-to-peer messaging you have just integrated into your app using Agora Chat, perform the following operations:
-
-1. Log in
-a. In the [`App.js`](#sign-in) file, replace the placeholders of `appId`, `username`, and `chatToken` with the App ID, user ID, and Agora token of the sender.
-b. Run and [build](#build) your app.
-c. On your simulator or physical device, click **SIGN IN** to log in with the sender account.
-
-2. Send a message
-Fill in the user ID of the receiver in the **Enter the username you want to send** box, type in te message to send in the **Enter content** box, and click **SEND TEXT** to send the message.
-
-3. Log out
-Click **SIGN OUT** to log out of the sender account.
-
-4. Receive the message
-a. After signing out, change the values of `appId`, `username`, and `chatToken` to the user ID, Agora token, and App ID of the receiver in the [`App.js`](#sign-in) file.
-b. Run the app on another device or simulator with the receiver account and receive the message sent in step 2.
-
-You can also read from the logs on the UI to see whether you have successfully signed in, signed out, and sent and received a text message.
+1. Start two devices or simulators. Run `flutter devices` in `quick_start` to find their device IDs.
+2. In separate terminals, run `flutter run -d DEVICE_ID` from `quick_start`, replacing `DEVICE_ID` with a different device ID in each terminal.
+3. When **Ready to sign in** appears, enter the first user's **User ID** and **User token** on one device. Select **Sign in**. Repeat on the other device with the second user's credentials.
+4. Wait for **Connected** and **Signed in** on both devices. On the first device, enter the second user's ID in **Recipient ID**, type `Hello` in **Message**, and select **Send**.
+5. Check that the first device shows `Sent to` with the recipient's ID and the second device shows `From` with the sender's ID and `Hello`. Send a reply from the second device to verify both directions.
+6. Select **Sign out** on each device. The app clears the message log and disables **Send**.
 
 </PlatformStructured>
 
@@ -3413,44 +2510,16 @@ The Agora Chat SDK for device provides the `PrivacyInfo.xcprivacy` file that con
 
 </PlatformStructured>
 
-<PlatformStructured platform="web">
-
-For details:
-
-* [Manual install](./reference/manual-sdk-install) shows you how to integrate Chat SDK into your project manually.
-
-* [Sample code](https://github.com/AgoraIO/Agora-Chat-API-Examples/blob/main/Chat-Web/src/index.js) for getting
-  started with Chat.
-
-* Install the [demo app](./reference/downloads).
-
-</PlatformStructured>
-
 <PlatformStructured platform="flutter">
 
-### API reference
+### Flutter SDK 2.0.0 reference
 
-- [`ChatClient.init`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatClient/init.html)
+See the [Agora Chat Flutter SDK 2.0.0 source](https://github.com/easemob/im_flutter_sdk/tree/agora-2.0.0/agora_chat_sdk) for the APIs used in this example.
 
-- [`ChatClient.loginWithToken`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatClient/loginWithToken.html)
-
-- [`ChatClient.logout`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatClient/logout.html)
-
-- [`ChatManager.sendMessage`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatManager/sendMessage.html)
-
-- [`ChatManager`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatManager-class.html)
-
-- [`ChatMessage`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatMessage-class.html)
-
-- [`ConnectionEventHandler`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ConnectionEventHandler-class.html)
-
-- [`ChatEventHandler`](https://api-ref.agora.io/en/chat-sdk/flutter/1.x/agora_chat_sdk/ChatEventHandler-class.html)
-
-</PlatformStructured>
-
-<PlatformStructured platform="react-native">
-
-For details, see the [sample code](https://github.com/AgoraIO/Agora-Chat-API-Examples/tree/main/Chat-RN/quick_start_demo) for getting started with Chat.
+- [ChatOptions.withAppId](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/models/chat_options.dart) configures the project App ID.
+- [ChatClient](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/managers/chat_client.dart) provides `init`, `startCallback`, `loginWithToken`, `renewToken`, and `logout`.
+- [ChatMessage](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/models/chat_message.dart) and [ChatManager](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/managers/chat_manager.dart) create and send text messages.
+- [Event handlers](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/handlers/manager_event_handler.dart) define connection, incoming message, and send result callbacks. [ChatDisconnectErrorCode](https://github.com/easemob/im_flutter_sdk/blob/agora-2.0.0/agora_chat_sdk/lib/src/models/chat_disconnect_error_code.dart) lists the reasons for disconnection.
 
 </PlatformStructured>
 
