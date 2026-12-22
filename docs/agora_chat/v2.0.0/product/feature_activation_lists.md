@@ -26,7 +26,7 @@
 
 - **DNSConfig 中的 TLS 加密**：文档在沙特／菲律宾等地区的登录网络排障说明中要求联系支持开启。依据：[error.md](../android/error.md) 第 82 行。
 - **单用户消息发送频率限制**：默认不限制，由支持团队为应用配置限频策略。依据：[message_send.md](../android/message_send.md) 第 45 行；[error.md](../android/error.md) 第 111 行。
-- **附件及群共享文件大小上限**：提高文件大小上限需联系支持。依据：[error.md](../android/error.md) 第 101 行。
+- **附件及群共享文件大小上限**： 消息附件或群组共享文件等默认不能超过 10 MB，最大可在 [Agora Console](https://console.agora.io/) 上提升至 200 MB。重新选择符合要求的文件，或者 Contact [support@agora.io](mailto:support@agora.io) 提升支持的文件大小。依据：[error.md](../android/error.md) 第 101 行。
 - **附件及群共享文件存储时间**：调整存储时间上限需联系支持。依据：[error.md](../android/error.md) 第 103 行。
 - **要求群消息已读回执的角色权限**：改为仅群主和管理员可以要求回执，需联系支持调整；与“谁能查看已读人数”是不同权限。依据：[message_receipt.md](../android/message_receipt.md) 第 124 行。
 - **群消息已读回执有效时间**：延长有效时间需联系支持。依据：[error.md](../android/error.md) 第 108 行。

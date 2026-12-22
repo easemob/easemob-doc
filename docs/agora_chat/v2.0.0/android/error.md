@@ -98,7 +98,7 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 | 402 | `FILE_UPLOAD_FAILED` | 上传文件错误：例如，上传消息附件失败时提示该错误。 | 需要结合调用的 API 和日志进一步分析。 |
 | 403 | `FILE_DOWNLOAD_FAILED` | 下载文件错误：例如，下载消息附件失败时提示该错误。 | 可能是网络原因，或消息已过期，需要结合日志进一步查看。 |
 | 404 | `FILE_DELETE_FAILED` | 删除日志文件错误：通过 API 获取日志文件时会将旧的日志文件删除，然后生成新的日志文件。如果删除旧日志文件失败会提示该错误。 | 检查是否有权限删除 app 的日志文件或聊天记录。 |
-| 405 | `FILE_TOO_LARGE` | 文件太大：例如，消息附件或群共享文件超过文件大小限制时提示该错误。 | 消息附件或群组共享文件等默认不能超过 200 MB。重新选择符合要求的文件，或请 Contact [support@agora.io](mailto:support@agora.io) 提高文件大小上限。 |
+| 405 | `FILE_TOO_LARGE` | 文件太大：例如，消息附件或群共享文件超过文件大小限制时提示该错误。 | 消息附件或群组共享文件等默认不能超过 10 MB，最大可在 [Agora Console](https://console.agora.io/) 上提升至 200 MB。重新选择符合要求的文件，或请 Contact [support@agora.io](mailto:support@agora.io) 提高文件大小上限。 |
 | 406 | `FILE_CONTENT_IMPROPER` | 文件内容不合规：例如，消息附件或群共享文件内容不合规时提示该错误。 | 重新选择符合要求的文件，发送或上传。 |
 | 407 | `FILE_IS_EXPIRED` | 文件已过期：例如，用户下载过期的消息附件或群共享文件时提示该错误。消息附件和群共享文件默认可存储 7 天。 | 如需调整文件存储时间上限，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 500 | `MESSAGE_INVALID` | 消息异常：例如，发送消息时，若消息对象或消息 ID 为空或者消息的发送方 ID 与当前登录 ID 不同则会提示该错误。 | 需要开发者检查消息的构造过程，消息 ID、发送方和消息 body 的设置是否符合要求。 |

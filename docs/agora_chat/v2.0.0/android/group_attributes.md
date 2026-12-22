@@ -305,7 +305,7 @@ ChatClient.getInstance()
 
 你可以调用 `asyncUploadGroupSharedFile` 上传群共享文件。文件上传后，群组所有成员都会收到 `onSharedFileAdded` 回调。
 
-单个群共享文件大小限制为 200 MB。
+单个群共享文件大小默认不能超过 10 MB，最大可在 [Agora Console](https://console.agora.io/) 上提升至 200 MB。
 
 ```java
 String groupId = "group_id";

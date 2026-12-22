@@ -2,455 +2,384 @@
 
 <Toc />
 
-本文介绍如何极简集成 Agora Chat React-Native SDK，在你的 app 中实现发送和接收单聊文本消息。
+本文介绍如何集成 Agora Chat React Native SDK 2.0.0，并在两台设备上验证单聊文本消息的收发。示例中，`alice` 向 `bob` 发送一条 `Hello`，双方可以对照消息 ID 确认收发的是同一条消息。
 
 ## 实现原理
 
-下图展示在客户端发送和接收一对一文本消息的工作流程。
+发送方登录并连接到 Chat 服务器后，创建并发送单聊文本消息。发送方通过 `onSuccess` 确认发送成功，接收方通过 `onMessagesReceived` 获取消息。
 
-![img](../image/web/sendandreceivemsg.png)
+![单聊文本消息收发流程](../image/web/sendandreceivemsg.png)
 
 ## 前提条件
 
-集成前请确认 app 的开发和运行环境满足以下要求。以下以本文使用的 React Native 0.83.2 为基准，需使用新架构；这些要求不代表 SDK 在所有 React Native 版本下的最低环境要求。
+- 在 [Agora Console](https://console.agora.io/) 中创建项目并[启用 Chat](https://docs.agora.io/en/realtime-media/im/get-started/enable#enable-chat)，获取项目的 [App ID](https://docs.agora.io/en/introduction/account#get-the-app-id-and-app-certificate)。
+- 安装 Node.js 24 或更高版本、npm 和 Yarn。本示例使用 React Native 0.83.10 和新架构。
+- 根据目标平台配置[开发环境](https://reactnative.dev/docs/0.83/set-up-your-environment)，准备两台能联网的真机或模拟器。两台设备可以使用相同或不同的平台。
 
-对于 iOS 平台：
-
-- macOS、Xcode 及命令行工具，版本满足 React Native 0.83.2 的构建要求
-- React Native 0.83.2，使用新架构
-- 推荐 Node.js 24 LTS，包含 npm 包管理工具
-- Ruby、Bundler 和 CocoaPods 包管理工具
-- Yarn 编译运行工具
-- Watchman 调试工具
-- 运行环境真机或模拟器 iOS 15.1 或以上版本
-
-对于 Android 平台：
-
-- macOS 或 Windows，版本满足 React Native 0.83.2 的构建要求
-- Android Studio 及 Android SDK、NDK、CMake 构建工具，版本与 React Native 0.83.2 工程匹配；JDK 17 或以上版本
-- React Native 0.83.2，使用新架构
-- 如果用 Windows 开发，需要 Powershell 5.1 或以上版本
-- 推荐 Node.js 24 LTS，包含 npm 包管理工具
-- Yarn 编译运行工具
-- Watchman 调试工具（macOS 下可选）
-- 运行环境真机或模拟器 Android 7.0（API 24）或以上版本
-
-配置开发或者运行环境如果遇到问题，请参考 [React Native 官网](https://reactnative.dev/)。
-
-### 其他要求
-
-已注册有效的 Agora Chat 开发者账号并创建项目，获取项目的 App ID。详见 [Agora Console](https://console.agora.io/)。
+| 平台 | 开发环境 | 运行环境 |
+| --- | --- | --- |
+| Android | 安装 Android Studio、JDK 17 以及与项目匹配的 Android SDK、NDK 和 CMake。 | Android 7.0（API 24）或更高版本 |
+| iOS | 在 macOS 上安装 Xcode 及命令行工具、Ruby、Bundler 和 CocoaPods。 | iOS 15.1 或更高版本 |
 
 ## 项目设置
 
-创建一个 React Native 项目，集成 Agora Chat SDK：
+### 创建项目并安装 SDK
 
-1. 根据开发系统和目标平台准备开发环境；
-2. 打开终端，进入需要创建项目的目录，输入命令创建 React Native 项目：
-
-```sh
-npx @react-native-community/cli@latest init --version "0.83.2" simple_demo # 推荐创建稳定版本示例
-```
-
-创建好的项目名称是 `simple_demo`。
-
-初始化项目如下：
+在终端中运行以下命令，创建 `simple_demo` 项目并添加 Chat SDK。创建项目时先跳过 CocoaPods 安装，以便在添加 Chat SDK 后统一安装 iOS 原生依赖。
 
 ```sh
+npx @react-native-community/cli@20.0.0 init simple_demo --version 0.83.10 --pm yarn --install-pods false
 cd simple_demo
-yarn set version 1.22.19
-yarn
-```
-
-也可以使用 npm 等其他工具。
-
-3. 在项目根目录下执行以下命令，添加 Chat SDK 依赖：
-
-```sh
 yarn add react-native-agora-chat@2.0.0
 ```
 
-4. 安装 iOS 原生依赖（仅限 iOS 平台）。
+### 安装 iOS 原生依赖
 
-执行以下命令，通过 CocoaPods 安装原生依赖。如需使用 Swift Package Manager（SPM），请参见 [iOS 集成方式选择](migration_guide.html#ios-集成方式选择)。
+仅构建 Android 应用时，跳过此步骤。构建 iOS 应用时，在项目根目录下执行以下命令。
 
 ```sh
 bundle install
-cd ios && bundle exec pod install && cd ..
+cd ios
+bundle exec pod install
+cd ..
 ```
+
+如需使用 Swift Package Manager（SPM），请参见 [iOS 集成方式选择](migration_guide.html#ios-集成方式选择)。
 
 ## 创建用户
 
-在 [Agora Console](https://console.agora.io/) 创建用户，获取用于登录的用户 ID，并生成用户 Token。For details, see [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token).
+在 [Agora Console](https://console.agora.io/) 中选择与 App ID 对应的项目，为两个测试用户分别生成临时用户 Token。
 
-生产环境中，在应用服务器实现 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端向应用服务器请求用户 Token。
+1. 在 **RTC Services** 页面，点击 **Chat** 卡片上的 **Open Chat Console**。
+2. 在 Chat Console 的侧边栏选择 **User Management**，点击 **Create User**。在 **User ID** 中输入 `alice` 并点击 **Save**。重复此步骤创建 `bob`。
+3. 在 Chat 的 **Basic Information** 面板中，找到 **Chat User Temp Token**。输入 `alice` 并点击 **Generate**，保存生成的临时用户 Token。重复此步骤为 `bob` 生成并保存 Token。
+
+默认情况下，两个用户可以直接发送单聊消息。如果项目仅允许好友之间发送消息，请先将 `alice` 和 `bob` [添加为好友](user_relationship.html#添加好友)。
+
+有关控制台操作，详见 [Register a user](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) 和 [Generate a user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token)。
 
 ## 实现发送和接收单聊消息
 
-建议使用 `visual studio code` 打开文件夹 `simple_demo`，将默认生成的 `App.tsx` 重命名为 `App.js`（已有 `App.js` 时直接使用），删除全部内容，并添加如下内容:
+在项目根目录下，将 `App.tsx` 重命名为 `App.js`，用以下代码替换文件的全部内容。将 `your-app-id` 替换为两个测试用户所属项目的 App ID。用户 ID 和用户 Token 在应用运行后输入。
 
-等待日志显示 `init success` 后再登录，显示 `onConnected` 后再发送消息。发送是否成功以 `onSuccess` 或 `onError` 回调为准，`ChatManager#sendMessage` 返回的 Promise 正常结束不表示消息已发送成功。Token 即将过期时，需从业务服务器获取新 Token 并调用 `ChatClient#renewToken`；Token 已过期时，需获取有效 Token 后重新登录，详见 [登录](login.html)。
+- 初始化 SDK 后，先注册连接和消息监听器，再调用 `loginWithToken` 登录。登录成功且连接状态为 `ChatConnectionState.CONNECTED` 时才允许发送。
+- 调用 `ChatMessage.createTextMessage` 时，依次传入接收方的用户 ID、消息正文和单聊类型 `ChatMessageChatType.PeerChat`。
+- `sendMessage` 返回的 Promise 正常结束只表示请求已提交。示例等待 `onSuccess` 或 `onError` 回调确认结果，并捕获提交请求时的异常。
+- 接收方遍历 `onMessagesReceived` 返回的消息数组，只显示单聊文本消息的发送方、正文和消息 ID。
 
 ```javascript
-
-// Import depend packages.
-import React, {useEffect} from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Button, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   ChatClient,
-  ChatOptions,
-  ChatMessageChatType,
+  ChatConnectionState,
+  ChatDisconnectErrorCode as Disconnect,
   ChatMessage,
+  ChatMessageChatType,
+  ChatMessageType,
+  ChatOptions,
 } from 'react-native-agora-chat';
 
-// Defines the App object.
-const App = () => {
-  // Defines the variable.
-  const title = 'ChatQuickstart';
-  // Replaces your-app-id with your App ID.
-  const appId = 'your-app-id';
-  // Replaces <your userId> with your user ID.
-  const [username, setUsername] = React.useState('<your userId>');
-  // Replaces <your token> with your token.
-  const [chatToken, setChatToken] = React.useState('<your token>');
-  const [targetId, setTargetId] = React.useState('');
-  const [content, setContent] = React.useState('');
-  const [logText, setWarnText] = React.useState('Show log area');
-  const chatClient = ChatClient.getInstance();
-  const chatManager = chatClient.chatManager;
+const appId = 'your-app-id';
+const client = ChatClient.getInstance();
+const chatManager = client.chatManager;
 
-  // Outputs console logs.
-  useEffect(() => {
-    logText.split('\n').forEach((value, index, array) => {
-      if (index === 0) {
-        console.log(value);
-      }
-    });
-  }, [logText]);
+// 这些断开原因会结束登录会话。其他断线由 SDK 自动重连。
+const logoutCodes = new Set([
+  Disconnect.APP_ACTIVE_NUMBER_REACH_LIMIT,
+  Disconnect.INVALID_TOKEN,
+  Disconnect.INVALID_PARAM,
+  Disconnect.USER_AUTHENTICATION_FAILED,
+  Disconnect.USER_NOT_FOUND,
+  Disconnect.USER_LOGIN_FROM_OTHER_DEVICE,
+  Disconnect.USER_REMOVED_FROM_SERVER,
+  Disconnect.USER_BIND_ANOTHER_DEVICE,
+  Disconnect.USER_LOGIN_TOO_MANY_DEVICES,
+  Disconnect.USER_KICKED_BY_CHANGE_PASSWORD,
+  Disconnect.USER_KICKED_BY_OTHER_DEVICE,
+  Disconnect.USER_DEVICE_CHANGED,
+  Disconnect.SERVER_GET_DNSLIST_FAILED,
+  Disconnect.SERVER_SERVICE_RESTRICTED,
+]);
 
-  // Outputs UI logs.
-  const rollLog = text => {
-    setWarnText(preLogText => {
-      let newLogText = text;
-      preLogText
-        .split('\n')
-        .filter((value, index, array) => {
-          if (index > 8) {
-            return false;
-          }
-          return true;
-        })
-        .forEach((value, index, array) => {
-          newLogText += '\n' + value;
-        });
-      return newLogText;
-    });
-  };
+function errorText(error) {
+  const code = error?.code != null ? '（错误码 ' + error.code + '）' : '';
+  return (error?.description || error?.message || String(error)) + code;
+}
+
+// 仅在 onSuccess 时确认发送成功，同时处理回调错误和请求提交异常。
+function sendText(peerId, content) {
+  const message = ChatMessage.createTextMessage(
+    peerId,
+    content,
+    ChatMessageChatType.PeerChat,
+  );
+  return new Promise((resolve, reject) => {
+    chatManager
+      .sendMessage(message, {
+        onSuccess: resolve,
+        onError: (_localMsgId, error) => reject(error),
+      })
+      .catch(reject);
+  });
+}
+
+export default function App() {
+  const [userId, setUserId] = useState('');
+  const [token, setToken] = useState('');
+  const [peerId, setPeerId] = useState('');
+  const [content, setContent] = useState('');
+  const [logs, setLogs] = useState([]);
+  const [ready, setReady] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const initTask = useRef(null);
+
+  function log(text) {
+    setLogs(previous => [text, ...previous].slice(0, 10));
+  }
 
   useEffect(() => {
     let active = true;
-    // Registers listeners for messaging.
-    const msgListener = {
-      onMessagesReceived(messages) {
-        for (let index = 0; index < messages.length; index++) {
-          rollLog('received msgId: ' + messages[index].msgId);
+    const connectionListener = {
+      onConnected() {
+        setConnected(true);
+      },
+      onDisconnected(code) {
+        setConnected(false);
+        if (logoutCodes.has(code)) {
+          setLoggedIn(false);
+          log('登录已失效，请检查账号后重新登录。错误码 ' + code);
         }
       },
-      onCmdMessagesReceived: messages => {},
-      onMessageReadReceipts: receipts => {},
-      onMessagesDelivered: messages => {},
-      onMessagesRecalledInfo: messages => {},
-      onConversationsUpdate: () => {},
-    };
-
-    const listener = {
       onTokenWillExpire() {
-        rollLog('token will expire; renew it with a new token.');
+        log('Token 即将过期，请准备新的用户 Token。');
       },
       onTokenDidExpire() {
-        rollLog('token did expire; log in again with a valid token.');
+        setConnected(false);
+        setLoggedIn(false);
+        log('Token 已过期，请使用新 Token 登录。');
       },
-      onConnected() {
-        rollLog('onConnected');
-      },
-      onDisconnected(errorCode) {
-        rollLog('onDisconnected:' + (errorCode ?? 'unknown'));
+    };
+    const messageListener = {
+      onMessagesReceived(messages) {
+        for (const message of messages) {
+          if (
+            message.chatType === ChatMessageChatType.PeerChat &&
+            message.contentType === ChatMessageType.TXT
+          ) {
+            log(
+              `收到 ${message.from} 的消息：${message.body.content}（ID ${message.msgId}）`,
+            );
+          }
+        }
       },
     };
 
-    // Initializes the SDK.
-    // 先初始化 SDK，再调用登录等接口
-    const init = () => {
-      let o = ChatOptions.withAppId({
-        appId: appId,
+    // 复用初始化请求，避免开发模式下重复初始化。
+    if (!initTask.current) {
+      const options = ChatOptions.withAppId({
+        appId,
+        disconnectNotifyThreshold: 0,
       });
-      chatClient
-        .init(o)
-        .then(() => {
-          if (!active) return;
-          rollLog('init success');
-          // 初始化完成后注册一次监听器，重连时不重复注册
-          chatManager.addMessageListener(msgListener);
-          chatClient.addConnectionListener(listener);
-        })
-        .catch(error => {
-          if (!active) return;
-          rollLog(
-            'init fail: ' +
-              (error instanceof Object ? JSON.stringify(error) : error),
-          );
-        });
-    };
+      initTask.current = client.init(options);
+    }
+    initTask.current
+      .then(() => {
+        if (!active) {
+          return;
+        }
+        client.addConnectionListener(connectionListener);
+        chatManager.addMessageListener(messageListener);
+        setReady(true);
+        log('SDK 初始化成功');
+      })
+      .catch(error => {
+        if (active) {
+          log('初始化失败：' + errorText(error));
+        }
+      });
 
-    init();
     return () => {
       active = false;
-      // 组件卸载时移除同一个监听器，不影响其他模块
-      chatManager.removeMessageListener(msgListener);
-      chatClient.removeConnectionListener(listener);
+      client.removeConnectionListener(connectionListener);
+      chatManager.removeMessageListener(messageListener);
     };
-  }, [chatClient, chatManager, appId]);
+  }, []);
 
-  // Logs in with an account ID and a token.
-  const login = () => {
-    rollLog('start login ...');
-    chatClient
-      .loginWithToken(username, chatToken)
-      .then(() => {
-        rollLog('login operation success.');
-      })
-      .catch(reason => {
-        rollLog('login fail: ' + JSON.stringify(reason));
-      });
-  };
+  // 一个操作结束前，禁止重复点击或切换账号。
+  async function run(action, task) {
+    if (pending.current) {
+      return;
+    }
+    pending.current = true;
+    setBusy(true);
+    try {
+      await task();
+    } catch (error) {
+      log(action + '失败：' + errorText(error));
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
 
-  // Logs out from server.
-  const logout = () => {
-    rollLog('start logout ...');
-    chatClient
-      .logout()
-      .then(() => {
-        rollLog('logout success.');
-      })
-      .catch(reason => {
-        rollLog('logout fail:' + JSON.stringify(reason));
-      });
-  };
+  async function login() {
+    await client.loginWithToken(userId.trim(), token.trim());
+    setLoggedIn(true);
+    setToken('');
+    log(userId.trim() + ' 登录成功');
+    // 连接回调和登录结果的到达顺序不固定。
+    try {
+      const state = await client.getConnectionState();
+      setConnected(state === ChatConnectionState.CONNECTED);
+    } catch (error) {
+      log('查询连接状态失败：' + errorText(error));
+    }
+  }
 
-  // Sends a text message to somebody.
-  const sendmsg = () => {
-    let msg = ChatMessage.createTextMessage(
-      targetId,
-      content,
-      ChatMessageChatType.PeerChat,
-    );
-    const callback = new (class {
-      onProgress(locaMsgId, progress) {
-        rollLog(`send message process: ${locaMsgId}, ${progress}`);
-      }
-      onError(locaMsgId, error) {
-        rollLog(`send message fail: ${locaMsgId}, ${JSON.stringify(error)}`);
-      }
-      onSuccess(message) {
-        rollLog('send message success: ' + message.localMsgId);
-      }
-    })();
-    rollLog('start send message ...');
-    chatClient.chatManager
-      .sendMessage(msg, callback)
-      .then(() => {
-        rollLog('send request submitted: ' + msg.localMsgId);
-      })
-      .catch(reason => {
-        rollLog('send fail: ' + JSON.stringify(reason));
-      });
-  };
+  async function logout() {
+    await client.logout();
+    setLoggedIn(false);
+    setConnected(false);
+    log('已退出登录');
+  }
 
-  // Renders the UI.
+  async function send() {
+    const state = await client.getConnectionState();
+    if (state !== ChatConnectionState.CONNECTED) {
+      setConnected(false);
+      log('连接已断开，请等待重连后再发送。');
+      return;
+    }
+    const target = peerId.trim();
+    const sent = await sendText(target, content.trim());
+    setContent('');
+    log(`已发送给 ${target}：${sent.body.content}（ID ${sent.msgId}）`);
+  }
+
+  const online = loggedIn && connected;
+  const canLogin =
+    ready && !loggedIn && !busy && !!userId.trim() && !!token.trim();
+  const canSend = online && !busy && !!peerId.trim() && !!content.trim();
+
   return (
-    <SafeAreaView>
-      <View style={styles.titleContainer}>
-        <Text style={styles.title}>{title}</Text>
-      </View>
-      <ScrollView>
-        <View style={styles.inputCon}>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.screen}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.form}
+        >
+          <Text style={styles.title}>Agora Chat 单聊</Text>
           <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter username"
-            onChangeText={text => setUsername(text)}
-            value={username}
-            autoCapitalize={'none'}
+            style={styles.input}
+            placeholder="用户 ID"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!loggedIn && !busy}
+            value={userId}
+            onChangeText={setUserId}
           />
-        </View>
-        <View style={styles.inputCon}>
           <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter chatToken"
-            onChangeText={text => setChatToken(text)}
-            value={chatToken}
-            autoCapitalize={'none'}
+            style={styles.input}
+            placeholder="用户 Token"
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!loggedIn && !busy}
+            value={token}
+            onChangeText={setToken}
           />
-        </View>
-        <View style={styles.buttonCon}>
-          <Text style={styles.eachBtn} onPress={login}>
-            SIGN IN
-          </Text>
-          <Text style={styles.eachBtn} onPress={logout}>
-            SIGN OUT
-          </Text>
-        </View>
-        <View style={styles.inputCon}>
-          <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter the username you want to send"
-            onChangeText={text => setTargetId(text)}
-            value={targetId}
-            autoCapitalize={'none'}
+          <Button
+            title="登录"
+            disabled={!canLogin}
+            onPress={() => run('登录', login)}
           />
-        </View>
-        <View style={styles.inputCon}>
+          <Button
+            title="退出登录"
+            disabled={!loggedIn || busy}
+            onPress={() => run('退出登录', logout)}
+          />
+          {loggedIn && <Text>{online ? '已连接' : '等待连接'}</Text>}
           <TextInput
-            multiline
-            style={styles.inputBox}
-            placeholder="Enter content"
-            onChangeText={text => setContent(text)}
+            style={styles.input}
+            placeholder="对方用户 ID"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!busy}
+            value={peerId}
+            onChangeText={setPeerId}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="消息内容"
+            editable={!busy}
             value={content}
-            autoCapitalize={'none'}
+            onChangeText={setContent}
           />
-        </View>
-        <View style={styles.buttonCon}>
-          <Text style={styles.btn2} onPress={sendmsg}>
-            SEND TEXT
-          </Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{logText}</Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{}</Text>
-        </View>
-        <View>
-          <Text style={styles.logText}>{}</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          <Button
+            title="发送"
+            disabled={!canSend}
+            onPress={() => run('发送', send)}
+          />
+          <Text selectable>{logs.join('\n')}</Text>
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
-};
+}
 
-// Sets UI styles.
 const styles = StyleSheet.create({
-  titleContainer: {
-    height: 60,
-    backgroundColor: '#6200ED',
-  },
-  title: {
-    lineHeight: 60,
-    paddingLeft: 15,
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  inputCon: {
-    marginLeft: '5%',
-    width: '90%',
-    height: 60,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-  },
-  inputBox: {
-    marginTop: 15,
-    width: '100%',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  buttonCon: {
-    marginLeft: '2%',
-    width: '96%',
-    flexDirection: 'row',
-    marginTop: 20,
-    height: 26,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  eachBtn: {
-    height: 40,
-    width: '28%',
-    lineHeight: 40,
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    backgroundColor: '#6200ED',
-    borderRadius: 5,
-  },
-  btn2: {
-    height: 40,
-    width: '45%',
-    lineHeight: 40,
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 16,
-    backgroundColor: '#6200ED',
-    borderRadius: 5,
-  },
-  logText: {
-    padding: 10,
-    marginTop: 10,
-    color: '#ccc',
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  screen: { flex: 1 },
+  form: { padding: 20, gap: 12 },
+  title: { fontSize: 22, fontWeight: 'bold' },
+  input: { borderWidth: 1, borderColor: '#888', borderRadius: 6, padding: 10 },
 });
-
-export default App;
 ```
 
 ## 编译和运行项目
 
-编译运行 iOS 平台应用:
+在项目根目录下启动 Metro，测试期间保持该终端开启。
 
 ```sh
-yarn run ios
+yarn start
 ```
 
-编译运行 Android 平台应用:
+打开另一个终端，进入 `simple_demo` 目录，根据目标平台运行以下命令。确保两台测试设备都已启动并运行此应用。
+
+**Android**
 
 ```sh
-yarn run android
+yarn android
 ```
 
-运行调试服务:
+**iOS**
 
 ```sh
-yarn run start
+yarn ios
 ```
 
-下图为 Android 和 iOS 平台的效果展示：
-
-| Android        | iOS   |
-| :--------- | :----- |
-| <img src=/images/react-native/android-1.png  width="300" height="700"/>      |  <img src=/images/react-native/ios-1.png  width="300" height="700"/>  |
+如果两台设备使用同一平台，可用 `yarn android --list-devices` 或 `yarn ios --list-devices` 分别选择设备并运行应用。
 
 ## 测试你的 app
 
-使用已在[Agora Console](https://console.agora.io/)创建的账号，参考以上示例测试登录、发送和接收消息。
+1. 两台设备都显示 `SDK 初始化成功` 后，在设备 A 输入 `alice` 和对应的用户 Token，点击 **登录**。在设备 B 使用 `bob` 和对应的用户 Token 登录。
+2. 等待两台设备都显示 `已连接`。在设备 A 的 **对方用户 ID** 中输入 `bob`，在 **消息内容** 中输入 `Hello`，点击 **发送**。
+3. 查看两个页面的日志。下表中的 `12345` 为示例消息 ID，请核对两端实际显示的 ID 是否一致。
 
-1. 日志显示 `init success` 后，输入用户名和 token，点击 **SIGN IN**；显示 `onConnected` 后即可发送消息。
-2. 在另外设备可以登录另外一个用户。
-3. 第一个用户，填写接收方用户 ID、编辑消息并点击 **SEND TEXT**，第二个用户将接收消息。
+| 设备 | 预期日志 | 含义 |
+| --- | --- | --- |
+| A（`alice`） | `已发送给 bob：Hello（ID 12345）` | Chat 服务器已接受这条消息。 |
+| B（`bob`） | `收到 alice 的消息：Hello（ID 12345）` | 设备 B 已收到并显示同一条消息。 |
 
-_同时，你可以在下方查看日志，检查登录、发送和接收消息是否成功。_
+发送成功只能确认服务器已接受消息。请在设备 B 上核对正文和消息 ID，确认消息已送达。
+
+如果发送失败，消息输入框会保留原文。请检查接收方用户 ID、网络连接和页面显示的[错误码](error.html)。如果错误码为 `221`，请确认项目是否要求双方先成为好友。排除问题后，再点击 **发送**。
 
 ## 更多操作
 
-生产环境中，在应用服务器实现 [Token 鉴权](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，由客户端向应用服务器请求用户 Token。
+- 示例将 `disconnectNotifyThreshold` 设为 `0`，以便断线时立即更新按钮状态。网络暂时中断时，SDK 会自动重连。有关断线和异常登出的处理，详见[连接](connection.html)。
+- 生产环境中，请通过应用服务器[生成并下发用户 Token](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication)，切勿将 App Certificate 写入客户端。收到 `onTokenWillExpire` 时，获取新 Token 并调用 `renewToken` 续期。收到 `onTokenDidExpire` 时，使用新的用户 Token 重新[登录](login.html)。

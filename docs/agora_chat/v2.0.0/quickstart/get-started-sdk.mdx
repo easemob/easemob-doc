@@ -29,23 +29,22 @@ In order to follow the procedure on this page, you must have:
 
 - A valid [Agora account](/en/introduction/account#sign-up-for-an-agora-account).
 - An [Agora project](/en/introduction/account#your-first-agora-project) for which you have [enabled Chat](./get-started/enable#enable-chat).
-- The [App Key](./get-started/enable#get-your-chat-connection-details) for the project.
+- The [App ID](./get-started/enable#get-your-chat-connection-details) of your Agora project.
 - Internet access.
 
     Ensure that no firewall is blocking your network communication.
 
 <PlatformStructured platform="android">
 
-- An Android emulator or a physical Android device.
-- Android Studio 3.6 or higher.
-- Java Development Kit (JDK). You can refer to the [Android User Guide](https://developer.android.com/studio/write/java8-support) for applicable versions.
+- Install Android Studio with an Android SDK and a compatible JDK. The example uses Java, AndroidX, and Android SDK Platform 35. Use JDK 17 or a newer version supported by your Android Gradle plugin.
+- Prepare two Android devices or emulators. The SDK supports Android 5.0 (API 21) and later. Each device must also meet your app's minimum SDK requirement.
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-- Xcode. This page uses Xcode 13.0 as an example.
-- A device running iOS 10 or later.
+- Install Xcode 14.1 or later on a Mac. This example uses UIKit, a storyboard, and Swift 5 language mode.
+- Prepare two iPhones or iOS simulators. The SDK supports iOS 10.0 and later. This example uses `keyboardLayoutGuide`, so both devices must run iOS 15.0 or later and meet your app's deployment target.
 
 </PlatformStructured>
 
@@ -77,122 +76,137 @@ These are the Chat plugin's platform requirements. Keep any higher minimum versi
 
 <PlatformStructured platform="android">
 
-To integrate Chat into your app, do the following:
+### Create the Android project
 
-1. Method 1: Use `mavenCentral` to automatically integrate:
+In Android Studio, select **New Project** > **Phone and Tablet** > **Empty Views Activity**. Choose **Java**, use `com.example.chatquickstart` as the package name, and set **Minimum SDK** to API 21 or higher. Keep the higher minimum if your template requires it. This example uses XML layouts and a single app process.
 
-    1. In Android Studio, create a new **Phone and Tablet** [Android project](https://developer.android.com/studio/projects/create-project) with an **Empty Activity**. Choose **Java** as the project language, and ensure that the **Minimum SDK** version is set to `21` or higher.
+### Add Agora Chat Android SDK 2.0.0
 
-        Android Studio automatically starts gradle sync. Wait for the sync to succeed before you continue.
+Use one installation method. In `settings.gradle.kts` or `settings.gradle`, verify that `dependencyResolutionManagement.repositories` includes `google()` and `mavenCentral()`. In `gradle.properties`, set `android.useAndroidX=true`.
 
-    1. Add Chat SDK to your project dependencies.
+#### Install from Maven Central (recommended)
 
-        To add the SDK to your project:
+Add the following dependency to the app module's `build.gradle.kts` or `build.gradle` file. The same syntax works in Kotlin DSL and Groovy.
 
-        1. In `/Gradle Scripts/build.gradle (Module: <projectname>.app)`, add the following line under `dependencies`:
+```gradle
+dependencies {
+    // Replace 2.0.0 with the SDK version you want to integrate.
+    implementation("io.agora.rtc:chat-sdk:2.0.0")
+}
+```
 
-            ```text
-            dependencies {
-                ...
-                implementation 'io.agora.rtc:chat-sdk:<version>'
-            }
-            ```
+For the latest SDK version, see [Maven Central](https://central.sonatype.com/artifact/io.agora.rtc/chat-sdk/versions). If version `2.0.0` is not listed yet, use the manual installation steps below.
 
-            Replace `<version>` with the version number for the latest Chat SDK release, for example `1.3.1`. You can obtain the latest version information using [Maven Central Repository Search](https://central.sonatype.com/artifact/io.agora.rtc/chat-sdk/versions).
+Gradle includes the native libraries automatically. If you previously installed Chat manually, remove the local Chat JAR dependency and the native libraries you copied from its release package. Select **Sync Now**, then proceed to [Configure the manifest](#configure-the-manifest).
 
-        1. To download the SDK from Maven Central, press **Sync Now**.
+#### Install from the Android SDK release package
 
-    1. Add permissions for network and device access.
+Use the JAR and native libraries from the same Agora Chat Android SDK **2.0.0** release package. If you need the package before it is available on Maven Central, contact [Agora support](mailto:support@agora.io).
 
-        To add the necessary permissions, in `/app/Manifests/AndroidManifest.xml`, add the following permissions after `</application>`:
+1. Copy `libs/agorachat_2.0.0.jar` from the release package to `app/libs/`.
+2. For each device architecture (ABI) your app supports, copy the three native libraries from `libs/<ABI>/` to `app/src/main/jniLibs/<ABI>/`. The package contains `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`. For example, an ARM64 device and an x86-64 emulator use the following files.
 
-        ```xml
-        <uses-permission android:name="android.permission.INTERNET" />
-        <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-        <uses-permission android:name="android.permission.WAKE_LOCK"/>
-        <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-        ```
+   ```text
+   app/
+   ├── libs/
+   │   └── agorachat_2.0.0.jar
+   └── src/main/jniLibs/
+       ├── arm64-v8a/
+       │   ├── libagora-chat-sdk.so
+       │   ├── libaosl.so
+       │   └── libcipherdb.so
+       └── x86_64/
+           ├── libagora-chat-sdk.so
+           ├── libaosl.so
+           └── libcipherdb.so
+   ```
 
-    1. Prevent code obfuscation.
+3. Add the following entries to the existing `dependencies` block in `app/build.gradle.kts` or `app/build.gradle`. The local JAR needs AndroidX Core and Process Lifecycle. Keep compatible newer versions if your project already declares them.
 
-    In `/Gradle Scripts/proguard-rules.pro`, add the following line:
+   ```kotlin
+   dependencies {
+       implementation(files("libs/agorachat_2.0.0.jar"))
+       implementation("androidx.core:core:1.12.0")
+       implementation("androidx.lifecycle:lifecycle-process:2.6.2")
+   }
+   ```
 
-    ```java
-    -keep class io.agora.** {*;}
-    -dontwarn  io.agora.**
-    ```
+4. Select **Sync Now**. If you enable shrinking for release builds, add these rules to the app's `proguard-rules.pro`.
 
-1. Method 2: Dynamically load .so library files
+   ```proguard
+   -keep class io.agora.** { *; }
+   -dontwarn io.agora.**
+   ```
 
-    In order to reduce the size of the application installation package, the SDK provides `ChatOptions#setNativeLibBasePath` method to support dynamic loading of the `.so` files required by the SDK. Taking SDK 1.3.0 as an example, the `.so` file includes two files: `libcipherdb.so` and `.libhyphenate.so`. The steps to implement this function are as follows:
+### Configure the manifest
 
-    1. Download the latest version of the SDK and unzip it.
-    1. Integrate the `agorachat_1.3.0.jar` file into your project.
-    1. Upload `.so` files for all schemas to your server and ensure that the application can download `.so` files for the target schemas over the network.
-    1. When the application runs, it checks whether the `.so` file exists. If not found, the app downloads the `.so` file and saves it to your custom app's private directory.
-    1. When calling `ChatClient#init`, set the app private directory where the `.so` file is located as a parameter into the `ChatOptions#setNativeLibBasePath` method.
-    1. The SDK will automatically load `.so` files from the specified path upon initialization.
+In `app/src/main/AndroidManifest.xml`, add these permissions directly inside `<manifest>`, before `<application>`.
 
-       ```java
-       // Assume that you have put two .so libraries, `libcipherdb.so` and `libagora-chat-sdk.so` in the /data/data/packagename/files directory of the app.
-       String filesPath = mContext.getFilesDir().getAbsolutePath();
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+```
 
-       ChatOptions options = new ChatOptions();
-       options.setNativeLibBasePath(filesPath);
+Add `android:name=".ChatApp"` to the existing `<application>` element. Keep the generated `MainActivity` declaration and launcher intent filter. The next section defines `ChatApp`.
 
-       ChatClient.getInstance().init(mContext, options);
-       ```
-    :::tip
-    This method is applicable when you integrate the SDK manually but not when you integrate the SDK with Maven Central.
+### Prepare two test accounts
 
-    You can specify the path of `.so` files with the path parameter in the `ChatOptions#setNativeLibBasePath` method. The path must be a valid and private directory of the app.
+In [Agora Console](https://console.agora.io/), open the project with Chat enabled. [Register two users](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [generate a temporary user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token) for each one. Both users share the project App ID. Each user signs in with their own user ID and matching token.
 
-    If you set this parameter, the SDK will use `System.load` to load the `.so` library from the directory you specify, so that the app dynamically loads the required `.so` files when it runs, thereby reducing the package size.
+By default, users can send one-to-one messages to people outside their contact list. If your project restricts messaging to contacts, add the two test users to each other's contact lists before sending a message. Otherwise, the sender may receive error `221` (`USER_NOT_ON_ROSTER`).
 
-    If you do not set this parameter or set it to `null`, the SDK will use `System.load` to load the `.so` library from the default path when compiling the app, thus increasing the package size compared to the previous method.
-
-    Since March 6, 2024, using this method to reduce the app size no longer meets the requirements of Google Play. For details, refer to the [Developer Program Policies](https://support.google.com/googleplay/android-developer/answer/14906471?hl=en&visit_id=638555962315571301-1274648059&rd=1) issued by Google. If your app needs to be listed on Google Play, please try other ways to reduce the app size. For details, see [App size optimization](/en/realtime-media/rtc/best-practices/app-size-optimization#dynamically-load-so-files).
-    :::
+In production, [generate user tokens on your app server](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication). Keep the App Certificate on the server.
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-To integrate Chat into your app, do the following:
+### Create the iOS project
 
-1. [Create a new project](https://help.apple.com/xcode/mac/current/#/dev07db0e578) for this device app using the **App** template. Select the **Storyboard** Interface and **Swift** Language.
+1. In Xcode, choose **File** > **New** > **Project** > **iOS** > **App**. Name the project `ChatQuickstart`, select **Storyboard** for **Interface**, and select **Swift** for **Language**.
+2. Set the app target's minimum deployment to iOS 15.0 or later. In **Build Settings**, set **Swift Language Version** to **Swift 5**. Keep the generated `Main.storyboard`, `ViewController.swift`, and `SceneDelegate.swift`.
+3. To run on a physical device, select your team under **Signing & Capabilities** and enable **Automatically manage signing**.
 
-    If you have not already added team information, click **Add account…**, input your Apple ID, then click **Next**.
+### Add Agora Chat iOS SDK 2.0.0
 
-1. [Enable automatic signing](https://help.apple.com/xcode/mac/current/#/dev23aab79b4) for your project.
-    [Set the target devices](https://help.apple.com/xcode/mac/current/#/deve69552ee5) to deploy your iOS app to an iPhone or iPad.
-1. Add project permissions for microphone and camera usage:
+Choose one of the following installation methods. We recommend Swift Package Manager (SPM). If your package manager does not list version `2.0.0`, use the iOS SDK release package.
 
-    1. Open **Info** in the project navigation panel, then add the following properties to the [Information Property List](https://help.apple.com/xcode/mac/current/#/dev3f399a2a6):
+#### Install with Swift Package Manager (recommended)
 
-        | Key                          | Type   | Value                  |
-        |------------------------------|--------|------------------------|
-        | NSMicrophoneUsageDescription | String | Access the microphone. |
-        | NSCameraUsageDescription     | String | Access the camera.     |
+1. Check the [Agora Chat iOS package tags](https://github.com/AgoraIO/AgoraChat_iOS/tags) for version `2.0.0`.
+2. In Xcode, select **File** > **Add Package Dependencies** (**Add Packages** in earlier versions of Xcode) and enter `https://github.com/AgoraIO/AgoraChat_iOS.git`.
+3. Select **Exact Version**, enter `2.0.0`, and add the **AgoraChat** product to the app target. Let Swift Package Manager resolve the dependencies.
 
-1. Integrate Agora Chat SDK into your project:
+#### Install with CocoaPods
 
-    1.  In Xcode, click **File** &gt; **Add Packages...**, then paste the following link in the search:
-        ```
-        https://github.com/AgoraIO/AgoraChat_iOS.git
-        ```
+If you use [CocoaPods](https://guides.cocoapods.org/using/getting-started.html#getting-started), check that [Agora_Chat_iOS](https://cocoapods.org/pods/Agora_Chat_iOS) lists version `2.0.0`.
 
-        You see the available Agora packages. In **AgoraChat_iOS**, specify the latest Chat SDK version, for example `1.0.9`. You can obtain the latest version information in the [release notes](./reference/release-notes).
+In the project directory, run `pod init` if you don't have a `Podfile`. Add the dependency to your app target. Replace `ChatQuickstart` with your target name and match the deployment target to your project.
 
-    1.  Click **Add Package**. In the new window, click **Add Package**.
+```ruby
+platform :ios, '15.0'
 
-        You see **AgoraChat** in **Package Dependencies** for your project.
+target 'ChatQuickstart' do
+  pod 'Agora_Chat_iOS', '2.0.0'
+end
+```
 
-:::warning
+Run `pod install`, then open the generated `.xcworkspace` file in Xcode. 
 
-The [privacy updates for App Store submissions](https://developer.apple.com/news/?id=r1henawx) released by Apple, require developers to declare approved reasons for using a set of APIs in their app’s privacy manifest. Agora provides a [`PrivacyInfo.xcprivacy`](https://download.agora.io/sdk/release/AgoraChat_PrivacyInfo.xcprivacy) file that you can include in your project. If you are using Chat SDK 1.2 or earlier, refer to [Add a privacy manifest file](#add-a-privacy-manifest-file) for details.
+#### Install from the iOS SDK release package
 
-:::
+1. Extract `AgoraChat.xcframework` from the Agora Chat iOS SDK **2.0.0** release package. If you need the package, contact [Agora support](mailto:support@agora.io).
+2. Download and extract [AOSL 1.3.0](https://download.agora.io/swiftpm/AgoraInfra_iOS/1.3.0/aosl.xcframework.zip). If another Agora SDK already supplies a compatible copy of `aosl.xcframework`, reuse it.
+3. In Xcode, select the app target and open **General** > **Frameworks, Libraries, and Embedded Content**. Add `AgoraChat.xcframework` and, if needed, `aosl.xcframework`. Select **Embed & Sign** for each framework you add manually.
+
+### Prepare two iOS test users
+
+In [Agora Console](https://console.agora.io/), open the project with Chat enabled. [Register two users](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [generate a temporary user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token) for each user. Both devices use the same App ID. Each user needs their own user ID and matching token.
+
+If your project restricts one-to-one messaging to contacts, add the users to each other's contact lists before testing.
+
+In production, [generate user tokens on your app server](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication). Keep the App Certificate on the server.
 
 </PlatformStructured>
 
@@ -281,6 +295,8 @@ Open `ios/Runner.xcworkspace` in Xcode. Select **Runner** under **TARGETS** and 
 
 In the same Agora project, [register two Chat users](https://docs.agora.io/en/realtime-media/im/get-started/enable#register-a-user) and [generate a temporary user token](https://docs.agora.io/en/realtime-media/im/get-started/enable#generate-a-user-token) for each user. Keep each token with its matching user ID. Both devices use the same App ID.
 
+If your project restricts one-to-one messaging to contacts, add the two test users to each other's contact lists before sending a message. Otherwise, the sender may receive error `221` (`USER_NOT_ON_ROSTER`).
+
 In production, [generate tokens on your app server](https://docs.agora.io/en/realtime-media/im/build/secure-access-and-authentication/authentication). Keep the App Certificate on the server.
 
 </PlatformStructured>
@@ -347,652 +363,629 @@ This section shows how to use the Chat SDK to implement peer-to-peer messaging i
 
 <PlatformStructured platform="android">
 
-### Create the UI
+### Initialize the SDK
 
-In the quickstart app, you create a simple UI that consists of the following elements:
+Create `ChatApp.java` in `app/src/main/java/com/example/chatquickstart/`. Replace `YOUR_APP_ID` with the App ID from Agora Console. If you chose a different package name, update the package declaration in both Java files.
 
-* A `Button` to log in or out of Agora Chat.
-* An `EditText` box to specify the recipient user ID.
-* An `EditText` box to enter a text message.
-* A `Button` to send the text message.
-* A scrollable layout to display sent and received messages.
+```java
+package com.example.chatquickstart;
 
-To add the UI framework to your device project, open `app/res/layout/activity_main.xml` and replace the content with the following:
+import android.app.Application;
+import io.agora.chat.ChatClient;
+import io.agora.chat.ChatOptions;
 
-   ```xml
-    <?xml version="1.0" encoding="utf-8"?>
-    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#ECE5DD">
-
-        <Button
-            android:id="@+id/btnJoinLeave"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentTop="true"
-            android:layout_margin="5dp"
-            android:onClick="joinLeave"
-            android:text="Join" />
-
-        <EditText
-            android:id="@+id/etRecipient"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignBottom="@id/btnJoinLeave"
-            android:layout_alignTop="@id/btnJoinLeave"
-            android:layout_toStartOf="@id/btnJoinLeave"
-            android:layout_margin="5dp"
-            android:padding="5dp"
-            android:background="#FFFFFF"
-            android:hint="Enter recipient user ID" />
-
-        <ScrollView
-            android:id="@+id/scrollView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_above="@id/btnSendMessage"
-            android:layout_below="@id/etRecipient"
-            android:background="#ECE5DD">
-
-            <LinearLayout
-                android:id="@+id/messageList"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-            </LinearLayout>
-        </ScrollView>
-
-        <EditText
-            android:id="@+id/etMessageText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_toStartOf="@id/btnSendMessage"
-            android:layout_alignBottom="@id/btnSendMessage"
-            android:layout_margin="5dp"
-            android:padding="5dp"
-            android:background="#FFFFFF"
-            android:hint="Message" />
-
-        <Button
-            android:id="@+id/btnSendMessage"
-            android:layout_width="50dp"
-            android:layout_margin="5dp"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentBottom="true"
-            android:onClick="sendMessage"
-            android:text=">>" />
-    </RelativeLayout>
-   ```
-
-You see `Cannot resolve symbol` errors in your IDE. This is because this layout refers to methods that you create later.
-
-### Handle the system logic
-
-Import the necessary classes, and add a method to show status updates to the user.
-
-1.  **Import the relevant Agora and Android classes**
-
-    In `/app/java/com.example.<projectname>/MainActivity`, add the following lines after `package com.example.<project name>`:
-
-    ```java
-    import android.widget.Button;
-    import android.widget.EditText;
-    import android.widget.LinearLayout;
-    import android.widget.TextView;
-    import android.view.View;
-    import android.widget.Toast;
-    import android.graphics.Color;
-    import android.view.Gravity;
-    import android.view.inputmethod.InputMethodManager;
-    import android.util.Log;
-    import java.util.List;
-
-    import io.agora.CallBack;
-    import io.agora.ConnectionListener;
-    import io.agora.MessageListener;
-    import io.agora.chat.ChatClient;
-    import io.agora.chat.ChatMessage;
-    import io.agora.chat.ChatOptions;
-    import io.agora.chat.LoginExtensionInfo;
-    import io.agora.chat.TextMessageBody;
-    ```
-
-1.  **Log events and show status updates to your users**
-
-    In the `MainActivity` class, add the following method before `onCreate`.
-
-    ``` javascript
-    private void showLog(String text) {
-        // Show a toast message
-        runOnUiThread(() ->
-                Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show());
-
-        // Write log
-        Log.d("AgoraChatQuickStart", text);
+public class ChatApp extends Application {
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ChatOptions options = new ChatOptions();
+        options.setAppId("YOUR_APP_ID");
+        options.setUseAgoraChatDomain(true);
+        ChatClient.getInstance().init(getApplicationContext(), options);
     }
-    ```
+}
+```
 
-### Send and receive messages
+`setUseAgoraChatDomain(true)` selects the default Agora Chat service domain. `ChatClient` uses the options from the first call to `init` in a process. Initializing it in `Application.onCreate` keeps the configuration in one place when Android recreates the activity. If your app already has an `Application` subclass, add the initialization to its `onCreate` method. In a multiprocess app, initialize Chat only in the main process.
 
-When a user opens the app, you instantiate and initialize a `ChatClient`. When the user taps the **Join** button, the app logs in to Agora Chat. When a user types a message in the text box and then presses **Send**, the typed message is sent to Agora Chat. When the app receives a message from the server, the message is displayed in the message list. This simple workflow enables you to rapidly build a Chat client with basic functionality.
+### Create the user interface
 
-The following figure shows the API call sequence for implementing this workflow.
+Replace the contents of `app/src/main/res/layout/activity_main.xml` with the following layout. The user enters a temporary token on the device so you can run the same app on both devices.
 
-<details>
-<summary>API call sequence</summary>
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
 
-![image](https://assets-docs.agora.io/images/im/chat-call-logic-android.svg)
-</details>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-To implement this workflow in your app, take the following steps:
+        <EditText
+            android:id="@+id/userId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="User ID"
+            android:inputType="textNoSuggestions" />
 
-1. **Declare variables**
+        <EditText
+            android:id="@+id/token"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="User token"
+            android:inputType="textPassword"
+            android:saveEnabled="false" />
 
-    In the `MainActivity` class, add the following declarations:
+        <Button
+            android:id="@+id/account"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sign in" />
 
-    ```java
-    private String userId = "<User ID of the local user>";
-    private String token = "<Your authentication token>";
-    private String appId = "<App ID from Agora console>";
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp" />
 
-    private ChatClient agoraChatClient;
-    private boolean isJoined = false;
-    EditText editMessage;
-    ```
+        <EditText
+            android:id="@+id/recipient"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Recipient ID"
+            android:inputType="textNoSuggestions" />
 
-1. **Set up Chat when the app starts**
+        <EditText
+            android:id="@+id/message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Message"
+            android:inputType="textMultiLine" />
 
-    When the app starts, you create an instance of the `ChatClient` and set up callbacks to handle Chat events.
-    To do this, replace the `onCreate` method in the `MainActivity` class with the following:
+        <Button
+            android:id="@+id/send"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Send" />
 
-    ```java
+        <TextView
+            android:id="@+id/history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textIsSelectable="true" />
+    </LinearLayout>
+</ScrollView>
+```
+
+### Sign in and exchange text messages
+
+Replace `MainActivity.java` in the same package as `ChatApp.java` with the following code. The activity registers both listeners before login, updates the UI on the main thread, and removes the listeners when Android destroys the activity.
+
+```java
+package com.example.chatquickstart;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.List;
+
+import io.agora.CallBack;
+import io.agora.ConnectionListener;
+import io.agora.MessageListener;
+import io.agora.chat.ChatClient;
+import io.agora.chat.ChatMessage;
+import io.agora.chat.EMConnectionState;
+import io.agora.chat.LoginExtensionInfo;
+import io.agora.chat.TextMessageBody;
+
+public class MainActivity extends Activity {
+    private final ChatClient client = ChatClient.getInstance();
+    private EditText userId, token, recipient, message;
+    private Button account, send;
+    private TextView status, history;
+    private boolean busy;
+    private ChatMessage pendingMessage;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        userId = findViewById(R.id.userId);
+        token = findViewById(R.id.token);
+        recipient = findViewById(R.id.recipient);
+        message = findViewById(R.id.message);
+        account = findViewById(R.id.account);
+        send = findViewById(R.id.send);
+        status = findViewById(R.id.status);
+        history = findViewById(R.id.history);
 
-        setupChatClient(); // Initialize the ChatClient
-        setupListeners(); // Add event listeners
-
-        // Set up UI elements for code access
-        editMessage = findViewById(R.id.etMessageText);
+        account.setOnClickListener(v -> signInOrOut());
+        send.setOnClickListener(v -> sendText());
+        client.addConnectionListener(connectionListener);
+        client.chatManager().addMessageListener(messageListener);
+        refresh();
     }
-    ```
 
-1. **Instantiate the `ChatClient`**
-
-    To implement peer-to-peer messaging, you use Chat SDK to initialize a `ChatClient` instance. In the `MainActivity` class, add the following method before `onCreate`.
-
-    ```java
-    private void setupChatClient() {
-        ChatOptions options = new ChatOptions();
-        if (appId.isEmpty()) {
-            showLog("You need to set your App ID");
-            return;
-        }
-        options.setAppId(appId); // Set your app ID in options
-        agoraChatClient = ChatClient.getInstance();
-        agoraChatClient.init(this, options); // Initialize the ChatClient
-        agoraChatClient.setDebugMode(true); // Enable debug info output
+    private boolean canSend() {
+        return !busy && pendingMessage == null && client.isLoggedIn()
+                && client.getConnectionState() == EMConnectionState.CONNECTED;
     }
-    ```
 
-1.  **Handle and respond to Chat events**
+    private void refresh() {
+        boolean signedIn = client.isLoggedIn();
+        userId.setEnabled(!busy && !signedIn);
+        token.setEnabled(!busy && !signedIn);
+        boolean sending = pendingMessage != null;
+        account.setEnabled(!busy && !sending);
+        account.setText(signedIn ? "Sign out" : "Sign in");
+        message.setEnabled(!sending);
+        send.setEnabled(canSend());
+        status.setText(signedIn
+                ? client.getCurrentUser() + " / " + client.getConnectionState()
+                : "Signed out");
+    }
 
-    To receive notification of Chat events such as connection, disconnection, and token expiration, you add a `ConnectionListener`. To handle message delivery and new message notifications, you add a `MessageListener`. When you receive the `onMessageReceived` notification, you display the message to the user.
-
-    In `/app/java/com.example.<projectname>/MainActivity`, add the following method after `setupChatClient`:
-
-    ```java
-    private void setupListeners() {
-        // Add message event callbacks
-        agoraChatClient.chatManager().addMessageListener(new MessageListener() {
-            @Override
-            public void onMessageReceived(List<ChatMessage> messages) {
-                for (ChatMessage message : messages) {
-                    if (message.getType() == ChatMessage.Type.TXT) {
-                        runOnUiThread(() ->
-                                displayMessage(((TextMessageBody) message.getBody()).getMessage(),
-                                        false)
-                        );
-                    }
-                    showLog("Received a " + message.getType().name()
-                            + " message from " + message.getFrom());
-                }
-            }
-        });
-
-        // Add connection event callbacks
-        agoraChatClient.addConnectionListener(new ConnectionListener() {
-            @Override
-            public void onConnected() {
-                showLog("Connected");
-            }
-
-            @Override
-            public void onDisconnected(int error) {
-                if (isJoined) {
-                    showLog("Disconnected: " + error);
-                    isJoined = false;
-                }
-            }
-
-            @Override
-            public void onLogout(int errorCode, LoginExtensionInfo info) {
-                showLog("User logging out: " + errorCode);
-            }
-
-            @Override
-            public void onTokenExpired() {
-                // The token has expired
-            }
-
-            @Override
-            public void onTokenWillExpire() {
-                // The token is about to expire. Get a new token
-                // from the token server and renew the token.
-            }
+    // SDK callbacks can run on a worker thread.
+    private void update(Runnable action) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            action.run();
+            refresh();
         });
     }
-    ```
 
-1. **Log in to Agora Chat**
+    private void notice(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+    }
 
-    When a user clicks **Join**, your app logs in to Agora Chat. When a user clicks **Leave**, the app logs out of Agora Chat.
+    private void clearSession() {
+        busy = false;
+        pendingMessage = null;
+        token.setText("");
+        recipient.setText("");
+        message.setText("");
+        history.setText("");
+    }
 
-    To implement this logic, in the `MainActivity` class, add the following method before `onCreate`:
+    private final ConnectionListener connectionListener = new ConnectionListener() {
+        @Override
+        public void onConnected() {
+            update(() -> notice("Connected"));
+        }
 
-    ```java
-    public void joinLeave(View view) {
-        Button button = findViewById(R.id.btnJoinLeave);
+        @Override
+        public void onDisconnected(int code) {
+            update(() -> notice("Disconnected (" + code + ")"));
+        }
 
-        if (isJoined) {
-            agoraChatClient.logout(true, new CallBack() {
-                @Override
-                public void onSuccess() {
-                    showLog("Sign out success!");
-                    runOnUiThread(() -> button.setText("Join"));
-                    isJoined = false;
-                }
-                @Override
-                public void onError(int code, String error) {
-                    showLog(error);
-                }
-            });
-        } else {
-            agoraChatClient.loginWithToken(userId, token, new CallBack() {
-                @Override
-                public void onSuccess() {
-                    showLog("Signed in");
-                    isJoined = true;
-                    runOnUiThread(() -> button.setText("Leave"));
-                }
-                @Override
-                public void onError(int code, String error) {
-                    if (code == 200) { // Already joined
-                        isJoined = true;
-                        runOnUiThread(() -> button.setText("Leave"));
-                    } else {
-                        showLog(error);
-                    }
-                }
+        @Override
+        public void onLogout(int code, LoginExtensionInfo info) {
+            update(() -> {
+                clearSession();
+                notice("Signed out by the server (" + code + ")");
             });
         }
-    }
-    ```
 
-1. **Send a message**
+        @Override
+        public void onTokenWillExpire() {
+            update(() -> notice("Token expires soon. Get a new token."));
+        }
 
-    To send a message to Agora Chat when a user presses the **Send** button, add the following method to the `MainActivity` class, before `onCreate`:
+        @Override
+        public void onTokenExpired() {
+            update(() -> {
+                clearSession();
+                notice("Token expired. Sign in with a new token.");
+            });
+        }
+    };
 
-    ```java
-    public void sendMessage(View view) {
-        // Read the recipient name from the EditText box
-        String toSendName = ((EditText) findViewById(R.id.etRecipient)).getText().toString().trim();
-        String content = editMessage.getText().toString().trim();
-
-        if (toSendName.isEmpty() || content.isEmpty()) {
-            showLog("Enter a recipient name and a message");
+    private void signInOrOut() {
+        boolean signingOut = client.isLoggedIn();
+        String id = userId.getText().toString().trim();
+        String value = token.getText().toString().trim();
+        if (!signingOut && (id.isEmpty() || value.isEmpty())) {
+            notice("Enter your user ID and token.");
             return;
         }
 
-        // Create a ChatMessage
-        ChatMessage message = ChatMessage.createTextSendMessage(content, toSendName);
-
-        // Set the message callback before sending the message
-        message.setMessageStatusCallback(new CallBack() {
+        busy = true;
+        refresh();
+        CallBack result = new CallBack() {
             @Override
             public void onSuccess() {
-                showLog("Message sent");
-                runOnUiThread(() -> {
-                    displayMessage(content, true);
-                    // Clear the box and hide the keyboard after sending the message
-                    editMessage.setText("");
-                    InputMethodManager inputMethodManager = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-                    inputMethodManager.hideSoftInputFromWindow(editMessage.getApplicationWindowToken(),0);
+                update(() -> {
+                    busy = false;
+                    token.setText("");
+                    if (signingOut) clearSession();
                 });
             }
 
             @Override
             public void onError(int code, String error) {
-                showLog(error);
+                update(() -> {
+                    busy = false;
+                    if (signingOut && !client.isLoggedIn()) clearSession();
+                    notice((signingOut ? "Sign out" : "Sign in") + " failed (" + code + ")");
+                });
             }
-        });
+        };
 
-        // Send the message
-        agoraChatClient.chatManager().sendMessage(message);
-    }
-    ```
-
-1. **Display chat messages**
-
-    To display the messages the current user has sent and received in your app, add the following method to the `MainActivity` class:
-
-    ```java
-    void displayMessage(String messageText, boolean isSentMessage) {
-        // Create a new TextView
-        final TextView messageTextView = new TextView(this);
-        messageTextView.setText(messageText);
-        messageTextView.setPadding(10,10,10,10);
-
-        // Set formatting
-        LinearLayout messageList = findViewById(R.id.messageList);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT);
-
-        if (isSentMessage) {
-            params.gravity = Gravity.END;
-            messageTextView.setBackgroundColor(Color.parseColor("#DCF8C6"));
-            params.setMargins(100,25,15,5);
+        if (signingOut) {
+            client.logout(true, result);
         } else {
-            messageTextView.setBackgroundColor(Color.parseColor("white"));
-            params.setMargins(15,25,100,5);
+            client.loginWithToken(id, value, result);
+        }
+    }
+
+    private void sendText() {
+        if (!canSend()) {
+            refresh();
+            notice("Wait for a connection before sending.");
+            return;
+        }
+        String to = recipient.getText().toString().trim();
+        String content = message.getText().toString().trim();
+        if (to.isEmpty() || content.isEmpty()) {
+            notice("Enter a recipient ID and a message.");
+            return;
         }
 
-        // Add the message TextView to the LinearLayout
-        messageList.addView(messageTextView, params);
+        ChatMessage outgoing = ChatMessage.createTextSendMessage(content, to);
+        pendingMessage = outgoing;
+        refresh();
+        outgoing.setMessageStatusCallback(new CallBack() {
+            @Override
+            public void onSuccess() {
+                update(() -> {
+                    // Ignore a late callback after the session ends.
+                    if (pendingMessage != outgoing) return;
+                    pendingMessage = null;
+                    if (!client.isLoggedIn()) return;
+                    history.append("Sent to " + to + ": " + content + "\n");
+                    message.setText("");
+                });
+            }
+
+            @Override
+            public void onError(int code, String error) {
+                update(() -> {
+                    if (pendingMessage != outgoing) return;
+                    pendingMessage = null;
+                    notice("Send failed (" + code + ")");
+                });
+            }
+        });
+        client.chatManager().sendMessage(outgoing);
     }
-    ```
+
+    private final MessageListener messageListener = new MessageListener() {
+        @Override
+        public void onMessageReceived(List<ChatMessage> messages) {
+            for (ChatMessage incoming : messages) {
+                if (incoming.getChatType() == ChatMessage.ChatType.Chat
+                        && incoming.getType() == ChatMessage.Type.TXT
+                        && incoming.getBody() instanceof TextMessageBody) {
+                    String from = incoming.getFrom();
+                    String content = ((TextMessageBody) incoming.getBody()).getMessage();
+                    update(() -> history.append("From " + from + ": " + content + "\n"));
+                }
+            }
+        }
+    };
+
+    @Override
+    protected void onDestroy() {
+        client.chatManager().removeMessageListener(messageListener);
+        client.removeConnectionListener(connectionListener);
+        super.onDestroy();
+    }
+}
+```
+
+### Send and receive a one-to-one text message
+
+When the user taps **Send**, `ChatMessage.createTextSendMessage(content, to)` creates a one-to-one text message. Pass the message text first and the recipient's user ID second. Register the status callback before calling `client.chatManager().sendMessage(outgoing)`.
+
+- On the sender's device, `CallBack.onSuccess` confirms that the Chat server accepted the message. The app displays `Sent to` and clears the message field. If `onError` fires, the app displays the error code and keeps the text for retry.
+- On the recipient's device, `MessageListener.onMessageReceived` delivers a list of messages. The app displays `From` followed by the sender's ID and the text of each one-to-one message. This confirms receipt on that device. A read receipt is a separate event.
+
+The app disables **Send** and **Sign out** while a message is pending. If the session ends before the callback arrives, the app ignores the old result.
+
+### Handle login and connection changes
+
+- After the app starts, call `loginWithToken` with a user ID and the corresponding user token. Initialization alone does not sign the user in.
+- `isLoggedIn()` reports the session state. `getConnectionState()` reports the current connection to the Chat server. The sample checks both before sending because the SDK can delay the `onDisconnected` notification during a short network interruption.
+- During a temporary disconnection, the SDK reconnects automatically. `onLogout` reports a forced sign-out, such as when another device signs in under a single-device policy. The user must sign in again.
+- For production apps, request a fresh token from your server in `onTokenWillExpire` and call `client.renewToken(newToken, callback)`. By the time `onTokenExpired` fires, the SDK has signed the user out. Use a new token to sign in again.
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-### Create the UI
+### Implement the iOS app
 
-In the quickstart app, you create a simple UI that consists of the following elements:
+Replace the contents of `ViewController.swift` with the following code. Paste your project's App ID between the quotation marks in `let appID = ""`. Enter each user's credentials on their device when you run the app.
 
-* A `UIButton` to log in or out of the Chat.
-* A `UITextField` box to specify the recipient user ID.
-* A `UITextField` box to enter a text message.
-* A `UIButton` to send the text message.
-* A `UITextView` to display sent and received messages.
+The app sets `useAgoraChatDomain` to `true` in `AgoraChatOptions` before calling `initializeSDK(with:)` to connect to Agora Chat. Only the first successful initialization in the app process takes effect. After initialization, the app registers both delegates on the main queue so it can receive connection events and incoming messages as soon as the user signs in.
 
-To create this user interface, in the `ViewController` class:
+```swift
+import UIKit
+import AgoraChat
 
-1.  **Add the UI elements you need**
+final class ViewController: UIViewController, AgoraChatClientDelegate, AgoraChatManagerDelegate {
+    private let client: AgoraChatClient = .shared
+    private var changingSession = false
+    private var pendingMessage: AgoraChatMessage?
 
-    Add the following declarations at the top of the class.
+    private let userID = UITextField()
+    private let token = UITextField()
+    private let recipient = UITextField()
+    private let messageText = UITextField()
+    private let sessionButton = UIButton(type: .system)
+    private let sendButton = UIButton(type: .system)
+    private let status = UILabel()
+    private let logView = UITextView()
 
-    ```swift
-    var btnJoinLeave: UIButton!
-    var etRecipient: UITextField!
-    var scrollView: UITextView!
-    var etMessageText: UITextField!
-    var btnSendMessage: UIButton!
-    ```
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        buildUI()
 
-1. **Configure the UI elements in your interface**
-
-    Add the following below `super.viewDidLoad()` inside the `viewDidLoad` method:
-
-    ```swift
-    btnJoinLeave = UIButton(type: .system)
-    btnJoinLeave.frame = CGRect(x: 60, y: 100, width: 250, height: 30)
-    btnJoinLeave.setTitle("Join", for: .normal)
-    btnJoinLeave.addTarget(self, action: #selector(joinLeave), for: .touchUpInside)
-    self.view.addSubview(btnJoinLeave)
-
-    etRecipient = UITextField(frame: CGRect(x: 100, y: 150, width: 300, height: 30))
-    etRecipient.placeholder = "Enter recipient user ID"
-    self.view.addSubview(etRecipient)
-
-    scrollView = UITextView(frame: CGRect(x: 130, y: 200, width: 300, height: 100))
-    scrollView.isEditable = false
-    self.view.addSubview(scrollView)
-
-    etMessageText = UITextField(frame: CGRect(x: 80, y: 320, width: 200, height: 30))
-    etMessageText.placeholder = "Message"
-    self.view.addSubview(etMessageText)
-
-    btnSendMessage = UIButton(type: .system)
-    btnSendMessage.frame = CGRect(x: 270, y: 320, width: 80, height: 30)
-    btnSendMessage.setTitle(">>", for: .normal)
-    btnSendMessage.addTarget(self, action: #selector(sendMessage), for: .touchUpInside)
-    self.view.addSubview(btnSendMessage)
-    ```
-
-### Handle the system logic
-
-Import the necessary classes, and add a method to show status updates to the user.
-
-1. **Import the Chat SDK class**
-
-    In `ViewController`, add the provided code sample after `import UIKit`:
-
-    ```swift
-    import AgoraChat
-    ```
-
-If Xcode does not recognize this import, click **File** &gt; **Packages** &gt; **Reset Package Caches**.
-
-2.  **Log events and show status updates to your users**
-
-    In `ViewController`, add the following method after the `viewDidLoad` function:
-
-    ```swift
-    func showLog(_ text: String) -> Void {
-        DispatchQueue.main.async {
-            let alert = UIAlertController(title: "", message: text, preferredStyle: .alert)
-            self.present(alert, animated: true)
-            alert.dismiss(animated: true, completion: nil)
-        }
-    }
-    ```
-
-### Send and receive messages
-
-When a user opens the app, you instantiate and initialize an `AgoraChatClient`. When the user taps the **Join** button, the app logs in to the Chat. When a user types a message in the text box and then presses **Send**, the typed message is sent to the Chat. When the app receives a message from the server, the message is displayed in the message list. This simple workflow enables you to rapidly build a Chat client with basic functionality.
-
-To implement this workflow in your app, take the following steps:
-
-1. **Declare variables**
-
-    In the `ViewController` class, add the following declarations at the top:
-
-    ```swift
-    var userId = "<User ID of the local user>"
-    var token = "<Your authentication token>"
-    var appId = "<App ID from Agora console>"
-
-    var agoraChatClient: AgoraChatClient!
-    var isJoined: Bool = false
-    ```
-
-1. **Set up Chat when the app starts**
-
-    When the app starts, you create an instance of the `AgoraChatClient`. To do this, add the following to `viewDidLoad`:
-
-    ```swift
-    setupChatClient()  // Initialize the ChatClient
-    ```
-
-1. **Instantiate the `AgoraChatClient`**
-
-    To implement peer-to-peer messaging, you use Chat SDK to initialize an `AgoraChatClient` instance. In the `ViewController` class, add the following method after the `viewDidLoad` function:
-
-    ```swift
-    func setupChatClient() {
-        if (appId.isEmpty) {
-            showLog("You need to set your App ID")
+        let appID = "" // Paste your Agora project App ID here.
+        let projectID = appID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !projectID.isEmpty else {
+            status.text = "Set your App ID in ViewController.swift."
             return
         }
-        let options = AgoraChatOptions(appId: appId)  // Create AgoraChatOptions with your App ID
-        agoraChatClient = AgoraChatClient.shared()
-        options.enableConsoleLog = true  // Enable printing logs on console
-        agoraChatClient.initializeSDK(with: options)  // Initialize the AgoraChatClient
-        agoraChatClient.add(self, delegateQueue: nil)  // Adds the client delegate to receive connection events
-        agoraChatClient.chatManager?.add(self, delegateQueue: nil)  // Adds the chat delegate to receive messages
-    }
-    ```
-
-1.  **Handle and respond to Chat events**
-
-    The `AgoraChatClientDelegate` implements callbacks to receive notification of Chat events such as a connection state change, and a token expiration. The `AgoraChatManagerDelegate` implements a callback to handle the receival of messages. When you receive the `messagesDidReceive` notification, you display the message to the user.
-
-    To handle these events, add the following extensions to the `ViewController`:
-
-    ```swift
-    // Add message event callbacks
-    extension ViewController: AgoraChatManagerDelegate {
-        func messagesDidReceive(_ aMessages: [AgoraChatMessage]) {
-            for message in aMessages {
-                let msgBody = message.body as! AgoraChatTextMessageBody
-
-                DispatchQueue.main.async {
-                    self.displayMessage(messageText: msgBody.text, isSentMessage: false)
-                }
-
-                showLog("Received a message from \(message.from)")
-            }
+        let options = AgoraChatOptions(appId: projectID)
+        options.useAgoraChatDomain = true
+        options.disconnectNotifyThreshold = 0
+        if let error = client.initializeSDK(with: options) {
+            status.text = "Initialization failed (\(error.code.rawValue))"
+            return
         }
+
+        client.add(self, delegateQueue: .main)
+        client.chatManager?.add(self, delegateQueue: .main)
+        updateUI()
     }
 
-    // Add connection event callbacks
-    extension ViewController: AgoraChatClientDelegate {
-        func connectionStateDidChange(_ aConnectionState: AgoraChatConnectionState) {
-            if aConnectionState == .connected {
-                showLog("Connected to the chat server.")
-            } else {
-                if isJoined {
-                    showLog("Disconnected from the chat server.")
-                    isJoined = false
-                }
-            }
-        }
-
-        func tokenWillExpire(_ aErrorCode: AgoraChatErrorCode) {
-            showLog("Token will expire (log in using new token)")
-        }
-
-        func tokenDidExpire(_ aErrorCode: AgoraChatErrorCode) {
-            showLog("Token expired (log in using new token)")
-        }
+    deinit {
+        client.removeDelegate(self)
+        client.chatManager?.remove(self)
     }
-    ```
 
-1. **Log in to the Chat**
+    private func updateUI(sessionEnded: Bool = false) {
+        let signedIn = !sessionEnded && client.isLoggedIn
+        let connected = client.connectionState == .connected
+        let idle = !changingSession && pendingMessage == nil
+        userID.isEnabled = !signedIn && idle
+        token.isEnabled = userID.isEnabled
+        recipient.isEnabled = signedIn && idle
+        messageText.isEnabled = recipient.isEnabled
+        sessionButton.isEnabled = idle
+        sessionButton.setTitle(signedIn ? "Sign out" : "Sign in", for: .normal)
+        sendButton.isEnabled = signedIn && connected && idle
 
-    When a user presses **Join**, your app logs in to the Chat. When a user presses **Leave**, the app logs out of the Chat.
-
-    To implement this logic, put the following method to the `ViewController`:
-
-    ```swift
-    @objc func joinLeave() {
-        if (isJoined) {
-            let result: AgoraChatError? = agoraChatClient.logout(true)
-            guard result == nil else {
-                showLog(result!.errorDescription)
-                return
-            }
-
-            showLog("Signed out")
-            DispatchQueue.main.async {
-                self.btnJoinLeave.setTitle("Join", for: .normal)
-                self.isJoined = false
-            }
+        if changingSession {
+            status.text = "Please wait..."
+        } else if pendingMessage != nil {
+            status.text = "Sending..."
+        } else if signedIn {
+            let state = connected ? "Connected" : "Reconnecting"
+            status.text = "\(client.currentUsername ?? "") - \(state)"
         } else {
-            agoraChatClient.login(withUsername: userId, token: token) { _, error in
-                DispatchQueue.main.async {
-                    if let error = error {
-                        if error.code.rawValue == 200 {  // Already joined
-                            self.isJoined = true
-                            self.showLog("Already signed in")
-                            self.btnJoinLeave.setTitle("Leave", for: .normal)
-                        } else {
-                            self.showLog(error.errorDescription)
-                        }
-                        return
-                    }
+            status.text = "Signed out"
+        }
+    }
 
-                    self.showLog("Signed in")
-                    self.isJoined = true
-                    self.btnJoinLeave.setTitle("Leave", for: .normal)
+    private func log(_ line: String) {
+        logView.text.append(line + "\n")
+        logView.scrollRangeToVisible(NSRange(location: logView.text.utf16.count, length: 0))
+    }
+
+    private func value(_ field: UITextField) -> String {
+        (field.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    @objc private func changeSession() {
+        view.endEditing(true)
+        if client.isLoggedIn {
+            changingSession = true
+            updateUI()
+            client.logout(false) { [weak self] error in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if let error {
+                        self.changingSession = false
+                        self.updateUI()
+                        self.log("Sign-out failed (\(error.code.rawValue))")
+                    } else {
+                        self.clearSession()
+                    }
+                }
+            }
+            return
+        }
+
+        let id = value(userID)
+        let userToken = value(token)
+        guard !id.isEmpty, !userToken.isEmpty else {
+            log("Enter your user ID and user token.")
+            return
+        }
+        changingSession = true
+        logView.text = ""
+        updateUI()
+        client.login(withUsername: id, token: userToken) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.changingSession = false
+                self.updateUI()
+                if let error {
+                    self.log("Sign-in failed (\(error.code.rawValue))")
+                } else {
+                    self.token.text = ""
                 }
             }
         }
     }
-    ```
 
-1. **Send a message**
+    @objc private func sendText() {
+        view.endEditing(true)
+        guard client.isLoggedIn, client.connectionState == .connected,
+              pendingMessage == nil, let manager = client.chatManager else {
+            updateUI()
+            return
+        }
+        let peerID = value(recipient)
+        let content = value(messageText)
+        guard !peerID.isEmpty, !content.isEmpty else {
+            log("Enter a recipient ID and a message.")
+            return
+        }
 
-    To send a message to the Chat when a user presses the **Send** button, perform the following steps:
-
-    1. Add the following method to the `ViewController` class before the `viewDidLoad` function:
-
-        ```swift
-          @objc func sendMessage() {
-              // Read the recipient name from the EditText box
-              let toSendName = etRecipient.text!.trimmingCharacters(in: .whitespaces)
-              let content = etMessageText.text!.trimmingCharacters(in: .whitespaces)
-
-              if (toSendName.isEmpty || content.isEmpty) {
-                  showLog("Enter a recipient name and a message.")
-                  return
-              }
-
-              // Create a ChatMessage
-              let message = AgoraChatMessage(
-                  conversationID: toSendName,
-                  from: agoraChatClient.currentUsername!,
-                  to: toSendName,
-                  body: AgoraChatTextMessageBody(text: content),
-                  ext: nil
-              )
-
-              // Send the message
-              agoraChatClient.chatManager?.send(message, progress: nil) { _, err in
-                  if let err = err {
-                      self.showLog("Error occurred when sending the message. \(err.errorDescription)")
-                  } else {
-                      self.showLog("Message sent successfully.")
-                      DispatchQueue.main.async {
-                          self.displayMessage(messageText: content, isSentMessage: true)
-                          self.etMessageText.text = ""
-                      }
-                  }
-              }
-          }
-        ```
-
-1. **Display chat messages**
-
-    To display the messages the current user has sent and received in your app, add the following method to the `ViewController` class:
-
-    ```swift
-    func displayMessage(messageText: String, isSentMessage: Bool) {
-        DispatchQueue.main.async {
-            self.scrollView.text.append(
-                DateFormatter.localizedString(from: Date.now, dateStyle: .none, timeStyle: .medium)
-                + ":  " + String(reflecting: messageText) + "\r\n"
-            )
-            self.scrollView.scrollRangeToVisible(NSRange(location: self.scrollView.text.count, length: 1))
+        let body = AgoraChatTextMessageBody(text: content)
+        let message = AgoraChatMessage(conversationID: peerID, body: body, ext: nil)
+        message.chatType = .chat
+        pendingMessage = message
+        updateUI()
+        manager.send(message, progress: nil) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self, self.pendingMessage === message else { return }
+                self.pendingMessage = nil
+                self.updateUI()
+                if let error {
+                    self.log("Send failed (\(error.code.rawValue))")
+                } else {
+                    self.log("Sent to \(peerID): \(content)")
+                    self.messageText.text = ""
+                }
+            }
         }
     }
-    ```
+
+    func messagesDidReceive(_ messages: [AgoraChatMessage]) {
+        guard client.isLoggedIn else { return }
+        for message in messages where message.chatType == .chat {
+            guard message.bodies.count == 1,
+                  let body = message.body as? AgoraChatTextMessageBody else { continue }
+            log("From \(message.from): \(body.text)")
+        }
+    }
+
+    func connectionStateDidChange(_ state: AgoraChatConnectionState) {
+        updateUI()
+    }
+
+    func tokenWillExpire(_ code: AgoraChatErrorCode) {
+        log("Token expires soon. Sign out and sign in with a new token.")
+    }
+
+    func tokenDidExpire(_ code: AgoraChatErrorCode) {
+        clearSession()
+        log("Token expired. Sign in with a new token.")
+    }
+
+    func userAccountDidLoginFromOtherDevice(with info: AgoraChatLoginExtensionInfo?) {
+        clearSession()
+    }
+
+    func userAccountDidForced(toLogout error: AgoraChatError?) {
+        clearSession()
+    }
+
+    func userAccountDidRemoveFromServer() {
+        clearSession()
+    }
+
+    func userDidForbidByServer() {
+        clearSession()
+    }
+
+    private func clearSession() {
+        changingSession = false
+        pendingMessage = nil
+        token.text = ""
+        recipient.text = ""
+        messageText.text = ""
+        logView.text = ""
+        updateUI(sessionEnded: true)
+    }
+
+    private func buildUI() {
+        view.backgroundColor = .systemBackground
+        status.numberOfLines = 0
+        let fields = [userID, token, recipient, messageText]
+        let labels = ["User ID", "User token", "Recipient ID", "Message"]
+        for (field, label) in zip(fields, labels) {
+            field.placeholder = label
+            field.borderStyle = .roundedRect
+            field.autocapitalizationType = .none
+            field.autocorrectionType = .no
+        }
+        token.isSecureTextEntry = true
+        sessionButton.setTitle("Sign in", for: .normal)
+        sessionButton.addTarget(self, action: #selector(changeSession), for: .touchUpInside)
+        sendButton.setTitle("Send", for: .normal)
+        sendButton.addTarget(self, action: #selector(sendText), for: .touchUpInside)
+        sessionButton.isEnabled = false
+        sendButton.isEnabled = false
+        logView.isEditable = false
+        logView.font = .preferredFont(forTextStyle: .body)
+
+        let buttons = UIStackView(arrangedSubviews: [sessionButton, sendButton])
+        buttons.distribution = .fillEqually
+        let stack = UIStackView(arrangedSubviews: [
+            status, userID, token, recipient, messageText, buttons, logView
+        ])
+        stack.axis = .vertical
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: safe.topAnchor, constant: 12),
+            stack.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -16),
+            stack.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
+        ])
+    }
+}
+```
+
+### Send and receive a text message on iOS
+
+1. `login(withUsername:token:completion:)` signs in the user. The app enables **Send** when `isLoggedIn` is true and `connectionState` is `.connected`. Setting `disconnectNotifyThreshold` to `0` lets the sample show brief disconnections while the SDK reconnects.
+2. When the user taps **Send**, the app wraps the text in `AgoraChatTextMessageBody` and passes the recipient's user ID as `conversationID`. The SDK uses the signed-in user as the sender. Setting `chatType` to `.chat` selects one-to-one messaging.
+3. The app disables **Send** and **Sign out** while `send(_:progress:completion:)` runs. If the callback returns no error, the Chat server has accepted the message. On failure, the app displays the error code and keeps the text for retry.
+4. On the recipient's device, `messagesDidReceive(_:)` delivers a batch of messages. The example displays only one-to-one messages with a single text body. Seeing the text on that device confirms receipt. A read receipt is a separate event.
+
+### Handle app and session changes
+
+In `SceneDelegate.swift`, add `import AgoraChat` below `import UIKit`. In the generated `SceneDelegate` class, replace the following two methods so the SDK can disconnect in the background and reconnect when the app returns to the foreground. This example uses a single scene.
+
+```swift
+func sceneDidEnterBackground(_ scene: UIScene) {
+    AgoraChatClient.shared.applicationDidEnterBackground(UIApplication.shared)
+}
+
+func sceneWillEnterForeground(_ scene: UIScene) {
+    AgoraChatClient.shared.applicationWillEnterForeground(UIApplication.shared)
+}
+```
+
+- When the user taps **Sign out**, the app calls `logout(false)`. This example doesn't register for push notifications, so there's no device token to unbind.
+- In production, request a fresh user token from your server when `tokenWillExpire(_:)` fires. Pass the new token to `renewToken(_:completion:)` and check the error in the callback.
+- When `tokenDidExpire(_:)` fires, the SDK has signed the user out. Sign in again with a new token.
 
 </PlatformStructured>
 
@@ -1031,7 +1024,11 @@ class _ChatPageState extends State<ChatPage> {
   bool ready = false;
   bool signedIn = false;
   bool connected = false;
-  bool busy = false;
+  bool changingSession = false;
+  String? pendingMessageId;
+
+  bool get busy => changingSession || pendingMessageId != null;
+  bool get canSend => signedIn && connected && !busy;
 
   @override
   void initState() {
@@ -1055,6 +1052,21 @@ class _ChatPageState extends State<ChatPage> {
     } catch (e) {
       report('Initialization failed: $e');
     }
+  }
+
+  String? singleChatText(ChatMessage message) {
+    if (message.chatType != ChatType.Chat || message.bodies.length != 1) {
+      return null;
+    }
+    final body = message.body;
+    return body is ChatTextMessageBody ? body.content : null;
+  }
+
+  // Ignore callbacks for other messages or a previous session.
+  bool finishSend(String localId) {
+    if (!mounted || localId != pendingMessageId) return false;
+    setState(() => pendingMessageId = null);
+    return true;
   }
 
   void registerHandlers() {
@@ -1092,10 +1104,9 @@ class _ChatPageState extends State<ChatPage> {
       ChatEventHandler(
         onMessagesReceived: (messages) {
           for (final message in messages) {
-            final body = message.body;
-            if (message.chatType == ChatType.Chat &&
-                body is ChatTextMessageBody) {
-              report('From ${message.from}: ${body.content}');
+            final content = singleChatText(message);
+            if (content != null) {
+              report('From ${message.from}: $content');
             }
           }
         },
@@ -1105,15 +1116,16 @@ class _ChatPageState extends State<ChatPage> {
     client.chatManager.addMessageEvent(
       handlerId,
       ChatMessageEvent(
-        onSuccess: (id, message) {
-          final body = message.body;
-          if (message.direction == MessageDirection.SEND &&
-              message.chatType == ChatType.Chat &&
-              body is ChatTextMessageBody) {
-            report('Sent to ${message.to}: ${body.content}');
+        onSuccess: (localId, message) {
+          if (!finishSend(localId)) return;
+          text.clear();
+          final content = singleChatText(message);
+          if (message.direction == MessageDirection.SEND && content != null) {
+            report('Sent to ${message.to}: $content');
           }
         },
-        onError: (id, message, error) {
+        onError: (localId, message, error) {
+          if (!finishSend(localId)) return;
           report('Send failed (${error.code}): ${error.description}');
         },
       ),
@@ -1127,19 +1139,21 @@ class _ChatPageState extends State<ChatPage> {
     setState(() {
       signedIn = false;
       connected = false;
+      pendingMessageId = null;
       log.clear();
     });
     report(reason);
   }
 
   Future<void> signInOrOut() async {
+    if (!ready || busy) return;
     final id = userId.text.trim();
     final value = token.text.trim();
     if (!signedIn && (id.isEmpty || value.isEmpty)) {
       report('Enter your user ID and token.');
       return;
     }
-    setState(() => busy = true);
+    setState(() => changingSession = true);
     try {
       if (signedIn) {
         await client.logout();
@@ -1154,36 +1168,35 @@ class _ChatPageState extends State<ChatPage> {
     } catch (e) {
       report('Account operation failed: $e');
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => changingSession = false);
     }
   }
 
   Future<void> send() async {
+    if (!canSend) return;
     final to = peerId.text.trim();
     final content = text.text.trim();
     if (to.isEmpty || content.isEmpty) {
       report('Enter a recipient ID and a message.');
       return;
     }
-    setState(() => busy = true);
+
+    final message = ChatMessage.createTxtSendMessage(
+      targetId: to,
+      content: content,
+    );
+    final localId = message.msgId;
+    setState(() => pendingMessageId = localId);
     try {
-      final message = ChatMessage.createTxtSendMessage(
-        targetId: to,
-        content: content,
-      );
       await client.chatManager.sendMessage(message);
-      // ChatMessageEvent reports the final result.
-      if (mounted) text.clear();
+      // Wait for ChatMessageEvent to report the final result.
     } catch (e) {
-      report('Could not submit the message: $e');
-    } finally {
-      if (mounted) setState(() => busy = false);
+      if (finishSend(localId)) report('Could not submit the message: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final canSend = signedIn && connected && !busy;
     return Scaffold(
       appBar: AppBar(title: const Text('Agora Chat')),
       body: ListView(
@@ -1244,8 +1257,11 @@ class _ChatPageState extends State<ChatPage> {
 
 ### Handle messages and connection changes
 
-- `ChatMessage.createTxtSendMessage` defaults to a one-to-one chat. Set `targetId` to the other user's ID. The app displays the outgoing text when `ChatMessageEvent.onSuccess` fires. A successful send does not confirm that the recipient has read the message.
-- `ChatEventHandler.onMessagesReceived` supplies a list of messages. The sample displays the sender and text of each one-to-one text message.
+- `ChatMessage.createTxtSendMessage` defaults to a one-to-one chat. Set `targetId` to the other user's ID.
+- Before calling `sendMessage`, the app saves `message.msgId` and disables **Send** and **Sign out**. It matches this local ID against the first argument of each `ChatMessageEvent` callback.
+- When `onSuccess` fires for the pending message, the app displays the sent text and clears **Message**. This confirms that the Chat server accepted the message. A read receipt is a separate event.
+- If `sendMessage` throws or `onError` fires for the pending message, the app displays the error and keeps the text so the user can retry.
+- `ChatEventHandler.onMessagesReceived` supplies a list of messages. The app displays only one-to-one messages with a single text body. It skips group messages and messages with multiple bodies.
 - During a temporary disconnection, the SDK reconnects automatically. The app disables **Send** until `onConnected` fires again. If the session ends, the app clears the message log and prompts the user to sign in again.
 - The sample uses temporary tokens. In production, request a new user token from your server when `onTokenWillExpire` fires and call `await client.renewToken(newToken)`. When `onTokenDidExpire` fires, the SDK has signed the user out. Call `loginWithToken` with a valid token to sign in again.
 
@@ -2145,65 +2161,27 @@ To ensure that you have implemented Peer-to-Peer Messaging in your app:
 
 <PlatformStructured platform="android">
 
-1. Create an app instance for the first user:
+This example uses `alice` as the sender and `bob` as the recipient. Substitute the IDs of your two test users.
 
-    1. [Register a user](./get-started/enable#register-a-user) in [Agora Console](https://console.agora.io/) and [Generate a user token](./get-started/enable#generate-a-user-token).
-
-    1. In the `MainActivity` class, update `userId`, `token`, and `appId` with values from Agora Console.  To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
-
-    1. Connect a physical Android device to your development device.
-
-    1. In Android Studio, click **Run app**. A moment later you see the project installed on your device.
-
-1. Create an app instance for the second user:
-
-    1. Register a second user in Agora Console and generate a user token.
-
-    1. In the `MainActivity` class, update `userId` and `token` with values for the second user. Make sure you use the same `appId` as for the first user.
-
-    1. Run the modified app on a device emulator or a second physical Android device.
-
-1. On each device, click **Join** to log in to Agora Chat.
-
-1. Edit the recipient name on each device to show the user ID of the user logged in to the other device.
-
-1. Type a message in the **Message** box of either device and press **`>>`**.
-
-    The message is sent and appears on the other device.
-
-1. Press **Leave** to log out of Agora Chat.
+1. Run the same app on two devices or emulators. Enter the **User ID** and **User token** for `alice` on the first device and for `bob` on the second. Tap **Sign in** on both devices.
+2. Wait until each device shows its own user ID and `CONNECTED`. The **Send** button becomes available.
+3. On the first device, enter `bob` in **Recipient ID**, type `Hello` in **Message**, and tap **Send**.
+4. On the first device, check for `Sent to bob: Hello`. This confirms that the Chat server accepted the message.
+5. On the second device, check for `From alice: Hello`. This confirms that the recipient's device received the message.
+6. Tap **Sign out** on each device. The status changes to **Signed out**, the message log clears, and **Send** becomes unavailable.
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-1. Create an app instance for the first user:
+Use `alice` and `bob` below as examples. Substitute the user IDs you registered in Agora Console.
 
-    1. [Register a user](./get-started/enable#register-a-user) in [Agora Console](https://console.agora.io/) and [Generate a user token](./get-started/enable#generate-a-user-token).
-
-    1. In the `ViewController` class, update `userId`, `token`, and `appId` with values from Agora Console.  To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
-
-    1. Connect a physical device to your development device.
-
-    1. In Xcode, click **Run app**. A moment later you see the project installed on your device.
-
-1. Create an app instance for the second user:
-
-    1. Register a second user in Agora Console and generate a user token.
-
-    1. In the `ViewController` class, update `userId` and `token` with values for the second user. Make sure you use the same `appId` as for the first user.
-
-    1. Run the modified app on a device emulator or a second physical device.
-
-1. On each device, click **Join** to log in to the Chat.
-
-1. Edit the recipient name on each device to show the user ID of the user logged in to the other device.
-
-1. Type a message in the **Message** box of either device and press **`>>`**.
-
-    The message is sent and appears on the other device.
-
-1. Press **Leave** to log out of the Chat.
+1. In Xcode, select the first device or simulator and click **Run**. Repeat for the second device. Keep both apps in the foreground.
+2. On the first device, enter the **User ID** and **User token** for `alice` and tap **Sign in**. On the second device, sign in as `bob` with Bob's token.
+3. Wait for each device to show its own user ID and **Connected**. The **Send** button becomes available.
+4. On Alice's device, enter `bob` in **Recipient ID**, type `Hello` in **Message**, and tap **Send**.
+5. Check for `Sent to bob: Hello` on Alice's device and `From alice: Hello` on Bob's device. To test the reverse direction, send a reply to `alice` from Bob's device.
+6. Tap **Sign out** on both devices. Each app shows **Signed out**, clears the message log, and disables **Send**.
 
 </PlatformStructured>
 
@@ -2286,17 +2264,19 @@ This section contains content that completes the information in this page, or po
 
 <PlatformStructured platform="android">
 
-* [Manual install](./reference/manual-sdk-install) shows you how to integrate Chat SDK into your project manually.
-
 ### Integration issues
 
-If your project integrates Agora Chat SDK 1.3.2 or later and either Signaling SDK 2.2.0 or later or RTC SDK 4.3.0 or later, you may encounter a compilation error because the `libaosl.so` library is included in both SDKs.
+#### Resolve duplicate copies of `libaosl.so`
 
-```
+If you integrate Agora Chat SDK 2.0.0 with the Agora RTC SDK or Signaling SDK, multiple SDKs may supply `libaosl.so` for the same device architecture (ABI). Gradle can then report a packaging error like this one.
+
+```text
 com.android.builder.merge.DuplicateRelativeFileException: More than one file was found with OS independent path 'lib/x86/libaosl.so'
 ```
 
-To resolve this issue, add packaging options under the `Android` node in the `build.gradle` file of your app. This ensures that the build process prioritizes the first matching file:
+First, check whether you installed the same SDK both manually and through Maven Central. If so, keep only one installation. If different SDKs supply the library, verify that the copies are interchangeable for each ABI before using `pickFirsts`. Gradle packages the first matching file for each path without checking library compatibility.
+
+Choose the example for your Android Gradle Plugin (AGP) version and merge it into the existing `android` block in `app/build.gradle` (Groovy) or `app/build.gradle.kts` (Kotlin DSL).
 
 <Tabs defaultValue="groovy" groupId="build-script" persist>
 <TabsList>
@@ -2306,207 +2286,74 @@ To resolve this issue, add packaging options under the `Android` node in the `bu
 
 <TabsContent value="groovy">
 
-* **Android Gradle Plugin &lt; 7.x**
+**Android Gradle Plugin 8.x or later**
 
-    ```text
-    android {
-        packagingOptions {
-            pickFirst 'lib/**/libaosl.so'
+```groovy
+android {
+    packaging {
+        jniLibs {
+            pickFirsts.add('lib/**/libaosl.so')
         }
     }
+}
+```
 
-    dependencies {
-        implementation 'io.agora.infra:aosl:x.y.z'
-        // implementation RTM sdk
-        // implementation RTC sdk
-    }
-    ```
+**Android Gradle Plugin 7.x**
 
-* **Android Gradle Plugin 7.x or later**
-
-    ```text
-    android {
-        packaging {
-            jniLibs {
-                pickFirsts += ["lib/**/libaosl.so"]
-            }
+```groovy
+android {
+    packagingOptions {
+        jniLibs {
+            pickFirsts.add('lib/**/libaosl.so')
         }
     }
-
-    dependencies {
-        implementation 'io.agora.infra:aosl:x.y.z'
-        // implementation RTM sdk
-        // implementation RTC sdk
-    }
-    ```
+}
+```
 
 </TabsContent>
 
 <TabsContent value="kotlin">
 
-* **Android Gradle Plugin &lt; 7.x**
+**Android Gradle Plugin 8.x or later**
 
-    ```kotlin
-    android {
-        packagingOptions {
-            pickFirst("lib/**/libaosl.so")
+```kotlin
+android {
+    packaging {
+        jniLibs {
+            pickFirsts.add("lib/**/libaosl.so")
         }
     }
+}
+```
 
-    dependencies {
-        implementation("io.agora.infra:aosl:x.y.z")
-        // implementation RTM sdk
-        // implementation RTC sdk
-    }
-    ```
+**Android Gradle Plugin 7.x**
 
-* **Android Gradle Plugin 7.x or later**
-
-    ```kotlin
-    android {
-        packaging {
-            jniLibs {
-                pickFirsts += setOf("lib/**/libaosl.so")
-            }
+```kotlin
+android {
+    packagingOptions {
+        jniLibs {
+            pickFirsts.add("lib/**/libaosl.so")
         }
     }
-
-    dependencies {
-        implementation("io.agora.infra:aosl:x.y.z")
-        // implementation RTM sdk
-        // implementation RTC sdk
-    }
-    ```
+}
+```
 
 </TabsContent>
 </Tabs>
 
-### API reference
-
-- [`ChatClient.init()`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_client.html#ab8220f870c05ad326f4de256c5814852)
-
-- [`ChatClient.loginWithToken()`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_client.html#abb72e1e403e7e3f4ded23e8b4f460bd6)
-
-- [`ChatClient.logout()`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_client.html#a014e2abb85595417b64799dabfb8ac74)
-
-- [`ChatManager.sendMessage()`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_manager.html#aed75ce0a590423ac18a94e1d339e97f4)
-
-- [`ChatManager`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_manager.html)
-
-- [`ChatMessage`](https://api-ref.agora.io/en/chat-sdk/android/1.x/classio_1_1agora_1_1chat_1_1_chat_message.html)
-
-- [`ConnectionListener`](https://api-ref.agora.io/en/chat-sdk/android/1.x/interfaceio_1_1agora_1_1_connection_listener.html)
-
-- [`MessageListener`](https://api-ref.agora.io/en/chat-sdk/android/1.x/interfaceio_1_1agora_1_1_message_listener.html)
+Rebuild the app and test Chat and the other Agora SDK on each supported ABI.
 
 </PlatformStructured>
 
 <PlatformStructured platform="ios">
 
-### Integrate the SDK through CocoaPods
+### Troubleshoot the iOS example
 
-1. Install CocoaPods. For details, see [Getting Started with CocoaPods](https://guides.cocoapods.org/using/getting-started.html#getting-started).
+- If the app fails to launch with `Library not loaded: @rpath/aosl.framework/aosl`, check that your app embeds one compatible copy of AOSL. For a manual installation, verify **Embed & Sign** for both frameworks.
+- If sign-in fails, check that the App ID, user ID, and unexpired user token belong to the same project. The app displays the SDK error code.
+- If sending fails with error `221` (`AgoraChatErrorUserNotOnRoster`), check whether your project requires the two users to be contacts.
 
-1. In the Terminal, navigate to the project root directory and run the `pod init` command to create a text file `Podfile` in the project folder.
-
-1. Open the `Podfile` file and add the Agora Chat SDK. Remember to replace `Your project target` with the target name of your project.
-
-   ```swift
-   platform :ios, '11.0'
-
-   target 'Your project target' do
-       pod 'Agora_Chat_iOS'
-   end
-   ```
-1. In the project root directory, run the following command to integrate the SDK:
-
-   ```swift
-   pod install
-   ```
-
-   When the SDK is installed successfully, you can see `Pod installation complete!` in the Terminal and an `xcworkspace` file in the project folder.
-
-1. Open the `xcworkspace` file in Xcode.
-
-### Add a privacy manifest file
-
-The Agora Chat SDK for device provides the `PrivacyInfo.xcprivacy` file that contains the required reasons for the APIs used by the SDK. To add the privacy manifest to your app in Xcode, follow these steps:
-
-1. Create a privacy manifest in your app project:
-
-   1. Choose **File > New File**.
-
-   1. Scroll down to the **Resource** section and select **App Privacy File** type.
-
-   1. Click **Next**.
-
-   1. Check your app in the **Targets** list.
-
-   1. Click **Create**.
-
-   The default file name is `PrivacyInfo.xcprivacy` which is also the required file name for bundled privacy manifests.
-
-2. Add the items in `PrivacyInfo.xcprivacy` file of the Agora Chat SDK to `PrivacyInfo.xcprivacy` of the app in either of the following ways:
-
-    - Add the following source code:
-
-        ```xml
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>NSPrivacyAccessedAPITypes</key>
-            <array>
-                <dict>
-                    <key>NSPrivacyAccessedAPITypeReasons</key>
-                    <array>
-                        <string>CA92.1</string>
-                    </array>
-                    <key>NSPrivacyAccessedAPIType</key>
-                    <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-                </dict>
-                <dict>
-                    <key>NSPrivacyAccessedAPITypeReasons</key>
-                    <array>
-                        <string>C617.1</string>
-                    </array>
-                    <key>NSPrivacyAccessedAPIType</key>
-                    <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
-                </dict>
-            </array>
-            <key>NSPrivacyCollectedDataTypes</key>
-            <array/>
-            <key>NSPrivacyTrackingDomains</key>
-            <array/>
-            <key>NSPrivacyTracking</key>
-            <false/>
-        </dict>
-        </plist>
-        ```
-
-    - Add the list of items as shown in the following figure:
-
-        ![img](https://assets-docs.agora.io/images/common/apple_privacy_policy.png)
-
-### Frequently asked questions
-
-* [How can I add a privacy manifest to my iOS app?](/en/api-reference/faq/other/ios_privacy_manifest)
-
-### API reference
-
-- [`AgoraChatClient.initializeSDKWithOptions`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#aa628257db8692884cc69e39cc6d7a58b)
-
-- [`AgoraChatClient.loginWithUsername:token:completion:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#ad1f4dbc685867ed236fcb57c2d29c2b0)
-
-- [`AgoraChatClient.logout`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_client.html#a71bb810fe29f67741fe820811370c809)
-
-- [`IAgoraChatManager.sendMessage:progress:completion:`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_i_agora_chat_manager-p.html#a78bad292be9cd44c08df18e557b9939a)
-
-- [`AgoraChatManagerDelegate`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_agora_chat_manager_delegate-p.html)
-
-- [`AgoraChatClientDelegate`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/protocol_agora_chat_client_delegate-p.html)
-
-- [`AgoraChatOptions`](https://api-ref.agora.io/en/chat-sdk/ios/1.x/interface_agora_chat_options.html)
+Agora Chat iOS SDK 2.0.0 includes `PrivacyInfo.xcprivacy`. For your app's own declarations, see [How can I add a privacy manifest to my iOS app?](/en/api-reference/faq/other/ios_privacy_manifest).
 
 </PlatformStructured>
 
