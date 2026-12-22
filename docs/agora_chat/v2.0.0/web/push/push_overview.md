@@ -10,8 +10,8 @@ Agora Chat 支持通过第三方推送服务，在用户离线时向移动端设
 
 ### SDK 与运行环境
 
-- 已 [开启和配置 Agora Chat 服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](../integration.html)，并了解 [使用限制](limitation.html)。
-- 已完成 [SDK 初始化](../initialization.html#初始化-sdk)，并注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
+- 已 [开启和配置 Agora Chat 服务](https://docs.agora.io/en/realtime-media/im/get-started/enable)，完成 [Web SDK 接入](integration.html)，并了解 [使用限制](limitation.html)。
+- 已完成 [SDK 初始化](initialization.html#初始化-sdk)，并注册 `PushManager`，可通过 `client.pushManager` 访问推送接口；Token 上传和推送设置接口需要在登录成功后调用。
 
 ### 推送证书与系统权限
 
