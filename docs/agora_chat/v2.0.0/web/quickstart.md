@@ -6,7 +6,7 @@
 
 下图展示客户端发送和接收一对一文本消息的工作流程。
 
-![Agora Chat 单聊文本消息收发流程](../image/web/sendandreceivemsg.png)
+![Agora Chat 单聊文本消息收发流程](../image/web/get-started-sdk-understand.png)
 
 ## 前提条件
 

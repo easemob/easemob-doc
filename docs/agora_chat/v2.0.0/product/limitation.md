@@ -1,6 +1,6 @@
 # 产品相关限制
 
-本文简要介绍 Agora Chat 的 limits for users, messages, groups, chat rooms, and server-side API calls.
+本文简要介绍 Agora Chat 的用户、消息、群组和聊天室相关的限制。
 
 ## 消息相关
 
@@ -34,8 +34,6 @@
 - **消息附件/文件**：
   - 附件大小：消息附件（图片、音频、视频和其他文件）默认不能超过 10 MB，最大可提升至 200 MB。
   - 存储时间：消息附件（图片、音频、视频及其他文件）默认存储 7 天。如需延长，请 Contact [support@agora.io](mailto:support@agora.io) 。消息附件大小及存储时间限制与群组共享文件保持一致。若其中一个存储时间上限被调高，另一个将自动同步调整，反之亦然。
-  - 存储大小：默认提供 1 TB 存储空间，用于图片、语音、文件等附件。若预计存储需求较大，你可以 [将附件上传至自有服务器](/document/android/message_send.html#上传消息附件至自有服务器)，或 Contact sales 提升空间上限。// TODO：需要写吗？
-  - 流量大小：每月每 1 万 DAU 默认包含 100 GB 流量（适用于图片、语音、文件等附件）。超出后附件下载速度可能受限。若预计流量需求较大，你可以 [将附件上传至自有服务器](/android/message_send.html#上传消息附件至自有服务器)，或 Contact [support@agora.io](mailto:support@agora.io) 提升流量上限。// TODO：需要写吗？
 - **离线消息**：对于单聊和群聊，离线消息默认保存 7 天。对于每个终端用户，所有的单聊会话可存储 500 条离线消息，所有的群聊会话可存储 200 条离线消息。若超过存储天数和条数的上限，最新的离线消息会挤掉最早的。如需提升上限，可 Contact [support@agora.io](mailto:support@agora.io)。
 - **各类事件通知**：事件通知的存储时间与消息的存储一致。
 
@@ -117,7 +115,7 @@
   - 字符集类型无限制，但服务端与客户端的设置必须保持一致。
   - 若使用特殊字符，请在获取和删除 Reaction 时进行 URL 编码。
 - **存储时间**：
-  - 对于 Starter and Pro plans，Reaction 的默认存储时间为 7 天。// TODO：是这样吗？
+  - 对于 Starter and Pro plans，Reaction 的默认存储时间为 7 天。
   - 如需调整，请 Contact [support@agora.io](mailto:support@agora.io) 。建议将 Reaction 存储时长与对应消息的存储时长保持一致。
 
 ## 会话

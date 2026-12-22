@@ -8,13 +8,13 @@
 
 发送方登录并连接到 Chat 服务器后，创建并发送单聊文本消息。发送方通过 `onSuccess` 确认发送成功，接收方通过 `onMessagesReceived` 获取消息。
 
-![单聊文本消息收发流程](../image/web/sendandreceivemsg.png)
+![单聊文本消息收发流程](../image/web/get-started-sdk-understand.png)
 
 ## 前提条件
 
 - 在 [Agora Console](https://console.agora.io/) 中创建项目并[启用 Chat](https://docs.agora.io/en/realtime-media/im/get-started/enable#enable-chat)，获取项目的 [App ID](https://docs.agora.io/en/introduction/account#get-the-app-id-and-app-certificate)。
 - 安装 Node.js 24 或更高版本、npm 和 Yarn。本示例使用 React Native 0.83.10 和新架构。
-- 根据目标平台配置[开发环境](https://reactnative.dev/docs/0.83/set-up-your-environment)，准备两台能联网的真机或模拟器。两台设备可以使用相同或不同的平台。
+- 根据目标平台配置 [开发环境](https://reactnative.dev/docs/0.83/set-up-your-environment)，准备两台能联网的真机或模拟器。两台设备可以使用相同或不同的平台。
 
 | 平台 | 开发环境 | 运行环境 |
 | --- | --- | --- |
