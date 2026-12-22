@@ -2,7 +2,7 @@
 
 ## 概述
 
-本文介绍如何在 uni-app Vue 3 项目中集成环信 Web SDK，并使用 HBuilderX 4.x / 5.x 构建 Android、iOS 和 HarmonyOS NEXT（鸿蒙）原生应用。三个平台共用下文的 SDK 初始化、登录和消息收发示例。
+本文介绍如何在 uni-app Vue 3 项目中集成环信 Web SDK，并使用 HBuilderX 构建 Android、iOS 和 HarmonyOS NEXT（鸿蒙）原生应用。三个平台共用下文的 SDK 初始化、登录和消息收发示例。
 
 使用 `ChatClient.init()` 创建客户端，按需注册消息、好友、群组等功能管理器（Manager）。各模块的导入方式和使用示例见 [导入 SDK](/document/web/integration.html)。
 
@@ -54,9 +54,11 @@ SDK 仓库中的 `uniapp-demo/` 提供以下功能的示例：
 - uni-app 请求、WebSocket、上传、存储、文件和运行时适配；
 - 合并消息下载与解析。
 
-安装项目依赖后，在 SDK 仓库根目录执行以下命令，构建 SDK 并将其安装到 Demo。
+首次运行时，在 SDK 仓库根目录依次执行以下命令，分别安装 SDK 和 Demo 的依赖，再构建 SDK 并将其安装到 Demo。
 
 ```bash
+npm install
+npm install --prefix uniapp-demo
 npm run build
 npm run uniapp-demo:install-sdk
 ```
@@ -84,7 +86,7 @@ import { ChatClient, ChatManager } from 'easemob-websdk';
 
 ### 最小消息能力配置
 
-如果应用只验证登录和消息收发，可以关闭登录后的会话、好友和群组数据同步，只配置 REST 与消息 WebSocket 地址：
+如果只需验证登录和消息收发，可将 `enableSyncData` 设为空数组，关闭登录后的自动同步。以下示例使用 SDK 默认的服务地址发现机制。
 
 ```typescript
 import { ChatClient, ChatManager } from 'easemob-websdk';
@@ -106,7 +108,7 @@ const client = ChatClient.init({
 - `contact`：好友；
 - `group`：已加入群组。
 
-当前 SDK 未显式传入 `enableSyncData` 时，默认启用 `conversation`。如果使用固定地址模式并启用数据同步，应配置 `syncWsUrl`；只需要消息收发时，建议显式设置 `enableSyncData: []`。
+未设置 `enableSyncData` 时，SDK 默认同步会话列表。只需要消息收发时，可设置 `enableSyncData: []`。
 
 好友和群组能力还需要注册对应 Manager。例如：
 
@@ -128,7 +130,7 @@ const client = ChatClient.init({
 
 ## 注册事件
 
-使用唯一 ID 注册事件处理器，并在页面或应用销毁时使用相同 ID 移除：
+登录前，使用唯一 ID 注册事件处理器，通过 `onMessage` 接收消息。页面或应用销毁时，使用相同 ID 移除事件处理器。
 
 ```typescript
 client.addEventHandler('uniapp-im', {
@@ -137,6 +139,9 @@ client.addEventHandler('uniapp-im', {
   },
   onConnected: () => {
     console.log('IM 已连接');
+  },
+  onMessage: message => {
+    console.log('收到消息', message);
   },
   onDisconnected: event => {
     console.warn('IM 连接断开', event);
@@ -152,8 +157,8 @@ client.addEventHandler('uniapp-im', {
   },
 });
 
-// 页面或应用销毁时移除。
-client.removeEventHandler('uniapp-im');
+// 页面或应用销毁时调用。
+// client.removeEventHandler('uniapp-im');
 ```
 
 SDK 已通过 uni-app 平台适配层监听网络变化和应用前后台状态，不需要业务代码直接操作底层 WebSocket。
@@ -290,7 +295,7 @@ Android 或 iOS 应用需要修改原生工程、集成原生插件或进行深�
 
 #### 为什么固定地址模式下会话同步不可用？
 
-未传 `enableSyncData` 时默认同步会话。如果只需要消息能力，设置 `enableSyncData: []`；如果需要会话、好友或群组同步，请为固定地址模式配置 `syncWsUrl`，并注册相应 Manager。
+检查 `enableSyncData` 是否包含 `conversation`。未设置该参数时，SDK 默认同步会话列表，设置为空数组则关闭自动同步。使用固定地址时，SDK 根据 `serviceConfig.serverUrls.restApiUrl` 自动生成同步 WebSocket 地址。请确认该地址的 `/ws` 路径可访问。
 
 #### 为什么原生 App 中提示缺少 request、socket 或 upload 能力？
 
