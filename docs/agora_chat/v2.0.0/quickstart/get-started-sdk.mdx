@@ -17,11 +17,11 @@ The following figure shows the workflow of sending and receiving peer-to-peer me
 </details>
 
 1. Clients retrieve an authentication token from your app server.
-1. Users log in to Chat using the App ID, their user ID, and token.
-1. Clients send and receive messages through Chat as follows:
+2. Users log in to Chat using the App ID, their user ID, and token.
+3. Clients send and receive messages through Chat as follows:
     1. Client A sends a message to Client B. The message is sent to the Agora Chat server.
-    1. The server delivers the message to Client B. When Client B receives a message, the SDK triggers an event.
-    1. Client B listens for the event to read and display the message.
+    2. The server delivers the message to Client B. When Client B receives a message, the SDK triggers an event.
+    3. Client B listens for the event to read and display the message.
 
 ## Prerequisites
 
@@ -306,7 +306,7 @@ In production, [generate tokens on your app server](https://docs.agora.io/en/rea
 
     1. In Unity Hub, select **Projects**, then click **New Project**.
 
-    1. In **All templates**, select **3D**. Set the **Project name** and **Location**, then click **Create Project**.
+    2. In **All templates**, select **3D**. Set the **Project name** and **Location**, then click **Create Project**.
 
         Your project opens in Unity Editor.
 
@@ -314,11 +314,11 @@ In production, [generate tokens on your app server](https://docs.agora.io/en/rea
 
     1. Unzip [Chat SDK for Unity](/en/api-reference/sdks?product=chat&platform=unity) to a local folder:
 
-    1. In Unity, click **Assets > Import Package > Custom Package**.
+    2. In Unity, click **Assets > Import Package > Custom Package**.
 
-    1. Navigate to the Chat SDK package and click *Open*.
+    3. Navigate to the Chat SDK package and click *Open*.
 
-    1. In **Import Unity Package**, click **Import**.
+    4. In **Import Unity Package**, click **Import**.
 
 </PlatformStructured>
 
@@ -329,7 +329,7 @@ This section shows how to integrate Chat SDK into your project.
 1. Create a Windows project
 
     1. Open **Visual Studio** and [Create a C# WPF app](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/get-started/create-app-visual-studio?view=netdesktop-7.0#create-a-wpf-app) named `AgoraWindowsChat`.
-    1. Set the **Active solution configuration** as **Debug** and **Active solution platform** as **x64**.
+    2. Set the **Active solution configuration** as **Debug** and **Active solution platform** as **x64**.
 
 2. Integrate the Chat SDK
 
@@ -341,8 +341,8 @@ This section shows how to integrate Chat SDK into your project.
 
     4. In **Options**,
         1. Click **+** at the top right, then select the new package source.
-        1. Set **Name**, then set **Source** to the parent directory of the Nuget package resides.
-        1. Click **OK**.
+        2. Set **Name**, then set **Source** to the parent directory of the Nuget package resides.
+        3. Click **OK**.
 
     5. Go back to the `NuGet: <project-name>` page, open the **Package source** drop-down list at the top right, then
       select the package you just added.
@@ -1287,20 +1287,20 @@ To implement this user interface, in your Unity project:
 
         If you can't see the view clearly in Unity, zoom out and rotate the scene
 
-    1. To adjust the `scrollView` size, change the following coordinates in **Inspector**:
+    2. To adjust the `scrollView` size, change the following coordinates in **Inspector**:
 
         * **Pos X** - `0`
         * **Pos Y** - `0`
         * **Width** - `250`
         * **Height** - `300`
 
-    1. In **Hierarchy** select **scrollView > Viewport > Content**. In **Inspector** click **Add Component** and choose **Layout > Vertical Layout Group**.
+    3. In **Hierarchy** select **scrollView > Viewport > Content**. In **Inspector** click **Add Component** and choose **Layout > Vertical Layout Group**.
 
-    1. In **Inspector** click **Add Component** again, and select **Layout > Content Size Fitter**. Set the **Vertical fit** property of the component to `Preferred Size`.
+    4. In **Inspector** click **Add Component** again, and select **Layout > Content Size Fitter**. Set the **Vertical fit** property of the component to `Preferred Size`.
 
-    1. In **Inspector** click **Add Component** again, and select **UI > TextMeshPro - Text (UI)**. In the **TMP Importer** pop-up, click **Import TMP Essentials**. Your project imports the required components to your project. Expand the **TextMeshPro - Text** component properties and under **Extra Settings** set the **Left**, **Top**, **Right** and **Bottom** margins to `10`.
+    5. In **Inspector** click **Add Component** again, and select **UI > TextMeshPro - Text (UI)**. In the **TMP Importer** pop-up, click **Import TMP Essentials**. Your project imports the required components to your project. Expand the **TextMeshPro - Text** component properties and under **Extra Settings** set the **Left**, **Top**, **Right** and **Bottom** margins to `10`.
 
-1. **Add a login button**
+2. **Add a login button**
 
     1. In **Hierarchy**, right-click **Sample Scene**, then click **UI** > **Button - TextMeshPro**. A button appears in the **Scene** Canvas. In **Inspector**, rename **Button** to `joinBtn`, then change the following properties:
 
@@ -1309,9 +1309,9 @@ To implement this user interface, in your Unity project:
         * **Width** - `70`
         * **Height** - `30`
 
-    1. Select the **Text (TMP)** sub-item of `joinBtn` and in **Inspector**, change **Text** to `Join`.
+    2. Select the **Text (TMP)** sub-item of `joinBtn` and in **Inspector**, change **Text** to `Join`.
 
-1. **Add a send button**
+3. **Add a send button**
 
     1. Right-click **Sample Scene**, then click **UI** > **Button - TextMeshPro**. A button appears in the **Scene** Canvas. In **Inspector**, rename **Button** to `sendBtn`, then change the following properties:
 
@@ -1320,9 +1320,9 @@ To implement this user interface, in your Unity project:
         * **Width** - `57`
         * **Height** - `30`
 
-    1. Select the **Text (TMP)** sub-item of `sendBtn` and in **Inspector**, change **Text** to `>>`.
+    2. Select the **Text (TMP)** sub-item of `sendBtn` and in **Inspector**, change **Text** to `>>`.
 
-1. **Add input fields to enter a message and a recipient user ID**
+4. **Add input fields to enter a message and a recipient user ID**
 
     1. Right-click **Sample Scene**, then click **UI** > **Input Field - TextMeshPro**. An input field appears in the **Scene** Canvas. In **Inspector**, rename **InputField (TMP)** to `message`, and change the following coordinates:
 
@@ -1331,7 +1331,7 @@ To implement this user interface, in your Unity project:
         * **Width** - `195`
         * **Height** - `30`
 
-    1. Repeat the procedure in the previous step to add another input field named `userName`. In **Inspector** set the following coordinates:
+    2. Repeat the procedure in the previous step to add another input field named `userName`. In **Inspector** set the following coordinates:
 
         * **Pos X** - `-35`
         * **Pos Y** - `160`
@@ -1346,9 +1346,9 @@ In this section, you create a script file, add the necessary namespaces, and bin
 
     1. In **Project**, open **Assets** > **AgoraChat** > **Scripts**. Right-click **Scripts**, then click **Create** > **C# Script**. In **Assets**, you see the `NewBehaviourScript` file that you use to implement Chat SDK in your app.
 
-    1. In **Inspector**, click **Open**. `NewBehaviourScript.cs` opens in your default text editor.
+    2. In **Inspector**, click **Open**. `NewBehaviourScript.cs` opens in your default text editor.
 
-1.  **Import the relevant Agora and Unity classes**
+2. **Import the relevant Agora and Unity classes**
 
     In `NewBehaviourScript.cs`, add the following lines after `using UnityEngine;`:
 
@@ -1359,11 +1359,11 @@ In this section, you create a script file, add the necessary namespaces, and bin
     using AgoraChat.MessageBody;
     ```
 
-1. **Bind your script to the canvas**
+3. **Bind your script to the canvas**
 
     1. Drag `NewBehaviourScript.cs` from `Assets/AgoraChat/Scripts`, and drop it on to **Canvas** in the **Hierarchy**.
 
-    1. Click **Canvas**, you see that your script is added to **Canvas** in **Inspector**.
+    2. Click **Canvas**, you see that your script is added to **Canvas** in **Inspector**.
 
 ### Send and receive messages
 
@@ -1392,7 +1392,7 @@ To implement this workflow in your app, take the following steps:
     SDKClient agoraChatClient;
     ```
 
-1. **Set up Chat when the app starts**
+2. **Set up Chat when the app starts**
 
     When the app starts, you set up a `SDKClient` and callbacks to handle Chat events. To do this, replace the `Start` method in the `NewBehaviourScript` class with the following:
 
@@ -1412,7 +1412,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Instantiate the `SDKClient`**
+3. **Instantiate the `SDKClient`**
 
     To implement peer-to-peer messaging, you use Chat SDK to initialize a `SDKClient` instance. In the `NewBehaviourScript` class, add the following method before `Start`.
 
@@ -1433,7 +1433,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1.  **Handle and respond to Chat events**
+4. **Handle and respond to Chat events**
 
      To receive notification of Chat events such as connection, disconnection, and token expiration, you use `IChatManagerDelegate` and `IConnectionDelegate`. When you receive the `OnMessagesReceived` notification, you display the message to the user. To implement these notifications in your app, do the following:
 
@@ -1444,13 +1444,13 @@ To implement this workflow in your app, take the following steps:
         agoraChatClient.AddConnectionDelegate(this);
         ```
 
-    1. Implement the `IChatManagerDelegate` and `IConnectionDelegate` interfaces in the `NewBehaviourScript` class. In `NewBehaviourScript.cs`, add the following after `public class NewBehaviourScript : MonoBehaviour`:
+    2. Implement the `IChatManagerDelegate` and `IConnectionDelegate` interfaces in the `NewBehaviourScript` class. In `NewBehaviourScript.cs`, add the following after `public class NewBehaviourScript : MonoBehaviour`:
 
         ```csharp
         , IChatManagerDelegate, IConnectionDelegate
         ```
 
-    1. In the `NewBehaviourScript` class, add the following callbacks before `setupChatSDK`:
+    3. In the `NewBehaviourScript` class, add the following callbacks before `setupChatSDK`:
 
         ```csharp
         public void OnMessagesReceived(List<Message> messages)
@@ -1562,7 +1562,7 @@ To implement this workflow in your app, take the following steps:
         }
         ```
 
-1. **Log in to Agora Chat**
+5. **Log in to Agora Chat**
 
     When a user presses **Join**, your app logs in to Agora Chat. When a user presses **Leave**, the app logs out of Agora Chat. To implement this logic, in the `NewBehaviourScript` class, add the following method before `Start`:
 
@@ -1600,7 +1600,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Send a message**
+6. **Send a message**
 
     To send a message to Agora Chat when a user presses the **>>** button, add the following method to the `NewBehaviourScript` class, before `Start`:
 
@@ -1647,7 +1647,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Clean up the resources**
+8. **Clean up the resources**
 
     When you quit the app, it calls `OnApplicationQuit`. You use this method for clean up. To Implement the clean up logic, in the `NewBehaviourScript` class, add the following after `Start`:
 
@@ -1768,7 +1768,7 @@ This section shows you how to add Chat SDK headers and setup logging. To do this
     using AgoraChat.MessageBody;
     ```
 
-1.  **Log events and show status updates to your users**
+2. **Log events and show status updates to your users**
 
     In the `MainWindow` class, add the following helper method:
 
@@ -1813,7 +1813,7 @@ To implement this workflow in your app, take the following steps:
     private readonly System.Windows.Threading.Dispatcher? Dip = null;
     ```
 
-1. **Set up Chat when the app starts**
+2. **Set up Chat when the app starts**
 
     When the app starts, you create an instance of `SDKClient` and set up delegates to handle connection and Chat events.
     To do this, replace the `MainWindow()` constructor in the `MainWindow` class with the following:
@@ -1834,7 +1834,7 @@ To implement this workflow in your app, take the following steps:
         Closed += CloseWindow;
     }
     ```
-1. **Initialize the `SDKClient`**
+3. **Initialize the `SDKClient`**
 
     To implement peer-to-peer messaging, you use Chat SDK to initialize a `SDKClient` instance. In the `MainWindow` class, add the following method:
 
@@ -1848,7 +1848,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Log in to Agora Chat**
+4. **Log in to Agora Chat**
 
     When a user clicks **Join**, your app logs in to Agora Chat. When they click **Leave**, the app logs out. To implement this logic, add the following method after `showLog()` in the `MainWindow` class:
 
@@ -1909,7 +1909,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Send a message**
+5. **Send a message**
 
     When a user types a message and presses the Send button, the app sends the message to the recipient. To do this, add the following method to the `MainWindow` class, after `JoinLeave_Click()`:
 
@@ -1947,7 +1947,7 @@ To implement this workflow in your app, take the following steps:
         }
     ```
 
-1. **Set up callbacks for handling Chat events**
+6. **Set up callbacks for handling Chat events**
 
     To set up callbacks for handling connection and Chat events, you implement the `IConnectionDelegate` and `IChatManagerDelegate` interfaces in the `MainWindow` class. Update the `MainWindow` class definition as follows:
 
@@ -1955,7 +1955,7 @@ To implement this workflow in your app, take the following steps:
     public partial class MainWindow : Window, IConnectionDelegate, IChatManagerDelegate
     ```
 
-1. **Handle connection events**
+7. **Handle connection events**
 
     To implement all `IConnectionDelegate` callbacks, add the following code to the `MainWindow` class:
 
@@ -2028,7 +2028,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Handle Chat events**
+8. **Handle Chat events**
 
     To read and display received chat messages, you add code to the `OnMessagesReceived` callback of the `IChatManagerDelegate`. To implement all `IChatManagerDelegate` callbacks, add the following code to the `MainWindow` class:
 
@@ -2101,7 +2101,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1. **Display chat messages**
+9. **Display chat messages**
 
     To display sent and received messages, add the following method to the `MainWindow` class:
 
@@ -2141,7 +2141,7 @@ To implement this workflow in your app, take the following steps:
     }
     ```
 
-1.  **Clean up when the window is closed**
+10. **Clean up when the window is closed**
 
     Add the following method to the `MainWindow` class:
 
@@ -2200,25 +2200,25 @@ Use `alice` and `bob` below as examples. Substitute the user IDs you registered 
 
 1. [Register a user](./get-started/enable#register-a-user) in [Agora Console](https://console.agora.io/) and [Generate a user token](./get-started/enable#generate-a-user-token).
 
-1. In the `NewBehaviourScript` class, update `userId`, `token`, and `appId` with values from Agora Console. To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
+2. In the `NewBehaviourScript` class, update `userId`, `token`, and `appId` with values from Agora Console. To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
 
-1. In Unity Editor, click **Play**. A moment later you see the project installed on your development device.
+3. In Unity Editor, click **Play**. A moment later you see the project installed on your development device.
 
-1. Click **Join** to log in to Agora Chat.
+4. Click **Join** to log in to Agora Chat.
 
-1. Type the recipient user name in the **Recepient Name** field.
+5. Type the recipient user name in the **Recepient Name** field.
 
-1. Type a message in the **Message** field and press **`>>`**.
+6. Type a message in the **Message** field and press **`>>`**.
 
     The message is sent and a confirmation message is displayed in the debug console.
 
-1. [Register the recipient user](./get-started/enable#register-a-user) in Agora Console and [Generate a user token](./get-started/enable#generate-a-user-token).
+7. [Register the recipient user](./get-started/enable#register-a-user) in Agora Console and [Generate a user token](./get-started/enable#generate-a-user-token).
 
-1. In the `NewBehaviourScript` class, update `userId` and `token` with values you generated for recipient. Make sure you use the same `appId` as for both users.
+8. In the `NewBehaviourScript` class, update `userId` and `token` with values you generated for recipient. Make sure you use the same `appId` as for both users.
 
-1. Save your changes and click **Play** to run the app.
+9. Save your changes and click **Play** to run the app.
 
-1. Click **Join** to log in to the Chat.
+10. Click **Join** to log in to the Chat.
 
     You see a message in the scroll view that you sent earlier.
 
@@ -2230,29 +2230,29 @@ Use `alice` and `bob` below as examples. Substitute the user IDs you registered 
 
     1. [Register a user](./get-started/enable#register-a-user) in [Agora Console](https://console.agora.io/) and [Generate a user token](./get-started/enable#generate-a-user-token).
 
-    1. In the `MainWindow` class, update `userId`, `token`, and `appId` with values from Agora Console.  To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
+    2. In the `MainWindow` class, update `userId`, `token`, and `appId` with values from Agora Console.  To get your App ID, see [Get your Chat connection details](./get-started/enable#get-your-chat-connection-details).
 
-    1. Click the **Start** button. You see the following interface:
+    3. Click the **Start** button. You see the following interface:
 
         ![image](https://assets-docs.agora.io/images/im/chat-windows-interface.png)
 
-1. Create an app instance for the second user:
+2. Create an app instance for the second user:
 
-   1. Register a second user in Agora Console and generate a user token.
+    1. Register a second user in Agora Console and generate a user token.
 
-    1. Build a second instance of your app after updating `userId` and `token` with values for the second user. Make sure you use the same `appId` as for the first user.
+    2. Build a second instance of your app after updating `userId` and `token` with values for the second user. Make sure you use the same `appId` as for the first user.
 
-    1. Click the **Start** button to launch the second instance.
+    3. Click the **Start** button to launch the second instance.
 
-1. On each instance, click **Join** to log in to Agora Chat.
+3. On each instance, click **Join** to log in to Agora Chat.
 
-1. Edit the recipient name in each app instance to show the user ID of the user logged in to the other instance.
+4. Edit the recipient name in each app instance to show the user ID of the user logged in to the other instance.
 
-1. Type a message in the **Message** box of either instance and press **`>>`**. The message is sent and appears on the other app.
+5. Type a message in the **Message** box of either instance and press **`>>`**. The message is sent and appears on the other app.
 
     ![image](https://assets-docs.agora.io/images/im/chat-windows-communication.png)
 
-1. Press **Leave** to log out from Agora Chat.
+6. Press **Leave** to log out from Agora Chat.
 
 </PlatformStructured>
 
