@@ -62,7 +62,7 @@ await client.pushManager.uploadPushToken({
 
 通过 `uploadPushToken()` 手动上传的 Token，由业务服务端使用原账号、绑定时的设备 ID 和证书名称解除绑定。退出 Web SDK 登录不会自动解除这类绑定。
 
-手动解绑使用服务端 [绑定和解绑推送信息](../../rest/push_information_bind_unbind.html) 接口。
+手动解绑使用服务端 [绑定和解绑推送信息](push_information_bind_unbind.html) 接口。
 
 客户端 `uploadPushToken()` 要求非空 Token，不能通过向该接口传空字符串解绑。
 

@@ -29,7 +29,7 @@ ChatClient.getInstance().init(getApplicationContext(), options);
 | :--- | :--- |
 | `setAppId(String appId)` | 设置在 [Agora Console](https://console.agora.io/) 创建应用时获得的 App ID。 |
 | `setPushConfig(PushConfig pushConfig)` | 设置离线推送配置。应在 `init` 前传入已构建的 `PushConfig`；未设置时，SDK 会创建默认推送配置。 |
-| `setUsePushInBackground(boolean usePushInBackground)` | 设置应用进入后台后是否断开长连接并使用厂商推送。该开关必须在初始化前调用。默认 `false`，SDK 不会因应用进入后台而主动断连；设置为 `true` 且切入后台时推送通道有效，SDK 会安排约 10 秒后断连。通过 `isUsePushInBackground()` 查询。完整条件和时机见 [配置后台消息接收策略](/document/android/push/push_overview.html#配置后台消息接收策略)。 |
+| `setUsePushInBackground(boolean usePushInBackground)` | 设置应用进入后台后是否断开长连接并使用厂商推送。该开关必须在初始化前调用。默认 `false`，SDK 不会因应用进入后台而主动断连；设置为 `true` 且切入后台时推送通道有效，SDK 会安排约 10 秒后断连。通过 `isUsePushInBackground()` 查询。完整条件和时机见 [配置后台消息接收策略](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview/android#配置后台消息接收策略)。 |
 | `setDisconnectNotifyThreshold(int seconds)` | 配置可恢复断线的通知宽限时间，单位为秒，默认 `10`，小于或等于 `0` 时不延迟。初始化前后均可设置，通过 `getDisconnectNotifyThreshold()` 查询。详见 [配置断开通知宽限时间](connection.html#配置断线通知宽限期)。 |
 | `setAutoAcceptGroupInvitation(boolean value)` | 设置是否自动接受群组邀请。<br/> -（默认）`true`：自动接受群组邀请。<br/> - `false`：不自动接受群组邀请。 |
 | `setAcceptInvitationAlways(boolean value)` | 设置是否自动接受好友邀请。<br/> -（默认）`true`：自动接受好友邀请。<br/> - `false`：不自动接受好友邀请。 |
@@ -247,8 +247,8 @@ ChatClient.getInstance().init(getApplicationContext(), options);
 | :--- | :--- | :--- |
 | [`setNtpServers`](#设置-ntp-服务器) | `ChatOptions` | 在初始化前配置自定义 NTP 服务器列表。 |
 | [`init`](#初始化-sdk) | `ChatClient` | 初始化 Android SDK 单例。 |
-| [`setUsePushInBackground`](/document/android/push/push_overview.html#配置后台消息接收策略) | `ChatOptions` | 设置后台推送开关，须在初始化前调用。 |
-| [`isUsePushInBackground`](/document/android/push/push_overview.html#配置后台消息接收策略) | `ChatOptions` | 查询后台推送开关值。 |
+| [`setUsePushInBackground`](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview/android#配置后台消息接收策略) | `ChatOptions` | 设置后台推送开关，须在初始化前调用。 |
+| [`isUsePushInBackground`](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview/android#配置后台消息接收策略) | `ChatOptions` | 查询后台推送开关值。 |
 | [`setDisconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 配置可恢复断开的通知宽限时间，初始化前后均可设置。 |
 | [`getDisconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 查询断开通知宽限时间。 |
 | [`setDataSyncType`](#配置方式) | `ChatOptions` | 设置登录后自动同步的数据类型。 |

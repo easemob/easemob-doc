@@ -203,6 +203,6 @@ ChatClient.getInstance().loginWithToken(userId, token, new CallBack() {
 
 | 错误码 | 错误信息 | 描述和可能原因 | 解决方法 |
 | :--- | :--- | :--- | :--- |
-| 1500 | `PUSH_NOT_SUPPORT` | 第三方推送不支持：如果用户配置的第三方推送在当前设备上不支持，会提示该错误。 | 查看 [离线推送概述](/document/android/push/push_overview.html) 文档，检查遗漏配置设备厂商，如果是 SDK 不支持当前设备，请 Contact [support@agora.io](mailto:support@agora.io)。 |
+| 1500 | `PUSH_NOT_SUPPORT` | 第三方推送不支持：如果用户配置的第三方推送在当前设备上不支持，会提示该错误。 | 查看 [离线推送概述](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview/android) 文档，检查遗漏配置设备厂商，如果是 SDK 不支持当前设备，请 Contact [support@agora.io](mailto:support@agora.io)。 |
 | 1501 | `PUSH_BIND_FAILED` | 绑定第三方推送 token 失败：如果将第三方推送 token 上传到服务器失败会返回该错误。 | 绑定失败时会返回该错误。请先检查网络和厂商推送配置；确认无误后，可调用 `PushManager#bindDeviceToken` 重新绑定推送 token。 |
 | 1502 | `PUSH_UNBIND_FAILED` | 解绑第三方推送 token 失败：如果解绑第三方推送 token 失败会提示该错误。 | 解绑失败时会返回该错误。可以再次调用 `ChatClient#logout`；如需确保退出登录，可将 `unbindToken` 设置为 `false`，暂不解绑推送 token。 |

@@ -43,8 +43,6 @@
 - `default`：用于配置通用推送标题和内容。
 - `detail`：可通过内置参数在推送内容中展示推送昵称和消息内容。
 
-![img](/images/console/push_template_default.png)
-
 To edit the default push template in Agora Console:
 
 1. In [Agora Console](https://console.agora.io/), select your project from the **Project** list at the top of the page.
@@ -53,8 +51,6 @@ To edit the default push template in Agora Console:
 4. Next to the `default` template, click **Edit**, set the following fields, then click **Save**.
 
 模板名称为系统预置字段，不支持编辑。**Title pattern** 和 **Content pattern** 分别用于配置标题和内容。
-
-![img](/images/console/push_template_default_edit.png)
 
 | 参数 | 类型 | 描述 |
 | :--- | :--- | :--- |
@@ -172,15 +168,6 @@ await client.chatManager.sendMessage(message);
 ### 使用包含自定义参数的推送模板
 
 使用自定义推送模板，而且推送标题和推送内容为自定义参数：
-
-例如，推送模板的设置如下图所示：
-
-![img](/images/android/push/push_template_custom.png)
-
-使用下面的示例代码后，通知栏中弹出的推送通知为：
-
-您收到了一条消息<br/>
-请及时查看
 
 ```typescript
 // 下面以文本消息为例，其他类型的消息设置方法相同。

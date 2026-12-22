@@ -122,7 +122,7 @@ for (TextMessageBody.TranslationInfo item : body.getTranslations()) {
 
 - 翻译仅适用于普通文本消息。[复合消息](message_send.html#发送复合消息) 不支持按需翻译，也不会自动翻译其中的文本消息体。
 - 翻译失败时，通过 `ValueCallBack.onError()` 或消息发送回调获取错误；按需翻译应在 `onSuccess()` 中读取结果。
-- 如需设置离线推送的展示语言，参见 [设置推送翻译](/document/android/push/push_translation.html) 。
+- 如需设置离线推送的展示语言，参见 [设置推送翻译](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/translate-push-notifications/android) 。
 
 ## 常见错误
 

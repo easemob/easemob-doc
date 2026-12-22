@@ -228,7 +228,7 @@ UI 使用建议如下：
 | [消息搜索](message_search_local.html) | 支持 | 在本地或会话中搜索消息。 |
 | [会话未读数](conversation_unread.html) | 支持 | 将消息计入会话未读数。 |
 | 会话最后一条消息 | 支持 | 作为会话最后一条消息展示。 |
-| [离线推送](/document/android/push/push_overview.html) | 支持 | 用户离线时进行消息推送提醒。 |
+| [离线推送](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/offline-push/overview/android) | 支持 | 用户离线时进行消息推送提醒。 |
 | [内容审核](https://docs.agora.io/en/realtime-media/im/build/moderate-and-manage-client-behavior/moderation-mechanism) | 不支持 | 对消息内容进行审核拦截。 |
 | [消息翻译](/value-added/translation/message_translation_android.html) | 支持 | 对消息内容进行翻译。 |
 | [发送前回调](https://docs.agora.io/en/realtime-media/im/build/notifications-and-event-handling/setup-webhooks#pre-delivery-callbacks) | 不支持 | 消息发送前触发服务端回调，可用于在消息发送前由应用服务器执行预处理逻辑。 |
