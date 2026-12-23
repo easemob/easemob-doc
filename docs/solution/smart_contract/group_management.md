@@ -24,9 +24,7 @@ Choose a group or room based on the entry criteria, content, and exit rules for 
 
 The upper half of the diagram shows how the segmentation engine finds the cohort, creates an onboarding group, and adds a member at registration or first login. The lower half shows how a daily job updates group memberships based on KYC, deposits, and trades. Green arrows indicate users who have converted. Orange arrows indicate users who have not converted after 30 days. Users who have taken none of these actions and have been in the group for less than 30 days remain in the onboarding group.
 
-![Group assignment and upgrade sequence. After registration, the app server uses EasyIM to assign an onboarding group. A scheduled check moves the user to a target group or returns them to the reassignment pool.](/images/solution/web3/group_transition_sequence.png)
-
-[View the full-size sequence diagram](/images/solution/web3/group_transition_sequence.png)
+![Group assignment and upgrade sequence. After registration, the app server uses EasyIM to assign an onboarding group. A scheduled check moves the user to a target group or returns them to the reassignment pool.](/images/solution/smart_contract/group_transition_sequence.png)
 
 :::tip
 **Confirm the order of group changes.** The diagram adds the user to the target group before removing them from the onboarding group. The table in [Evaluate conversion and remove members](#evaluate-conversion-and-remove-members) reverses that order. It removes the user from the original group first. If the second operation fails, the user's membership depends on which operation ran first. Agree on a consistent order and retry policy before integration. In either case, record the decision in the app database before calling the IM APIs.
@@ -70,7 +68,7 @@ public JoinResult onRegistered(long bizUserId, String source) {
 When the app server adds a group member, use `need_notify` to control whether the system sends a notification.
 
 ```bash
-# Add a member with POST /chatgroups/{group_id}/users/{username}?need_notify=
+# Add a member with POST /chatgroups/{group_id}/users/{username}?need_notify=true
 curl -X POST 'https://{host}/your_org/your_app/chatgroups/123456789/users/u_10001?need_notify=true' \
   -H 'Authorization: Bearer YOUR_APP_TOKEN'
 ```
