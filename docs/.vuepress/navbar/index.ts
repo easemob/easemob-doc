@@ -15,5 +15,11 @@ export const zhNavbar = navbar([
       }
     ]
   },
-  { text: 'Server APIs', link: '/rest/overview.html' }
+  { text: 'Server APIs', link: '/rest/overview.html' },
+  {
+    text: 'Solutions',
+    children: [
+      { text: 'Smart Contracts', link: '/solution/smart_contract/overview.html' }
+    ]
+  }
 ])

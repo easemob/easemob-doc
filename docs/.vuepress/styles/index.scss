@@ -906,3 +906,8 @@ button {
     color: #000;
   }
 }
+
+// Allow long SDK signatures and REST paths to wrap inside narrow table cells.
+.solution-api-tables .theme-hope-content table code {
+  overflow-wrap: anywhere;
+}

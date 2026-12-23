@@ -66,12 +66,12 @@ export default defineClientConfig({
 
       // VuePress Theme Hope beta can retain the previous sidebar/layout state
       // when client-side navigation crosses documentation sections. Reload the
-      // destination once when entering or switching between Product, SDK, and
-      // REST so the correct sidebar configuration is resolved immediately.
+      // destination once when switching sections to resolve the correct sidebar.
       const getDocumentSection = (path: string) => {
         if (path.startsWith("/product/")) return "product";
         if (path.startsWith("/sdk/")) return "sdk";
         if (path.startsWith("/rest/")) return "rest";
+        if (path.startsWith("/solution/")) return "solution";
         return "";
       };
 

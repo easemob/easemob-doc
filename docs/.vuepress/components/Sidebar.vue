@@ -60,6 +60,8 @@
     else if(pagePath.indexOf('/uikit/') == 0) title.value = 'UIKit'
     else if(pagePath.indexOf('/callkit/') == 0) title.value = 'CallKit'
     else if(pagePath.indexOf('/rest/') == 0) title.value = ''
+    else if(pagePath.startsWith('/solution/smart_contract/')) title.value = 'Smart Contracts'
+    else if(pagePath === '/solution/') title.value = 'Solutions'
     else if(pagePath.indexOf('/sdk/v5/') == 0) title.value = 'SDK'
     else if(pagePath.indexOf('/value-added/') == 0) title.value = ''
     isNull.value = title.value ? false : true

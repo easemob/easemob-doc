@@ -21,6 +21,11 @@ import path from 'node:path'
 
 // const defineDocSearchConfig: (options: DocSearchClientOptions) => void
 
+// Theme Hope and Vite still use these deprecated Sass features.
+const sassOptions = {
+  silenceDeprecations: ['import', 'if-function', 'legacy-js-api', 'color-functions']
+}
+
 const HOME_PATH = '/'
 const HOME_TITLE = 'IM Integration_IM Development Doc_Instant Messaging Integration_EasyIM Documentation_EasyIM'
 const HOME_KEYWORDS =
@@ -83,6 +88,12 @@ export default defineUserConfig({
   shouldPrefetch: false,
   bundler: viteBundler({
     viteOptions: {
+      css: {
+        preprocessorOptions: {
+          scss: sassOptions,
+          sass: sassOptions
+        }
+      },
       resolve: {
         alias: {
           '@static': path.resolve(__dirname, './public')
