@@ -3,7 +3,9 @@
 ## 功能说明
 
 你可以在数据迁移时导入单聊消息：
-- **单次导入**：每次调用 **仅支持导入一条单聊消息**。
+- **单次导入**：每次调用 **仅支持导入一条单聊消息**。<br/>
+  你可以指定导入消息的 ID。若不传入消息 ID，环信服务器会自动生成消息 ID。
+- **消息 ID**：你可以通过 `msg_id` 指定导入消息的 ID。若不传该参数，环信服务器会自动生成消息 ID。
 - **会话约束**：导入消息不会触发单聊会话的自动创建。若两个用户之间不存在单聊会话，消息导入后仍不会生成对应的单聊会话。
 - **顺序要求**：必须按消息的时间先后顺序导入，确保先发送的消息优先导入。
 - **漫游拉取**：导入成功后，客户端需主动拉取漫游消息，方可查看。
@@ -41,7 +43,7 @@ POST https://{host}/{org_name}/{app_name}/messages/users/import
 
 ## 请求示例
 
-导入文本消息：
+以下示例导入一条文本消息，并通过 `msg_id` 指定消息 ID：
 
 ```shell
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
@@ -58,11 +60,12 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/users/import"   \
       "key1": "value1"
     },
     "from": "username1",
+    "msg_id": 10212123848595,
     "msg_timestamp": 1656906628428
 }'
 ```
 
-导入图片消息：
+以下示例导入一条图片消息，省略 `msg_id`，由环信服务器生成消息 ID：
 
 ```bash
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
@@ -84,7 +87,7 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/users/import"   \
         "key1": "value1"
     }, 
     "from": "username1",
-    "msg_timestamp": 1656906628428,
+    "msg_timestamp": 1656906629428,
     "need_download": true
 }'
 ```
@@ -102,6 +105,7 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/users/import"   \
 | `type`          | String | 是       | 消息类型：<br/> - `txt`：文本消息；<br/> - `img`：图片消息；<br/> - `audio`：语音消息；<br/> - `video`：视频消息；<br/> - `file`：文件消息；<br/> - `loc`：位置消息；<br/> - `cmd`：透传消息；<br/> - `custom`：自定义消息。 |
 | `body`          | JSON   | 是       | 消息内容。不同类型的消息仅 `body` 字段内容存在差异。该字段的含义与发送单聊消息相同，详见 [发送单聊消息的各类消息的 body 字段描述](message_single.html#请求-body-参数)。    |
 | `ext`   | JSON   | 否       | 消息扩展字段，可添加自定义信息。例如，"key1": "value1"。  |
+| `msg_id`        | Long   | 否       | 为导入的消息指定的 ID。不传时，由环信服务器自动生成。 |
 | `msg_timestamp` | Long   | 否       | 要导入的消息的时间戳，单位为毫秒。<br/> - 不传时，环信服务器会将导入时间设为当前时间。<br/> - 该参数不能传 `0`，也不能小于 1000 毫秒。<br/> - **顺序约束**：必须大于同单聊会话中已导入的最后一条消息的时间戳，即需按时间先后顺序导入。  |
 | `need_download` | Bool   | 否       | 是否需要由环信服务器拉取附件并保存到环信文件服务。<br/> - `true`：是。需确保 `body.url` 可被环信服务器直接访问，并且返回真实有效的附件内容。<br/> - （默认）`false`：否。环信不会主动保存该附件；此时附件访问仍依赖业务侧原始地址。|
 
@@ -118,11 +122,13 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/users/import"   \
 
 ## 响应示例
 
+上述文本消息导入成功后，`data.msg_id` 以字符串形式返回请求中指定的消息 ID：
+
 ```json
 {
   "path": "/messages/users/import",
   "uri": "https://XXXX/XXXX/XXXX/messages/users/import",
-  "timestamp": 1638440544078,
+  "timestamp": 1656906634078,
   "organization": "XXXX",
   "application": "c3624975-XXXX-XXXX-9da2-ee91ed4c5a76",
   "entities": [],
@@ -141,7 +147,7 @@ curl -X POST "https://XXXX/XXXX/XXXX/messages/users/import"   \
 
 | 字段     | 类型   | 描述                    |
 | :------- | :----- | :---------------------- |
-| `msg_id` | String | 导入消息返回的消息 ID。 |
+| `msg_id` | String | 导入消息的 ID。若请求中传入了 `msg_id`，则返回该值的字符串形式，否则返回环信服务器生成的消息 ID。 |
 
 响应体中的其他参数说明如下表所示：
 
