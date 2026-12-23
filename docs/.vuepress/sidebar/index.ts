@@ -1,9 +1,15 @@
 import { sidebar } from "vuepress-theme-hope";
 import { DOC_V5_SIDEBAR } from "./document";
+import { WEB3_SOLUTION_SIDEBAR } from "./scenario_solutions";
 
 export const zhSidebar = sidebar({
   // Put platform-specific SDK sidebars before the generic SDK overview.
   ...DOC_V5_SIDEBAR,
+  "/solution/web3/overview.html": WEB3_SOLUTION_SIDEBAR,
+  "/solution/web3/": WEB3_SOLUTION_SIDEBAR,
+  "/solution/": [
+    { text: "Smart Contracts (Web3)", link: "/solution/web3/overview.html" },
+  ],
   "/sdk/v5/": [
     { text: "SDK Overview", link: "/sdk/v5/" },
     { text: "Android", link: "/sdk/v5/android/" },

@@ -59,6 +59,18 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     return items;
   }
 
+  if (currentPath.startsWith("/solution/")) {
+    items.push({ text: "Solutions", link: "/solution/" });
+    if (currentPath === "/solution/") return items;
+
+    const overview = "/solution/web3/overview.html";
+    if (currentPath.startsWith("/solution/web3/") && currentPath !== overview) {
+      items.push({ text: "Smart Contracts (Web3)", link: overview });
+    }
+    items.push({ text: currentTitle });
+    return items;
+  }
+
   if (currentPath.startsWith("/rest/")) {
     items.push({ text: "Server APIs", link: "/rest/overview.html" });
 

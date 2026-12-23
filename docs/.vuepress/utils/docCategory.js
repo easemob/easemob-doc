@@ -13,6 +13,8 @@ export const pathSegmentToCategory = {
   push: "Push",
   moderation: "Moderation",
   aigc: "MCP",
+  solution: "Solution",
+  web3: "Solution",
   solution_common: "Solution"
 };
 
