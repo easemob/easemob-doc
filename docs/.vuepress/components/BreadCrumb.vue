@@ -63,9 +63,9 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     items.push({ text: "Solutions", link: "/solution/" });
     if (currentPath === "/solution/") return items;
 
-    const overview = "/solution/web3/overview.html";
-    if (currentPath.startsWith("/solution/web3/") && currentPath !== overview) {
-      items.push({ text: "Smart Contracts (Web3)", link: overview });
+    const overview = "/solution/smart_contract/overview.html";
+    if (currentPath.startsWith("/solution/smart_contract/")) {
+      items.push({ text: "Smart Contracts", link: overview });
     }
     items.push({ text: currentTitle });
     return items;
@@ -113,6 +113,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
         <RouterLink
           v-if="item.link && index < breadcrumbItems.length - 1"
           :to="item.link"
+          aria-current-value="false"
           property="item"
           typeof="WebPage"
         >

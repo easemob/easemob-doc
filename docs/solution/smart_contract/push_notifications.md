@@ -13,7 +13,7 @@ When users are offline, you can deliver group message notifications, support rep
 
 ## Campaign notifications
 
-Use [instant push](/solution/web3/value_added_services.html#instant-push) for campaigns, market alerts, and re-engagement. After you enable the service in the EasyIM Console, call the push APIs from the app server. Configure instant push and offline push separately. Neither can replace the other.
+Use [instant push](/solution/smart_contract/value_added_services.html#instant-push) for campaigns, market alerts, and re-engagement. After you enable the service in the EasyIM Console, call the push APIs from the app server. Configure instant push and offline push separately. Neither can replace the other.
 
 - Select recipients by user tag. Send synchronous or asynchronous notifications to one user, send batches to multiple users, or broadcast by tag or to all users.
 - Track open and conversion rates after delivery and limit how often you notify the same audience.
@@ -35,5 +35,5 @@ For details, see [Offline push overview](https://doc.easyim.ai/product/product_o
 
 ## Next steps
 
-- [Enable Value-Added Services](/solution/web3/value_added_services.html)
-- [Handle Network Issues and Prepare for Launch](/solution/web3/offline_and_recovery.html)
+- [Enable Value-Added Services](/solution/smart_contract/value_added_services.html)
+- [Handle Network Issues and Prepare for Launch](/solution/smart_contract/offline_and_recovery.html)

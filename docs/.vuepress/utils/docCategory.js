@@ -14,7 +14,7 @@ export const pathSegmentToCategory = {
   moderation: "Moderation",
   aigc: "MCP",
   solution: "Solution",
-  web3: "Solution",
+  smart_contract: "Solution",
   solution_common: "Solution"
 };
 

@@ -75,7 +75,7 @@ For details, see [Send a one-to-one message](https://doc.easyim.ai/rest/message_
 
 ## Review messages and handle violations
 
-For financial applications, you must moderate all text, images, audio, and video in one-to-one chats, group chats, and chat rooms. Pay particular attention to group chats and chat rooms. For setup instructions, see [Enable content moderation](/solution/web3/value_added_services.html#enable-content-moderation).
+For financial applications, you must moderate all text, images, audio, and video in one-to-one chats, group chats, and chat rooms. Pay particular attention to group chats and chat rooms. For setup instructions, see [Enable content moderation](/solution/smart_contract/value_added_services.html#enable-content-moderation).
 
 - Enable content moderation in the EasyIM Console and configure separate rules for one-to-one chats, group chats, and chat rooms.
 - Check the message `body` and custom message parameters. Choose from the actions available in the Console.
@@ -122,5 +122,5 @@ For details, see [Product features](https://doc.easyim.ai/product/product_functi
 
 ## Next steps
 
-- [Enable Value-Added Services](/solution/web3/value_added_services.html)
-- [Configure Push Notifications](/solution/web3/push_notifications.html)
+- [Enable Value-Added Services](/solution/smart_contract/value_added_services.html)
+- [Configure Push Notifications](/solution/smart_contract/push_notifications.html)

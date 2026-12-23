@@ -19,7 +19,7 @@ export const zhNavbar = navbar([
   {
     text: 'Solutions',
     children: [
-      { text: 'Smart Contracts (Web3)', link: '/solution/web3/overview.html' }
+      { text: 'Smart Contracts', link: '/solution/smart_contract/overview.html' }
     ]
   }
 ])

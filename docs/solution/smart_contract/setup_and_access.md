@@ -8,7 +8,7 @@ For details, see the initialization guides for [Android](https://doc.easyim.ai/s
 
 ### Step 1. Prepare the app and test accounts
 
-Check the [platform and version requirements](/solution/web3/supported_platforms.html) before configuring your test environment.
+Check the [platform and version requirements](/solution/smart_contract/supported_platforms.html) before configuring your test environment.
 
 - Register an account and create an app in the [EasyIM Console](https://console.easyim.ai/user/login). Record the **App Key** (in the format `orgname#appname`), **Client ID**, and **Client Secret**. Start with the development version. After integration testing, follow the instructions in the Console to switch to production.
 - In the Console, go to **Overview > Domain Configuration** and record the **REST API address** and **WebSocket address**. When integrating the EasyIM SDK, disable DNSConfig and use fixed domains. Do not use HTTP DNS for service discovery.
@@ -61,7 +61,7 @@ Issue the following tokens on the app server.
 
 App tokens and user tokens share the `/token` endpoint and a combined limit of **300 calls per second per App Key**. The app server generates RTC tokens using the Agora App ID, App Certificate, channel name, and `uid`. Check the token generator signature in the official Agora token documentation and sample project. Clients must use the channel name and `uid` exactly as the app server provides them.
 
-For sample requests to obtain app tokens and user tokens, see the [quick start](/solution/web3/quick_start.html).
+For sample requests to obtain app tokens and user tokens, see the [quick start](/solution/smart_contract/quick_start.html).
 
 ## Cache and refresh app tokens
 
@@ -156,5 +156,5 @@ For details, see [Get an app token](https://doc.easyim.ai/rest/easemob_app_token
 
 ## Next steps
 
-- [Integrate the IM SDK](/solution/web3/integrate_im.html)
-- [Try Group Chat and Voice Rooms](/solution/web3/quick_start.html)
+- [Integrate the IM SDK](/solution/smart_contract/integrate_im.html)
+- [Try Group Chat and Voice Rooms](/solution/smart_contract/quick_start.html)

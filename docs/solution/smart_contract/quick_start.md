@@ -8,7 +8,7 @@ For details, see the [EasyIM Console](https://console.easyim.ai/user/login), [Cr
 
 ### Step 1. Prepare test accounts and credentials
 
-Follow [Integration prerequisites](/solution/web3/setup_and_access.html) to create the app and test accounts and record your fixed domains. Prepare an official operations account, `u_official_ops`, and two regular accounts, `u_10001` and `u_10002`. To test voice rooms, you also need an Agora project and accounts for an instructor and a room moderator.
+Follow [Integration prerequisites](/solution/smart_contract/setup_and_access.html) to create the app and test accounts and record your fixed domains. Prepare an official operations account, `u_official_ops`, and two regular accounts, `u_10001` and `u_10002`. To test voice rooms, you also need an Agora project and accounts for an instructor and a room moderator.
 
 ### Step 2. Obtain login tokens on the server
 
@@ -46,11 +46,11 @@ curl -X POST 'https://{host}/your_org/your_app/token' \
 
 For details, see [Get an app token](https://doc.easyim.ai/rest/easemob_app_token.html), [Get a user token](https://doc.easyim.ai/rest/easemob_user_token.html), [Register a user with authorization](https://doc.easyim.ai/rest/account_register_authorized_single.html), and [REST API rate limits](https://doc.easyim.ai/rest/limitationapi.html).
 
-For a Java example of server-side app token caching and refresh, see [Cache and refresh app tokens](/solution/web3/setup_and_access.html#cache-and-refresh-app-tokens).
+For a Java example of server-side app token caching and refresh, see [Cache and refresh app tokens](/solution/smart_contract/setup_and_access.html#cache-and-refresh-app-tokens).
 
 ### Step 3. Create a group and exchange messages
 
-On the app server, use the official operations account to create a public group. This example sets `maxusers` to 3,000, including the owner. Check your [plan limits](/solution/web3/supported_platforms.html#limits-and-quotas) first. Save `data.groupid` from the response in the segmentation table and pass it to both clients as `groupId`.
+On the app server, use the official operations account to create a public group. This example sets `maxusers` to 3,000, including the owner. Check your [plan limits](/solution/smart_contract/supported_platforms.html#limits-and-quotas) first. Save `data.groupid` from the response in the segmentation table and pass it to both clients as `groupId`.
 
 ```bash
 # Create an onboarding group on the app server with POST /{org}/{app}/chatgroups
@@ -69,7 +69,7 @@ curl -X POST 'https://{host}/your_org/your_app/chatgroups' \
 # Save the group ID from data.groupid in the segmentation table.
 ```
 
-Log in on each client with its own user token, join the same public group, and send a test message. These examples test client-initiated joins. For automatic group assignment by the app server after registration, see [Create a group and add members](/solution/web3/group_management.html#create-a-group-and-add-members).
+Log in on each client with its own user token, join the same public group, and send a test message. These examples test client-initiated joins. For automatic group assignment by the app server after registration, see [Create a group and add members](/solution/smart_contract/group_management.html#create-a-group-and-add-members).
 
 ::: tabs#code
 
@@ -194,7 +194,7 @@ curl -X POST 'https://{host}/your_org/your_app/chatrooms' \
 # Use data.id as chatroomId. Always name the channel room_{chatroomId}.
 ```
 
-The client joins the IM chat room to receive text and membership events and joins the corresponding RTC channel as an audience member. Before testing playback, have an instructor publish audio in the same channel. See [Manage speaker roles and mic seats](/solution/web3/voice_rooms.html#manage-speaker-roles-and-mic-seats).
+The client joins the IM chat room to receive text and membership events and joins the corresponding RTC channel as an audience member. Before testing playback, have an instructor publish audio in the same channel. See [Manage speaker roles and mic seats](/solution/smart_contract/voice_rooms.html#manage-speaker-roles-and-mic-seats).
 
 ::: tabs#code
 
@@ -258,7 +258,7 @@ await rtcClient.join(appId, `room_${chatroomId}`, rtcToken, uid);
 On the app server, map each user to a stable, nonnegative numeric `uid`. Do not generate a random value each time the user joins. Use `UInt` on iOS and `Int` on Android. The app server issues `rtcToken` using the App ID, App Certificate, channel name, and `uid`. The client joins the channel with the corresponding parameters.
 :::
 
-For details, see [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), the chat room guides for [Android](https://doc.easyim.ai/sdk/v5/android/room_manage.html), [iOS](https://doc.easyim.ai/sdk/v5/ios/room_manage.html), and [Web](https://doc.easyim.ai/sdk/v5/web/room_manage.html), and the [Agora RTC API reference (in Chinese)](https://docs.shengwang.cn/api-reference/api).
+For details, see [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), the chat room guides for [Android](https://doc.easyim.ai/sdk/v5/android/room_manage.html), [iOS](https://doc.easyim.ai/sdk/v5/ios/room_manage.html), and [Web](https://doc.easyim.ai/sdk/v5/web/room_manage.html), and the [Agora RTC API reference](https://docs.agora.io/en/api-reference/api-ref).
 
 ## Verify the integration
 
@@ -266,12 +266,12 @@ For details, see [Create a chat room](https://doc.easyim.ai/rest/chatroom_create
 - The onboarding group exists and the official operations account `u_official_ops` owns it. The `members` array excludes the owner.
 - Both regular users have joined the same group. When user A sends a message, user B can receive it in real time. User B can also retrieve missed messages after logging back in.
 - The RTC channel name follows the `room_{chatroomId}` pattern. Audience members can hear the instructor and receive in-room text after joining. They do not publish audio by default.
-- You have enabled **Friend relationship check** in the EasyIM Console as described in the [Fraud prevention checklist](/solution/web3/customer_service.html#fraud-prevention-checklist). Regular users cannot start one-to-one chats with each other. The app server can send messages on behalf of official support. Before a user can start a one-to-one chat with support from the client, the two accounts must be friends.
+- You have enabled **Friend relationship check** in the EasyIM Console as described in the [Fraud prevention checklist](/solution/smart_contract/customer_service.html#fraud-prevention-checklist). Regular users cannot start one-to-one chats with each other. The app server can send messages on behalf of official support. Before a user can start a one-to-one chat with support from the client, the two accounts must be friends.
 
 For details, see [Limits and quotas](https://doc.easyim.ai/product/limitation.html), [Send a group message](https://doc.easyim.ai/rest/message_group.html), and [Chat rooms on Web](https://doc.easyim.ai/sdk/v5/web/room_manage.html).
 
 ## Next steps
 
-- [Integration Prerequisites](/solution/web3/setup_and_access.html)
-- [Manage User Groups and Membership](/solution/web3/group_management.html)
-- [Build Voice Rooms for Trading and AMAs](/solution/web3/voice_rooms.html)
+- [Integration Prerequisites](/solution/smart_contract/setup_and_access.html)
+- [Manage User Groups and Membership](/solution/smart_contract/group_management.html)
+- [Build Voice Rooms for Trading and AMAs](/solution/smart_contract/voice_rooms.html)

@@ -34,5 +34,5 @@ For details, see [Limits and quotas](https://doc.easyim.ai/product/limitation.ht
 
 ## Next steps
 
-- [Supported Platforms and Limits](/solution/web3/supported_platforms.html)
-- [Frequently Asked Questions](/solution/web3/faq.html)
+- [Supported Platforms and Limits](/solution/smart_contract/supported_platforms.html)
+- [Frequently Asked Questions](/solution/smart_contract/faq.html)

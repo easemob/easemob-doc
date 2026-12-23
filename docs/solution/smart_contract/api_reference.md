@@ -4,7 +4,7 @@ containerClass: solution-api-tables
 
 # API Reference
 
-See [Server REST APIs](#server-rest-apis), [Client SDK APIs](#client-sdk-apis), [Membership states](/solution/web3/group_management.html#membership-states-and-exit-conditions), [Limits and quotas](/solution/web3/supported_platforms.html#limits-and-quotas), [FAQ](/solution/web3/faq.html), and the [Glossary](/solution/web3/downloads.html#glossary).
+See [Server REST APIs](#server-rest-apis), [Client SDK APIs](#client-sdk-apis), [Membership states](/solution/smart_contract/group_management.html#membership-states-and-exit-conditions), [Limits and quotas](/solution/smart_contract/supported_platforms.html#limits-and-quotas), [FAQ](/solution/smart_contract/faq.html), and the [Glossary](/solution/smart_contract/downloads.html#glossary).
 
 For details, see [REST API overview](https://doc.easyim.ai/rest/overview.html), [Limits and quotas](https://doc.easyim.ai/product/limitation.html), and [REST API rate limits](https://doc.easyim.ai/rest/limitationapi.html).
 
@@ -71,5 +71,5 @@ Use the following SDK methods and message types for group and chat room interact
 
 ## Related topics
 
-- [Frequently Asked Questions](/solution/web3/faq.html)
-- [Official Resources and Glossary](/solution/web3/downloads.html)
+- [Frequently Asked Questions](/solution/smart_contract/faq.html)
+- [Official Resources and Glossary](/solution/smart_contract/downloads.html)

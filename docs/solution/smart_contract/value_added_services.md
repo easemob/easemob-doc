@@ -1,6 +1,6 @@
 # Enable Value-Added Services
 
-After enabling these services in the EasyIM Console, implement the client display, server API calls, and moderation actions you need. Integrate instant push separately from message notifications for offline apps. See [Push notifications and routing](/solution/web3/push_notifications.html).
+After enabling these services in the EasyIM Console, implement the client display, server API calls, and moderation actions you need. Integrate instant push separately from message notifications for offline apps. See [Push notifications and routing](/solution/smart_contract/push_notifications.html).
 
 For details, see [Product features](https://doc.easyim.ai/product/product_function.html) and [Manage apps](https://doc.easyim.ai/product/console/app_manage.html).
 
@@ -74,7 +74,7 @@ Follow these guidelines when configuring instant push for campaigns, market aler
 - Send synchronous or asynchronous notifications to one user, send batches to multiple users, or broadcast by tag or to all users.
 - Select users by tag before sending. Track open and conversion rates afterward. Send no more than 2 notifications per week to the same audience.
 - Include only a summary and a call to action. Keep sensitive information such as assets, positions, and order numbers out of the notification area.
-- Use instant push for campaign notifications. To deliver message notifications after the app exits, you still need [offline push](/solution/web3/push_notifications.html#offline-push).
+- Use instant push for campaign notifications. To deliver message notifications after the app exits, you still need [offline push](/solution/smart_contract/push_notifications.html#offline-push).
 
 :::tip
 For instant push API paths, rate limits, and field restrictions, see the official documentation available in the Console after activation.
@@ -84,5 +84,5 @@ For details, see [Product features](https://doc.easyim.ai/product/product_functi
 
 ## Next steps
 
-- [Handle Network Issues and Prepare for Launch](/solution/web3/offline_and_recovery.html)
-- [Supported Platforms and Limits](/solution/web3/supported_platforms.html)
+- [Handle Network Issues and Prepare for Launch](/solution/smart_contract/offline_and_recovery.html)
+- [Supported Platforms and Limits](/solution/smart_contract/supported_platforms.html)

@@ -1,6 +1,8 @@
-# Smart Contracts (Web3) Overview
+# Smart Contracts Overview
 
-Digital asset trading platforms can assign users to onboarding groups when they register and adjust their group memberships over the next 30 days based on identity verification (KYC), deposits, and trading history. This guide explains how to use EasyIM for chat groups, chat rooms, and one-to-one chats with official support, and Agora RTC for live audio in trading rooms and ask-me-anything (AMA) sessions. The app server manages user segmentation, trade confirmation, and risk controls.
+This guide shows how to build in-app communities and provide real-time support for a Web3 digital asset trading platform. Use EasyIM for group chats, chat rooms, and one-to-one conversations with support agents. Use Agora RTC for live audio in trading rooms and ask-me-anything (AMA) sessions.
+
+Your app server can assign users to onboarding groups when they register and adjust their group memberships over the next 30 days based on identity verification (KYC), deposits, and trading history. It also handles trade confirmation and risk controls.
 
 :::tip
 This guide applies to the **EasyIM v5 SDKs** for Android, iOS, and Web. Get your app's fixed REST and WebSocket addresses from the [EasyIM Console](https://console.easyim.ai/user/login) and disable DNSConfig. For API details, see the [EasyIM documentation](https://doc.easyim.ai).
@@ -14,11 +16,11 @@ Choose a guide based on the task you want to verify.
 
 | Task | Guide | Expected result |
 | :--- | :--- | :--- |
-| Test basic communication | [Quick start](/solution/web3/quick_start.html) | Two test users exchange group messages. Audience members hear the instructor and see in-room text. |
-| Automate group assignment | [Group assignment and upgrade sequence](/solution/web3/group_management.html#group-assignment-and-upgrade-sequence) · [Integration prerequisites](/solution/web3/setup_and_access.html) | The app server assigns users by cohort and updates tags and group memberships based on user activity. |
-| Implement user interactions | [Custom message protocol](/solution/web3/message_cards.html#custom-message-protocol) · [Manage speaker roles and mic seats](/solution/web3/voice_rooms.html#manage-speaker-roles-and-mic-seats) | Users can view copy trading cards, confirm trades, or take a mic seat to ask questions. |
-| Verify security and reliability | [Fraud prevention checklist](/solution/web3/customer_service.html#fraud-prevention-checklist) · [Launch checklist](/solution/web3/offline_and_recovery.html#launch-checklist) | Restrict private chats between regular users and check error handling for messaging, audio, and administrative actions. |
-| Check APIs and limits | [API reference](/solution/web3/api_reference.html) · [Limits and quotas](/solution/web3/supported_platforms.html#limits-and-quotas) | Verify SDK methods, REST APIs, group capacity, and rate limits. |
+| Test basic communication | [Quick start](/solution/smart_contract/quick_start.html) | Two test users exchange group messages. Audience members hear the instructor and see in-room text. |
+| Automate group assignment | [Group assignment and upgrade sequence](/solution/smart_contract/group_management.html#group-assignment-and-upgrade-sequence) · [Integration prerequisites](/solution/smart_contract/setup_and_access.html) | The app server assigns users by cohort and updates tags and group memberships based on user activity. |
+| Implement user interactions | [Custom message protocol](/solution/smart_contract/message_cards.html#custom-message-protocol) · [Manage speaker roles and mic seats](/solution/smart_contract/voice_rooms.html#manage-speaker-roles-and-mic-seats) | Users can view copy trading cards, confirm trades, or take a mic seat to ask questions. |
+| Verify security and reliability | [Fraud prevention checklist](/solution/smart_contract/customer_service.html#fraud-prevention-checklist) · [Launch checklist](/solution/smart_contract/offline_and_recovery.html#launch-checklist) | Restrict private chats between regular users and check error handling for messaging, audio, and administrative actions. |
+| Check APIs and limits | [API reference](/solution/smart_contract/api_reference.html) · [Limits and quotas](/solution/smart_contract/supported_platforms.html#limits-and-quotas) | Verify SDK methods, REST APIs, group capacity, and rate limits. |
 
 ## Key concepts
 
@@ -39,7 +41,7 @@ The following workflows cover onboarding, trading, live events, and support.
 | Live trading rooms and AMAs | Instructors, research teams, or project teams use voice rooms to explain strategies, publish daily reports, or answer questions. Users can send text and gifts and view copy trading cards. |
 | 24/7 support | Users contact official support through a floating widget in the group. Bots, agents, or the ticketing system provide multilingual support. By default, regular users cannot message each other privately. |
 
-Copy trading, red packets, and prize draws are optional. See [Trading and activity cards](/solution/web3/message_cards.html).
+Copy trading, red packets, and prize draws are optional. See [Trading and activity cards](/solution/smart_contract/message_cards.html).
 
 For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and [Send a one-to-one message](https://doc.easyim.ai/rest/message_single.html).
 
@@ -57,7 +59,7 @@ Set latency targets, reconnection policies, and acceptance criteria separately f
 | Key metrics | Join rate, group activity, content reach, and conversion rate | Room entry rate, time in room, mic seat success rate, and interruption rate | First response time, resolution rate, satisfaction, and fraud attempts blocked |
 | Common issues | User has not joined, is muted, or encounters a moderation block or a full group. | Mic seat conflicts, missing permissions, or stream interruptions on unstable networks | Offline agents, undelivered messages, or impersonators directing users off the platform |
 
-For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.html), [Send a group message](https://doc.easyim.ai/rest/message_group.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference (in Chinese)](https://docs.shengwang.cn/api-reference/api).
+For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.html), [Send a group message](https://doc.easyim.ai/rest/message_group.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference](https://docs.agora.io/en/api-reference/api-ref).
 
 ## Use cases and implementation guides
 
@@ -65,16 +67,16 @@ Choose features based on your use case. You can integrate and verify each featur
 
 | Use case | User need | Key features | Implementation guide |
 | :--- | :--- | :--- | :--- |
-| Group assignment after registration | Get guidance immediately after registering | Automatic group creation and assignment, welcome messages | [Create a group and add members](/solution/web3/group_management.html#create-a-group-and-add-members) |
-| 30-day onboarding course | Find the next task based on progress | Group announcements, task cards, and check-in red packets | [Evaluate conversion](/solution/web3/group_management.html#evaluate-conversion-and-remove-members) · [Message protocol](/solution/web3/message_cards.html#custom-message-protocol) |
-| Dedicated KYC support | Get relevant guidance after verification | Segmentation tags, automatic group transfers, and exclusive content | [Group types](/solution/web3/group_management.html#group-types-and-membership-rules) · [Evaluate conversion](/solution/web3/group_management.html#evaluate-conversion-and-remove-members) |
-| Trading groups | Receive market updates, strategies, and risk alerts | Daily research reports, trading cards, and bulk messaging | [Target messages by user segment](/solution/web3/message_cards.html#target-messages-by-user-segment) |
-| Users who have not converted | Leave completed courses and join a new cohort at the next login | Scheduled checks, destruction of empty groups, and reassignment | [Evaluate conversion and remove members](/solution/web3/group_management.html#evaluate-conversion-and-remove-members) |
-| KOL groups | Migrate a community and view channel metrics | Group creation, QR codes or links, group management, and dashboards | [Manage KOL groups](/solution/web3/group_management.html#manage-kol-groups) |
-| Asset-verified and signal groups | Join based on asset requirements and restrict posting | Asset verification, group tiers, and muting all members | [Manage KOL groups](/solution/web3/group_management.html#manage-kol-groups) · [Mute rules](/solution/web3/customer_service.html#keyword-filters-and-mute-rules) |
-| Live trading rooms and AMAs | Listen to explanations, take a mic seat to ask questions, and view copy trading cards | Voice rooms, mic seats, and in-room text | [Voice rooms](/solution/web3/voice_rooms.html) |
-| Copy trading and PnL sharing | Confirm copy trading parameters and share profit and loss on a position | Custom messages, deep links, and app ledgers | [Copy trading workflow](/solution/web3/message_cards.html#copy-trading-workflow) · [Message protocol](/solution/web3/message_cards.html#custom-message-protocol) |
-| 24/7 support and fraud prevention | Find official support and report impersonators | One-to-one chats, tickets, bots, and restrictions on private chats | [Support and risk controls](/solution/web3/customer_service.html) |
+| Group assignment after registration | Get guidance immediately after registering | Automatic group creation and assignment, welcome messages | [Create a group and add members](/solution/smart_contract/group_management.html#create-a-group-and-add-members) |
+| 30-day onboarding course | Find the next task based on progress | Group announcements, task cards, and check-in red packets | [Evaluate conversion](/solution/smart_contract/group_management.html#evaluate-conversion-and-remove-members) · [Message protocol](/solution/smart_contract/message_cards.html#custom-message-protocol) |
+| Dedicated KYC support | Get relevant guidance after verification | Segmentation tags, automatic group transfers, and exclusive content | [Group types](/solution/smart_contract/group_management.html#group-types-and-membership-rules) · [Evaluate conversion](/solution/smart_contract/group_management.html#evaluate-conversion-and-remove-members) |
+| Trading groups | Receive market updates, strategies, and risk alerts | Daily research reports, trading cards, and bulk messaging | [Target messages by user segment](/solution/smart_contract/message_cards.html#target-messages-by-user-segment) |
+| Users who have not converted | Leave completed courses and join a new cohort at the next login | Scheduled checks, destruction of empty groups, and reassignment | [Evaluate conversion and remove members](/solution/smart_contract/group_management.html#evaluate-conversion-and-remove-members) |
+| KOL groups | Migrate a community and view channel metrics | Group creation, QR codes or links, group management, and dashboards | [Manage KOL groups](/solution/smart_contract/group_management.html#manage-kol-groups) |
+| Asset-verified and signal groups | Join based on asset requirements and restrict posting | Asset verification, group tiers, and muting all members | [Manage KOL groups](/solution/smart_contract/group_management.html#manage-kol-groups) · [Mute rules](/solution/smart_contract/customer_service.html#keyword-filters-and-mute-rules) |
+| Live trading rooms and AMAs | Listen to explanations, take a mic seat to ask questions, and view copy trading cards | Voice rooms, mic seats, and in-room text | [Voice rooms](/solution/smart_contract/voice_rooms.html) |
+| Copy trading and PnL sharing | Confirm copy trading parameters and share profit and loss on a position | Custom messages, deep links, and app ledgers | [Copy trading workflow](/solution/smart_contract/message_cards.html#copy-trading-workflow) · [Message protocol](/solution/smart_contract/message_cards.html#custom-message-protocol) |
+| 24/7 support and fraud prevention | Find official support and report impersonators | One-to-one chats, tickets, bots, and restrictions on private chats | [Support and risk controls](/solution/smart_contract/customer_service.html) |
 
 :::tip
 First, test registration, onboarding group membership, and one-to-one support chats. Next, integrate KOL groups and live trading rooms. Finally, add red packets, prize draws, and targeted content notifications as needed.
@@ -230,7 +232,7 @@ Agora RTC carries audio. The IM chat room manages membership and text messages. 
 
 **Restrict private chats between users.** After you enable **Friend relationship check** in the EasyIM Console, only friends can send one-to-one messages to each other from the client. Give users access only to official support accounts. Hide options for users to chat privately with one another or add each other as friends. The app server can still send official notifications and support replies on behalf of these accounts.
 
-For details, see [Limits and quotas](https://doc.easyim.ai/product/limitation.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference (in Chinese)](https://docs.shengwang.cn/api-reference/api).
+For details, see [Limits and quotas](https://doc.easyim.ai/product/limitation.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference](https://docs.agora.io/en/api-reference/api-ref).
 
 ### Components by use case
 
@@ -253,14 +255,14 @@ For details, see [REST API overview](https://doc.easyim.ai/rest/overview.html) a
 
 ## Integration roadmap
 
-1. **Define your segmentation model.** Store user tiers, cohorts, tags, and rules for upgrades and reassignment in the app database. See [Group types and membership rules](/solution/web3/group_management.html#group-types-and-membership-rules).
+1. **Define your segmentation model.** Store user tiers, cohorts, tags, and rules for upgrades and reassignment in the app database. See [Group types and membership rules](/solution/smart_contract/group_management.html#group-types-and-membership-rules).
 2. **Integrate accounts and authentication.** After a user registers in your app, the app server creates the IM account through the authorized registration API and issues a user token. The client logs in with that token.
 3. **Test group messaging.** Create an onboarding group and verify that users can join, send and receive messages, and retrieve messages missed while offline.
 4. **Integrate the segmentation engine.** Assign users by cohort, send welcome messages, evaluate conversion over 30 days, and update group memberships.
 5. **Configure group management and channel partner groups.** Set up announcements, muting, blocklists, admins, join approvals, and rules for muting all members.
 6. **Implement interactive cards.** Define the card protocols for copy trading, PnL, red packets, prize draws, and tasks. Then implement the corresponding app ledgers.
 7. **Integrate support and risk controls.** Configure the support account pool, tickets, bots, friend relationship checks, reporting, and bans.
-8. **Integrate voice rooms.** Link chat rooms to RTC channels and implement mic seat management and in-room text chat. Finally, configure moderation, translation, and push notifications and complete the [launch checklist](/solution/web3/offline_and_recovery.html#launch-checklist).
+8. **Integrate voice rooms.** Link chat rooms to RTC channels and implement mic seat management and in-room text chat. Finally, configure moderation, translation, and push notifications and complete the [launch checklist](/solution/smart_contract/offline_and_recovery.html#launch-checklist).
 
 :::tip
 Define segmentation rules first to avoid repeated client changes when you add groups. Manage app tokens centrally on the app server to prevent credential leaks. Maintain separate ledgers for copy trading and red packets so you can reconcile trades and claims.
@@ -270,6 +272,6 @@ For details, see the integration guides for [Android](https://doc.easyim.ai/sdk/
 
 ## Next steps
 
-- [Try Group Chat and Voice Rooms](/solution/web3/quick_start.html)
-- [Integration Prerequisites](/solution/web3/setup_and_access.html)
-- [Handle Network Issues and Prepare for Launch](/solution/web3/offline_and_recovery.html)
+- [Try Group Chat and Voice Rooms](/solution/smart_contract/quick_start.html)
+- [Integration Prerequisites](/solution/smart_contract/setup_and_access.html)
+- [Handle Network Issues and Prepare for Launch](/solution/smart_contract/offline_and_recovery.html)

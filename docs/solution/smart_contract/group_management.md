@@ -4,7 +4,7 @@ containerClass: solution-api-tables
 
 # Manage User Groups and Membership
 
-The app server assigns users to groups based on registration cohort, KYC status, deposits, and trading history. It calls IM APIs to create chat groups, update memberships, and set posting permissions. First, set up account mappings and segmentation tags as described in [Integration prerequisites](/solution/web3/setup_and_access.html).
+The app server assigns users to groups based on registration cohort, KYC status, deposits, and trading history. It calls IM APIs to create chat groups, update memberships, and set posting permissions. First, set up account mappings and segmentation tags as described in [Integration prerequisites](/solution/smart_contract/setup_and_access.html).
 
 ## Group types and membership rules
 
@@ -31,7 +31,7 @@ The upper half of the diagram shows how the segmentation engine finds the cohort
 :::tip
 **Confirm the order of group changes.** The diagram adds the user to the target group before removing them from the onboarding group. The table in [Evaluate conversion and remove members](#evaluate-conversion-and-remove-members) reverses that order. It removes the user from the original group first. If the second operation fails, the user's membership depends on which operation ran first. Agree on a consistent order and retry policy before integration. In either case, record the decision in the app database before calling the IM APIs.
 
-The example capacity of 3,000 includes the group owner and requires a compatible plan. If you omit `maxusers` when creating a group, it defaults to 200. For membership limits and offline push requirements, see [Limits and quotas](/solution/web3/supported_platforms.html#limits-and-quotas).
+The example capacity of 3,000 includes the group owner and requires a compatible plan. If you omit `maxusers` when creating a group, it defaults to 200. For membership limits and offline push requirements, see [Limits and quotas](/solution/smart_contract/supported_platforms.html#limits-and-quotas).
 :::
 
 ## Create a group and add members
@@ -180,5 +180,5 @@ For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.h
 
 ## Next steps
 
-- [Implement Trading and Activity Cards](/solution/web3/message_cards.html)
-- [Provide Support and Prevent Fraud](/solution/web3/customer_service.html)
+- [Implement Trading and Activity Cards](/solution/smart_contract/message_cards.html)
+- [Provide Support and Prevent Fraud](/solution/smart_contract/customer_service.html)

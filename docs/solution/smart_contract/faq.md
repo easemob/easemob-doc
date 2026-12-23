@@ -34,10 +34,10 @@ Offline push is disabled by default for groups with more than 3,000 members. You
 
 Use message translation for text and maintain multilingual templates for group announcements, trading signal descriptions, and canned support replies. In voice rooms, use the instructor's language as the primary language and provide transcripts and written summaries. Translation is an aid only. Base compliance reviews on the original content.
 
-For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.html), [Send a group message](https://doc.easyim.ai/rest/message_group.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference (in Chinese)](https://docs.shengwang.cn/api-reference/api).
+For details, see [Create a chat group](https://doc.easyim.ai/rest/group_create.html), [Send a group message](https://doc.easyim.ai/rest/message_group.html), [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), and the [Agora RTC API reference](https://docs.agora.io/en/api-reference/api-ref).
 
 ## Related topics
 
-- [Manage User Groups and Membership](/solution/web3/group_management.html)
-- [Provide Support and Prevent Fraud](/solution/web3/customer_service.html)
-- [Official Resources and Glossary](/solution/web3/downloads.html)
+- [Manage User Groups and Membership](/solution/smart_contract/group_management.html)
+- [Provide Support and Prevent Fraud](/solution/smart_contract/customer_service.html)
+- [Official Resources and Glossary](/solution/smart_contract/downloads.html)

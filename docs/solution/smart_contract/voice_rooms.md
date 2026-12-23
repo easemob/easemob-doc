@@ -1,6 +1,6 @@
 # Build Voice Rooms for Trading and AMAs
 
-Users enter a voice room from a group card or a live session reminder. The IM chat room handles text and membership events, the Agora RTC channel carries audio, and the app server manages mic seats. For your first integration test, follow the [quick start](/solution/web3/quick_start.html) to verify audience playback.
+Users enter a voice room from a group card or a live session reminder. The IM chat room handles text and membership events, the Agora RTC channel carries audio, and the app server manages mic seats. For your first integration test, follow the [quick start](/solution/smart_contract/quick_start.html) to verify audience playback.
 
 ## Room model
 
@@ -148,9 +148,9 @@ curl -X POST 'https://{host}/your_org/your_app/chatrooms/998877/mute' \
 
 We recommend enabling Agora Cloud Recording for live trading sessions and AMAs so users can replay sessions and you can archive them for compliance. Start recording from the app server using the same channel name and `uid` rules as the live session. Store files in object storage and link to the replay from the group announcement and content center. If recording fails, log the task status and take corrective action without interrupting the live session.
 
-For details, see [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), [Send chat room messages (message discard rules)](https://doc.easyim.ai/rest/message_chatroom.html#chat-room-message-discard-logic), the chat room guides for [Android](https://doc.easyim.ai/sdk/v5/android/room_manage.html), [iOS](https://doc.easyim.ai/sdk/v5/ios/room_manage.html), and [Web](https://doc.easyim.ai/sdk/v5/web/room_manage.html), [Mute chat room members](https://doc.easyim.ai/rest/chatroom_member_mute.html), [Destroy a chat room](https://doc.easyim.ai/rest/chatroom_delete.html), and the [Agora RTC API reference (in Chinese)](https://docs.shengwang.cn/api-reference/api).
+For details, see [Create a chat room](https://doc.easyim.ai/rest/chatroom_create.html), [Send chat room messages (message discard rules)](https://doc.easyim.ai/rest/message_chatroom.html#chat-room-message-discard-logic), the chat room guides for [Android](https://doc.easyim.ai/sdk/v5/android/room_manage.html), [iOS](https://doc.easyim.ai/sdk/v5/ios/room_manage.html), and [Web](https://doc.easyim.ai/sdk/v5/web/room_manage.html), [Mute chat room members](https://doc.easyim.ai/rest/chatroom_member_mute.html), [Destroy a chat room](https://doc.easyim.ai/rest/chatroom_delete.html), and the [Agora RTC API reference](https://docs.agora.io/en/api-reference/api-ref).
 
 ## Next steps
 
-- [Handle Network Issues and Prepare for Launch](/solution/web3/offline_and_recovery.html)
-- [Enable Value-Added Services](/solution/web3/value_added_services.html)
+- [Handle Network Issues and Prepare for Launch](/solution/smart_contract/offline_and_recovery.html)
+- [Enable Value-Added Services](/solution/smart_contract/value_added_services.html)

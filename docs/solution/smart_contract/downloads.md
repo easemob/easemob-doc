@@ -77,8 +77,8 @@ Choose the integration and API guides for your platform.
 | Web message reception and translation | [Open](https://doc.easyim.ai/sdk/v5/web/message_receive.html) |
 | Android offline push (FCM) | [Open](https://doc.easyim.ai/sdk/v5/android/push/push_fcm.html) |
 | iOS offline push (APNs) | [Open](https://doc.easyim.ai/sdk/v5/ios/push/push_apns.html) |
-| Agora RTC API reference | [Open (in Chinese)](https://docs.shengwang.cn/api-reference/api) |
-| Download Agora SDKs | [Open (in Chinese)](https://docs.shengwang.cn/reference/sdks) |
+| Agora RTC API reference | [Open](https://docs.agora.io/en/api-reference/api-ref) |
+| Download Agora SDKs | [Open](https://docs.agora.io/en/api-reference/sdks) |
 
 ## Glossary
 
@@ -102,5 +102,5 @@ The following terms describe how this solution organizes users, messages, and li
 
 ## Related topics
 
-- [Smart Contracts (Web3) Overview](/solution/web3/overview.html)
-- [Try Group Chat and Voice Rooms](/solution/web3/quick_start.html)
+- [Smart Contracts Overview](/solution/smart_contract/overview.html)
+- [Try Group Chat and Voice Rooms](/solution/smart_contract/quick_start.html)

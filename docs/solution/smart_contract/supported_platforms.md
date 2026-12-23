@@ -18,7 +18,7 @@ Compare the recommended baseline with the requirements for each platform.
 | App server | JDK 11 or later or Node.js 18 or later | Cache app tokens, issue user tokens, and run scheduled segmentation tasks. |
 
 :::tip
-The examples and APIs in this solution apply to the **EasyIM v5 SDKs** for Android, iOS, and Web. Versions and package names may change. Before you integrate, check the latest [EasyIM Android integration guide](https://doc.easyim.ai/sdk/v5/android/integration.html), [iOS integration guide](https://doc.easyim.ai/sdk/v5/ios/integration.html), [Web integration guide](https://doc.easyim.ai/sdk/v5/web/integration.html), and [Agora SDK downloads (in Chinese)](https://docs.shengwang.cn/reference/sdks).
+The examples and APIs in this solution apply to the **EasyIM v5 SDKs** for Android, iOS, and Web. Versions and package names may change. Before you integrate, check the latest [EasyIM Android integration guide](https://doc.easyim.ai/sdk/v5/android/integration.html), [iOS integration guide](https://doc.easyim.ai/sdk/v5/ios/integration.html), [Web integration guide](https://doc.easyim.ai/sdk/v5/web/integration.html), and [Agora SDK downloads](https://docs.agora.io/en/api-reference/sdks).
 :::
 
 ## Limits and quotas
@@ -49,5 +49,5 @@ For details, see [Limits and quotas](https://doc.easyim.ai/product/limitation.ht
 
 ## Related topics
 
-- [API Reference](/solution/web3/api_reference.html)
-- [Official Resources and Glossary](/solution/web3/downloads.html)
+- [API Reference](/solution/smart_contract/api_reference.html)
+- [Official Resources and Glossary](/solution/smart_contract/downloads.html)

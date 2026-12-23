@@ -1,6 +1,6 @@
 # Implement Trading and Activity Cards
 
-Cards in group messages display information and direct users to an app page. The app server checks permissions, confirms trades, and maintains the ledger. Before sending a card, verify [group membership and posting permissions](/solution/web3/group_management.html).
+Cards in group messages display information and direct users to an app page. The app server checks permissions, confirms trades, and maintains the ledger. Before sending a card, verify [group membership and posting permissions](/solution/smart_contract/group_management.html).
 
 ## Custom message protocol
 
@@ -151,5 +151,5 @@ For details, see [Send a group message](https://doc.easyim.ai/rest/message_group
 
 ## Next steps
 
-- [Build Voice Rooms for Trading and AMAs](/solution/web3/voice_rooms.html)
-- [Configure Push Notifications](/solution/web3/push_notifications.html)
+- [Build Voice Rooms for Trading and AMAs](/solution/smart_contract/voice_rooms.html)
+- [Configure Push Notifications](/solution/smart_contract/push_notifications.html)

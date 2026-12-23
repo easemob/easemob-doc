@@ -4,7 +4,7 @@ On Android, iOS, and Web, configure fixed domains, initialize the SDK, log in wi
 
 ## Initialize the SDK and sign in
 
-Log in with the [user token issued by the app server](/solution/web3/setup_and_access.html). Replace the domains and App Key in the examples with the values for your app in the EasyIM Console.
+Log in with the [user token issued by the app server](/solution/smart_contract/setup_and_access.html). Replace the domains and App Key in the examples with the values for your app in the EasyIM Console.
 
 ::: tabs#code
 
@@ -89,6 +89,6 @@ For details, see the initialization guides for [Android](https://doc.easyim.ai/s
 
 ## Next steps
 
-- [Manage User Groups and Membership](/solution/web3/group_management.html)
-- [Implement Trading and Activity Cards](/solution/web3/message_cards.html)
-- [Provide Support and Prevent Fraud](/solution/web3/customer_service.html)
+- [Manage User Groups and Membership](/solution/smart_contract/group_management.html)
+- [Implement Trading and Activity Cards](/solution/smart_contract/message_cards.html)
+- [Provide Support and Prevent Fraud](/solution/smart_contract/customer_service.html)
