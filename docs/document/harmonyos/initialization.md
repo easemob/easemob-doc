@@ -20,7 +20,10 @@ HarmonyOS SDK 5.0.0 初始化后不会自动登录。初始化完成后，应用
 let options: ChatOptions = new ChatOptions({
   appKey: 'your-org#your-app'
 });
-// 根据业务需要继续设置其他 ChatOptions 配置。
+// 自 5.2.0 起，可设置断线通知宽限期，默认为 10 秒。
+options.setDisconnectNotifyThreshold(10);
+// 后台推送策略默认关闭；开启前需完成推送集成和 Token 绑定。
+options.setUsePushInBackground(false);
 
 ChatClient.getInstance().init(context, options);
 ```
@@ -34,7 +37,10 @@ ChatClient.getInstance().init(context, {
   isAcceptInvitationAlways: true,
   dataSyncTypes: DataSyncType.CONVERSATIONS,
   enableChatroomConversation: false,
-  autoLoadAllConversations: true
+  autoLoadAllConversations: true,
+  // 以下配置自 5.2.0 起支持。
+  disconnectNotifyThreshold: 10,
+  usePushInBackground: false
 });
 ```
 
@@ -44,6 +50,8 @@ ChatClient.getInstance().init(context, {
 | :--- | :--- |
 | `setAppKey(appKey: string)` | 设置 App Key。`appKey` 是在环信控制台创建应用后获得的唯一标识，格式通常为 `orgName#appName`。也可在 `ChatOptions` 构造参数中设置。 |
 | `setAppIDForPush(appId: string)` | 设置离线推送使用的 App ID。 |
+| `setDisconnectNotifyThreshold(seconds: number)` | 自 5.2.0 起支持，设置可恢复断线通知宽限期，单位为秒，默认为 `10`；通过 `getDisconnectNotifyThreshold()` 查询。详见 [配置断线通知宽限期](connection.html#配置断线通知宽限期)。 |
+| `setUsePushInBackground(usePushInBackground: boolean)` | 自 5.2.0 起支持，设置进入后台后是否断开长连接并使用离线推送，默认 `false`。通过 `isUsePushInBackground()` 查询；开启且已绑定 Token、已登录并已连接时，切入后台约 10 秒后断连。应在初始化前配置，完整条件见 [配置后台消息接收策略](push/push_overview.html#配置后台消息接收策略)。 |
 | `setAutoAcceptGroupInvitations(isAutoAcceptGroups: boolean)` | 设置是否自动接受群组邀请。<br/>-（默认）`true`：自动接受。<br/>- `false`：不自动接受。 |
 | `setAcceptInvitationAlways(isAutoAccept: boolean)` | 设置是否自动接受好友邀请。<br/>-（默认）`true`：自动接受。<br/>- `false`：不自动接受。 |
 | `setDeleteMessagesOnLeaveChatroom(isDeleteMessageOnLeaveChatroom: boolean)` | 设置主动或被动退出聊天室时是否删除该聊天室的本地消息。<br/>-（默认）`true`：删除。<br/>- `false`：保留。 |
@@ -58,6 +66,8 @@ ChatClient.getInstance().init(context, {
 
 关于私有化 SDK 的 IP 地址或域名配置，详见 [配置文档](private_ip_domain.html)。
 
+初始化参数也支持 `ChatOptionsParam.disconnectNotifyThreshold` 和 `usePushInBackground` 字段，含义与上述方法一致。后台断连等待时间与断线通知宽限期是独立机制，不应相加推算推送时间。
+
 ## 初始化后设置监听
 
 初始化完成后，可以注册连接状态监听和消息监听，以感知 SDK 与 IM 服务器的连接变化及新消息。弱网断开后 SDK 会自动重连，无需手动重连。
@@ -68,7 +78,7 @@ let connectionListener: ConnectionListener = {
     // SDK 已成功连接到 IM 服务器。
   },
   onDisconnected: (errorCode: number): void => {
-    // SDK 与 IM 服务器断开连接，可根据 errorCode 区分原因。
+    // 可恢复断开的通知可能延迟；实际状态通过 getConnectionState() 查询。
   }
 };
 
@@ -248,6 +258,8 @@ ChatClient.getInstance().init(context, options);
 
 | API 名称 | 所属模块/类 | 说明 |
 | :--- | :--- | :--- |
+| [`setDisconnectNotifyThreshold`](connection.html#配置断线通知宽限期) / [`getDisconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | 设置或查询断线通知宽限期，自 5.2.0 起支持。 |
+| [`setUsePushInBackground`](push/push_overview.html#配置后台消息接收策略) / [`isUsePushInBackground`](push/push_overview.html#配置后台消息接收策略) | `ChatOptions` | 设置或查询后台消息接收策略，自 5.2.0 起支持。 |
 | [`setNtpServers`](#设置-ntp-服务器) | `ChatOptions` | 在初始化前配置自定义 NTP 服务器地址或地址列表。 |
 | [`init`](#初始化-sdk) | `ChatClient` | 使用指定配置初始化 HarmonyOS SDK 单例。 |
 | [`setDataSyncType`](#配置方式) | `ChatOptions` | 设置登录后自动同步的数据类型。 |

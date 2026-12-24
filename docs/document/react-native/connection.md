@@ -36,7 +36,7 @@ const connectionListener: ChatConnectEventListener = {
     // SDK 已成功连接到服务器
   },
   onDisconnected(errorCode?: number): void {
-    // SDK 与服务器断开连接，根据错误码区分自动重连与异常登出
+    // 收到断开通知；可恢复断开可能延迟，实际状态使用 getConnectionState 查询
   },
 };
 
@@ -55,22 +55,38 @@ try {
 
 ## 获取连接状态
 
-调用 `ChatClient#isConnected` 查询 SDK 当前是否已连接到服务器：
+自 SDK 5.2.0 起，调用 `ChatClient.getConnectionState` 查询当前实际连接状态，返回三态枚举 `ChatConnectionState`。该方法异步返回查询时的状态，不会注册监听器。
+
+| 状态 | 说明 |
+| :--- | :--- |
+| `disconnected` | 未连接或已断开。 |
+| `connecting` | 正在建立连接。 |
+| `connected` | 已连接到 IM 服务器。 |
 
 ```typescript
 try {
-  // 查询当前是否已连接到服务器
-  const connected = await ChatClient.getInstance().isConnected();
+  const state = await ChatClient.getInstance().getConnectionState();
+  switch (state) {
+    case ChatConnectionState.disconnected:
+      console.log('未连接');
+      break;
+    case ChatConnectionState.connecting:
+      console.log('正在连接');
+      break;
+    case ChatConnectionState.connected:
+      console.log('已连接');
+      break;
+  }
 } catch (error: unknown) {
   console.error('获取连接状态失败：', error);
 }
 ```
 
-应用可结合登录、登出的调用结果与连接监听器回调管理登录状态。
+在 [断线通知宽限期](#配置断线通知宽限期) 内，实际连接状态仍即时变化；未收到 `onDisconnected` 不代表连接仍然可用。SDK 5.2.0 起，`isConnected` 标记为废弃，现有调用仍可使用，但它只能区分已连接与未连接。
 
 | API | 说明 |
 | :--- | :--- |
-| `ChatClient#isConnected` | 返回 `Promise<boolean>`，表示是否已连接到服务器。 |
+| `ChatClient#getConnectionState` | 返回 `Promise<ChatConnectionState>`。 |
 
 :::tip
 连接状态与登录状态含义不同。弱网或切换网络时，用户可能仍处于登录状态，但长连接暂时断开并由 SDK 自动重连。业务 UI 应结合监听器回调处理状态变化，不要只依赖一次状态查询。
@@ -80,6 +96,8 @@ try {
 
 通过 `ChatClient#addConnectionListener` 注册 `ChatConnectEventListener`。建议在调用 `ChatClient#loginWithToken` 前注册，以免遗漏登录建连和后续同步状态。
 
+注册监听器不会主动补发当前连接状态。如需展示初始状态，建议先注册监听器，再调用 `ChatClient.getInstance().getConnectionState()` 查询，后续结合连接回调更新。
+
 ### 回调说明
 
 以下回调均属于 `ChatConnectEventListener`：
@@ -87,7 +105,7 @@ try {
 | 回调 | 触发时机 | 说明 |
 | :--- | :--- | :--- |
 | `onConnected()` | SDK 成功连接到服务器时触发。 | 首次登录连接成功或自动重连成功后均可能触发。 |
-| `onDisconnected(errorCode?, info?)` | SDK 与服务器断开连接，或因账号、设备及服务限制等原因退出登录时触发。 | `errorCode` 表示断开原因；断开不一定表示 SDK 已登出。可恢复场景由 SDK 自动重连。`info` 可携带新登录设备的信息。 |
+| `onDisconnected(errorCode?, info?)` | SDK 发出断开通知，或因账号、设备及服务限制等原因退出登录时触发。 | `errorCode` 表示断开原因；断开不一定表示 SDK 已登出。可恢复场景由 SDK 自动重连，回调时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。`info` 可携带新登录设备的信息。 |
 | `onDatabaseOpened(username, errorCode)` | 指定用户的本地数据库打开完成时触发。 | `errorCode === 0` 表示本地数据库接口可以使用，不表示在线登录成功，也不能替代 `onConnected`。Android 端在打开成功后通知，错误码为 `0`；iOS 端还可返回打开失败的错误码。 |
 | `onTokenWillExpire()` | Token 即将过期时触发。 | 建议获取新 Token，并调用 `ChatClient#renewToken` 续期。 |
 | `onTokenDidExpire()` | Token 已过期时触发。 | SDK 会退出登录；需要获取新 Token 后重新登录。不能仅通过 `onDisconnected` 处理 Token 过期。 |
@@ -104,7 +122,7 @@ const connectionListener: ChatConnectEventListener = {
     // 连接成功
   },
   onDisconnected(errorCode?: number, info?: { deviceName?: string; ext?: string }): void {
-    // 连接断开，根据 errorCode 和 info 处理；可恢复的网络问题由 SDK 自动重连
+    // 收到断开通知后按 errorCode 和 info 处理；可恢复断开可能延迟通知
   },
   onDatabaseOpened(username: string, errorCode: number): void {
     if (errorCode === 0) {
@@ -151,13 +169,39 @@ ChatClient.getInstance().removeConnectionListener(connectionListener);
 SDK 通过 JavaScript 回调通知连接状态，无需添加 Android 原生线程切换代码。不要在回调中执行大量耗时操作，以免阻塞 JavaScript 线程。
 :::
 
+## 配置断线通知宽限期
+
+自 SDK 5.2.0 起，初始化配置 `ChatOptions.disconnectNotifyThreshold` 可设置可恢复断线的通知宽限时间。单位为秒，默认 `10`；小于或等于 `0` 时立即通知。
+
+```typescript
+const options = ChatOptions.withAppKey({
+  appKey: 'your-org#your-app',
+  disconnectNotifyThreshold: 10,
+});
+await ChatClient.getInstance().init(options);
+```
+
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `disconnectNotifyThreshold` | `number` | 否 | 可恢复断线的通知宽限时间，单位为秒，默认 `10`；小于或等于 `0` 时关闭延迟。 |
+
+宽限期的适用规则如下：
+
+- 本次登录成功建立连接后，网络异常等可恢复断开可暂缓通知；SDK 自动重连不会因此延迟。
+- 宽限期内恢复连接时，不触发该次暂缓的 `onDisconnected`；到期仍未恢复时，触发一次断开通知。
+- Android 端在同一宽限期内再次处理可恢复断开错误时，不重新计时，回调中的错误码以最后一次断开为准。不要将每次网络错误都计为一次断开通知。
+- 首次登录失败应处理登录接口的异步错误。被踢下线、账号失效等不可恢复原因不会等待可恢复断线宽限期；Token 过期仍通过 `onTokenDidExpire` 通知，不能只处理 `onDisconnected`。
+- 配置仅影响回调时机，不影响实际连接状态。应用可用 `getConnectionState` 即时查询状态，并按各 API 的调用结果处理业务。
+
+封装层未提供运行时更新该配置的接口。初始化后修改配置对象不会重新配置原生 SDK，不要照搬 Android 原生 `EMOptions` 的运行时设置方式。
+
 ## 连接恢复与异常处理
 
 ### 自动重连
 
 登录成功后，如果因网络信号弱、网络切换或其他可恢复原因导致连接中断，SDK 会自动尝试重连，无需应用手动调用登录接口。
 
-连接断开时触发 `ChatConnectEventListener#onDisconnected`；重连成功后触发 `onConnected`。React Native SDK 5.x 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应用应结合这两个回调、`ChatClient#isConnected` 以及网络状态展示连接状态。
+重连成功后触发 `onConnected`。自 SDK 5.2.0 起，可恢复断开的 `onDisconnected` 通知时机受 [断线通知宽限期](#配置断线通知宽限期) 控制。SDK 不提供独立的 `onConnecting` 或 `onReconnectFailed` 回调，应结合 `getConnectionState`、连接回调和网络状态展示连接状态。
 
 以下情况不会仅靠自动重连恢复，应用需要根据回调错误码处理账号、Token、设备或服务限制：
 
@@ -231,8 +275,8 @@ React Native SDK 5.1.0 两端均默认在登录后同步会话列表。应用也
 
 - 在调用 `ChatClient#loginWithToken` 前注册 `ChatConnectEventListener`，避免遗漏连接、Token 和同步状态回调。
 - 弱网断开后不要立即重复调用登录接口；可恢复场景由 SDK 自动重连。
-- 使用 `ChatClient#isConnected` 查询当前连接状态，结合登录、登出结果和连接回调管理登录状态，并优先以监听器回调驱动 UI 更新。
-  **注意**：`ChatClient#isConnected` 通常用于 UI 连接状态提示。调用发送消息或加入群组或聊天室等 API 时，应按对应接口处理调用结果，不要将一次状态查询作为操作一定成功的保证，也不要假设所有失败的操作都会在重连后自动重试。
+- 使用 `ChatClient#getConnectionState` 查询当前连接状态，结合登录、登出结果和连接回调管理登录状态，并优先以监听器回调驱动 UI 更新。
+  **注意**：`ChatClient#getConnectionState` 用于 UI 连接状态提示。调用发送消息或加入群组或聊天室等 API 时，应按对应接口处理调用结果，不要将一次状态查询作为操作一定成功的保证，也不要假设所有失败的操作都会在重连后自动重试。
 - 收到 `ChatConnectEventListener#onTokenWillExpire` 后尽快续期 Token；收到 `onTokenDidExpire` 后重新登录。
 - 使用 `ChatConnectEventListener#onDisconnected` 的错误码处理账号、设备和服务限制等不可恢复的异常登出，并根据错误码给出明确提示。
 - 不再需要监听时调用 `ChatClient#removeConnectionListener`，避免重复回调和内存泄漏。
@@ -245,7 +289,8 @@ React Native SDK 5.1.0 两端均默认在登录后同步会话列表。应用也
 | [`init`](#连接生命周期) | `ChatClient` | 初始化 React Native SDK。 |
 | [`loginWithToken`](#连接生命周期) | `ChatClient` | 使用用户 ID 和 Token 登录并建立连接。 |
 | [`logout`](#连接生命周期) | `ChatClient` | 主动登出并关闭当前连接。 |
-| [`isConnected`](#获取连接状态) | `ChatClient` | 查询 SDK 当前是否已连接到服务器。 |
+| [`getConnectionState`](#获取连接状态) | `ChatClient` | 自 5.2.0 起查询已断开、连接中或已连接状态。 |
+| [`disconnectNotifyThreshold`](#配置断线通知宽限期) | `ChatOptions` | 初始化前设置可恢复断线通知宽限时间。 |
 | [`renewToken`](#token-生命周期) | `ChatClient` | 更新当前登录使用的 Token。 |
 | [`addConnectionListener`](#监听连接变化) | `ChatClient` | 注册连接监听器。 |
 | [`removeConnectionListener`](#监听连接变化) | `ChatClient` | 移除指定的连接监听器。 |

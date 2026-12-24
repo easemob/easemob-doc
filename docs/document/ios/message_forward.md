@@ -20,33 +20,57 @@
 
 ## 转发单条消息
 
-转发单条消息时，需要创建一条新消息并复制原消息内容。自 SDK 5.2.0 起，可通过 `initWithConversationID:bodies:ext:` 传入原消息的完整 `bodies` 列表，既适用于单消息体消息，也适用于复合消息。不要只复制 `body`，否则复合消息仅保留首个消息体。完成目标会话及会话类型设置后，调用 `sendMessage` 发送新消息。
+普通单消息体消息与复合消息的流程如下。
 
-单条消息可以转发至单聊、群聊、聊天室或消息话题，支持文本、图片、音频、视频、文件、位置、自定义、合并消息及复合消息等类型。关于复合消息的类型组合和数量限制，详见 [发送复合消息](message_send.html#发送复合消息)。
+#### 转发普通单消息体消息
 
-转发附件消息时，SDK 可以复用原消息的服务端附件地址，无需重新上传附件。如果附件因超过存储期限已从服务器删除，转发后的消息仍可包含原附件地址，但接收方将无法下载该附件。
+1. 调用 `getMessageWithMessageId:` 根据消息 ID 获取原消息。若返回 `nil` 或消息体不存在，应先获取完整消息，再继续转发。
+2. 调用 `EMChatMessage` 的 `initWithConversationID:body:ext:`，传入目标会话 ID、原消息的 `body` 及按业务需要保留的 `ext`，创建新消息。
+3. 设置新消息的 `chatType`，指定单聊、群聊或聊天室。
+4. 调用 `sendMessage:progress:completion:` 发送新消息。通过 `progress` 处理附件上传进度，通过 `completion` 中的 `error` 判断发送结果：`error` 为 `nil` 表示成功，否则按错误码和描述处理失败。
 
 :::tip
 合并消息也可以作为单条消息直接转发。
 :::
 
+#### 转发复合消息
+
+自 SDK 5.2.0 起，支持转发复合消息。转发时需创建独立的新消息，并按消息体结构选择初始化方法。
+
+1. 调用 `getMessageWithMessageId:` 获取原消息，确认 `contentType` 为 `EMMessageBodyTypeMultiBody`，并读取完整、有序的 `bodies` 列表。
+2. 调用 `initWithConversationID:bodies:ext:`，传入目标会话 ID、完整的 `bodies` 和按需保留的业务扩展字段，创建新消息。仅传入 `body` 会丢失后续消息体。
+3. 设置新消息的 `chatType`，再调用 `sendMessage:progress:completion:` 发送，通过完成回调获取最终结果。上传进度完成不等同于整条消息发送成功。
+
+单条消息可以转发至单聊、群聊、聊天室或消息话题，支持文本、图片、音频、视频、文件、位置、自定义、合并及复合消息。转发到消息话题时，目标会话 ID 使用话题 ID，`chatType` 设置为 `EMChatTypeGroupChat`，并设置 `isChatThreadMessage = YES`。复合消息的类型组合和数量限制见 [发送复合消息](message_send.html#发送复合消息)。
+
+两种流程均应创建新消息，不要直接复用原消息对象或复制其消息 ID、发送状态和接收方。扩展字段只保留适用于目标会话的业务数据。
+
+转发图片、语音、视频或文件等附件消息时，可复用仍然有效的服务端附件地址，无需重新上传对应附件。如果原附件因超过存储期限已从服务器删除，转发后的消息仍可能包含原附件地址，但接收方将无法下载该附件。
+
 ```objectivec
 // messageId 为要转发的本地消息 ID。
 NSString *messageId = @"messageId";
 EMChatMessage *sourceMessage = [[EMClient sharedClient].chatManager getMessageWithMessageId:messageId];
-if (!sourceMessage) {
+if (!sourceMessage || sourceMessage.bodies.count == 0) {
     return;
 }
 
 // 单聊传入对端用户 ID，群聊传入群组 ID，聊天室传入聊天室 ID。
 NSString *conversationId = @"conversationId";
 
-// SDK 5.2.0 起，复制完整的有序消息体列表，保留复合消息的全部内容。
-// 新消息拥有独立的消息 ID；业务扩展字段应按目标会话需要保留。
-EMChatMessage *forwardMessage = [[EMChatMessage alloc]
-    initWithConversationID:conversationId
-    bodies:sourceMessage.bodies
-    ext:sourceMessage.ext];
+// 根据原消息的结构创建独立的新消息，按需保留业务扩展字段。
+EMChatMessage *forwardMessage;
+if (sourceMessage.contentType == EMMessageBodyTypeMultiBody) {
+    forwardMessage = [[EMChatMessage alloc]
+        initWithConversationID:conversationId
+        bodies:sourceMessage.bodies
+        ext:sourceMessage.ext];
+} else {
+    forwardMessage = [[EMChatMessage alloc]
+        initWithConversationID:conversationId
+        body:sourceMessage.body
+        ext:sourceMessage.ext];
+}
 if (!forwardMessage) {
     return;
 }
@@ -63,6 +87,8 @@ forwardMessage.chatType = EMChatTypeGroupChat;
                                       completion:^(EMChatMessage *message, EMError *error) {
     if (!error) {
         // 转发成功。
+    } else {
+        // 转发失败，根据 error.code 和 error.errorDescription 处理。
     }
 }];
 ```
@@ -85,6 +111,7 @@ forwardMessage.chatType = EMChatTypeGroupChat;
 | API 名称 | 所属模块/类型 | 说明 |
 | :--- | :--- | :--- |
 | [`getMessageWithMessageId`](#转发单条消息) | `IEMChatManager` | 根据消息 ID 获取本地消息。 |
+| [`initWithConversationID:body:ext:`](#转发单条消息) | `EMChatMessage` | 使用原消息体创建普通单消息体发送消息。 |
 | [`initWithConversationID:bodies:ext:`](#转发单条消息) | `EMChatMessage` | 使用完整有序消息体列表创建转发消息。 |
 | [`bodies`](#转发单条消息) | `EMChatMessage` | 获取原消息的全部有序消息体。 |
 | [`ext`](#转发单条消息) | `EMChatMessage` | 获取原消息的扩展字段。 |

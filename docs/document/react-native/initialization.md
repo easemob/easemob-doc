@@ -47,6 +47,7 @@ ChatClient.getInstance()
 | `autoLoadConversations` | 自 5.1.0 起支持。设置是否自动将全部本地会话加载到内存，默认 `true`。使用本地会话分页前必须设为 `false`，仅在初始化时生效。详见 [分页获取本地会话](conversation_list.html#分页获取本地会话)。 |
 | `enableChatroomConversation` | 自 5.1.0 起支持。设置本地会话列表是否包含聊天室会话，默认 `false`；如需包含，设为 `true`。仅在初始化时生效。 |
 | `ntpServers` | 自定义 NTP 服务器列表，类型为 `string[]`。元素格式为 `host` 或 `host:port`，默认端口为 123，服务器需支持 NTPv4。仅在初始化时生效。详见 [设置 NTP 服务器](#设置-ntp-服务器)。 |
+| `disconnectNotifyThreshold` | 自 5.2.0 起支持。`number` 类型，单位为秒，默认 `10`，小于或等于 `0` 时关闭延迟。仅在初始化前设置生效，详见 [配置断线通知宽限期](connection.html#配置断线通知宽限期)。 |
 | `enableEmptyConversation` | 设置获取本地会话时是否包含空会话。<br/> - `true`：包含空会话。<br/> -（默认）`false`：不包含空会话。 |
 
 :::tip
@@ -54,6 +55,8 @@ ChatClient.getInstance()
 :::
 
 React Native SDK 5.x 不支持自动登录。初始化完成后，应用需主动调用 `ChatClient#loginWithToken` 登录，详见 [登录](login.html)。
+
+自 SDK 5.2.0 起，可恢复断开的通知可能延迟。未收到 `onDisconnected` 不代表长连接仍然可用，查询当前状态请使用 `ChatClient.getConnectionState`，详见 [连接状态](connection.html#获取连接状态)。
 
 ## 初始化后设置监听
 
@@ -65,7 +68,7 @@ const connectionListener: ChatConnectEventListener = {
   onConnected(): void {
     console.log('LoginAndLogoutScreen.onConnected');
   },
-  // SDK 与 IM 服务器断开连接时触发。
+  // 收到断开通知；可恢复断开可能延迟，实际状态请通过 getConnectionState 查询。
   onDisconnected(): void {
     console.log('LoginAndLogoutScreen.onDisconnected');
   },
@@ -206,6 +209,7 @@ await ChatClient.getInstance().init(options);
 | [`pushKitCertName`](/document/react-native/push/push_easemob_console.html#配置-ios-推送证书名称) | `ChatOptions` | `string \| undefined` | 设置 iOS PushKit 证书名称。 |
 | [`enableEmptyConversation`](conversation_list.html#会话相关选项) | `ChatOptions` | `boolean` | 设置获取本地会话时是否包含空会话。 |
 | [`autoLoadConversations`](#初始化-sdk) | `ChatOptions` | `boolean` | 控制是否自动全量加载本地会话，默认 `true`。 |
+| [`disconnectNotifyThreshold`](connection.html#配置断线通知宽限期) | `ChatOptions` | `number` | 自 5.2.0 起配置断线通知宽限时间，需在初始化前设置。 |
 | [`enableChatroomConversation`](#初始化-sdk) | `ChatOptions` | `boolean` | 设置本地会话列表是否包含聊天室会话，默认 `false`。 |
 | [`ntpServers`](#设置-ntp-服务器) | `ChatOptions` | `string[] \| undefined` | 在初始化时配置自定义 NTP 服务器列表。 |
 | [`dataSyncType`](#设置登录后自动同步数据) | `ChatOptions` | `ChatDataSyncType \| undefined` | 登录后自动同步的数据类型配置。 |

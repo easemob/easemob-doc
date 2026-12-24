@@ -227,7 +227,7 @@ ChatClient.getInstance().chatManager.getGroupMessageReadReceipts([
 
 ### 获取单条群消息的回执成员详情
 
-调用 `ChatManager#fetchGroupMessageReadReceipts` 可从服务端分页获取指定群消息的已读回执详情，包括发送回执的成员信息、回执时间等。目标消息必须是需要已读回执的群聊消息。**使用 React Native SDK 5.0.0 的 Android 端时，请在调用前通过 `ChatManager#getMessage` 确认目标消息在本地存在，并在查询完成前保留该本地消息。**
+调用 `ChatManager#fetchGroupMessageReadReceipts` 可从服务端分页获取指定群消息的已读回执详情，包括发送回执的成员信息、回执时间等。目标消息必须是需要已读回执的群聊消息。**使用 React Native SDK 的 Android 端时，请在调用前通过 `ChatManager#getMessage` 确认目标消息在本地存在，并在查询完成前保留该本地消息。**
 
 接口返回 `Promise<ChatCursorResult<ChatGroupReadReceipt>>`，其中 `list` 为当前页的已读回执列表，`totalCount` 表示已读回执总数，仅 iOS 提供，Android 为 undefined，不作为通用分页依据。`list` 中的每个 `ChatGroupReadReceipt` 对象包含以下属性：
 
