@@ -2,21 +2,23 @@
 
 使用 App Token 代指定用户删除单聊、群聊或聊天室消息上的一种 Reaction。
 
-> **管理员 REST API 设计稿**　本文依据 Reaction PRD v1.2 编写。Fusion dev（2026-12-23）中的 Reaction 插件尚未注册此路径。请求、响应和错误处理示例供评审使用，接口开放前请勿用于生产环境。
-
 ## 功能说明
 
-- 管理员可代用户删除 Reaction，即使应用限制用户自行取消，也可以调用本接口。
-- 删除成功后，该种 Reaction 的人数减 1，总分扣除该用户的分值。其他表情和其他用户的记录保持不变。
-- 原消息有效但指定记录已不存在时，重复删除仍成功。原消息已删除或过期时，返回 HTTP `404`。删除不会触发离线推送。
+- 应用管理员可代指定用户删除 Reaction。即使应用不允许用户自行删除 Reaction，管理员仍可调用该接口代为删除。
+- 删除一条用户 Reaction 记录后，服务端将该消息上该种 Reaction 的添加人数减 1，并从总分中扣除该用户当前的个人分值。该用户添加的其他种类的 Reaction 和其他用户的 Reaction 记录均不受影响。
+- 重复删除同一用户在同一条消息上添加的同一种 Reaction 时，只要原消息仍然有效，请求仍返回成功，但不会再次扣减该种 Reaction 的添加人数和总分。响应中的 `data.changes` 为空数组（`[]`），`data.updatedAt` 保持不变。
+- 若原消息已删除或过期，服务端返回 HTTP 状态码 `404`。
+- 删除 Reaction 不会触发离线推送。
 
 ## 功能开通
 
-请确认应用支持新版 Reaction，并在 [环信控制台](https://console.easemob.com/user/login) 开通消息表情回复功能。详见 [环信控制台文档](/product/console/basic_message.html#消息表情回复)。
+调用前，请确认应用使用新版 Reaction，且当前套餐包含该功能。详见 [开通说明](message_reaction_overview.html#功能开通)。
 
 ## 调用频率上限
 
-默认 100 次/秒/App Key，SDK 与 REST API 共用。同一应用内，每个用户默认每秒最多发起 10 次写请求，每条消息默认每秒最多接收 2,000 次写请求。代用户操作计入该用户的写请求次数。
+该接口为写接口。默认情况下，同一 App Key 下的 Reaction 读写请求合计不超过 100 次/秒，每位用户的写请求不超过 10 次/秒，每条消息的写请求不超过 2,000 次/秒。代用户操作计入 `userId` 指定用户的写请求额度。
+
+SDK 和 REST API 共用上述额度。统计规则和提额方式详见 [调用频率上限](message_reaction_overview.html#调用频率上限)。
 
 ## 请求 URL
 
@@ -24,31 +26,31 @@
 DELETE https://{host}/api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions?userId={userId}&reaction={reaction}
 ```
 
-| 参数 | 类型 | 是否必需<div style="width: 80px;"></div> | 描述 |
-| :--- | :--- | :--- | :--- |
-| `msgId` | String | 是 | 原消息 ID。 |
-| `userId` | String | 是 | 要删除的 Reaction 所属用户 ID。 |
-| `reaction` | String | 是 | 原 Reaction 标识，最多 128 个 Unicode 码点。特殊字符须进行 URL 编码，例如 `👏` 编码为 `%F0%9F%91%8F`。 |
+将 `msgId` 放在请求路径中，将 `userId` 和 `reaction` 作为查询参数传入。
 
-关于 `host`、`org_name` 和 `app_name`，详见 [请求 URL 参数介绍](overview.html#请求-url)。
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `msgId` | String | 是 | 要删除的 Reaction 所在的消息 ID。 |
+| `userId` | String | 是 | 要删除的 Reaction 所属用户 ID。 |
+| `reaction` | String | 是 | 要删除的 Reaction 标识。特殊字符须进行 URL 编码，例如 `👏` 编码为 `%F0%9F%91%8F`。 |
+
+其他参数的说明，详见 [请求 URL 参数介绍](overview.html#请求-url)。
 
 ## 请求示例
 
-将 `<host>`、示例中的组织名、应用名和业务 ID 替换为实际值，并将 `<YourAppToken>` 替换为应用的 App Token。
-
-删除 `alice` 添加的 `clap`。该请求不携带请求体。
+以下示例删除 `alice` 添加的 `clap`。
 
 ```shell
-curl -g -X DELETE 'https://<host>/api/server/v6/easemob-demo/easeim/messages/997625372793113144/reactions?userId=alice&reaction=clap' \
--H 'Authorization: Bearer <YourAppToken>'
+# 将 <YourAppToken> 替换为你在服务端生成的 App Token
+curl -X DELETE 'https://xxx/api/server/v6/xxx/xxx/messages/997625372793113144/reactions?userId=alice&reaction=clap' \
+  -H 'Authorization: Bearer <YourAppToken>' \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json'
 ```
 
 ## 请求 header 参数
 
-| 参数 | 类型 | 是否必需<div style="width: 80px;"></div> | 描述 |
-| :--- | :--- | :--- | :--- |
-| `Authorization` | String | 是 | 应用管理员凭证，格式为 `Bearer <YourAppToken>`。详见 [使用 App Token 鉴权](easemob_app_token.html)。 |
-| `X-Request-ID` | String | 否 | 请求 ID，使用 1～19 位十进制数字，最大值为 `9223372036854775807`。省略时由服务端生成。 |
+关于 `Content-Type`、`Accept`和 `Authorization` 字段的说明，详见 [请求 header 参数说明](overview.html#请求-header)。
 
 ## 响应示例
 
@@ -98,52 +100,65 @@ curl -g -X DELETE 'https://<host>/api/server/v6/easemob-demo/easeim/messages/997
 
 HTTP 状态码为 `200` 时，请求成功。
 
+下表说明 `data` 及其子字段。
+
+| 参数    | 类型   | 描述     |
+| :--- | :--- | :--- |
+| `data`      | JSON       | 本次删除操作的结果。      |
+| `data.msgId`   | String     | 删除的 Reaction 所在的消息 ID。     |
+| `data.userId`      | String     | 删除的 Reaction 所属的用户 ID。     |
+| `data.updatedAt`     | String     | 该消息上所有 Reaction 的最近更新时间，Unix 时间戳，单位为毫秒，以十进制字符串表示。若本次操作未产生变更，则保持不变。 |
+| `data.changes`            | JSON Array | 本次删除操作产生的变更记录列表。若指定的 Reaction 记录已不存在，则返回空数组（`[]`）。 |
+| `data.changes[].event`    | String     | 变更事件类型，固定为 `reaction.deleted`，表示删除 Reaction 记录。 |
+| `data.changes[].reaction` | String     | 已删除的 Reaction 的标识。                                   |
+| `data.changes[].after`    | Null       | 变更后的用户 Reaction 记录。由于该记录已删除，固定为 `null`。 |
+| `data.changes[].count`    | Int        | 删除后，该消息上仍保留该种 Reaction 的用户数量。             |
+| `data.changes[].scoreSum` | Long       | 删除后，该消息上该种 Reaction 的总分，即仍保留该种 Reaction 的所有用户的个人分值之和。 |
+
+`meta` 与 `data` 同级，包含以下字段。
+
 | 参数 | 类型 | 描述 |
 | :--- | :--- | :--- |
-| `data` | JSON | 本次删除操作的结果。 |
-| `data.msgId` | String | 原消息 ID。 |
-| `data.userId` | String | Reaction 所属用户 ID。 |
-| `data.updatedAt` | String | 该消息的 Reaction 最近更新时间，十进制 Unix 毫秒时间戳。无变更时保持原值。 |
-| `data.changes` | JSON Array | 本次实际变更的个人记录。没有变更时为 `[]`。 |
-| `data.changes[].event` | String | `reaction.deleted` 表示删除记录。 |
-| `data.changes[].reaction` | String | 发生变化的 Reaction 标识。 |
-| `data.changes[].after` | Null | 删除后固定为 `null`。 |
-| `data.changes[].count` | Int | 操作后添加该种 Reaction 的去重用户数。 |
-| `data.changes[].scoreSum` | Long | 操作后该种 Reaction 的分值总和。 |
 | `meta` | JSON | 响应的附加信息。 |
 | `meta.timestamp` | Long | 服务端返回响应的 Unix 时间戳，单位为毫秒。 |
-| `meta.requestId` | String | 请求 ID，与响应头 `X-Request-ID` 一致，可用于排查问题。 |
+| `meta.requestId` | String | 请求 ID，可用于排查问题。 |
 
 ## 错误码
 
 请求失败时，响应包含 `error` 和 `meta`，不包含 `data`。
 
-请根据 HTTP 状态码和业务错误码（`error.code`）判断失败原因。错误提示（`error.message`）仅供排查问题时参考，请勿根据提示文本判断业务结果。
+// TODO：这里的横线 — 需要补齐吗？
 
-下表列出常见错误。`—` 表示该接口的业务错误码或提示原文尚未确认，排查时请查看实际响应。
 
 | HTTP 状态码 | 业务错误码 | 错误提示 | 可能原因 | 处理建议 |
 | :--- | :--- | :--- | :--- | :--- |
-| 400 | `4000003` | `invalid request ID` | 请求头 `X-Request-ID` 格式错误。 | 省略该请求头，或传入 1～19 位十进制数字，最大值为 `9223372036854775807`。 |
 | 400 | — | — | 请求路径中的 `msgId` 格式错误。 | 使用原消息的消息 ID，检查路径中是否含有多余字符。 |
 | 400 | — | — | 查询参数 `userId` 或 `reaction` 缺失或无效。 | 核对用户 ID 和 Reaction 标识。对 `reaction` 中的特殊字符进行 URL 编码。 |
-| 401 | `4011001` | `missing authorization header` | 缺少 `Authorization` 请求头，或其值为空。 | 在请求头中传入 `Authorization: Bearer <YourAppToken>`。 |
+| 401 | `4011001` | `missing authorization header` | 缺少 `Authorization` 请求 Header，或其值为空。 | 在请求 Header 中传入 `Authorization: Bearer <YourAppToken>`。 |
 | 401 | `4011001` | `invalid authorization header` | `Authorization` 的格式错误或缺少令牌。 | 检查 `Bearer` 后是否有空格，并传入有效的 App Token。 |
 | 403 | — | — | 应用未开通 Reaction。 | 检查应用套餐是否包含 Reaction，并确认功能已开通。 |
 | 403 | — | — | 应用使用的 Reaction 版本与接口版本不匹配。 | 确认应用支持新版 Reaction。旧版应用请调用对应的旧版接口。 |
-| 404 | `4041001` | `not found` | 请求路径未匹配到接口。 | 核对[请求 URL](#请求-url)，检查接口版本、路径和拼写。 |
-| 404 | — | — | 原消息不存在或已失效。 | 核对 `msgId`，确认原消息未被撤回或从服务端删除，且未超过[消息有效期](message_reaction_overview.html#消息有效期和状态同步)。 |
+| 404 | `4041001` | `not found` | 请求路径未匹配到接口。 | 核对 [请求 URL](#请求-url)，检查接口版本、路径和拼写。 |
+| 404 | — | — | 原消息不存在或已失效。 | 核对 `msgId`，确认原消息未被撤回或从服务端删除，且未超过 [消息有效期](message_reaction_overview.html#消息有效期和状态同步)。 |
 | 405 | `4051001` | `method not allowed` | 请求方法错误。 | 请使用 `DELETE` 方法。 |
-| 429 | `4291001` | `rate limit exceeded` | 应用的请求频率超过平台限制。 | 降低同一 App Key 下的请求频率。若响应头包含 `Retry-After`，请等待指定秒数后重试。 |
-| 429 | — | — | 单个用户或单条消息的 Reaction 写请求频率超过上限。 | 降低该用户或该消息的写请求频率，按响应头 `Retry-After` 指定的秒数等待后重试。 |
+| 429 | `4291001` | `rate limit exceeded` | 应用的请求频率超过平台限制。 | 降低同一 App Key 下的请求频率。若响应 Header 包含 `Retry-After`，请等待指定秒数后重试。 |
+| 429 | — | — | 单个用户或单条消息的 Reaction 写请求频率超过上限。 | 降低该用户或该消息的写请求频率，按响应 Header `Retry-After` 指定的秒数等待后重试。 |
 | 500 | `5001001` | `internal server error` | 平台处理请求时发生内部错误。 | 如问题持续出现，请向环信技术支持提供 `meta.requestId`。 |
 | 503 | — | — | 依赖服务暂时不可用，或聊天室所在集群未部署新版聊天室架构。 | 稍后重试。若仅聊天室请求持续失败，请提供 `meta.requestId`，联系环信技术支持确认集群配置。 |
-| 504 | — | — | 请求处理超时。 | 重试前先[查询当前记录](./message_reaction_get_by_msg_id.md)，确认本次操作是否已生效。 |
+| 504 | — | — | 请求处理超时。 | 重试前请先 [确认操作是否生效](#请求超时后-如何确认操作是否生效)。 |
 
-原消息仍有效时，若用户已删除该种 Reaction，重复删除仍返回成功，`data.changes` 为 `[]`。
+其他错误详见 [响应状态码](error.html)。
 
-若鉴权格式正确但仍无法通过验证，请检查 App Token 是否已过期，以及是否属于当前应用。其他错误详见[响应状态码](error.html)。
+## 常见问题
 
-<!-- 编写依据：easemob-ai-workspace@fbc0a61e，Reaction_PRD.md §5.3 F-5、§5.8、§5.2 写入结果、§5.7、§8。Fusion@df7e5424 的 plugin/reaction/plugin.go 仅注册 /api/sdk/v6/ 路径。 -->
+### 删除成功后，为什么人数和总分没有变化？
 
-<!-- 错误码核对依据：Fusion dev a99c994 的 v6 平台通用错误及 Reaction PRD v1.2 §5.7。管理员接口的专属错误码、提示和 HTTP 状态需在发布前核对。 -->
+请检查 `data.changes`。若该数组为空，说明记录已不存在，本次请求未改变统计结果。若数组中有一条 `event` 为 `reaction.deleted` 的记录，请使用该记录中的 `count` 和 `scoreSum` 更新统计结果。
+
+### 请求超时后，如何确认操作是否生效？
+
+调用 [获取 Reaction 汇总信息](message_reaction_get_by_msg_id.html) 接口，使用同一条消息的 `msgId`，并在查询参数 `userId` 中传入删除请求中的 `userId`。在 `data.ownReactions` 中按 `reaction` 查找目标记录。若未找到目标记录，说明该用户当前没有添加此表情，无需再次删除。
+
+### 鉴权格式正确，为什么仍然鉴权失败？
+
+请检查 App Token 是否已过期，并确认令牌所属的应用与 URL 中的组织名和应用名匹配。排查时请保留 `meta.requestId`，避免泄露 App Token。
