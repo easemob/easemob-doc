@@ -36,7 +36,11 @@
 
 ## 发送流程
 
-[![img](https://docs-im.easemob.com/_media/playground/push/apppush/%E6%8E%A8%E9%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE.png?w=800&tok=99b90d)](https://docs-im.easemob.com/_detail/playground/push/apppush/推送流程图.png?id=push%3Aapppush%3Aintroducton)
+你可以在[环信控制台](http://localhost:8081/value-added/push/push_task_create.html#推送设置)创建推送任务，也可以调用 [REST API](http://localhost:8081/value-added/push/push_send_notification.html) 发送通知消息。下图以“环信通道优先”策略为例，展示环信如何根据用户的在线状态选择推送通道。
+
+![img](/images/instantpush/push_send_flow.png)
+
+推送完成后，你可以在环信控制台的 [推送统计](push_statistics.html) 页面查看各通道的发送数、送达数和点击数。
 
 ## 应用场景
 
