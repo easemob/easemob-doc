@@ -398,10 +398,29 @@ const documentV5Sidebar = [
         text: '消息表情回复',
         collapsible: true,
         children: [
-        { text: '添加 Reaction', link: 'reaction_add.html' },
-        { text: '删除 Reaction', link: 'reaction_delete.html' },
-        { text: '获取消息的 Reaction', link: 'reaction_get_by_msg_id.html' },
-        { text: '获取 Reaction 详情', link: 'reaction_get_by_msg_id_emoji_id.html' },
+          {
+            text: '新版',
+            collapsible: true,
+            children: [
+              { text: 'Reaction 概述', link: 'message_reaction_overview.html' },
+              { text: '添加 Reaction', link: 'message_reaction_add.html' },
+              { text: '修改 Reaction', link: 'message_reaction_update.html' },
+              { text: '删除 Reaction', link: 'message_reaction_delete.html' },
+              { text: '获取 Reaction 汇总信息', link: 'message_reaction_get_by_msg_id.html' },
+              { text: '获取 Reaction 成员列表', link: 'message_reaction_get_by_msg_id_emoji_id.html' },
+              { text: '批量获取 Reaction 最近成员', link: 'message_reaction_batch_get_latest_users.html' },
+            ],
+          },
+          {
+            text: '旧版',
+            collapsible: true,
+            children: [
+              { text: '添加 Reaction', link: 'reaction_add.html' },
+              { text: '删除 Reaction', link: 'reaction_delete.html' },
+              { text: '获取消息的 Reaction', link: 'reaction_get_by_msg_id.html' },
+              { text: '获取 Reaction 详情', link: 'reaction_get_by_msg_id_emoji_id.html' },
+            ],
+          },
         ],
       },
       {

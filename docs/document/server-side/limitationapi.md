@@ -45,10 +45,16 @@ API 限流周期按照 UTC 时间计算，即当日的 00:00:00 至次日的 00:
 | * 撤回单条消息    |    POST  | /{org_name}/{app_name}/messages/recall        | 100 次/秒/App Key   | 100 次/秒    | 
 | * 批量撤回消息    |    POST  | /{org_name}/{app_name}/messages/batch_recall        | 100 次/秒/App Key  | 100 次/秒    | 
 | 服务端单向删除会话   |    DELETE    | /{org_name}/{app_name}/users/{userName}/user_channel          | 5 次/分钟/单用户 ID，100 次/秒/App Key   | 100 次/秒    | 
-| 添加 Reaction         | POST   | /{org_name}/{app_name}/reaction/user/{userId}   | 100 次/秒/App Key | 50 次/秒    | 
-| 根据消息 ID 获取 Reaction     | GET    | /{org_name}/{app_name}/reaction/user/{userId}  | 100 次/秒/App Key  | 25 次/秒    | 
-| 删除 Reaction     | DELETE | /{org_name}/{app_name}/reaction/user/{userId} | 100 次/秒/App Key  | 50 次/秒    | 
-| 根据消息 ID 和表情 ID 获取 Reaction 信息 | GET    | /{org_name}/{app_name}/reaction/user/{userId}/detail | 100 次/秒/App Key  | 25 次/秒    | 
+| [添加 Reaction（新版）](message_reaction_add.html) | POST | /api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| [修改 Reaction（新版）](message_reaction_update.html) | PUT | /api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| [删除 Reaction（新版）](message_reaction_delete.html) | DELETE | /api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| [获取 Reaction 汇总信息（新版）](message_reaction_get_by_msg_id.html) | GET | /api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| [获取 Reaction 成员列表（新版）](message_reaction_get_by_msg_id_emoji_id.html) | GET | /api/server/v6/{org_name}/{app_name}/messages/{msgId}/reactions/members | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| [批量获取 Reaction 最近成员（新版）](message_reaction_batch_get_latest_users.html) | POST | /api/server/v6/{org_name}/{app_name}/reactions/members/query | 100 次/秒/App Key（新版 Reaction 接口共用） | 按应用申请提额 |
+| 添加 Reaction（旧版）         | POST   | /{org_name}/{app_name}/reaction/user/{userId}   | 100 次/秒/App Key | 50 次/秒    |
+| 根据消息 ID 获取 Reaction（旧版）     | GET    | /{org_name}/{app_name}/reaction/user/{userId}  | 100 次/秒/App Key  | 25 次/秒    |
+| 删除 Reaction（旧版）     | DELETE | /{org_name}/{app_name}/reaction/user/{userId} | 100 次/秒/App Key  | 50 次/秒    |
+| 根据消息 ID 和表情 ID 获取 Reaction 信息（旧版） | GET    | /{org_name}/{app_name}/reaction/user/{userId}/detail | 100 次/秒/App Key  | 25 次/秒    |
 | 编辑消息 | PUT  | /{org_name}/{app_name}/messages/rewrite/{msg_id} | 100 次/秒/App Key  | 50 条/秒    | 
 | 翻译消息内容 | POST  | /{org_name}/{app_name}/translate | 100 次/秒/App Key  | 50 次/秒    | 
 | 获取翻译语言列表 | GET  | /{org_name}/{app_name}/translate/support/language | 100 次/秒/App Key  | 50 次/秒    | 
@@ -61,6 +67,12 @@ API 限流周期按照 UTC 时间计算，即当日的 00:00:00 至次日的 00:
 | 单向清空单聊会话某个时间点及之前的漫游消息 | POST  | /{org_name}/{app_name}/rest/message/roaming/chat/user/{userId}/time?userId={userId}&delTime={delTime} | 100 次/秒/App Key  | 50 次/秒    | 
 | 单向清空群组或聊天室会话某个时间点及之前的漫游消息 | POST  | /{org_name}/{app_name}/rest/message/roaming/group/user/{userId}/time?groupId={groupId}&delTime={delTime} | 100 次/秒/App Key  | 50 次/秒    | 
 | 导入单聊消息 | POST  | /{org_name}/{app_name}/messages/users/import | 100 条/秒/App Key    | 100 次/秒    | 
+
+**新版 Reaction 调用频率说明**
+
+- 同一 App Key 下，SDK 和 REST API 向服务端发起的所有新版 Reaction 读写请求合计默认不超过 100 次/秒。查询请求仅计入应用额度。
+- 添加（含唯一添加）、修改和删除 Reaction 均为写请求。同一应用内，默认每个用户每秒最多发起 10 次写请求，每条消息每秒最多接收 2,000 次写请求。
+- 如需提高应用额度，请联系环信商务。具体统计规则和提额方式详见 [调用频率上限](message_reaction_overview.html#调用频率上限)。
 
 ## 群组
 
