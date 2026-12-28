@@ -1,18 +1,6 @@
 # 下载
 
-从官方文档入口获取与项目环境匹配的 SDK 和示例。ChatroomUIKit 提供消息互动界面，不是包含房间服务、麦位仲裁和 RTC 的完整语聊房交付工程。
-
-## 获取 ChatroomUIKit
-
-| 平台 | 概述 | 集成与示例入口 |
-| --- | --- | --- |
-| Android | [组件介绍](/uikit/chatroomuikit/android/roomuikit_overview.html) | [快速开始](/uikit/chatroomuikit/android/roomuikit_quickstart.html) |
-| iOS | [组件介绍](/uikit/chatroomuikit/ios/roomuikit_overview.html) | [快速开始](/uikit/chatroomuikit/ios/roomuikit_quickstart.html) |
-| Web | [组件介绍](/uikit/chatroomuikit/web/roomuikit_overview.html) | [快速开始](/uikit/chatroomuikit/web/roomuikit_quickstart.html) |
-| Flutter | [组件介绍](/uikit/chatroomuikit/flutter/roomuikit_overview.html) | [组件快速开始](/uikit/chatroomuikit/flutter/roomuikit_quickstart.html) |
-| React Native | [组件介绍](/uikit/chatroomuikit/react-native/roomuikit_overview.html) | [组件快速开始](/uikit/chatroomuikit/react-native/roomuikit_quickstart.html) |
-
-Android、iOS、Web 在本方案中的接入流程见 [使用 ChatroomUIKit 构建互动界面](/solution/chatroom/integrate_chatroomuikit.html)。Flutter、React Native 链接只提供组件资料，不表示本方案已验证这些平台的全部语聊能力。
+根据目标平台选择环信 IM SDK 和声网 RTC SDK。集成前，请先查看 [平台支持](/solution/chatroom/supported_platforms.html)，确认系统版本、开发环境和浏览器符合要求。
 
 ## 获取 IM 和 RTC SDK
 

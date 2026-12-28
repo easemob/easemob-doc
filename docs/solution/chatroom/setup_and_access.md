@@ -1,17 +1,14 @@
 # 接入准备
 
-本页按接入方式、环境、服务开通、账号凭证和服务端职责说明集成前的准备工作。完成后再进入快速开始，避免把凭证配置问题与消息、麦位或音频问题混在一起排查。
+接入语聊房前，先确认业务场景和开发环境，开通 IM 和 RTC 服务，再准备测试账号、鉴权凭证和业务服务端接口。
 
 ## 接入步骤
 
-### 1. 确认接入方式
+### 1. 确认业务场景
 
-- 需要复用弹幕、礼物和成员交互界面：选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html)，自行接入 RTC 和麦位管理。
-- 需要自定义界面、信令，或需要 HarmonyOS：选择 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)。
+本方案使用环信 IM 聊天室传递消息和同步麦位状态，使用 RTC 频道传输语音。业务服务端建房后，客户端加入聊天室，以观众身份进入 RTC 频道，获得麦位后再切换为主播。架构选型详见 [聊天室、KV 麦位与 RTC 的选型依据](/solution/chatroom/overview.html#方案选型-为什么是聊天室-kv-麦位-rtc)。
 
-两种方式使用同一套房间与麦位服务。
-
-选型对比详见 [聊天室、KV 麦位与 RTC 的选型依据](/solution/chatroom/overview.html#方案选型-为什么是聊天室-kv-麦位-rtc)。本方案的主流程为：**服务端建房（聊天室 + 频道名）→ 客户端加入聊天室 → 以观众角色进入 RTC 频道 → 上麦时切换为主播角色**。采用本方案需同时满足以下四项条件：
+本方案适用于同时满足以下条件的语聊房：
 
 - 具有观众角色，观众仅收听音频，不发布音频。
 - 麦位数固定，需要锁麦/禁麦/换麦/抱麦。
@@ -377,5 +374,5 @@ IM 房间列表不包含封面、热度和榜单等业务字段，不能直接�
 接入顺序：**IM 登录 → 同步麦位 KV → 占麦成功 → 切换为主播并发布音频**。未经过 KV 仲裁直接发布音频，可能导致多个用户占用同一麦位。
 
 1. 按 [实现首个语聊房](/solution/chatroom/quick_start.html) 验证 IM、KV 和 RTC 的基本连接。
-2. 选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html)，完成界面与上下麦流程。
+2. 按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 实现上麦申请与审批，再参考 [RTC 语音接入与麦位管理](/solution/chatroom/implement_rtc_audio.html) 实现上下麦时的角色切换和音频控制。
 3. 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)、[异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [业务记录](/solution/chatroom/room_records.html)。
