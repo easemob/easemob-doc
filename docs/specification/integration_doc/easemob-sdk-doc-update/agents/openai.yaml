@@ -1,0 +1,4 @@
+interface:
+  display_name: "环信 SDK 文档编写与更新"
+  short_description: "编写集成页面，按发布说明或指定改动更新文档、核查引用并准备 PR"
+  default_prompt: "请使用 $easemob-sdk-doc-update，根据目标 SDK 版本和源码编写或更新集成文档，核对关联页面并说明验证结果。"
