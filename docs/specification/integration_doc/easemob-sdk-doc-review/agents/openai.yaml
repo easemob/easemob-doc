@@ -1,0 +1,4 @@
+interface:
+  display_name: "环信 SDK 文档审校"
+  short_description: "审查 SDK 集成文档和 PR，输出可定位的意见，按需提供专项评分"
+  default_prompt: "请使用 $easemob-sdk-doc-review，核对本次变更及关联页面，列出阻塞问题、修改建议和待核实项。"
