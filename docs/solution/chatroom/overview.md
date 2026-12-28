@@ -2,7 +2,7 @@
 
 语聊房用于多人在线语音互动。房主与管理员管理房间，麦上嘉宾发言，观众收听并通过文字、表情和礼物参与互动。本方案以“1 个房主麦 + 8 个嘉宾麦 + 观众席”的交友语聊房为例，介绍环信 IM 聊天室、麦位状态和 RTC 音频频道的协作方式。
 
-可以使用 ChatroomUIKit 构建房间互动界面，也可以通过 IM SDK 自定义界面与信令。两种方式都需要由业务服务端维护房间和麦位，并由客户端接入 RTC；ChatroomUIKit 不负责语音通话或麦位仲裁。匹配推荐、礼物记账、收费和风控规则由业务系统实现。
+客户端通过环信 IM SDK 收发聊天室消息、同步麦位状态，通过 RTC SDK 收听和发布音频。你可以根据业务需要设计麦位区、弹幕区和礼物面板。业务服务端负责管理房间、分配麦位，并处理匹配推荐、礼物记账、收费和风控。
 
 ## 开始构建
 
@@ -81,31 +81,13 @@
 **数据分工：** 聊天室自定义属性 KV 存储并同步房间状态；透传消息（CMD）传递需要指定接收方处理的动作请求；RTC 频道传输实时音频。全房间的状态显示以 KV 为准。
 :::
 
-## 选择接入方式
+## 客户端接入流程
 
-两种方式共用“聊天室 + KV 麦位 + RTC”架构，区别主要在聊天界面由组件提供还是自行开发。语音发布、麦位协议与业务服务端的职责保持一致。
+本方案提供 Android、iOS、Web 和 HarmonyOS 示例。各端使用相同的房间映射和 [麦位协议](/solution/chatroom/seat_protocol.html)。建议先完成进房和收听，再逐步接入房间互动与上下麦功能。
 
-### ChatroomUIKit
-
-使用组件提供的弹幕、礼物和成员交互界面，再叠加自己的麦位区与 RTC 音频能力。适合复用现有界面的 Android、iOS、Web 项目。阅读 [使用 ChatroomUIKit 构建互动界面](/solution/chatroom/integrate_chatroomuikit.html)。
-
-### 自定义 IM 信令
-
-使用 IM SDK 收发消息、监听 KV 并实现麦位动作，界面和完整业务流程由应用实现。本方案提供 Android、iOS、Web、HarmonyOS 示例。阅读 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html)。
-
-### 接入方式对比
-
-| 对比项 | ChatroomUIKit | 自定义 IM 信令 |
-| --- | --- | --- |
-| 房间互动界面 | 使用组件并按需定制 | 自行实现 |
-| 麦位区与主播工作台 | 自行实现，并接入相同麦位协议 | 自行实现 |
-| IM 登录与消息 | 通过组件接入，注意复用同一 SDK 实例 | 直接集成 IM SDK |
-| RTC 生命周期 | 应用自行加入、发布、订阅和释放 | 应用自行加入、发布、订阅和释放 |
-| 房间与麦位状态 | 由业务服务端仲裁，通过 KV 同步 | 由业务服务端仲裁，通过 KV 同步 |
-| 离线提醒 | 业务服务端调用即时推送 | 业务服务端调用即时推送 |
-| HarmonyOS | 本方案采用 IM SDK 自定义接入 | 提供对应示例 |
-
-跨端互通要求使用相同的房间映射、麦位协议及兼容版本；不能把 1v1 CallKit 的呼叫协议直接用于多人麦位管理。
+1. 参考 [实现首个语聊房](/solution/chatroom/quick_start.html) 登录 IM 并加入聊天室。读取聊天室自定义属性，绘制麦位图，然后以观众身份进入 RTC 频道收听语音。
+2. 接入 [聊天室消息收发](/solution/chatroom/implement_room_chat.html)，在消息区展示弹幕、表情和礼物。
+3. 通过 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html) 处理上麦申请和邀请。确认服务端已分配麦位后，[切换 RTC 角色并发布音频](/solution/chatroom/implement_rtc_audio.html#rtc-角色与上下麦)。
 
 <details id="业务形态、能力清单与房间容器选型">
 <summary>业务形态、能力清单与房间容器选型</summary>
@@ -145,19 +127,19 @@
 | 细分场景 | 所属主线 | 用户诉求 | 关键能力 | 对应小节 |
 | --- | --- | --- | --- | --- |
 | 建房与房间浏览 | 服务端 | 创建房间并在大厅浏览房间 | REST 建房、房间列表、频道映射 | [房间管理与服务端](/solution/chatroom/setup_and_access.html#_5-了解服务端职责) |
-| 进房与状态同步 | 结合 | 进房后立即显示麦位图与公告 | 加入聊天室、拉取属性 KV、加入 RTC 频道 | [客户端 IM 集成](/solution/chatroom/implement_im_signaling.html#初始化并登录-im)、[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦) |
+| 进房与状态同步 | 结合 | 进房后立即显示麦位图与公告 | 加入聊天室、拉取属性 KV、加入 RTC 频道 | [客户端 IM 集成](/solution/chatroom/implement_im_signaling.html#初始化并登录-im)、[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/implement_rtc_audio.html#rtc-角色与上下麦) |
 | 弹幕与表情互动 | 聊天线 | 展示文字发言并支持实时互动 | 聊天室文本/表情消息 | [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片) |
 | 礼物打赏 | 聊天线 | 展示礼物动效并更新榜单 | 自定义消息、服务端记账 | [消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片) |
 | 申请上麦 | 麦位线 | 提交申请，经房主批准后发言 | 透传消息（CMD）信令 + 服务端写 KV | [信令表](/solution/chatroom/implement_im_signaling.html#信令表) |
 | 邀请与抱麦 | 麦位线 | 房主邀请用户参与语音互动 | 邀请信令、强制占麦 | [信令表](/solution/chatroom/implement_im_signaling.html#信令表) |
 | 麦位管控 | 麦位线 | 支持禁麦、锁麦和踢麦管理 | KV 状态机、角色校验、REST 兜底 | [信令表](/solution/chatroom/implement_im_signaling.html#信令表)、[并发冲突与仲裁规则](/solution/chatroom/seat_protocol.html#结束与竞争处理) |
-| 背景音乐与音效 | 语聊线 | 播放背景音乐和鼓掌音效 | RTC 混音、音效播放 | [背景音乐、音效与音频路由](/solution/chatroom/integrate_chatroomuikit.html#背景音乐、音效与音频路由) |
+| 背景音乐与音效 | 语聊线 | 播放背景音乐和鼓掌音效 | RTC 混音、音效播放 | [背景音乐、音效与音频路由](/solution/chatroom/implement_rtc_audio.html#背景音乐、音效与音频路由) |
 | 房间秩序 | 聊天线 | 限制广告刷屏和违规发言 | 禁言、踢出、黑名单、内容审核 | [房间秩序：禁言、踢出、黑名单](/solution/chatroom/implement_room_chat.html#房间秩序-禁言、踢出、黑名单)、[内容审核](/solution/chatroom/implement_room_chat.html#内容审核) |
 | 跨语言房间 | 聊天线 | 海外用户弹幕互通 | 消息翻译 | [消息翻译](/solution/chatroom/implement_room_chat.html#消息翻译) |
 | 离线召回 | 服务端 | 关注的主播开播能收到提醒 | 即时推送、通知路由 | [推送与离线召回](/solution/chatroom/offline_and_recovery.html#推送与离线召回) |
 
 :::tip
-**实施建议：** 优先完成“进房 → 收听 → 弹幕互动”的基本流程（[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦)、[消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片)），再集成 [麦位线：KV 状态与信令](/solution/chatroom/implement_im_signaling.html)，最后集成礼物、背景音乐和推送能力。各子场景可独立验收，并应分阶段联调。
+**实施建议：** 优先完成“进房 → 收听 → 弹幕互动”的基本流程（[房间生命周期与成员事件](/solution/chatroom/implement_im_signaling.html#成员与属性事件)、[频道模型与角色](/solution/chatroom/implement_rtc_audio.html#rtc-角色与上下麦)、[消息类型与礼物卡片](/solution/chatroom/implement_room_chat.html#消息类型与礼物卡片)），再集成 [麦位线：KV 状态与信令](/solution/chatroom/implement_im_signaling.html)，最后集成礼物、背景音乐和推送能力。各子场景可独立验收，并应分阶段联调。
 :::
 
 <a id="能力清单"></a>
@@ -210,5 +192,5 @@
 ## 下一步
 
 1. 阅读 [接入准备](/solution/chatroom/setup_and_access.html)，完成服务开通、凭证和房间服务。
-2. 按 [快速开始](/solution/chatroom/quick_start.html) 完成双端验证，再选择 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 或 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html) 完善应用。
+2. 按 [快速开始](/solution/chatroom/quick_start.html) 完成双端验证，再接入 [麦位信令](/solution/chatroom/implement_im_signaling.html) 和 [RTC 语音](/solution/chatroom/implement_rtc_audio.html)。
 3. 阅读 [参考麦位协议](/solution/chatroom/seat_protocol.html)、[离线召回与异常处理](/solution/chatroom/offline_and_recovery.html) 和 [房间记录与在麦时长](/solution/chatroom/room_records.html)，补齐服务端一致性与上线能力。

@@ -1,15 +1,15 @@
 # 平台支持
 
-本方案的 SDK 自定义接入覆盖 Android、iOS、Web 和 HarmonyOS。使用 ChatroomUIKit 时还需同时满足对应 UI 组件的环境要求，不能直接用 IM SDK 的最低系统版本代替 UI 组件或 RTC SDK 的要求。
+本方案支持 Android、iOS、Web 和 HarmonyOS。各平台均需集成环信 IM SDK 和声网 RTC SDK。
 
 ## 支持平台与系统版本
 
-| 端/组件 | 要求 | 说明 |
+| 平台或 SDK | 要求 | 说明 |
 | --- | --- | --- |
-| Android SDK | API 21+，targetVersion 33+，JDK 17+ | Android Studio Meerkat 及以上 |
-| iOS SDK | iOS 10.0+ | SPM 推荐，CocoaPods 即将废弃 |
-| HarmonyOS SDK | API 12+，DevEco Studio NEXT 5.0.3.900+ | 1.3.0+ 采用字节码 HAR，需 `useNormalizedOHMUrl` |
-| Web SDK | 4.x | 浏览器与服务端 Node 环境 |
+| Android IM SDK | API 21+，targetVersion 33+，JDK 17+ | Android Studio Meerkat 及以上 |
+| iOS IM SDK | iOS 10.0+ | SPM 推荐，CocoaPods 即将废弃 |
+| HarmonyOS IM SDK | API 12+，DevEco Studio NEXT 5.0.3.900+ | 1.3.0+ 采用字节码 HAR，需 `useNormalizedOHMUrl` |
+| Web IM SDK | 4.x | 浏览器与服务端 Node 环境 |
 | RTC SDK | Android 音频 SDK v4.7.1：Gradle `cn.shengwang.rtc:voice-sdk:4.7.1`，Java 包名 `io.agora.rtc2` | 纯音频场景用音频 SDK，包体更小；ProGuard 保留 `-keep class io.agora.**{*;}` |
 | 服务端 | JDK 17+ | 示例不依赖第三方库 |
 
@@ -17,13 +17,11 @@
 **平台差异：** Android、iOS、Web 和 HarmonyOS 使用相同的架构，差异主要在 SDK 类名、事件名和系统权限申请。RTC SDK 分为纯音频版和全量音视频版，语聊房可使用纯音频版。HarmonyOS 的 IM 能力与其他三个平台一致，支持麦位 KV 和消息接口。
 :::
 
-上述环境为原方案示例的基线。实际最低系统版本取 IM SDK、RTC SDK、UI 组件三者要求的交集，并以采用版本的集成文档为准。例如 iOS ChatroomUIKit 当前快速开始要求 iOS 13+，高于上表 IM SDK 基线；不能据此认定所有组件组合均支持 iOS 10。
-
-本组文档为 Android、iOS、Web 提供 ChatroomUIKit 接入说明，HarmonyOS 使用 SDK 自定义接入。Flutter、React Native 等组件资料可从 [下载](/solution/chatroom/downloads.html) 进入，本文未提供这些平台完整的麦位与 RTC 集成代码。
+上表列出示例使用的开发环境。如果 IM SDK 和 RTC SDK 对最低系统版本的要求不同，请以要求较高的 SDK 为准。各平台的集成文档和 SDK 下载入口见 [下载](/solution/chatroom/downloads.html)。
 
 ## 浏览器要求
 
-Web 语聊房需要同时满足 IM Web SDK、ChatroomUIKit（如使用）和 RTC Web SDK 的浏览器要求。IM 文档列出的可运行浏览器，不等于能进行实时语音。
+Web 语聊房需要浏览器同时支持 IM 消息收发和 RTC 实时语音。除验证消息收发外，还需在目标浏览器中测试麦克风采集和音频播放。
 
 - 使用满足所选 RTC SDK 要求的现代 Chrome、Edge、Firefox 或 Safari，并以官方兼容表为准。
 - 麦克风采集需要 HTTPS 或浏览器认可的本机安全上下文；授权通常应在用户操作后请求。

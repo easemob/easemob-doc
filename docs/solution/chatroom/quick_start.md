@@ -1,6 +1,6 @@
 # 实现首个语聊房
 
-在两台设备或两个独立浏览器会话中，使用房主与观众两个账号验证“进房 → 收听 → 文字互动 → 上麦 → 退房”。本文使用 IM SDK 与 RTC SDK；希望复用互动界面时，可在主流程验证后接入 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html)。
+本文介绍如何使用环信 IM SDK 和 RTC SDK 搭建语聊房。你可以在两台设备或两个独立的浏览器会话中，分别以房主和观众的身份登录，验证进房、收听、文字互动、上麦和退房流程。
 
 示例中的 `enterHall`、`fetchAllSeats`、`renderSeats`、`rtcHandler`、`rtcDelegate` 和提示函数由应用实现，不是 SDK 内置方法。先按 [接入准备](/solution/chatroom/setup_and_access.html) 准备凭证和服务端，并从 [下载](/solution/chatroom/downloads.html) 获取对应平台 SDK。
 
@@ -288,7 +288,7 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 
 :::
 
-房主也可以在加入 RTC 时直接使用 `broadcaster` 角色加入 RTC 频道，以省略后续角色切换。房主开播成功后，客户端根据服务端预先写入的 `seat_0` KV 渲染麦位，无需额外发送消息。观众申请上麦、审批与失败回滚流程详见 [上下麦流程与失败处理](/solution/chatroom/implement_im_signaling.html#_5-加入-rtc-并发布音频) 和 [信令表](/solution/chatroom/implement_im_signaling.html#信令表)；主播端的界面与操作要求详见 [主播端工作台](/solution/chatroom/integrate_chatroomuikit.html#主播端工作台)。
+房主也可以直接以 `broadcaster` 角色加入 RTC 频道，省去角色切换步骤。开播后，客户端根据服务端预先写入的 `seat_0` 显示房主麦位，无需额外发送消息。房主如何处理观众的上麦申请和管理麦位，详见 [主播端工作台](/solution/chatroom/implement_rtc_audio.html#主播端工作台)。
 
 #### 发送文字消息
 
@@ -313,7 +313,7 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 
 ## 下一步
 
-完成以下检查后，再继续 [开发与集成](/solution/chatroom/setup_and_access.html#_6-开始集成)。
+在两个客户端完成以下检查，确认语聊房的基本功能正常。
 
 - 服务端能够稳定返回 `userId` 和 `userToken`，已缓存 App Token，并能在收到 HTTP 401 后重新获取 App Token。
 - 客户端登录成功后能看到聊天室列表或直接进入指定房间。
@@ -322,5 +322,7 @@ rtcEngine.updateChannelMediaOptions(hostOptions);
 - 观众入会后没有回声（说明没有意外开启音频采集）。
 - 终止 App 进程后重新进入房间，麦位图与房间状态与退出前一致，状态由 KV 恢复，未使用残留的本地状态。
 
-- 使用 [ChatroomUIKit](/solution/chatroom/integrate_chatroomuikit.html) 接入互动界面，或按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 完善麦位流程。
+验证通过后，继续 [开发与集成](/solution/chatroom/setup_and_access.html#_6-开始集成)。
+
+- 参考 [信令表](/solution/chatroom/implement_im_signaling.html#信令表) 实现观众申请上麦和房主审批，再验证 [音频发布与失败回滚](/solution/chatroom/implement_im_signaling.html#_5-加入-rtc-并发布音频)。
 - 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)，再验证 [异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [房间记录](/solution/chatroom/room_records.html)。

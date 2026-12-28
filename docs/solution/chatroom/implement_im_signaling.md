@@ -1,6 +1,6 @@
 # 自定义 IM 信令接入
 
-当需要自行实现语聊房界面、麦位交互或支持 HarmonyOS 时，使用 IM SDK 传递麦位动作并同步 KV，通过 RTC SDK 传输音频。本页按完整实现顺序组织；字段、幂等和错误约定见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
+本文介绍如何使用 IM SDK 传递上麦申请、邀请等操作请求，并通过聊天室自定义属性（KV）同步麦位状态。客户端确认麦位归属后，通过 RTC SDK 发布音频。信令字段、幂等处理和错误约定见 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
 
 代码示例用于说明各平台 SDK 的调用位置，`enqueueApply`、`renderSeats`、`refreshAllSeats`、`retryWithBackoff` 及业务接口均需自行实现。
 
@@ -103,7 +103,7 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 
 房间界面至少包含麦位图、消息区、申请入口和退出入口。`seat_0` 对应房主麦，`seat_1` 到 `seat_8` 对应嘉宾麦；空麦、锁麦和静音分别渲染，不能只用“有人/无人”区分。
 
-各端 RTC 角色切换及完整音频代码见 [RTC 角色与上下麦](/solution/chatroom/integrate_chatroomuikit.html#rtc-角色与上下麦)，这部分也适用于完全自定义界面的应用。
+各平台进房收听、上麦发布音频和下麦停止发布的代码示例见 [RTC 角色与上下麦](/solution/chatroom/implement_rtc_audio.html#rtc-角色与上下麦)。
 
 ### 3. 发送并接收上麦请求
 
