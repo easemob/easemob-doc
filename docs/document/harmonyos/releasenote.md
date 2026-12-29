@@ -131,6 +131,16 @@ SDK 补充会话展示信息和批量管理能力：
 
 修复部分新增 Promise 接口在参数无效或内部对象未初始化时返回 `undefined` 的问题，统一通过 rejected Promise 返回错误。
 
+## v1.17.0 Dev 2026-12-18（对应 IM SDK 4.27.0）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/harmonyos/message_control.html#发送带控制项的消息)**。发送普通单聊或群聊消息前，可为每条消息单独设置控制项。`ChatMessage` 新增以下三个设置方法。各控制项相互独立，默认均开启。
+  - `setConversationUpdateEnabled(enabled: boolean)` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `setUnreadEnabled(enabled: boolean)` 控制是否增加接收方的会话未读数。
+  - `setHistoryStorageEnabled(enabled: boolean)` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递并保存在本地。
+- **[支持批量查询 Reaction 最近成员](/v4/harmonyos/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `ChatClient.getInstance().chatManager()?.getReactionDetailBatch(messageId, limit)`，一次查询一条单聊或群聊消息下的所有表情。查询结果包含每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
+
 ## v1.15.0 Dev 2026-9-24（开发版）
 
 #### 重要变更

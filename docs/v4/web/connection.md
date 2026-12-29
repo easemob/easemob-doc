@@ -4,6 +4,30 @@
 
 你调用 `open` 方法登录后，客户端 SDK 会自动连接环信服务器。关于登录详情，请参见[登录文档](login.html)。
 
+## 获取连接状态
+
+从环信即时通讯 IM Web SDK 4.27.0 开始，你可以调用 `getConnectionState()` 同步获取当前连接状态。例如，打开聊天页面时，可根据返回值显示连接提示。
+
+以下示例中的 `conn` 为 [初始化 SDK](initialization.html#初始化-sdk) 时创建的连接实例。
+
+```javascript
+const state = conn.getConnectionState();
+const labels = ["未连接", "正在连接或重连", "已连接"];
+console.log("当前连接状态", labels[state]);
+```
+
+该方法返回以下数值之一。
+
+| 返回值 | 连接状态 | 说明 |
+| :--- | :--- | :--- |
+| `0` | 未连接 | 例如，尚未发起连接或已主动退出登录。 |
+| `1` | 正在连接或重连 | SDK 正在登录、建立连接或自动重连。底层连接已建立但尚未收到服务端的连接确认时，也返回 `1`。 |
+| `2` | 已连接 | SDK 已收到服务端的连接确认。触发 `onConnected` 时，连接状态为 `2`。 |
+
+:::tip
+`getConnectionState()` 只返回调用时的状态。如需区分首次连接和自动重连，可 [监听连接状态](#监听连接状态)，在 `onReconnecting` 回调中提示用户正在重连。
+:::
+
 ## 监听连接状态
 
 ```javascript

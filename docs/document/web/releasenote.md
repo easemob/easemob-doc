@@ -111,6 +111,17 @@ Web/小程序 IM SDK 5.0.0 是一次重要的架构升级。本文重点说明�
 - `sendMessageReadReceipts` 只表示指定消息已读，不会推进会话级已读位置，也不会直接清零本地会话未读数；如需清零未读数，请调用会话未读数清零接口。
 - 从旧版 Web SDK 升级时，应重点检查初始化入口、Manager 注册、登录参数、消息创建、事件监听、返回值读取和已移除 API。
 
+## v4.27.0 Dev（开发版）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/web/message_control.html#发送带控制项的消息)**。调用 `WebIM.message.create` 创建普通单聊或群聊消息时，可在 `msgConfig` 中为每条消息单独设置以下三个字段。各控制项相互独立，默认均开启。使用 `MiniCore` 时，需加载 `localCache` 插件才能由 SDK 自动维护本地会话和未读数。
+  - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `unreadEnabled` 控制是否增加接收方的会话未读数。
+  - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递，已启用的本地缓存不受影响。
+- **[支持批量查询 Reaction 最近成员](/v4/web/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `conn.getReactionDetailBatch({ messageId, limit })`，一次查询一条单聊或群聊消息下的所有表情。从返回结果的 `data` 数组中可获取每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。可选参数 `limit` 指定每种表情最多返回的用户数，取值范围为 1-50，默认为 `50`。
+- **[支持获取当前连接状态](/v4/web/connection.html#获取连接状态)**。新增 `getConnectionState()` 方法，可同步获取当前连接状态。`0` 表示未连接，`1` 表示正在连接或重连，`2` 表示已连接。
+
 ## v4.24.3 Dev 2026-9-20（开发版）
 
 #### 新增特性

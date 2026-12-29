@@ -147,6 +147,16 @@ SDK 补充会话展示信息和批量删除会话能力：
 - 修复 iOS 未上报活跃用户数达到上限事件的问题。
 - 修复 Android 修改消息时，未传入扩展字段却清空原有消息扩展的问题，两端统一为未传入时保留原有扩展。
 
+## v4.27.0 Dev（开发版）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/flutter/message_control.html#发送带控制项的消息)**。发送普通单聊或群聊消息前，可为每条消息单独设置控制项。`ChatMessage` 新增以下三个属性。各控制项相互独立，默认均开启。
+  - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `unreadEnabled` 控制是否增加接收方的会话未读数。
+  - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递并保存在本地。
+- **[支持批量查询 Reaction 最近成员](/v4/flutter/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `ChatClient.getInstance.chatManager.fetchReactionDetailBatch(messageId: messageId, limit: limit)`，一次查询一条单聊或群聊消息下的所有表情。查询结果包含每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。可选参数 `limit` 指定每种表情最多返回的用户数，取值范围为 1～50，默认为 `50`。
+
 ## v4.25.0 2026-9-24
 
 #### 重大变更

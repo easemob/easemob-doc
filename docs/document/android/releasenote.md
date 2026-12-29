@@ -184,6 +184,16 @@ SDK 补充会话展示信息、批量删除会话和群成员读取等能力：
 - 修复关闭附件 MD5 校验后，上传附件仍可能执行 MD5 预校验的问题。
 - 修复网络传输、任务队列和数据库缓存中的若干并发安全问题。
 
+## v4.27.0 Dev 2026-12-24（开发版）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/android/message_control.html#发送带控制项的消息)**。发送普通单聊或群聊消息前，可为每条消息单独设置控制项。`EMMessage` 新增以下三个设置方法。各控制项相互独立，默认均开启。
+  - `setConversationUpdateEnabled(boolean)` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `setUnreadEnabled(boolean)` 控制是否增加接收方的会话未读数。
+  - `setHistoryStorageEnabled(boolean)` 控制是否将消息保存到云端漫游历史。关闭后，消息仍可正常投递并保存在本地。
+- **[支持批量查询 Reaction 最近成员](/v4/android/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `EMChatManager#asyncGetReactionDetailBatch(...)`，传入一条单聊或群聊消息的 ID，一次查询该消息下的所有表情。每种表情分别返回最近添加者的用户 ID 列表、添加该表情的用户总数和当前用户的添加状态。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
+
 ## v4.26.1 Dev 2026-11-16（开发版）
 
 #### 优化
