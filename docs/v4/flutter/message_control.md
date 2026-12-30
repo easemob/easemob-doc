@@ -60,10 +60,10 @@ final msg = ChatMessage.createTxtSendMessage(
 ChatClient.getInstance.chatManager.addMessageEvent(
   'msg_control_demo',
   ChatMessageEvent(
-    onSuccess: (msgId, message) {
-      debugPrint('发送成功: $msgId');
+    onSuccess: (localId, message) {
+      debugPrint('发送成功: ${message.msgId}');
     },
-    onError: (msgId, message, error) {
+    onError: (localId, message, error) {
       // 非支持消息类型设置控制项时 error.code == 500
       debugPrint('发送失败: code=${error.code}, desc=${error.description}');
     },
@@ -73,7 +73,7 @@ ChatClient.getInstance.chatManager.addMessageEvent(
 await ChatClient.getInstance.chatManager.sendMessage(msg);
 ```
 
-发送方使用 `addMessageEvent` 注册 `ChatMessageEvent`，通过 `onSuccess` 和 `onError` 回调获取发送结果。发送成功时，示例输出消息 ID。发送失败时，可通过 `error.code` 和 `error.description` 分别获取错误码和错误描述。
+发送方使用 `addMessageEvent` 注册 `ChatMessageEvent`，通过 `onSuccess` 和 `onError` 回调获取发送结果。两个回调的第一个参数 `localId` 是发送前的本地消息 ID。发送成功后，`message.msgId` 为服务端分配的消息 ID。与接收端消息或云端漫游记录核对时，请使用 `message.msgId`。发送失败时，可通过 `error.code` 和 `error.description` 分别获取错误码和错误描述。
 
 若不希望保留这条通知的漫游历史，请将示例中的 `historyStorageEnabled` 设为 `false`。
 
@@ -107,10 +107,10 @@ ChatClient.getInstance.chatManager.addEventHandler(
 使用两个测试账号，选择已有消息预览的单聊会话。请在发送端查看日志，在接收端通过调试器查看回调和变量值。验证期间避免收发其他消息，也不要将会话标为已读。
 
 1. 在接收端注册监听器，获取目标会话对象 `conversation`。分别调用 `await conversation.latestMessage()` 和 `await conversation.unreadCount()`，记录最后一条消息的 `msgId` 和会话未读数。
-2. 在发送端运行 [发送示例](#发送带控制项的消息)，确认 `onSuccess` 回调输出“发送成功”和消息 ID。
-3. 在接收端的 `onMessagesReceived` 回调中找到这条订单通知。确认 `updateConv` 和 `countUnread` 均为 `false`，`saveHistory` 为 `true`，并通过 `msg.msgId` 记录这条通知的消息 ID。
+2. 在发送端运行 [发送示例](#发送带控制项的消息)，记录 `onSuccess` 回调输出的服务端消息 ID（`message.msgId`）。
+3. 在接收端的 `onMessagesReceived` 回调中找到这条订单通知。确认 `updateConv` 和 `countUnread` 均为 `false`，`saveHistory` 为 `true`，并确认 `msg.msgId` 与步骤 2 中记录的服务端消息 ID 一致。
 4. 在接收端再次查询会话，确认最后一条消息的 ID 和未读数与发送前一致。
-5. 从服务端 [获取历史消息](message_retrieve.html)，确保查询范围覆盖通知的发送时间。核对消息 ID，确认结果中包含这条通知。
+5. 从服务端 [获取历史消息](message_retrieve.html)，确保查询范围覆盖通知的发送时间。使用步骤 2 中记录的服务端消息 ID，确认结果中包含这条通知。
 
 ## 注意事项
 

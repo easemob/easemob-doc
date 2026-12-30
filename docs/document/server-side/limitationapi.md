@@ -49,7 +49,7 @@ API 限流周期按照 UTC 时间计算，即当日的 00:00:00 至次日的 00:
 | 根据消息 ID 获取 Reaction     | GET    | /{org_name}/{app_name}/reaction/user/{userId}  | 100 次/秒/App Key  | 25 次/秒    | 
 | 删除 Reaction     | DELETE | /{org_name}/{app_name}/reaction/user/{userId} | 100 次/秒/App Key  | 50 次/秒    | 
 | 根据消息 ID 和表情 ID 获取 Reaction 信息 | GET    | /{org_name}/{app_name}/reaction/user/{userId}/detail | 100 次/秒/App Key  | 25 次/秒    | 
-| 批量查询最近添加 Reaction 的用户 | POST  | /{org_name}/{app_name}/reaction/user/{userId}/detail/batch | 100 次/秒/App Key  | 25 次/秒    | 
+| 批量查询 Reaction 的添加用户 | POST  | /{org_name}/{app_name}/reaction/user/{userId}/detail/batch | 100 次/秒/App Key  | 25 次/秒    |
 | 编辑消息 | PUT  | /{org_name}/{app_name}/messages/rewrite/{msg_id} | 100 次/秒/App Key  | 50 条/秒    | 
 | 翻译消息内容 | POST  | /{org_name}/{app_name}/translate | 100 次/秒/App Key  | 50 次/秒    | 
 | 获取翻译语言列表 | GET  | /{org_name}/{app_name}/translate/support/language | 100 次/秒/App Key  | 50 次/秒    | 
