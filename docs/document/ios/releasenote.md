@@ -160,7 +160,7 @@ SDK 补充会话列表监听、会话展示信息、批量删除会话和本地�
   - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
   - `unreadEnabled` 控制是否增加接收方的会话未读数。
   - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `NO` 后，消息仍可正常投递并保存在本地。
-- **[支持批量查询 Reaction 最近成员](/v4/ios/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `getReactionDetailBatch:limit:completion:`，通过 `messageId` 传入一条单聊或群聊消息的 ID，一次查询该消息下的所有表情。查询结果包含每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
+- **[支持批量查询 Reaction 的添加用户](/v4/ios/reaction.html#批量查询-reaction-的添加用户)**。开通 Reaction 功能后，可调用 `getReactionDetailBatch:limit:completion:`，通过 `messageId` 传入一条单聊或群聊消息的 ID，一次查询该消息下的所有表情。查询结果包含每种表情的添加人数、添加者的用户 ID 列表及当前用户的添加状态。每种表情的用户 ID 列表按添加时间正序排列。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
 
 ## v4.26.1 Dev 2026-11-16（开发版）
 

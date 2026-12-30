@@ -119,7 +119,7 @@ Web/小程序 IM SDK 5.0.0 是一次重要的架构升级。本文重点说明�
   - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
   - `unreadEnabled` 控制是否增加接收方的会话未读数。
   - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递，已启用的本地缓存不受影响。
-- **[支持批量查询 Reaction 最近成员](/v4/web/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `conn.getReactionDetailBatch({ messageId, limit })`，一次查询一条单聊或群聊消息下的所有表情。从返回结果的 `data` 数组中可获取每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。可选参数 `limit` 指定每种表情最多返回的用户数，取值范围为 1-50，默认为 `50`。
+- **[支持批量查询 Reaction 的添加用户](/v4/web/reaction.html#批量查询-reaction-的添加用户)**。开通 Reaction 功能后，可调用 `conn.getReactionDetailBatch({ messageId, limit })`，一次查询指定单聊或群聊消息下的所有表情。从返回结果的 `data` 数组中可获取每种表情的添加人数、添加者的用户 ID 列表及当前用户的添加状态。每种表情的用户 ID 列表按添加时间正序排列。可选参数 `limit` 指定每种表情最多返回的用户数，取值范围为 1～50，默认为 `50`。
 - **[支持获取当前连接状态](/v4/web/connection.html#获取连接状态)**。新增 `getConnectionState()` 方法，可同步获取当前连接状态。`0` 表示未连接，`1` 表示正在连接或重连，`2` 表示已连接。
 
 ## v4.24.3 Dev 2026-9-20（开发版）

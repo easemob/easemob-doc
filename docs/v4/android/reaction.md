@@ -18,7 +18,7 @@
 - `asyncRemoveReaction` 删除消息的 Reaction；
 - `asyncGetReactionList` 获取消息的 Reaction 列表；
 - `asyncGetReactionDetail` 获取 Reaction 详情；
-- `asyncGetReactionDetailBatch` 批量查询 Reaction 最近成员。
+- `asyncGetReactionDetailBatch` 批量查询 Reaction 的添加用户。
 - `EMMessage.getMessageReaction()` 从 `EMMessage` 对象获取 Reaction 列表。
 
 Reaction 场景示例如下：
@@ -152,9 +152,9 @@ EMClient.getInstance().chatManager().asyncGetReactionDetail(mMsgId, emojiconId,
 });
 ```
 
-### 批量查询 Reaction 最近成员
+### 批量查询 Reaction 的添加用户
 
-使用环信即时通讯 IM Android SDK 4.27.0 或以上版本时，你可以调用 `asyncGetReactionDetailBatch`，一次获取指定单聊或群聊消息下每种 Reaction 的最近添加者。例如，打开消息的表情面板时，你可以展示每种表情的添加人数和最近添加者的头像，并高亮当前用户已添加的表情。
+使用环信即时通讯 IM Android SDK 4.27.0 或以上版本时，你可以调用 `asyncGetReactionDetailBatch`，一次获取指定单聊或群聊消息下每种表情对应的用户 ID 列表。例如，打开消息的表情面板时，你可以展示每种表情的添加人数和添加者的头像，并高亮当前用户已添加的表情。
 
 每次只能查询一条消息，不支持查询聊天室和消息话题中的消息。
 
@@ -166,7 +166,7 @@ EMClient.getInstance().chatManager().asyncGetReactionDetail(mMsgId, emojiconId,
 | `limit` | `int` | 是 | 每种表情最多返回的用户数，取值为 [1,50] 内的整数。无默认值。 |
 | `callback` | `EMValueCallBack<List<EMMessageReaction>>` | 是 | 传入非空回调。当前实现传入 `null` 时不会执行查询。 |
 
-以下示例查询每种表情最近两名添加者的用户 ID。
+以下示例将 `limit` 设为 `2`，每种表情最多返回 2 个用户的 ID，最早添加该表情的用户排在首位。
 
 ```java
 int limit = 2;
@@ -202,11 +202,11 @@ EMClient.getInstance().chatManager().asyncGetReactionDetailBatch(
 | :--- | :--- |
 | `getReaction()` | 获取表情标识，例如 `clap`。由于各表情的返回顺序不固定，请根据表情标识匹配查询结果。 |
 | `getUserCount()` | 获取添加该表情的用户总数，不受 `limit` 限制。 |
-| `getUserList()` | 获取最近添加该表情的用户 ID 列表，按添加时间倒序排列，最多返回 `limit` 个用户的 ID。 |
-| `isAddedBySelf()` | 判断当前登录用户是否已添加该表情。`true` 表示已添加，`false` 表示未添加。如果当前用户添加表情的时间较早，即使用户 ID 列表中没有该用户，该方法也可能返回 `true`。 |
+| `getUserList()` | 获取添加该表情的用户 ID 列表，按添加时间正序排列，最多返回 `limit` 个用户的 ID。 |
+| `isAddedBySelf()` | 判断当前登录用户是否已添加该表情。`true` 表示已添加，`false` 表示未添加。如果当前用户添加表情的时间较晚，其用户 ID 可能不在返回的列表中，但此时该值仍为 `true`。 |
 
 :::tip
-- 例如，5 个用户添加了同一种表情，若 `limit` 设为 `2`，则 `getUserCount()` 返回 `5`，`getUserList()` 仅返回最近两名添加者的用户 ID。
+- 例如，用户 A、B、C、D、E 依次添加了同一种表情。若 `limit` 设为 `2`，则 `getUserCount()` 返回 `5`，`getUserList()` 仅返回最早添加该表情的用户 A 和 B 的 ID。
 - 批量查询不支持分页。需要查询某种表情的完整用户 ID 列表时，请调用 `asyncGetReactionDetail` 分页获取，详见 [获取 Reaction 详情](#获取-reaction-详情)。
 :::
 
