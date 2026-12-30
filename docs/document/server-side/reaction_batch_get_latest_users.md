@@ -1,10 +1,5 @@
 # 批量查询最近添加 Reaction 的用户
 
-// TODO：请帮忙确认以下信息。
-1. 默认调用频率上限是否为 100 次/秒/App Key？
-2. limit 是否为非必填参数？不传时，是否按添加时间倒序返回每种 Reaction 最近的 50 个用户？
-3. 是否支持购买调用频率叠加包？单个叠加包大小是否与现有 Reaction 查询接口一致，为 25 次/秒？
-
 ## 功能说明
 
 你可以一次查询一条消息下所有表情回复（Reaction）的添加者信息。对于每种表情，接口分别返回添加该表情的用户总数、最近添加该表情的用户 ID 列表，以及当前用户是否添加了该表情。
@@ -66,7 +61,7 @@ curl -X POST 'https://XXXX/XXXX/XXXX/reaction/user/alice/detail/batch' \
 | 参数 | 类型 | 是否必需 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `msgId` | String | 是 | 待查询消息的消息 ID，不能为空。 |
-| `limit` | Int | 否 | 每种表情最多返回的用户数，取值范围为 1-50。 |
+| `limit` | Int | 否 | 每种表情最多返回的用户数，取值范围为 1-50。若该参数不传，服务端返回最早添加 Reaction 的 50 名用户。 |
 
 ## 响应示例
 
@@ -117,7 +112,7 @@ curl -X POST 'https://XXXX/XXXX/XXXX/reaction/user/alice/detail/batch' \
 | `reaction` | String | 表情 ID，对应 [添加 Reaction](reaction_add.html) 时传入的 `message`。 |
 | `count` | Int | 添加该表情的用户总数，不受 `limit` 限制。 |
 | `state` | Bool | 请求路径中的 `userId` 对应的用户是否添加了该表情。<br/> - `true` 表示已添加。<br/> - `false` 表示未添加。 |
-| `userList` | String Array | 按添加该表情的时间倒序排列的用户 ID 列表，最近添加的用户排在首位。最多返回 `limit` 个 ID，不足时返回所有用户 ID。已注销用户保留原用户 ID。 |
+| `userList` | String Array | 按添加该表情的时间正序排列的用户 ID 列表，最早添加的用户排在首位。最多返回 `limit` 个 ID，不足时返回所有用户 ID。已注销用户保留原用户 ID。 |
 
 ## 常见错误与排查
 
@@ -142,7 +137,7 @@ curl -X POST 'https://XXXX/XXXX/XXXX/reaction/user/alice/detail/batch' \
 
 **如何查看超出 `limit` 的其他用户？**
 
-当 `count` 大于 `userList` 的长度时，可调用 [单个表情的分页查询接口](reaction_get_by_msg_id_emoji_id.html)，将原消息 ID 作为 `msgId`，将返回的 `reaction` 作为 `message`，从第一页开始查询。该接口按添加时间正序返回，请按其鉴权和分页说明调用。
+当 `count` 大于 `userList` 的长度时，可调用 [单个表情的分页查询接口](reaction_get_by_msg_id_emoji_id.html)，将消息 ID 作为 `msgId`，将返回的 `reaction` 作为 `message`，从第一页开始查询。该接口按添加时间正序返回，请按其鉴权和分页说明调用。
 
 **请求失败时，如何排查消息 ID 和访问权限？**
 
