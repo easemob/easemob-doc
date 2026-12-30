@@ -139,7 +139,7 @@ SDK 补充会话展示信息和批量管理能力：
   - `setConversationUpdateEnabled(enabled: boolean)` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
   - `setUnreadEnabled(enabled: boolean)` 控制是否增加接收方的会话未读数。
   - `setHistoryStorageEnabled(enabled: boolean)` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递并保存在本地。
-- **[支持批量查询 Reaction 最近成员](/v4/harmonyos/reaction.html#批量查询-reaction-最近成员)**。开通 Reaction 功能后，可调用 `ChatClient.getInstance().chatManager()?.getReactionDetailBatch(messageId, limit)`，一次查询一条单聊或群聊消息下的所有表情。查询结果包含每种表情的添加人数、最近添加者的用户 ID 列表及当前用户的添加状态。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
+- **[支持批量查询 Reaction 的添加用户](/v4/harmonyos/reaction.html#批量查询-reaction-的添加用户)**。开通 Reaction 功能后，可调用 `ChatClient.getInstance().chatManager()?.getReactionDetailBatch(messageId, limit)`，一次查询指定单聊或群聊消息下的所有表情。查询结果包含每种表情的添加人数、添加者的用户 ID 列表及当前用户的添加状态。每种表情的用户 ID 列表按添加时间正序排列。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
 
 ## v1.15.0 Dev 2026-9-24（开发版）
 
