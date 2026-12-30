@@ -37,7 +37,7 @@ Web SDK 仅支持为单聊消息（`singleChat`）和群聊消息（`groupChat`�
 - 已获取接收方的用户 ID 或目标群组的群组 ID。发送群聊消息时，发送方须已加入目标群组且具有发言权限。
 - 已了解环信即时通讯 IM 的 [使用限制](/product/limitation.html)。
 
-如需由 SDK 自动维护 [本地会话](conversation_local.html)，请使用 `MiniCore` 并加载 `localCache` 插件。
+如需由 SDK 自动维护 [本地会话](conversation_local.html)，请使用 `MiniCore` 并加载 `localCache` 插件。若要通过 `getServerConversations` 验证服务端会话数据，请先在 [环信控制台开通服务端会话列表功能](/product/console/basic_conversation_group_chatroom.html#服务端会话列表)。
 
 ## 发送带控制项的消息
 
@@ -104,10 +104,10 @@ conn.addEventHandler("messageControlHandler", {
 
 使用两个测试账号，选择已有消息预览的单聊会话。请在浏览器控制台查看发送结果和接收日志。验证期间避免收发其他消息，也不要将会话标为已读。
 
-1. 在接收端注册监听器，调用 `getServerConversations` 获取目标会话。记录最后一条消息（`lastMessage`）的 ID 和未读数（`unReadCount`）。若已启用 `localCache`，也可调用 `getLocalConversation` 检查本地会话。
+1. 在接收端注册监听器。若已启用 `localCache`，优先调用 [getLocalConversation](conversation_local.html) 获取目标会话。若未启用该插件，可调用 [getServerConversations](conversation_list.html) 获取服务端会话列表。记录目标会话中最后一条消息（`lastMessage`）的 ID 和未读数（`unReadCount`）。
 2. 在发送端运行 [发送示例](#发送带控制项的消息)，确认控制台输出“发送成功”，并记录 `res.serverMsgId`。
 3. 在接收端的 `onTextMessage` 回调中找到这条订单通知，确认控制台依次输出 `false false false`。
-4. 在接收端使用与步骤 1 相同的方法再次查询会话，确认最后一条消息的 ID 和未读数与发送前一致。
+4. 在接收端使用与步骤 1 相同的方法再次查询会话，确认最后一条消息的 ID 和未读数与发送前一致。服务端会话列表异步更新。若使用 `getServerConversations`，请等待服务端完成更新后再核对。刚收到消息时查询到的旧数据无法证明控制项已生效。
 5. 调用 `getHistoryMessages` 从服务端 [获取历史消息](message_retrieve.html)，确保查询范围覆盖通知的发送时间。核对消息 ID，确认结果中不包含这条通知。
 
 ## 注意事项

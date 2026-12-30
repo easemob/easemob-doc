@@ -78,16 +78,12 @@ ChatClient.getInstance()
 
 ### 获取消息的 Reaction 列表
 
-调用 `getReactionList` 方法可以从服务器获取指定消息的 Reaction 概览列表，列表内容包含 Reaction 内容，添加或移除 Reaction 的用户数量，以及添加或移除 Reaction 的前三个用户的用户 ID。
-
-对应消息 `ChatMessage` 有便捷的访问方式 `reactionList`。
-
-示例代码如下：
+调用 `fetchReactionList` 方法可以从服务器获取多条指定消息的 Reaction 概览列表。每条 Reaction 概览包含表情标识、添加该表情的用户总数以及最早添加该表情的三个用户的用户 ID。示例代码如下：
 
 ```typescript
-// msgId: 消息 ID
+// msgIds 为同一群组中的消息 ID 数组，groupId 为该群组的 ID。
 ChatClient.getInstance()
-  .chatManager.getReactionList(msgId)
+  .chatManager.fetchReactionList(msgIds, groupId, ChatMessageChatType.GroupChat)
   .then((result) => {
     console.log("success: ", result);
   })
@@ -96,11 +92,10 @@ ChatClient.getInstance()
   });
 ```
 
-消息的快捷访问方式。示例如下：
+若消息已保存在本地，可调用 `ChatClient.getInstance().chatManager.getReactionList(msgId)` 或通过 `msg.reactionList` 读取缓存的 Reaction 列表。示例代码如下：
 
 ```typescript
-// 通过消息快捷访问 Reaction 列表
-const msg = ChatMessage.createTextMessage(targetId, content);
+// msg 为已获取的 ChatMessage 对象。
 msg.reactionList
   .then((result) => {
     console.log("success: ", result);
@@ -112,7 +107,7 @@ msg.reactionList
 
 ### 获取 Reaction 详情
 
-调用 `fetchReactionDetail` 方法可以从服务器获取指定 Reaction 的详情，包括 Reaction 内容，添加或移除 Reaction 的用户数量以及添加或移除 Reaction 的全部用户列表。示例代码如下：
+调用 `fetchReactionDetail` 方法可以从服务器分页获取指定 Reaction 的详情，包括表情标识、添加该表情的用户总数以及添加该表情的用户 ID 列表。你可以通过分页查询获取完整的用户 ID 列表。示例代码如下：
 
 ```typescript
 // reaction: Reaction ID

@@ -75,9 +75,7 @@ try {
 
 ### 获取消息的 Reaction 列表
 
-调用 `getReactionList` 可以从服务器获取指定消息的 Reaction 概览列表，列表内容包含 Reaction 内容、添加或移除 Reaction 的用户数量以及添加或移除 Reaction 的前三个用户的用户 ID。
-对应消息 `ChatMessage` 有便捷的访问方式 `reactionList`。
-示例代码如下：
+调用 `fetchReactionList` 方法可以从服务器获取多条指定消息的 Reaction 概览列表。每条 Reaction 概览包含表情标识、添加该表情的用户总数以及最早添加该表情的三个用户的用户 ID。示例代码如下：
 
 ```dart
 try {
@@ -91,7 +89,7 @@ try {
 }
 ```
 
-消息的快捷访问方式。示例如下：
+对于已获取的消息，你也可以通过 `ChatMessage` 的 `reactionList` 读取该消息的 Reaction 列表。示例代码如下：
 
 ```dart
 try {
@@ -102,7 +100,7 @@ try {
 
 ### 获取 Reaction 详情
 
-调用 `fetchReactionDetail` 可以从服务器获取指定 Reaction 的详情，包括 Reaction 内容、添加或移除 Reaction 的用户数量以及添加或移除 Reaction 的全部用户列表。示例代码如下：
+调用 `fetchReactionDetail` 方法可以从服务器分页获取指定 Reaction 的详情，包括表情标识、添加该表情的用户总数以及添加该表情的用户 ID 列表。你可以通过分页查询获取完整的用户 ID 列表。示例代码如下：
 
 ```dart
 try {

@@ -205,7 +205,7 @@ SDK 4.26.0 之前，本地保留消息首次入库时的扩展字段，后续分
 | :--- | :--- | :--- |
 | [发送消息](/document/server-side/message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
 | [接收消息](message_stream_receive.html) | 支持 | 客户端接收通过服务端接口发送的流式消息。 |
-| [读取消息控制项](message_control.html#接收消息并读取控制项) | 支持 | 在流式消息回调中读取会话更新、未读计数和云端历史存储设置。 |
+| [读取消息控制项](message_control.html#接收消息并读取控制项) | 支持 | 自 SDK 4.27.0 起，可在流式消息回调中读取会话更新、未读计数和云端历史存储设置。 |
 | [消息漫游](message_retrieve.html) | 支持 | 关闭云端历史存储后，无法从服务端拉取该消息。 |
 | [消息扩展](message_extension.html)  | 支持 | 为消息携带自定义扩展字段。 |
 | [定向发送](message_target.html) | 不支持 | 仅向群组中的指定成员投递消息。 |
