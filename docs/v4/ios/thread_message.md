@@ -33,7 +33,9 @@
 
 ### 发送消息话题中的消息
 
-发送消息话题中的消息和发送群组消息的方法基本一致，详情请参考 [发送消息](message_send.html)。唯一不同的是，发送消息话题中的消息需要指定标记 `isChatThread` 为 `YES`。
+在消息话题中 [发送消息](message_send.html) 时，请将会话类型设为群聊，使用消息话题 ID 作为接收方 ID，并将 `isChatThreadMessage` 设为 `YES`。
+
+消息话题中的消息不支持 [设置消息控制项](message_control.html#使用限制)。请勿为会话更新、未读计数或云端历史存储属性赋值。
 
 单设备登录时，消息话题所属群组的所有成员会收到 `EMChatThreadManagerDelegate#onChatThreadUpdated` 回调。
 
@@ -48,8 +50,8 @@ EMChatMessage *message = [[EMChatMessage alloc] initWithConversationID:chatThrea
 if([aExt objectForKey:MSG_EXT_READ_RECEIPT]) {
     message.isNeedGroupAck = YES;
 }
-message.chatType = (EMChatType)self.conversationType;
-message.isChatThread = self.isChatThread;
+message.chatType = EMChatTypeGroupChat;
+message.isChatThreadMessage = YES;
 // 发送消息。
 [[EMClient sharedClient].chatManager sendMessage:message progress:nil completion:^(EMChatMessage *message, EMError *error) {
 

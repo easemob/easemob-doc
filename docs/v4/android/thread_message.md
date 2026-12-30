@@ -33,7 +33,9 @@
 
 ### 发送消息话题中的消息
 
-发送消息话题中的消息和发送群组消息的方法基本一致，详情请参考 [发送消息](message_send.html)。唯一不同的是，发送消息话题中的消息需要指定标记 `isChatThreadMessage` 为 `true`。
+在消息话题中 [发送消息](message_send.html) 时，请将会话类型设为群聊，使用消息话题 ID 作为接收方 ID，并调用 `message.setIsChatThreadMessage(true)`。
+
+消息话题中的消息不支持 [设置消息控制项](message_control.html#使用限制)。请勿调用设置会话更新、未读计数或云端历史存储的方法。
 
 示例代码如下：
 
