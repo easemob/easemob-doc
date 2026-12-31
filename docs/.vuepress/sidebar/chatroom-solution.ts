@@ -4,7 +4,7 @@ export const CHATROOM_SOLUTION_SIDEBAR = [
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现首个语聊房", link: "/solution/chatroom/quick_start.html" },
+      { text: "实现首个语聊房", link: "/solution/chatroom/quickstart.html" },
     ],
   },
   {

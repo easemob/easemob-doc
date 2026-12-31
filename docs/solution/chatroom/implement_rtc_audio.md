@@ -5,7 +5,7 @@
 ## 初始化与进房
 
 1. 按 [接入准备](/solution/chatroom/setup_and_access.html) 开通服务，由业务服务端下发聊天室 ID、RTC 频道名、RTC UID 和 RTC Token。
-2. 参考 [快速开始](/solution/chatroom/quick_start.html#_3-初始化、登录并进入房间) 登录 IM、加入聊天室、获取麦位属性并初始化 RTC 引擎。Web 端需在加入频道前注册远端音轨监听。
+2. 参考 [快速开始](/solution/chatroom/quickstart.html#_3-初始化、登录并进入房间) 登录 IM、加入聊天室、获取麦位属性并初始化 RTC 引擎。Web 端需在加入频道前注册远端音轨监听。
 3. 参考 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 注册麦位信令和属性变更监听。消息收发和麦位管理共用同一条 IM 连接，无需重复登录。
 
 ## RTC 角色与上下麦
@@ -262,7 +262,7 @@ rtcEngine.adjustRecordingSignalVolume(0);
 
 | 主播端操作 | 触发方式 | 麦位处理方式 | 界面表现 |
 | --- | --- | --- | --- |
-| 开播 | 按 [房主开播](/solution/chatroom/quick_start.html#房主开播) 切换为主播并发布麦克风音频 | 使用建房时预留的 `seat_0`，无需另行申请 | 开播后显示“下播”按钮，下播后切回观众，保留房主麦位 |
+| 开播 | 按 [房主开播](/solution/chatroom/quickstart.html#房主开播) 切换为主播并发布麦克风音频 | 使用建房时预留的 `seat_0`，无需另行申请 | 开播后显示“下播”按钮，下播后切回观众，保留房主麦位 |
 | 处理申请 | 收 `seat_apply` CMD，点击“通过”后调用业务服务端分配接口（[上下麦流程与失败处理](/solution/chatroom/implement_im_signaling.html#_5-加入-rtc-并发布音频)） | 服务端校验空麦、锁麦、上限后 CAS 写 `seat_n` | 申请按到达时间排队；通过/拒绝均返回处理结果提示 |
 | 邀请上麦 | 发 `seat_invite`（带 `ttl`） | 被邀请者返回 `seat_accept` 后，服务端写入 KV | 邀请进入等待态，超时自动撤回 |
 | 抱麦 | 点击麦位中的“抱上麦”并发送 `seat_pull` | 服务端调用带 `/forced` 后缀的接口，以目标用户身份写入麦位属性（[信令表](/solution/chatroom/implement_im_signaling.html#信令表)） | 直接将目标用户移入麦位，无需其确认 |

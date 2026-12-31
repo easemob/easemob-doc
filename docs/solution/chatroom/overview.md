@@ -8,7 +8,7 @@
 
 #### 1. 快速开始
 
-在两个客户端登录不同账号，完成进房、收听、文字互动和房主上麦。阅读 [实现首个语聊房](/solution/chatroom/quick_start.html)。
+在两个客户端登录不同账号，完成进房、收听、文字互动和房主上麦。阅读 [实现首个语聊房](/solution/chatroom/quickstart.html)。
 
 #### 2. 接入准备
 
@@ -85,7 +85,7 @@
 
 本方案提供 Android、iOS、Web 和 HarmonyOS 示例。各端使用相同的房间映射和 [麦位协议](/solution/chatroom/seat_protocol.html)。建议先完成进房和收听，再逐步接入房间互动与上下麦功能。
 
-1. 参考 [实现首个语聊房](/solution/chatroom/quick_start.html) 登录 IM 并加入聊天室。读取聊天室自定义属性，绘制麦位图，然后以观众身份进入 RTC 频道收听语音。
+1. 参考 [实现首个语聊房](/solution/chatroom/quickstart.html) 登录 IM 并加入聊天室。读取聊天室自定义属性，绘制麦位图，然后以观众身份进入 RTC 频道收听语音。
 2. 接入 [聊天室消息收发](/solution/chatroom/implement_room_chat.html)，在消息区展示弹幕、表情和礼物。
 3. 通过 [自定义 IM 信令](/solution/chatroom/implement_im_signaling.html) 处理上麦申请和邀请。确认服务端已分配麦位后，[切换 RTC 角色并发布音频](/solution/chatroom/implement_rtc_audio.html#rtc-角色与上下麦)。
 
@@ -192,5 +192,5 @@
 ## 下一步
 
 1. 阅读 [接入准备](/solution/chatroom/setup_and_access.html)，完成服务开通、凭证和房间服务。
-2. 按 [快速开始](/solution/chatroom/quick_start.html) 完成双端验证，再接入 [麦位信令](/solution/chatroom/implement_im_signaling.html) 和 [RTC 语音](/solution/chatroom/implement_rtc_audio.html)。
+2. 按 [快速开始](/solution/chatroom/quickstart.html) 完成双端验证，再接入 [麦位信令](/solution/chatroom/implement_im_signaling.html) 和 [RTC 语音](/solution/chatroom/implement_rtc_audio.html)。
 3. 阅读 [参考麦位协议](/solution/chatroom/seat_protocol.html)、[离线召回与异常处理](/solution/chatroom/offline_and_recovery.html) 和 [房间记录与在麦时长](/solution/chatroom/room_records.html)，补齐服务端一致性与上线能力。

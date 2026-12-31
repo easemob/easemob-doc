@@ -1,4 +1,5 @@
 /** Keep the originating platform's documentation sidebar on breadcrumb landing pages. */
+import { getSolution, solutions } from '../solutionLinks'
 import { CHAT_UIKIT_PLATFORMS, CHAT_UIKIT_V5_PLATFORMS } from '../uikitVersions'
 import { CALL_KIT_PLATFORMS, CALL_KIT_V5_PLATFORMS } from '../callkitVersions'
 
@@ -24,12 +25,7 @@ const valueAddedRoots = [
   '/value-added/search',
   '/value-added/stt',
 ]
-const solutionRoots = [
-  '/solution/1v1_video/',
-  '/solution/chatroom/',
-  '/solution/customer_service/',
-  '/solution/ai_social/',
-]
+const solutionRoots = solutions.map(({ root }) => root)
 
 const landingSidebars: Record<string, { fallback: string; allowed: string[] }> = {
   '/sdk/': { fallback: sdkV5Roots[0], allowed: [...sdkV5Roots, ...sdkV4Roots] },
@@ -76,7 +72,7 @@ export const getValueAddedSidebarRoot = (path: string): string | null => {
 }
 
 export const getSolutionSidebarRoot = (path: string): string | null =>
-  solutionRoots.find((root) => path.startsWith(root)) ?? null
+  getSolution(path)?.root ?? null
 
 export const getLandingSidebarRoot = (path: string, candidate?: unknown): string | null => {
   const config = landingSidebars[path]

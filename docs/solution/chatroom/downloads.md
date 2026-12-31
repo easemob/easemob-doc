@@ -15,4 +15,4 @@ RTC 服务在环信控制台开通，App ID 与鉴权密钥按 [接入准备](/s
 
 RTC API 入口：[Android](https://docs.shengwang.cn/api-reference/rtc/android/rtc-api-overview)、[iOS](https://docs.shengwang.cn/api-reference/rtc/ios/rtc-api-overview)、[HarmonyOS](https://docs.shengwang.cn/api-reference/rtc/harmonyos/rtc-api-overview)、[Web](https://docs.shengwang.cn/api-reference/api)。
 
-服务端鉴权和建房参考代码保存在 [接入准备](/solution/chatroom/setup_and_access.html)，麦位接口由业务服务端自行实现。选择版本后，先按 [快速开始](/solution/chatroom/quick_start.html) 做双端验证，再接入 [参考麦位协议](/solution/chatroom/seat_protocol.html)。
+服务端鉴权和建房参考代码保存在 [接入准备](/solution/chatroom/setup_and_access.html)，麦位接口由业务服务端自行实现。选择版本后，先按 [快速开始](/solution/chatroom/quickstart.html) 做双端验证，再接入 [参考麦位协议](/solution/chatroom/seat_protocol.html)。

@@ -4,7 +4,7 @@ export const VIDEO_SOLUTION_SIDEBAR = [
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现首次视频通话", link: "/solution/1v1_video/quick_start.html" },
+      { text: "实现首次视频通话", link: "/solution/1v1_video/quickstart.html" },
     ],
   },
   {
@@ -36,7 +36,7 @@ export const AI_SOCIAL_SOLUTION_SIDEBAR = [
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现首次 AI 回复与语音通话", link: "/solution/ai_social/quick_start.html" },
+      { text: "实现首次 AI 回复与语音通话", link: "/solution/ai_social/quickstart.html" },
     ],
   },
   {
@@ -69,7 +69,7 @@ export const CUSTOMER_SERVICE_SOLUTION_SIDEBAR = [
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现客服消息与访客端接入", link: "/solution/customer_service/quick_start.html" },
+      { text: "实现客服消息与访客端接入", link: "/solution/customer_service/quickstart.html" },
     ],
   },
   {

@@ -74,18 +74,18 @@
 | 项 | 限制 | 出处 |
 | --- | --- | --- |
 | 文本/自定义/透传消息体 | 5 KB | [使用限制](https://doc.easemob.com/product/limitation.html#消息大小) |
-| 图片/语音/视频/文件附件 | 默认 10 MB | 同上 |
+| 图片/语音/视频/文件附件 | 默认 10 MB | [消息大小](https://doc.easemob.com/product/limitation.html#消息大小) |
 | 流式消息 | 仅单聊/群聊；30 秒/片、30 分钟、128 KB | [流式消息](https://doc.easemob.com/document/server-side/message_stream_send_single.html#支持范围与限制) |
 | 单聊 REST | 100 次/秒、6000 条/分钟、600 人/次 | [发送单聊消息](https://doc.easemob.com/document/server-side/message_single.html#调用频率上限) |
 | 群消息 REST | 20 次/秒、20 条/秒、3 群/次 | [发送群消息](https://doc.easemob.com/document/server-side/message_group.html#调用频率上限) |
 | 群组人数 | 默认 200，上限以所购服务版本为准；>3000 默认无离线推送 | [使用限制](https://doc.easemob.com/product/limitation.html#群组-群成员数量) |
-| 群主 + 管理员 | ≤100（管理员 ≤99） | 同上 |
-| 群扩展字段 | ≤8 KB | 同上 |
-| 群成员自定义属性 | ≤4 KB/人 | 同上 |
+| 群主 + 管理员 | ≤100（管理员 ≤99） | [群组/群成员数量](https://doc.easemob.com/product/limitation.html#群组-群成员数量) |
+| 群扩展字段 | ≤8 KB | [群组/群成员属性](https://doc.easemob.com/product/limitation.html#群组-群成员属性) |
+| 群成员自定义属性 | ≤4 KB/人 | [群组/群成员属性](https://doc.easemob.com/product/limitation.html#群组-群成员属性) |
 | 用户属性 | ≤2 KB/用户；App 总量 ≤10 GB | [用户属性](https://doc.easemob.com/v4/android/userprofile.html#使用限制) |
 | 会话列表 | 100 条/用户（专业版；旗舰版 500） | [服务端会话列表](https://doc.easemob.com/product/console/basic_conversation_group_chatroom.html#服务端会话列表) |
-| 会话标记 | 20 个/会话 | 同上 |
-| 置顶会话 | 50 个 | 同上 |
+| 会话标记 | 20 个/会话 | [会话标记](https://doc.easemob.com/product/limitation.html#会话标记) |
+| 置顶会话 | 50 个 | [置顶会话](https://doc.easemob.com/product/limitation.html#置顶会话) |
 | 离线消息 | 单聊 500 条 / 群聊 200 条，7 天 | [使用限制](https://doc.easemob.com/product/limitation.html#消息存储) |
 | 消息撤回 | 默认 2 分钟，最长 7 天 | [使用限制](https://doc.easemob.com/product/limitation.html#消息撤回) |
 | 消息编辑 | 默认 10 次 | [使用限制](https://doc.easemob.com/product/limitation.html#编辑消息) |

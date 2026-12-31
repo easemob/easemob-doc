@@ -1,4 +1,5 @@
 import { sidebar } from "vuepress-theme-hope";
+import { solutionLinks } from "../solutionLinks";
 import { DOC_SIDEBAR } from "./document-v4";
 import { DOC_V5_SIDEBAR } from "./document";
 import { CHAT_UIKIT_SIDEBAR, CHATROOM_UIKIT_SIDEBAR } from "./uikit";
@@ -30,12 +31,7 @@ const VALUE_ADDED_FALLBACK_SIDEBAR = prefixSidebarLinks(
 )
 
 export const zhSidebar = sidebar({
-  "/solution/": [
-    { text: "1v1 视频社交", link: "/solution/1v1_video/overview.html" },
-    { text: "AI/人工客服", link: "/solution/customer_service/overview.html" },
-    { text: "AI 社交", link: "/solution/ai_social/overview.html" },
-    { text: "语聊房", link: "/solution/chatroom/overview.html" },
-  ],
+  "/solution/": solutionLinks,
   "/solution/1v1_video/overview.html": VIDEO_SOLUTION_SIDEBAR,
   "/solution/1v1_video/": VIDEO_SOLUTION_SIDEBAR,
   "/solution/customer_service/overview.html": CUSTOMER_SERVICE_SOLUTION_SIDEBAR,

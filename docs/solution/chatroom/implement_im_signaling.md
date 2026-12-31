@@ -30,7 +30,7 @@ KV 表示当前房间状态，CMD 传递一次性动作。两者都不替代业�
 
 ### 1. 安装 SDK 并配置权限
 
-先按 [下载](/solution/chatroom/downloads.html) 与 [平台支持](/solution/chatroom/supported_platforms.html) 安装对应 SDK，并按 [快速开始](/solution/chatroom/quick_start.html#_2-安装依赖并配置权限) 配置系统权限。麦克风授权失败时应保持观众身份，不预占麦位。
+先按 [下载](/solution/chatroom/downloads.html) 与 [平台支持](/solution/chatroom/supported_platforms.html) 安装对应 SDK，并按 [快速开始](/solution/chatroom/quickstart.html#_2-安装依赖并配置权限) 配置系统权限。麦克风授权失败时应保持观众身份，不预占麦位。
 
 #### 初始化并登录 IM
 
@@ -99,7 +99,7 @@ ChatClient.getInstance().loginWithToken(userId, userToken)
 
 ### 2. 初始化 RTC 与房间界面
 
-按 [快速开始](/solution/chatroom/quick_start.html#_3-初始化、登录并进入房间) 初始化 RTC、加入聊天室并全量读取属性。观众默认仅订阅；Web 需要在加入前注册远端发布事件并订阅、播放音轨。
+按 [快速开始](/solution/chatroom/quickstart.html#_3-初始化、登录并进入房间) 初始化 RTC、加入聊天室并全量读取属性。观众默认仅订阅；Web 需要在加入前注册远端发布事件并订阅、播放音轨。
 
 房间界面至少包含麦位图、消息区、申请入口和退出入口。`seat_0` 对应房主麦，`seat_1` 到 `seat_8` 对应嘉宾麦；空麦、锁麦和静音分别渲染，不能只用“有人/无人”区分。
 

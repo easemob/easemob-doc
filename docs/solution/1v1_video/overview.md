@@ -4,7 +4,7 @@
 
 ## 开始构建
 
-1. [实现首次视频通话](/solution/1v1_video/quick_start.html)
+1. [实现首次视频通话](/solution/1v1_video/quickstart.html)
 
 2. [接入准备](/solution/1v1_video/setup_and_access.html)
 

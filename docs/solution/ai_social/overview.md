@@ -8,7 +8,7 @@
 
 ## 开始构建
 
-1. [实现首次 AI 回复与语音通话](/solution/ai_social/quick_start.html)
+1. [实现首次 AI 回复与语音通话](/solution/ai_social/quickstart.html)
 2. [接入准备](/solution/ai_social/setup_and_access.html) · [通用基础能力](/solution/ai_social/setup_and_access.html#通用基础能力)
 3. [实现 AI 单聊与关系记忆](/solution/ai_social/private_chat.html)
 4. [实现 AI 语音通话](/solution/ai_social/voice_call.html)
@@ -229,7 +229,7 @@ IM 保存对话与关系状态，业务数据库保存人格与记忆原文，�
 
 ## 下一步
 
-- 首次接入时，按照 [快速开始](/solution/ai_social/quick_start.html) 验证 AI 回复与语音通话。
+- 首次接入时，按照 [快速开始](/solution/ai_social/quickstart.html) 验证 AI 回复与语音通话。
 - 查询接口、错误码和限制，详见 [API、状态与配额](/solution/ai_social/api_reference.html)。
 - 定位回复延迟、消息重复或通话记录缺失等问题，详见 [常见问题与排查](/solution/ai_social/faq.html)。
 - 查找各平台开发文档和术语定义，详见 [官方文档与术语表](/solution/ai_social/resources.html)。

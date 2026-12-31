@@ -91,7 +91,7 @@ curl -X POST 'https://{host}/{org_name}/{app_name}/messages/chatgroups' \
 请参见 [环信官方文档站的发送群聊消息 REST API 文档](/document/server-side/message_group.html) 的 [“发送文本消息”](/document/server-side/message_group.html#发送文本消息) 和 [“调用频率上限”](/document/server-side/message_group.html#调用频率上限) 两节。
 :::
 
-**第 5 步：用 Web SDK 以访客身份登录并收消息**（见 [接入 Web 与 Flutter 访客端](/solution/customer_service/quick_start.html#_3-接入-web-与-flutter-访客端)）。
+**第 5 步：用 Web SDK 以访客身份登录并收消息**（见 [接入 Web 与 Flutter 访客端](/solution/customer_service/quickstart.html#_3-接入-web-与-flutter-访客端)）。
 
 ### 3. 接入 Web 与 Flutter 访客端
 

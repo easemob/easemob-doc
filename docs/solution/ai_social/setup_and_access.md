@@ -1,6 +1,6 @@
 # 接入准备
 
-在集成 AI 单聊、语音通话和群聊之前，先确定各组件的职责，建立账号与 Token 服务，并配置客户端生命周期。所需凭证和版本详见 [快速开始](/solution/ai_social/quick_start.html)。
+在集成 AI 单聊、语音通话和群聊之前，先确定各组件的职责，建立账号与 Token 服务，并配置客户端生命周期。所需凭证和版本详见 [快速开始](/solution/ai_social/quickstart.html)。
 
 ## 集成顺序
 
