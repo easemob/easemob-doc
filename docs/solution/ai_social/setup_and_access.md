@@ -15,6 +15,19 @@
 | 7 | 多角色群聊 | 处理多人 @ 消息和角色之间的接续对话 |
 | 8 | 推送、审核、翻译、转写 | 完善内容治理和用户召回 |
 
+## 通用基础能力
+
+单聊、语音通话和群聊共用业务用户与角色资料。先建立账号映射和 Token 服务，再根据实际场景接入消息、会话和通知能力。下表可用于查找各项能力的实现及验证方法。
+
+| 能力 | 需要解决的问题 | 实现与验证 |
+| --- | --- | --- |
+| 账号与鉴权 | 如何区分真人用户和 AI 角色，并在登录或通话期间更新凭证？ | [IM 账号与鉴权](#步骤-2-配置账号与鉴权)、[RTC Token 生成与续期](/solution/ai_social/voice_call.html#rtc-token-生成与续期) |
+| 消息收发与回调 | 如何触发 AI 回复，避免重复回调导致同一条消息被回复两次？ | [选择消息回调](/solution/ai_social/private_chat.html#选择消息回调)、[幂等与去重](/solution/ai_social/private_chat.html#幂等与去重) |
+| 会话与漫游 | 用户切换设备或断线重连后，如何同步未读状态并补齐消息？ | [多端状态同步](/solution/ai_social/conversation_and_push.html#多端状态同步)、[断线与重连](/solution/ai_social/conversation_and_push.html#断线与重连) |
+| 消息推送 | 如何区分离线新消息提醒和角色主动召回？ | [离线推送](/solution/ai_social/conversation_and_push.html#离线推送)、[即时推送](/solution/ai_social/conversation_and_push.html#即时推送) |
+| 服务端接口 | 注册账号、发送消息和创建群组分别调用哪些接口？ | [服务端 REST API](/solution/ai_social/api_reference.html#服务端-rest-api)、[配额与限制](/solution/ai_social/api_reference.html#配额与限制) |
+| 质量与安全 | 上线前如何验证弱网恢复、回调验签、权限和内容审核？ | [质量、安全与上线检查](/solution/ai_social/launch_checklist.html) |
+
 ## 准备步骤
 
 ### 步骤 1 确认组件职责与集成范围

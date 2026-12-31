@@ -12,39 +12,54 @@
 | 服务端 | Node.js 18+ / Go / Java 均可；能访问 IM、RTC 与 AI 引擎 REST | 需要公网可达的回调地址 |
 
 :::tip
-**注意：** Web 端务必锁定 4.x 依赖：`npm i easemob-websdk@^4.21.0`（或 `@legacy`）。npm 的 `latest` 已是 5.x，**没有默认导出**，本文的 `import WebIM from "easemob-websdk"` 会直接报 `does not provide an export named 'default'`；5.x 的流式字段也改为 `msgServerId` 与 `stream.fullText`，与本文 4.x 写法不兼容。
+Web 端务必锁定 4.x 依赖：`npm i easemob-websdk@^4.21.0`（或 `@legacy`）。npm 的 `latest` 已是 5.x，**没有默认导出**，本文的 `import WebIM from "easemob-websdk"` 会直接报 `does not provide an export named 'default'`；5.x 的流式字段也改为 `msgServerId` 与 `stream.fullText`，与本文 4.x 写法不兼容。
 :::
 
 ## 接入流程
 
 ### 步骤 1 准备凭证并配置应用
 
-请根据下表准备凭证。所有密钥仅保存在服务端，客户端只获取用户 Token 和 RTC Token。
+登录 [环信控制台](https://console.easemob.com/user/login)，选择 **应用管理**，点击目标应用的测试版或正式版 App Key。请在同一应用、同一环境下完成以下配置，避免混用测试版与正式版凭证。
+
+#### 获取应用凭证
+
+在 **应用概览 > 开发配置信息** 中查看 IM 凭证。要验证语音通话，请先在 **增值服务 > 实时音视频** 中 [开通实时音视频服务](/product/console/purchase_value_added.html#实时音视频服务)，再返回应用概览查看 RTC 凭证。
 
 | 凭证 | 获取位置 | 用途 |
 | --- | --- | --- |
-| App Key | 控制台 → 应用管理 → 应用概览 | SDK 初始化 |
-| Client ID / Client Secret | 控制台 → 应用管理 → 应用概览 | 服务端换 App Token |
-| RTC App ID | - 开通：控制台 → 应用管理 → 增值服务 → 实时音视频 <br/> -开通后查看 **应用概览** 页面 | RTC 初始化、AI 引擎频道参数 |
-| RTC App Certificate / Token 鉴权密钥 | - 开通 RTC 服务：控制台 → 应用管理 → 增值服务 → 实时音视频 <br/> - 对于 RTC App Certificate，开通后查看 **应用概览** 页面 <br/> - 对于 RTC Token 鉴权密钥，开通后查看 [声网文档](https://docs.shengwang.cn/realtime-media/rtc/build/setup-and-access/token-authentication/android)。| 服务端生成 RTC Token |
-| AI 引擎客户 ID / 客户密钥 | 控制台 → 增值服务（入口以控制台实际展示为准） | 调 AI 引擎 REST |
-| LLM API Key / URL | 业务侧模型服务 | 生成回复 |
-| TTS 凭证 | 业务侧 TTS 服务或平台支持列表中的供应商 | 语音合成 |
-| 推送证书 | 控制台 → 即时通讯 → 推送配置 → 证书配置 | 离线推送 |
+| App Key | [开发配置信息](/product/console/app_manage.html#获取应用凭证) 中的 AppKey | 客户端初始化 IM SDK |
+| Client ID / Client Secret | 开发配置信息中的 Client ID 和 Client Secret | 服务端获取 IM App Token |
+| RTC App ID | 开通实时音视频后，查看开发配置信息中的 RTC AppId | 初始化 RTC SDK，并指定智能体加入的 RTC 项目 |
+| RTC App Certificate（App 证书） | 与 RTC App ID 对应的 RTC App Certificate | 服务端使用该证书签发 RTC Token |
+| AI 引擎客户 ID / 客户密钥 | 在增值服务中查看对话式 AI 引擎的开通信息，具体入口以控制台为准 | 服务端构造调用 AI 引擎 REST API 的鉴权头 |
+| LLM API Key / URL | 业务侧模型服务 | 调用模型生成回复 |
+| TTS 凭证 | 业务侧 TTS 服务或引擎支持的语音合成服务商 | 使用角色音色合成语音 |
+| 推送证书 | 从对应厂商平台获取，在环信控制台 [添加推送证书](/value-added/push/push_certificate_config.html#添加推送证书) | 验证 App 离线时的新消息提醒 |
 
 :::tip
-IM 与 RTC 的凭证都在同一个控制台获取：开通“实时音视频”后查看 RTC App ID 与鉴权密钥，不需要再注册或登录其他平台账号。对话式 AI 引擎与 TTS 的开通入口、凭证以控制台实际展示为准。
+**凭证安全**：Client Secret、RTC App Certificate、AI 引擎客户密钥、LLM API Key 和 TTS 密钥只保存在服务端。客户端使用 App Key 和 RTC App ID 初始化 SDK，分别向业务服务端申请 IM 用户 Token 和用户入会用的 RTC Token。
 :::
 
-建议在控制台完成以下配置:
+#### 签发 RTC Token
+
+使用环信控制台中同一应用的 RTC App ID 和 RTC App Certificate，在业务服务端为用户和智能体分别生成 RTC Token。两者使用相同的频道名和不同的 UID。将用户的 Token 返回客户端，将智能体的 Token 填入创建智能体请求的 `properties.token`。
+
+生成方法详见 [声网 RTC Token 鉴权文档](https://docs.shengwang.cn/realtime-media/rtc/build/setup-and-access/token-authentication/android)。本方案使用环信应用关联的 RTC 项目，无需为了运行示例另建声网项目。有效期和续期方式详见 [RTC Token 生成与续期](/solution/ai_social/voice_call.html#rtc-token-生成与续期)。
+
+#### 配置 IM 应用
+
+建议在控制台完成以下配置。
 
 1. **用户注册模式设为授权注册**，由服务端统一建号，不让客户端开放注册。
 2. **关闭好友关系检查**（如果产品允许陌生人直接和角色聊天）；否则先加好友才能发单聊。
 3. **开通发送后回调**，配置回调地址；发送前回调按需开通，只用于拦截。
-4. **开通内容审核**。如需消息翻译、语音转文字或即时推送，请在“增值服务”中查看开通入口。语音转文字需联系商务开通，详见 [开通方式与调用要求](/solution/ai_social/value_added.html#开通方式与调用要求)。
+4. **开通内容审核**。如需消息翻译或即时推送，请在“增值服务”中开通相应服务。语音转文字需联系环信商务开通，详见 [开通方式与调用要求](/solution/ai_social/value_added.html#开通方式与调用要求)。
+5. **按需配置离线推送**。在应用的左侧菜单中，根据实际显示的入口选择以下路径之一，添加对应厂商的推送证书。
+   - **即时通讯 > 推送配置 > 证书配置**
+   - **功能配置 > 增值功能 > 即时推送 > 证书管理**
 
 :::tip
-**注意：** App Key 的格式是 `org_name#app_name`。REST 路径里的 `{org_name}`、`{app_name}` 必须与 Client ID / Secret 所属应用一致，不能拿测试应用的密钥调正式应用的域名。
+App Key 的格式是 `org_name#app_name`。REST 路径里的 `{org_name}`、`{app_name}` 必须与 Client ID / Secret 所属应用一致，不能拿测试应用的密钥调正式应用的域名。
 :::
 
 ### 步骤 2 注册账号并验证服务端发消息
@@ -114,7 +129,7 @@ curl -X POST 'https://{host}/{org_name}/{app_name}/messages/users' \
 单聊 REST 的默认限制是 **100 次/秒、6000 条/分钟、单次最多 600 个接收方**；超限分别返回 429、403、400。完整限制详见 [发送单聊消息](https://doc.easemob.com/document/server-side/message_single.html#调用频率上限)。
 
 :::tip
-**注意：** REST 发出的消息 **默认不写入会话列表**。要让 AI 主动消息、通话记录、结果卡片在接收方的会话列表里出现，需在控制台开通 [REST 发消息写会话列表](https://doc.easemob.com/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。`sync_device` 只决定消息是否同步给 **发送方自己** 的其他在线设备，与接收方会话列表无关。
+REST 发出的消息 **默认不写入会话列表**。要让 AI 主动消息、通话记录、结果卡片在接收方的会话列表里出现，需在控制台开通 [REST 发消息写会话列表](https://doc.easemob.com/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。`sync_device` 只决定消息是否同步给 **发送方自己** 的其他在线设备，与接收方会话列表无关。
 :::
 
 ### 步骤 3 处理消息回调并发送流式回复
@@ -313,11 +328,11 @@ app.listen(3000, () => console.log("webhook on :3000"));
 流式消息有三条硬限制：**相邻分片间隔 ≤ 30 秒、总时长 ≤ 30 分钟、总文本 ≤ 128 KB**；超限分别报 14033、14034、14032。首片必须 `seq:0`，后续分片必须带同一个 `msgId`。详见 [发送单聊流式消息](https://doc.easemob.com/document/server-side/message_stream_send_single.html#支持范围与限制)。
 
 :::tip
-**注意：** 流式消息 **不在平台内容审核范围内**（官方“消息功能支持”表中内容审核为“否”，发送前/发送后回调同样不触发）。AI 输出必须在服务端生成侧自行审核后再分片下发，不能依赖平台进行审核。
+流式消息 **不在平台内容审核范围内**（官方“消息功能支持”表中内容审核为“否”，发送前/发送后回调同样不触发）。AI 输出必须在服务端生成侧自行审核后再分片下发，不能依赖平台进行审核。
 :::
 
 :::tip
-**提示：** 可用两个测试账号互发一条消息，确认回调日志里有 `msg_id`，客户端能在同一条气泡里看到文字逐段出现。若一直没有分片，先查首片是否返回了 `msgId`。
+可用两个测试账号互发一条消息，确认回调日志里有 `msg_id`，客户端能在同一条气泡里看到文字逐段出现。若一直没有分片，先查首片是否返回了 `msgId`。
 :::
 
 ### 步骤 4 初始化客户端并收发消息
@@ -418,7 +433,7 @@ await conn.send(msg);
 :::
 
 :::tip
-**注意：** Android、iOS 和 Web 的流式回调分别为 `onStreamMessageReceived`、`onStreamMessagesReceived` 和 `onStreamMessage`。请单独注册流式回调，普通消息回调只能收到最后的完整消息。
+Android、iOS 和 Web 的流式回调分别为 `onStreamMessageReceived`、`onStreamMessagesReceived` 和 `onStreamMessage`。请单独注册流式回调，普通消息回调只能收到最后的完整消息。
 
 Web 端同名回调只应注册在 **一个** handler ID 下。`dispatch` 会遍历所有 ID 分发事件。若在 `"chat"` 和另一个 handler 中分别注册 `onStreamMessage`，同一分片会触发两次回调。请集中注册流式监听，分别处理普通消息和流式消息。
 :::
@@ -479,7 +494,7 @@ await client.publish([mic]);
 :::
 
 :::tip
-**注意：** RTC SDK 的包名、类名以控制台下载的集成包与示例工程为准；示例沿用 SDK 原始命名，请使用对应平台的接口。Android 的 `RtcEngine.create(config)` 声明 `throws Exception`，粘贴进方法体时需 try/catch 或在方法签名上声明，否则无法通过编译。
+RTC SDK 的包名、类名以控制台下载的集成包与示例工程为准；示例沿用 SDK 原始命名，请使用对应平台的接口。Android 的 `RtcEngine.create(config)` 声明 `throws Exception`，粘贴进方法体时需 try/catch 或在方法签名上声明，否则无法通过编译。
 :::
 
 #### 服务端创建智能体
@@ -523,7 +538,12 @@ curl -X POST "https://${AI_ENGINE_HOST}/cn/api/conversational-ai-agent/v2/projec
   }'
 ```
 
-`AI_ENGINE_HOST`、`YOUR_APP_ID`、`AI_ENGINE_AUTH_HEADER` 都在控制台开通页获取；鉴权头由客户 ID / 客户密钥生成，或由业务侧 Token 服务统一签发，不要放到客户端。`TTS_VENDOR`、`TTS_MODEL`、`VOICE_ID` 按控制台支持的列表填写。
+请按以下方式替换示例参数。
+
+- `AI_ENGINE_HOST` 使用对话式 AI 引擎开通页提供的服务地址，`YOUR_APP_ID` 使用客户端加入频道时所用的 RTC App ID。
+- `AI_ENGINE_AUTH_HEADER` 由业务服务端使用 AI 引擎客户 ID 和客户密钥生成，或由业务侧 Token 服务统一签发。该鉴权头仅用于服务端请求，不下发给客户端。
+- `AI_RTC_TOKEN` 使用服务端为智能体签发的 RTC Token。签发时的 UID 必须与 `agent_rtc_uid` 一致，`remote_rtc_uids` 填写用户入会时使用的 RTC UID。
+- `TTS_VENDOR`、`TTS_MODEL` 和 `VOICE_ID` 按控制台支持的供应商、模型和音色列表填写。
 
 调用成功返回 `agent_id` 和 `status: RUNNING`。注意：**`/join` 返回成功只代表请求被接受，不代表智能体已经在频道里说话**；客户端要以 RTC 的远端用户加入或首帧音频为准。
 
@@ -532,7 +552,7 @@ curl -X POST "https://${AI_ENGINE_HOST}/cn/api/conversational-ai-agent/v2/projec
 客户端先调用 `leaveChannel`，服务端再调用 `POST /v2/projects/{appid}/agents/{agent_id}/leave`。最后，业务侧发送一条通话记录消息，否则用户在会话中看不到本次通话记录。
 
 :::tip
-**注意：** 对话式 AI 引擎目前只支持中文和英文；单个 App ID 的并发用户数上限为 20，需要更高配额要联系商务申请。超过上限时 `/join` 会失败，客户端应提示“稍后再试”，请勿将用户留在空频道里。
+对话式 AI 引擎目前只支持中文和英文；单个 App ID 的并发用户数上限为 20，需要更高配额要联系商务申请。超过上限时 `/join` 会失败，客户端应提示“稍后再试”，请勿将用户留在空频道里。
 :::
 
 ## 检查集成结果
