@@ -28,10 +28,10 @@ Web 端务必锁定 4.x 依赖：`npm i easemob-websdk@^4.21.0`（或 `@legacy`�
 | 凭证 | 获取位置 | 用途 |
 | --- | --- | --- |
 | App Key | [开发配置信息](/product/console/app_manage.html#获取应用凭证) 中的 AppKey | 客户端初始化 IM SDK |
-| Client ID / Client Secret | 开发配置信息中的 Client ID 和 Client Secret | 服务端获取 IM App Token |
-| RTC App ID | 开通实时音视频后，查看开发配置信息中的 RTC AppId | 初始化 RTC SDK，并指定智能体加入的 RTC 项目 |
+| Client ID / Client Secret | [开发配置信息](/product/console/app_manage.html#获取应用凭证) 中的 Client ID 和 Client Secret | 服务端获取 IM App Token |
+| RTC App ID | 开通实时音视频后，查看 [开发配置信息](/product/console/app_manage.html#获取应用凭证) 中的 RTC AppId | 初始化 RTC SDK，并指定智能体加入的 RTC 项目 |
 | RTC App Certificate（App 证书） | 与 RTC App ID 对应的 RTC App Certificate | 服务端使用该证书签发 RTC Token |
-| AI 引擎客户 ID / 客户密钥 | 在增值服务中查看对话式 AI 引擎的开通信息，具体入口以控制台为准 | 服务端构造调用 AI 引擎 REST API 的鉴权头 |
+| AI 引擎客户 ID / 客户密钥 | 联系环信商务 | 服务端构造调用 AI 引擎 REST API 的鉴权头 |
 | LLM API Key / URL | 业务侧模型服务 | 调用模型生成回复 |
 | TTS 凭证 | 业务侧 TTS 服务或引擎支持的语音合成服务商 | 使用角色音色合成语音 |
 | 推送证书 | 从对应厂商平台获取，在环信控制台 [添加推送证书](/value-added/push/push_certificate_config.html#添加推送证书) | 验证 App 离线时的新消息提醒 |
