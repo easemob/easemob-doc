@@ -7,6 +7,8 @@
 2. 该特性**支持现代浏览器**，例如 Chrome、Firefox、Safari 以及使用这些引擎的其他浏览器（例如 Microsoft Edge），**不支持 Internet Explorer（IE）浏览器**。
 :::
 
+启用本地存储插件后，SDK 按消息控制项更新本地会话。若一条消息既不更新会话，也不计入未读数，SDK 不会为它创建空会话。详见 [设置消息控制项](message_control.html#技术原理)。
+
 ## 技术原理
 
 环信即时通讯 IM SDK 支持你通过调用 API 在项目中实现如下功能：

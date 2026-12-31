@@ -2,7 +2,9 @@
 
 <Toc />
 
-对于单聊、群聊和聊天室，SDK 会在用户收发消息时创建或更新对应的本地会话。你可以从服务端或本地获取会话列表。自 自 React Native SDK 1.21.0 起，本地会话列表默认不包含聊天室会话由 `ChatOptions.enableChatroomConversation` 控制，该选项默认为 `false`，因此本地会话列表默认不包含聊天室会话。
+对于单聊、群聊和聊天室，SDK 在用户收发消息时创建或更新对应的本地会话。你可以从服务端或本地获取会话列表。自 React Native SDK 1.21.0 起，`ChatOptions.enableChatroomConversation` 默认为 `false`，本地会话列表默认不包含聊天室会话。
+
+发送普通单聊或群聊消息时，可以通过 [设置消息控制项](message_control.html) 关闭会话更新。该消息不会更新会话的最后一条消息、最近更新时间和列表位置。若同时关闭未读计数，且本地尚无对应会话，SDK 不会为该消息创建空会话。
 
 ## 前提条件
 

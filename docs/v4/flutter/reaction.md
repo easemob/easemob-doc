@@ -17,6 +17,7 @@
 - `removeReaction` 删除消息的 Reaction；
 - `fetchReactionList` 获取消息的 Reaction 列表；
 - `fetchReactionDetail` 获取 Reaction 详情；
+- `fetchReactionDetailBatch` 批量查询 Reaction 的添加用户。
 
 Reaction 场景示例如下：
 
@@ -74,9 +75,7 @@ try {
 
 ### 获取消息的 Reaction 列表
 
-调用 `getReactionList` 可以从服务器获取指定消息的 Reaction 概览列表，列表内容包含 Reaction 内容、添加或移除 Reaction 的用户数量以及添加或移除 Reaction 的前三个用户的用户 ID。
-对应消息 `ChatMessage` 有便捷的访问方式 `reactionList`。
-示例代码如下：
+调用 `fetchReactionList` 方法可以从服务器获取多条指定消息的 Reaction 概览列表。每条 Reaction 概览包含表情标识、添加该表情的用户总数以及最早添加该表情的三个用户的用户 ID。示例代码如下：
 
 ```dart
 try {
@@ -90,7 +89,7 @@ try {
 }
 ```
 
-消息的快捷访问方式。示例如下：
+对于已获取的消息，你也可以通过 `ChatMessage` 的 `reactionList` 读取该消息的 Reaction 列表。示例代码如下：
 
 ```dart
 try {
@@ -101,7 +100,7 @@ try {
 
 ### 获取 Reaction 详情
 
-调用 `fetchReactionDetail` 可以从服务器获取指定 Reaction 的详情，包括 Reaction 内容、添加或移除 Reaction 的用户数量以及添加或移除 Reaction 的全部用户列表。示例代码如下：
+调用 `fetchReactionDetail` 方法可以从服务器分页获取指定 Reaction 的详情，包括表情标识、添加该表情的用户总数以及添加该表情的用户 ID 列表。你可以通过分页查询获取完整的用户 ID 列表。示例代码如下：
 
 ```dart
 try {
@@ -113,6 +112,73 @@ try {
 } on ChatError catch (e) {
 }
 ```
+
+### 批量查询 Reaction 的添加用户
+
+使用环信即时通讯 IM Flutter SDK 4.27.0 或以上版本时，你可以调用 `fetchReactionDetailBatch`，一次获取指定单聊或群聊消息下每种表情对应的用户 ID 列表。例如，打开消息的表情面板时，你可以展示每种表情的添加人数和添加者的头像，并高亮当前用户已添加的表情。
+
+每次只能查询一条消息，不支持查询聊天室和消息话题中的消息。
+
+调用时，按下表设置命名参数。
+
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `String` | 是 | 单条消息的服务端 ID，不能为空。 |
+| `limit` | `int` | 否 | 每种表情最多返回的用户数，取值为 [1,50] 内的整数。默认为 `50`。 |
+
+以下示例将 `limit` 设为 `2`，每种表情最多返回 2 个用户的 ID，最早添加该表情的用户排在首位。调用 `loadReactions` 时，传入消息的服务端 ID。
+
+```dart
+import 'package:im_flutter_sdk/im_flutter_sdk.dart';
+
+Future<void> loadReactions(String messageId) async {
+  try {
+    final reactions = await ChatClient.getInstance.chatManager.fetchReactionDetailBatch(
+      messageId: messageId,
+      limit: 2,
+    );
+    if (reactions.isEmpty) {
+      // 该消息没有表情回复。
+      return;
+    }
+    for (final item in reactions) {
+      final reaction = item.reaction;
+      final userCount = item.userCount;
+      final userIds = item.userList;
+      final addedBySelf = item.isAddedBySelf;
+      // 根据表情标识更新对应的用户头像、人数和选中状态。
+    }
+  } on ChatError catch (e) {
+    // 根据 e.code 和 e.description 排查查询失败的原因。
+  }
+}
+```
+
+查询成功后，你可以通过 `await` 获取 `ChatMessageReaction` 对象列表，每个对象对应一种表情。若消息没有表情回复，则返回空列表。
+
+`ChatMessageReaction` 对象的属性如下。
+
+| 属性 | 描述 |
+| :--- | :--- |
+| `reaction` | 表情标识，例如 `clap`。由于各表情的返回顺序不固定，请根据 `reaction` 匹配查询结果。 |
+| `userCount` | 添加该表情的用户总数，不受 `limit` 限制。 |
+| `userList` | 添加该表情的用户 ID 列表，按添加时间正序排列，最多返回 `limit` 个用户的 ID。 |
+| `isAddedBySelf` | 当前登录用户是否已添加该表情。`true` 表示已添加，`false` 表示未添加。如果当前用户添加表情的时间较晚，其用户 ID 可能不在返回的列表中，但此时该值仍为 `true`。 |
+
+:::tip
+- 例如，用户 A、B、C、D、E 依次添加了同一种表情。若 `limit` 设为 `2`，则 `userCount` 为 `5`，`userList` 仅包含最早添加该表情的用户 A 和 B 的 ID。
+- 批量查询不支持分页。需要查询某种表情的完整用户 ID 列表时，请调用 `fetchReactionDetail` 分页获取，详见 [获取 Reaction 详情](#获取-reaction-详情)。
+:::
+
+#### 常见错误与排查
+
+若查询失败，可根据 `ChatError` 的 `code` 和 `description` 排查。其他错误码详见 [错误码](error.html)。
+
+| 错误码 | 可能原因 | 处理建议 |
+| :--- | :--- | :--- |
+| 110 | 消息 ID 为空或 `limit` 超出范围。 | 确认消息已发送成功或已从服务器同步，并将 `limit` 设为 1～50 的整数。 |
+| 505 | 应用未开通 Reaction 功能。 | 在环信控制台检查应用的消息表情回复功能是否已开通。具体操作步骤详见 [环信控制台文档](/product/console/basic_message.html#消息表情回复)。 |
+| 1300 | 该消息的 Reaction 数量已达上限。 | 核对错误描述和应用的 Reaction 数量限制。调整 `limit` 只会改变返回的用户数。每条消息默认最多支持添加 20 个 Reaction。如需提升此上限，请联系环信商务。 |
 
 ### 管理 Reaction 监听
 

@@ -4,6 +4,8 @@
 
 当目前消息类型不满足用户需求时，可以在扩展部分保存更多信息，例如消息中需要携带被回复的消息内容或者是图文消息等场景。
 
+若要控制普通单聊或群聊消息是否更新会话、计入未读数或保存到漫游历史，请直接 [设置消息控制项](message_control.html)，无需在扩展字段中添加自定义标记。
+
 ```dart
 try {
   final msg = ChatMessage.createTxtSendMessage(

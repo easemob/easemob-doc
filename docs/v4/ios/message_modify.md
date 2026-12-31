@@ -12,6 +12,8 @@
   - 文件/视频/音频/图片/位置/合并转发消息：只支持编辑消息扩展字段 `ext`。
   - 透传消息：不支持编辑。
 
+如需控制普通单聊或群聊消息是否更新会话、计入未读数或保存到漫游历史，请在发送前 [设置消息控制项](message_control.html)。编辑消息内容时无需重新设置。
+
 ## 技术原理
 
 环信即时通讯 IM 通过 [EMChatManager](https://sdkdocs.easemob.com/apidoc/ios/chat3.0/protocol_i_e_m_chat_manager-p.html#a1eed319dc3627aff8c44d65502d8c875) 和 [EMChatManagerDelegate](https://sdkdocs.easemob.com/apidoc/ios/chat3.0/protocol_e_m_chat_manager_delegate-p.html) 实现消息编辑。

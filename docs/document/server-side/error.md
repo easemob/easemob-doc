@@ -50,7 +50,7 @@
 | 群组                | 群组管理、群成员管理、消息话题管理。        | 关于错误码，详见[群组管理](group_create.html)、[群组文件管理](group_announcement_obtain.html)、[群成员管理](group_member_add_single.html)和[消息话题管理](group_thread_create.html)中各接口对应的错误码列表。 |
 | 聊天室              | 聊天室管理、聊天室属性管理、聊天室成员管理。  | 关于错误码，详见[超级管理员管理](chatroom_superadmin_add.html)、[聊天室管理](chatroom_create.html)、[聊天室属性管理](chatroom_announcement_get.html)和[聊天室成员管理](chatroom_member_add_single.html)中各接口对应的错误码列表。 |
 | 在线状态订阅    | 设置用户在线状态、订阅/取消订阅/查询用户在线状态、查询单个群组的在线成员数量。  | 关于错误码，详见[在线状态订阅](presence_set.html)中各接口对应的错误码列表。           |
-| 消息表情回复（Reaction）   | 创建/追加/删除 Reaction、根据消息 ID 获取 Reaction、根据消息 ID 和表情 ID 获取 Reaction 信息。 | 关于错误码，详见[消息表情回复](reaction_add.html)中各接口对应的错误码列表。  |
+| 消息表情回复（Reaction）   | 创建/追加/删除 Reaction、根据消息 ID 获取 Reaction、根据消息 ID 和表情 ID 获取 Reaction 信息、[批量查询 Reaction 的添加用户](reaction_batch_get_latest_users.html)。 | 关于错误码，详见[消息表情回复](reaction_add.html)中各接口对应的错误码列表。 |
 | 离线推送    | 绑定/解除绑定推送信息、查询推送绑定信息、设置离线推送时显示的昵称、展示方式、免打扰、通知首选语言、使用推送模板。| 关于错误码，详见[离线推送](push_information_bind_unbind.html)中各接口对应的错误码列表。  |
 
 ## Token 相关错误码

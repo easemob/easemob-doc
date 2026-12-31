@@ -29,6 +29,7 @@
 
 ### 限制与校验
 
+- 聊天室全员消息和定向消息均不支持消息控制项（`controls`）。仅 [单聊消息](message_single.html#消息控制项) 和 [群聊消息](message_group.html#消息控制项) 支持设置消息控制项。
 - 接口调用过程中，请求体和扩展字段的总长度不能超过 5 KB。消息的其他限制，详见 [消息限制说明](/product/limitation.html#消息大小)。
 - 该接口不校验传入的发送方用户 ID 和作为接收方的聊天室 ID。如果你传入的发送方用户 ID 和聊天室 ID 不存在，服务器也不会报错，仍会照常发送消息。
 - 该接口不会检查接收方是否在黑名单中，也不会检查发送方是否被禁言。
@@ -37,7 +38,7 @@
 
 - 聊天室中发消息时，不会同步给发送方。
 - 通过 RESTful 接口发送的消息默认不写入会话列表。若需要将此类消息写入会话列表，需在 [环信控制台开通](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。
-- 调用该接口会触发发送后回调事件，详见 [回调事件文档](callback_message_send.html#发送群组消息)。
+- 调用该接口会触发发送后回调事件，详见 [回调事件文档](callback_message_send.html#发送聊天室消息)。
 - 你可以通过消息通用可选参数设置哪些用户在拉取漫游消息时无法获取该消息、以及扩展参数等。详见 [消息通用可选参数](#消息通用可选参数)。
 - [内容审核服务会关注消息 `body` 中指定字段的内容，不同类型的消息审核的字段不同](/value-added/moderation/moderation_mechanism.html)。若在这些字段中传入过多业务信息，可能影响审核效果。因此，建议避免在审核字段中承载业务信息，优先将业务信息放在扩展字段 `ext` 中。
 
@@ -53,7 +54,7 @@
 
 ## 调用频率上限
 
-对于单个 app，该 RESTful API 存在以下三个限制：
+以下为单个 App 发送聊天室全员消息的默认限制。
 
 <table>
 <tbody>
@@ -154,7 +155,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms' \
 下表为发送各类消息的通用请求体，为 JSON 对象，是所有消息的外层结构。与单聊消息类似，不同类型的消息的请求体只是 `body` 字段内容存在差异。
 
 :::tip
-聊天室消息的通用请求体中的参数与[发送单聊消息](message_single.html)类似，唯一区别在于聊天室中的 `to` 字段表示消息接收方聊天室 ID 数组并增加了 `chatroom_msg_level` 参数用于设置消息优先级。<br/>
+聊天室消息的通用请求体中的参数与[发送单聊消息](message_single.html)类似，区别在于发送聊天室消息时，`to` 字段为聊天室 ID 数组，并且你可以通过 `chatroom_msg_level` 设置消息优先级，但聊天室消息不支持消息控制项 `controls`。
 :::
 
 | 参数            | 类型   | 是否必需 | 描述       |
@@ -877,7 +878,7 @@ curl -X POST -i "https://XXXX/XXXX/XXXX/messages/chatrooms" \
 
 ## 发送定向消息
 
-你可以向聊天室中指定的一个或多个成员发送消息，但单次只能向 **一个聊天室** 中的 **20 个用户** 发送定向消息。对于定向消息，只有作为接收方的指定成员才能看到消息，其他聊天室成员则看不到该消息。
+你可以一次向一个或多个聊天室中的指定成员发送定向消息。所有目标聊天室共用同一份接收用户列表，其他成员不会收到这条消息。
 
 :::tip
 1. 定向消息不写入会话列表，不计入聊天室会话的未读消息数。
@@ -894,7 +895,7 @@ POST https://{host}/{org_name}/{app_name}/messages/chatrooms/users
 
 #### 请求示例
 
-以下请求示例为在群组中发送定向的文本消息：
+以下示例向两个聊天室中的 `user2` 和 `user3` 发送定向文本消息。
 
 ```bash
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
@@ -905,10 +906,10 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 -H 'Authorization: Bearer <YourAppToken>' \
 -d '{
   "from": "user1",
-  "to": ["185145305923585"],
+  "to": ["185145305923585", "185145305923586"],
   "type": "txt",
   "body": {
-    "msg": "testmessages"
+    "msg": "本轮互动即将结束"
   },
   "users": ["user2", "user3"]
 }'
@@ -925,12 +926,12 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 | 参数            | 类型   | 是否必需 | 描述       |
 | :-------------- | :----- | :------- | :--------------- |
 | `from`          | String | 否       | 消息发送方的用户 ID。若不传入该字段，服务器默认设置为管理员，即 “admin”；若传入该字段但值为空字符串 (“”)，则请求失败。  |
-| `to`            | Array   | 是       | 消息接收方所属的聊天室 ID。每次最多可传入 1 个聊天室 ID。 |
+| `to` | Array | 是 | 目标聊天室 ID 的字符串数组。至少传入 1 个 ID，默认最多传入 10 个。 |
 | `chatroom_msg_level` | String | 否       | 聊天室消息优先级：<br/> - `high`：高； <br/> - （默认）`normal`：普通；<br/> - `low`：低。 |
 | `type`          | String | 是       | 消息类型：<br/> - `txt`：文本消息；<br/> - `img`：图片消息；<br/> - `audio`：语音消息；<br/> - `video`：视频消息；<br/> - `file`：文件消息；<br/> - `loc`：位置消息；<br/> - `cmd`：透传消息；<br/> - `custom`：自定义消息。    |
 | `body`          | JSON   | 是       | 消息内容。body 包含的字段见下表说明。       |
 | `ext`           | JSON   | 否       | 消息支持扩展字段，可添加自定义信息。不能对该参数传入 `null`。同时，推送通知也支持自定义扩展字段，详见 [APNs 自定义显示](/document/ios/push/push_display_field.md) 和 [Android 推送字段说明](/document/android/push/push_display_field.html)。 |
-| `users` | Array | 是       | 接收消息的聊天室成员的用户 ID 数组。每次最多可传 20 个用户 ID。 |
+| `users` | Array | 是 | 接收方用户 ID 的字符串数组。所有目标聊天室共用此列表。至少传入 1 个 ID，默认最多传入 20 个，实际数量上限以服务端配置为准。 |
 
 请求体中的 `body` 字段说明详见下表。
 
@@ -938,7 +939,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 | :---- | :----- | :------- | :--------- |
 | `msg` | String | 是       | 消息内容。 |
 
-对于其他类型的消息，`body` 字段的说明详见发送各类型的普通群聊消息的请求体中的 `body` 字段说明。
+其他消息类型的 `body` 字段与对应类型的 [聊天室全员消息](#发送聊天室全员消息) 相同。
 
 除上述必填和常规字段外，你还可以传入漫游可见性、消息优先级以及扩展信息等可选参数，详见 [消息通用可选参数](#消息通用可选参数)。
 
@@ -946,14 +947,15 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 
 ```json
 {
-  "path": "/messages/chatrooms",
-  "uri": "https://XXXX/XXXX/XXXX/messages/chatrooms",
+  "path": "/messages/chatrooms/users",
+  "uri": "https://XXXX/XXXX/XXXX/messages/chatrooms/users",
   "timestamp": 1657254052191,
   "organization": "XXXX",
   "application": "e82bcc5f-XXXX-XXXX-a7c1-92de917ea2b0",
   "action": "post",
   "data": {
-    "185145305923585": "1029545553039460728"
+    "185145305923585": "1029545553039460728",
+    "185145305923586": "1029545553039460729"
   },
   "duration": 0,
   "applicationName": "XXXX"
@@ -995,7 +997,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 | 400      | message_send_error | param type can't be empty  | 请求参数 `type` 是空字符串。 | 输入正确的请求参数 `type`。|
 | 400      | message_send_error | param body can't be empty  | 请求参数 `body` 是空 JSON。 | 输入正确的请求参数 `body`。|
 | 400      | message_send_error | param ext must be JSONObject   | 请求参数 `ext` 类型不正确。| 输入正确的请求参数 `ext`（JSON 格式）。 |
-| 400      | message_send_error | params to's size can't exceed limit 10 | 请求参数 `to` 数量超出最大限制 10 个聊天室 ID。 | 输入正确的请求参数 `to`（数量限制在 10 个聊天室 ID 以内）。 |
+| 400 | message_send_error | params to's size can't exceed limit 10 | `to` 中的聊天室 ID 数量超过上限。 | 默认每次最多传入 10 个聊天室 ID。请按实际配置的上限分批发送。 |
 | 400      | message_send_error | message is too large | 请求体内容中 `body` 和 `ext` 字段的内容过大。 | 限制 `body` 和 `ext` 字段的内容，不能超过 5 KB。 |
 | 403      | message_send_error | message send reach limit  | 请求 API 频率超出限制。 | 限制 API 请求频率，详见[文档描述](message_chatroom.html)。|
 | 405       |  |   | 请求方法错误。| 该 REST API 的请求方法为 POST，请勿使用 GET、PUT 或 DELETE 等方法。 |
@@ -1010,10 +1012,10 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms/users' \
 | 400      | message_send_error | param type can't be empty | 请求参数 `type` 是空字符串。 | 输入正确的请求参数 `type`。         |
 | 400      | message_send_error | param body can't be empty  | 请求参数 `body` 是空JSON。 | 输入正确的请求参数 `body`。         |
 | 400      | message_send_error | param ext must be JSONObject  | 请求参数 `ext` 类型不正确。 | 输入正确的请求参数 `ext`（JSON 格式）。  |
-| 400      | message_send_error | param users can't be empty    | 请求参数 `users` 是空数组。 | 输入正确的请求参数 `users`。 |
-| 400      | message_send_error | params to's size can't exceed limit 10 | 请求参数 `to` 数量超出最大限制 10。 | 输入正确的请求参数 `to`。每次最多能传入 10 个聊天室 ID。 |
+| 400 | message_send_error | param users can't be empty | `users` 是空数组。 | 在 `users` 中传入至少 1 个接收方的用户 ID。 |
+| 400 | message_send_error | params to's size can't exceed limit 10 | `to` 中的聊天室 ID 数量超过上限。 | 默认每次最多传入 10 个聊天室 ID。请按实际配置的上限分批发送。 |
 | 400      | message_send_error | message is too large | 请求体内容中 `body` 和 `ext` 字段的内容过大。 | 限制 `body` 和 `ext` 字段的内容。 |
-| 403      | message_send_error | message send reach limit  | 消息发送频率超出限制(默认 1 秒内只允许发送 100 条聊天室消息)。 | 限制消息发送频率，详见[文档说明](message_group.html#发送定向消息)。  |
+| 403 | message_send_error | message send reach limit | 聊天室定向消息的发送频率超过限制。 | 降低发送频率，稍后重试。默认每秒最多发送 100 条定向消息，实际限制以服务端配置为准。 |
 
 ## 消息通用可选参数
 
@@ -1039,12 +1041,11 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatrooms' \
   "body": {
     "msg": "testmessages"
   },
-  `chatroom_msg_level`: "high",
+  "chatroom_msg_level": "high",
   "roam_ignore_users": [],
   "ext": {
-       "key1": "value1"
-    },
-
+    "key1": "value1"
+  }
 }'
 ```
 

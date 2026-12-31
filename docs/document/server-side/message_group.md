@@ -37,13 +37,14 @@
 
 - 群组中发送的消息均会同步给发送方。
 - 通过 RESTful 接口发送的消息默认不写入会话列表。若需要将此类消息写入会话列表，需在 [环信控制台开通](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。
-- 调用该接口会触发发送后回调事件，详见 [回调事件文档](callback_message_send.html#发送群组消息)。
+- 发送普通群聊消息时，可以通过 [消息控制项](#消息控制项) 设置是否更新会话的最后一条消息、是否增加接收方的会话未读数以及是否保存漫游消息。透传消息和消息话题中的消息不支持设置消息控制项。
+- 调用该接口会触发发送后回调事件，详见 [发送群组消息](callback_message_send.html#发送群组消息) 和 [消息话题内消息操作回调事件](callback_thread.html#回调时机)。
 - 你可以通过消息通用可选参数设置是否将消息同步到发送方的所有在线设备、指定哪些用户在拉取漫游消息时无法获取该消息，以及仅向在线用户投递消息等。详见 [消息通用可选参数](#消息通用可选参数)。
 - [内容审核服务会关注消息 `body` 中指定字段的内容，不同类型的消息审核的字段不同](/value-added/moderation/moderation_mechanism.html)。若在这些字段中传入过多业务信息，可能影响审核效果。因此，建议避免在审核字段中承载业务信息，优先将业务信息放在扩展字段 `ext` 中。
 
 ## 调用频率上限
 
-对于单个 app，该 REST API 存在以下三个限制：
+以下为单个 App 发送群组全员消息的默认限制。
 
 <table>
 <tbody>
@@ -69,7 +70,7 @@
 <p>每秒限调 20 次。</p>
 </td>
 <td>
-<p>例如，你每次调用该 API 向单个或多个群组发送消息，可调用 20 次。第 21 次调用时会报 429 错误 &ldquo;This request has reached api limit&rdquo;。</p>
+<p>例如，每次仅向 1 个群组发送消息，在同一秒内第 21 次调用时会报 429 错误 &ldquo;This request has reached api limit&rdquo;。</p>
 </td>
 <td rowspan="2">
 <p>两个限制均<strong>可调</strong>。若上调其中一个，另一个自动等比例提升。</p>
@@ -84,7 +85,7 @@
 <p>每秒限发 20 条消息。</p>
 </td>
 <td>
-<p>例如，你每次向 3 个群组发送消息，即发送了 3 条消息，你每秒最多可调用 7 次。第 8 次调用时，则报 403 错误，即 " message send reach limit"。</p>
+<p>例如，每次向 3 个群组发送消息，按 3 条计。假设没有其他请求，也没有上一秒结转的消息，前 6 次调用共发送 18 条。第 7 次调用前还可发送 2 条，因此请求可以通过，超出的 1 条计入下一秒。同一秒内第 8 次调用会返回 403 错误 &ldquo;message send reach limit&rdquo;。</p>
 </td>
 </tr>
 <tr>
@@ -168,17 +169,17 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups' \
 下表为发送各类消息的通用请求体，为 JSON 对象，是所有消息的外层结构。与单聊消息类似，不同类型的消息的请求体只是 `body` 字段内容存在差异。
 
 :::tip
-群聊消息的通用请求体中的参数与[发送单聊消息](message_single.html)类似，唯一区别在于群聊中的 `to` 字段表示消息接收方群组 ID 数组。<br/>
+与 [发送单聊消息](message_single.html) 相比，群聊消息的 `to` 字段为群组 ID 数组。
 :::
 
 | 参数            | 类型   | 是否必需 | 描述       |
 | :-------------- | :----- | :------- | :--------------- |
 | `from`          | String | 否       | 消息发送方的用户 ID。若不传入该字段，服务器默认设置为 `admin`。<Container type="tip" title="提示">1. 服务器不校验传入的用户 ID 是否存在，因此，如果你传入的用户 ID 不存在，服务器并不会提示，仍照常发送消息。<br/>2. 若传入字段但值为空字符串 (“”)，请求失败。</Container>  |
-| `to`            | Array   | 是       | 消息接收方群组 ID 数组。每次最多可向 3 个群组发送消息。<Container type="tip" title="提示">服务器不校验传入的群组 ID 是否存在，因此，如果你传入的群组 ID 不存在，服务器并不会提示，仍照常发送消息。</Container> |
+| `to`            | Array   | 是       | 消息接收方群组 ID 数组。默认每次最多可向 3 个群组发送消息。<Container type="tip" title="提示">服务器不校验传入的群组 ID 是否存在，因此，如果你传入的群组 ID 不存在，服务器并不会提示，仍照常发送消息。</Container> |
 | `type`          | String | 是       | 消息类型：<br/> - `txt`：文本消息；<br/> - `img`：图片消息；<br/> - `audio`：语音消息；<br/> - `video`：视频消息；<br/> - `file`：文件消息；<br/> - `loc`：位置消息；<br/> - `cmd`：透传消息；<br/> - `custom`：自定义消息。    |
 | `body`          | JSON   | 是       | 消息内容。body 包含的字段见下表说明。       |
 
-除上述必填和常规字段外，你还可以传入控制消息同步、是否返回已读回执、漫游可见性、投递范围以及扩展信息等可选参数，详见 [消息通用可选参数](#消息通用可选参数)。
+你可以通过 `controls` 设置 [消息控制项](#消息控制项)。其他可选参数详见 [消息通用可选参数](#消息通用可选参数)。
 
 请求体中的 `body` 字段说明详见下表。
 
@@ -460,7 +461,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups' \
     "to": ["184524748161025"],
     "type": "video",
     "body": {
-        "filename" : "test.avi"
+        "filename" : "test.avi",
         "thumb" : "https://XXXX/XXXX/XXXX/chatfiles/67279b20-7f69-11e4-8eee-21d3334b3a97",
         "length" : 0,
         "secret":"VfXXXXNb_",
@@ -713,6 +714,8 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups'  \
 
 ### 发送透传消息
 
+透传消息（`type` 为 `cmd`）不支持设置消息控制项。请勿在请求 Body 中传入消息控制项 `controls`。
+
 #### 请求 URL
 
 ```http
@@ -889,12 +892,12 @@ curl -X POST -i "https://XXXX/XXXX/XXXX/messages/chatgroups" \
 
 ## 发送定向消息
 
-你可以向群组中指定的一个或多个成员发送消息，单次只能向 **一个群组** 中的 **20 个用户** 发送定向消息。对于定向消息，只有作为接收方的指定成员才能看到消息，其他群成员则看不到该消息。
+你可以一次向一个或多个群组中的指定成员发送定向消息。所有目标群组共用同一份接收用户列表，其他成员不会收到这条消息。若需为不同群组指定不同的接收用户，请分多次请求。
 
 :::tip
-1. 定向消息不写入会话列表，不计入群组会话的未读消息数。
-2. 群组定向消息的漫游功能默认关闭，使用前需联系商务开通。
-3. 如果作为接收方的一些用户为离线状态，对于定向消息，可以收到离线推送通（若配置了离线推送服务），上线后可以收到离线消息（若未超过离线消息的存储时长）。
+1. 定向消息不写入服务端会话列表，不计入群组会话的未读消息数。即使将 `controls.update_last_message` 和 `controls.increment_unread` 设为 `true`，这两条规则仍然适用。
+2. 群组定向消息漫游默认关闭，使用前需联系环信商务开通。开通后，发送非透传类定向消息时，可将 `controls.store_roaming` 设为 `false`，让本条消息不写入漫游存储。
+3. 若已配置离线推送服务，离线的接收方可以收到推送通知。在离线消息保存期限内重新上线后，接收方还可以收到这条消息。
 :::
 
 #### 请求 URL
@@ -907,7 +910,7 @@ POST https://{host}/{org_name}/{app_name}/messages/chatgroups/users
 
 #### 请求示例
 
-以下请求示例为在群组中发送定向的文本消息：
+以下示例向两个群组中的 `user2` 和 `user3` 发送投票提醒，并关闭本条消息的漫游存储。
 
 ```bash
 # 将 <YourAppToken> 替换为你在服务端生成的 App Token
@@ -917,13 +920,16 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups/users' \
 -H 'Accept: application/json' \
 -H 'Authorization: Bearer <YourAppToken>' \
 -d '{
-    "from": "user1",
-    "to": ["184524748161025"],
-    "type": "txt",
-    "body": {
-        "msg": "testmessages"
-    },
-    "users": ["user2", "user3"]
+  "from": "user1",
+  "to": ["184524748161025", "184524748161026"],
+  "type": "txt",
+  "body": {
+    "msg": "请在本轮结束前完成投票"
+  },
+  "users": ["user2", "user3"],
+  "controls": {
+    "store_roaming": false
+  }
 }'
 ```
 
@@ -938,10 +944,11 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups/users' \
 | 参数            | 类型   | 是否必需 | 描述       |
 | :-------------- | :----- | :------- | :--------------- |
 | `from`          | String | 否       | 消息发送方的用户 ID。若不传入该字段，服务器默认设置为管理员，即 “admin”；若传入字段但值为空字符串 (“”)，请求失败。  |
-| `to`            | Array   | 是       | 消息接收方所属的群组 ID。每次只能传 1 个群组。 |
+| `to` | Array | 是 | 目标群组 ID 的字符串数组。至少传入 1 个 ID，默认最多传入 3 个，实际数量上限以服务端配置为准。 |
 | `type`          | String | 是       | 消息类型：<br/> - `txt`：文本消息；<br/> - `img`：图片消息；<br/> - `audio`：语音消息；<br/> - `video`：视频消息；<br/> - `file`：文件消息；<br/> - `loc`：位置消息；<br/> - `cmd`：透传消息；<br/> - `custom`：自定义消息。    |
 | `body`          | JSON   | 是       | 消息内容。body 包含的字段见下表说明。       |
-| `users` | Array | 是       | 接收消息的群成员的用户 ID 数组。每次最多可传 20 个用户 ID。 |
+| `users` | Array | 是 | 接收方用户 ID 的字符串数组。所有目标群组共用此列表。至少传入 1 个 ID，默认最多传入 20 个，实际数量上限以服务端配置为准。 |
+| `controls` | JSON | 否 | 可通过 `store_roaming` 控制本条定向消息的漫游存储。透传消息不支持此参数。详见 [消息控制项](#消息控制项)。 |
 
 请求体中的 `body` 字段说明详见下表。
 
@@ -957,14 +964,15 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups/users' \
 
 ```json
 {
-  "path": "/messages/chatgroups",
-  "uri": "https://XXXX/XXXX/XXXX/messages/chatgroups",
+  "path": "/messages/chatgroups/users",
+  "uri": "https://XXXX/XXXX/XXXX/messages/chatgroups/users",
   "timestamp": 1657254052191,
   "organization": "XXXX",
   "application": "e82bcc5f-XXXX-XXXX-a7c1-92de917ea2b0",
   "action": "post",
   "data": {
-    "184524748161025": "1029544257947437432"
+    "184524748161025": "1029544257947437432",
+    "184524748161026": "1029544257947437433"
   },
   "duration": 0,
   "applicationName": "XXXX"
@@ -1000,13 +1008,13 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups/users' \
 
 | HTTP 状态码 | 错误类型      | 错误提示        | 可能原因      | 处理建议    |
 |:---------|:-------------------|:------------|:-----------|:---------|
-| 400      | invalid_request_body                   | Request body is invalid. Please check body is correct. | 请求体格式不正确。 | 检查请求体内容是否合法(字段类型是否正确)。 |
+| 400 | invalid_request_body | Request body is invalid. Please check body is correct. | 请求 Body 格式错误。例如，将 `controls` 设为数组、在对象中传入未知字段，或将控制项设为字符串或数字。 | 检查 JSON 格式和 [消息控制项](#消息控制项) 的字段名。使用布尔值 `true` 或 `false`，不要传入 `"false"` 或 `0`。 |
 | 400      | message_send_error | param from can't be empty   | 请求参数 `from` 是空字符串。| 输入正确的请求参数 `from`。若不传该字段， 服务器会默认设置为 `admin`。|
-| 400      | message_send_error | param to can't be empty   | 请求参数 `to` 是空数组。| 输入正确的请求参数 `to`。每次最多可向 3 个群组发送消息。   |
+| 400 | message_send_error | param to can't be empty | `to` 是空数组。 | 请传入至少 1 个群组 ID。 |
 | 400      | message_send_error | param type can't be empty | 请求参数 `type` 是空字符串。 | 输入正确的请求参数 `type`。         |
 | 400      | message_send_error | param body can't be empty    | 请求参数 `body` 是空 JSON。 | 输入正确的请求参数 `body`。         |
 | 400      | message_send_error | param ext must be JSONObject  | 请求参数 `ext` 类型不正确。 | 输入正确的请求参数 `ext`（JSON 格式）。  |
-| 400      | message_send_error | params to's size can't exceed limit 3  | 请求参数 `to` 数量超出最大限制 3 个群组 ID。 | 输入正确的请求参数 `to`（数量限制在 3 个群组 ID 以内）。 |
+| 400 | message_send_error | params to's size can't exceed limit 3 | `to` 中的群组 ID 数量超过上限。 | 默认每次最多传入 3 个群组 ID。请按实际配置的上限分批发送。 |
 | 400      | message_send_error | message is too large    | 请求体内容中 `body` 和 `ext` 字段的内容过大。  | 限制 `body` 和 `ext` 字段的内容。   |
 | 403      | message_send_error | message send reach limit  | 消息发送频率超出限制(默认 1 秒内只允许发送 20 条群聊消息) | 限制消息发送频率，详见[文档说明](message_group.html)。|
 | 405       |  |   | 请求方法错误。| 该 REST API 的请求方法为 POST，请勿使用 GET、PUT 或 DELETE 等方法。 |
@@ -1015,24 +1023,22 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups/users' \
 
 | HTTP 状态码 | 错误类型      | 错误提示          | 可能原因       | 处理建议       |
 |:---------|:-------------------|:-------------------|:-----------|:----------------------|
-| 400      | invalid_request_body     | Request body is invalid. Please check body is correct. | 请求体格式不正确。    | 检查请求体内容是否合法(字段类型是否正确)。 |
+| 400 | invalid_request_body | Request body is invalid. Please check body is correct. | 请求 Body 格式错误。例如，将 `controls` 设为数组、在对象中传入未知字段，或将控制项设为字符串或数字。 | 检查 JSON 格式和 [消息控制项](#消息控制项) 的字段名。使用布尔值 `true` 或 `false`，不要传入 `"false"` 或 `0`。 |
 | 400      | message_send_error | param from can't be empty | 请求参数 `from` 是空字符串。   | 输入正确的请求参数 `from`。若不传该字段， 服务器会默认设置为 `admin`。|
 | 400      | message_send_error | param to can't be empty  | 请求参数 `to` 是空数组。  | 输入正确的请求参数 `to`。  |
 | 400      | message_send_error | param type can't be empty | 请求参数 `type` 是空字符串。   | 输入正确的请求参数 `type`。         |
 | 400      | message_send_error | param body can't be empty  | 请求参数 `body` 是空 JSON。   | 输入正确的请求参数 `body`。         |
 | 400      | message_send_error | param ext must be JSONObject  | 请求参数 `ext` 类型不正确。  | 输入正确的请求参数 `ext`（JSON 格式）。  |
-| 400      | message_send_error | param users can't be empty  | 请求参数 `users` 是空数组。 | 输入正确的请求参数 `users`。每次最多可传 20 个用户 ID。 |
-| 400      | message_send_error | params to's size can't exceed limit 3   | 请求参数 `to` 数量超出最大限制 3。 | 输入正确的请求参数 `to`。每次最多能传入 3 个群组 ID。 |
+| 400 | message_send_error | param users can't be empty | `users` 是空数组。 | 在 `users` 中传入至少 1 个接收方的用户 ID。 |
+| 400 | message_send_error | params to's size can't exceed limit 3 | `to` 中的群组 ID 数量超过上限。 | 默认每次最多传入 3 个群组 ID。请按实际配置的上限分批发送。 |
 | 400      | message_send_error | message is too large   | 请求体内容中 `body` 和 `ext` 字段的内容过大。 | 限制 `body` 和 `ext` 字段的内容。         |
-| 403      | message_send_error | message send reach limit  | 消息发送频率超出限制(默认 1 秒内只允许发送 100 条定向消息) | 限制消息发送频率，详见[文档说明](message_group.html#发送定向消息)。  |
+| 403 | message_send_error | message send reach limit | 群组定向消息的发送频率超过限制。 | 降低发送频率，稍后重试。默认每秒最多发送 100 条定向消息，实际限制以服务端配置为准。 |
 
 关于其他错误，你可以参考 [响应状态码](error.html) 了解可能的原因。
 
 ## 消息通用可选参数
 
-消息通用可选参数主要用于控制消息同步、是否发送消息已读回执、漫游可见性、投递范围以及扩展信息。调用方式与各类消息一致，只需在通用请求体中增加对应字段即可。
-
-以下参数适用于各类消息，可按需与文本、图片、语音、视频、文件、位置、透传和自定义消息组合使用。
+你可以在请求 Body 的最外层添加可选参数，设置 [消息控制项](#消息控制项)、消息同步、漫游可见性、投递范围和扩展信息等。
 
 #### 请求示例
 
@@ -1065,18 +1071,66 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/chatgroups' \
 
 #### 请求参数
 
+下表列出了发送群聊消息时可设置的通用参数。
+
 | 参数            | 类型   | 是否必需 | 描述       |
 | :-------------- | :----- | :------- | :--------------- |
 | `need_group_ack` | Bool | 否 | 该条消息发送后是否需要已读回执：<br/> - `true`：需要；<br/> -（默认）`false`：不需要。 |
+| `controls` | JSON | 否 | 当前消息的会话更新、未读计数和云端历史存储设置。透传消息和消息话题中的消息不支持此参数。详见 [消息控制项](#消息控制项)。 |
 | `roam_ignore_users`   | List   | 否 | 设置哪些用户拉漫游消息时拉不到该消息。每次最多可传入 20 个用户 ID。|
 | `routetype`     | String | 否       | 若传入该参数，其值为 `ROUTE_ONLINE`，表示接收方只有在线时才能收到消息，若接收方离线则无法收到消息。若不传入该参数，无论接收方在线还是离线都能收到消息。  |
 | `sync_device`   | Bool   | 否       | 消息发送成功后，是否将消息同步到发送方的所有在线设备。<br/> - `true`：是；<br/> - （默认）`false`：否。   |
 | `ext`           | JSON   | 否       | 消息支持扩展字段，可添加自定义信息。不能对该参数传入 `null`。同时，推送通知也支持自定义扩展字段，详见 [APNs 自定义显示](/document/ios/push/push_display_field.md) 和 [Android 推送字段说明](/document/android/push/push_display_field.html)。 |
 | `ext.em_ignore_notification` | Bool   | 否 | 是否发送静默消息：<br/> - `true`：是；<br/> - （默认）`false`：否。<br/> 发送静默消息指用户离线时，环信即时通讯 IM 服务不会通过第三方厂商的消息推送服务向该用户的设备推送消息通知。因此，用户不会收到消息推送通知。当用户再次上线时，会收到离线期间的所有消息。发送静默消息和免打扰模式下均为不推送消息，区别在于发送静默消息为发送方设置不推送消息，而免打扰模式为接收方设置在指定时间段内不接收推送通知。| 
 
-#### 响应说明
+#### 消息控制项
 
-该节中的请求方式与各类型消息一致，响应示例和响应字段说明也相同。详见 [发送文本消息](#发送文本消息) 中的“响应示例”和“响应字段”。
+透传消息（`type` 为 `cmd`）和消息话题中的消息不支持设置消息控制项。发送这两类消息时，请勿传入 `controls`。
+
+发送普通群聊消息时，可在请求 Body 的最外层传入 `controls` 对象，与 `body` 和 `ext` 同级。以下三个控制项相互独立，可以单独设置或组合使用。一次请求指定多个接收目标时，所有目标共用同一组设置。
+
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `controls.update_last_message` | Bool | 否 | 是否更新会话的最后一条消息。默认为 `true`。设为 `false` 时，服务器不会用这条消息更新收发双方会话的最后一条消息、最近更新时间和消息摘要。 |
+| `controls.increment_unread` | Bool | 否 | 是否增加接收方的会话未读数。默认为 `true`。设为 `false` 时，这条消息不计入会话未读数，已有未读数不变。 |
+| `controls.store_roaming` | Bool | 否 | 是否将这条消息保存为漫游消息。默认为 `true`。设为 `false` 时，服务器不保存其漫游记录。此时，任何用户都无法通过 [获取群聊漫游消息](message_roam_group_obtain.html) 接口获取这条消息。 |
+
+若不传 `controls`，或将其设为 `null` 或空对象 `{}`，服务器按原有规则处理消息。若省略某个控制项或将其设为 `null`，该项按 `true` 处理。只有显式设置为 `false` 才会关闭对应功能。
+
+#### 使用限制
+
+- **会话更新**：将 `update_last_message` 设为 `false` 不会阻止服务器按原有规则创建会话。设为 `true` 也不会自动开通 [REST 发消息写会话列表](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表) 功能。
+- **未读计数**：将 `increment_unread` 设为 `false` 不会将消息标为已读，也不会关闭离线推送。
+- **云端历史存储**：`store_roaming` 控制是否存储这条消息，`roam_ignore_users` 控制哪些用户无法获取已存储的消息。若仅向在线用户投递消息（`routetype` 为 `ROUTE_ONLINE`），即使将 `store_roaming` 设为 `true`，仍需开通在线消息的漫游存储功能。
+- **群组定向消息**：不写入服务端会话列表，也不计入会话未读数。漫游存储条件详见 [发送定向消息](#发送定向消息)。
+
+#### 发送带控制项的消息
+
+以下 Bash 示例向全体群成员发送一条临时提醒。该消息不写入漫游存储，会话更新和未读计数沿用原有规则。
+
+调用前，请替换 [请求 URL 中的参数](overview.html#请求-url)、[App Token](easemob_app_token.html)、发送方用户 ID 和目标群组 ID。
+
+```shell
+curl -X POST 'https://{host}/{org_name}/{app_name}/messages/chatgroups' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>' \
+-d '{
+  "from": "user1",
+  "to": ["184524748161025"],
+  "type": "txt",
+  "body": {
+    "msg": "本轮投票还有 30 秒结束"
+  },
+  "controls": {
+    "store_roaming": false
+  }
+}'
+```
+
+### 响应说明
+
+设置 `controls` 不改变响应格式。群组全员消息和定向消息的响应示例和字段说明分别见 [发送文本消息](#发送文本消息) 和 [发送定向消息](#发送定向消息)。
 
 ## 可选增强功能
 

@@ -166,6 +166,16 @@ SDK 补充会话展示信息和批量删除会话能力：
 
 相关功能详见 [本地消息搜索](message_search_local.html)、[会话未读数](conversation_unread.html)、[消息发送](message_send.html) 和 [迁移指南](migration_guide.html)。
 
+## v1.23.0 Dev（对应 IM SDK 4.27.0）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/react-native/message_control.html#发送带控制项的消息)**。发送普通单聊或群聊消息前，可为每条消息单独设置控制项。`ChatMessage` 新增以下三个属性。各控制项相互独立，默认均开启。
+  - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `unreadEnabled` 控制是否增加接收方的会话未读数。
+  - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `false` 后，消息仍可正常投递并保存在本地。
+- **[支持批量查询 Reaction 的添加用户](/v4/react-native/reaction.html#批量查询-reaction-的添加用户)**。开通 Reaction 功能后，可调用 `ChatClient.getInstance().chatManager.fetchReactionDetailBatch(msgId, limit)`，一次查询指定单聊或群聊消息下的所有表情。查询结果包含每种表情的添加人数、添加者的用户 ID 列表及当前用户的添加状态。每种表情的用户 ID 列表按添加时间正序排列。可选参数 `limit` 指定每种表情最多返回的用户数，取值范围为 1-50，默认为 `50`。
+
 ## v1.21.0 2026-09-24
 
 #### 新增特性

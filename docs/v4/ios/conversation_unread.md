@@ -4,6 +4,8 @@
 
 你可以查看本地所有会话或指定会话的未读消息数，将全部或单条消息标记为已读，也可以按时间点批量标记消息已读，以更新会话未读数。
 
+如果只希望某条普通单聊或群聊消息不增加未读数，发送方可以通过 [设置消息控制项](message_control.html) 关闭未读计数。该设置不影响会话已有的未读数，也不会将消息标为已读。
+
 ## 前提条件
 
 开始前，请确保满足以下条件：
@@ -20,7 +22,7 @@
 - `EMChatManager#markAllConversationsAsRead`：将所有会话的未读消息数清零。
 - `EMConversation#markAllMessagesAsRead`：对于本地指定会话的未读消息数清零。
 - `EMConversation#markMessageAsReadWithId`：将指定会话的单条未读消息置为已读。
-- `EMConversation#markMessagesAsReadWithTimestamp:completion:`：将指定会话中指定时间点及以前的未读接收消息标记为已读，并按实际标记条数更新未读数。
+- `EMConversation#markMessagesAsReadWithTimestamp:completion:`：将指定会话中指定时间点及以前的未读接收消息标记为已读，并更新会话未读数。
 
 ## 实现方法
 
@@ -82,7 +84,7 @@ EMConversation *conversation = [[EMClient sharedClient].chatManager getConversat
 
 ### 按时间点批量标记消息已读
 
-自 SDK 4.26.0 起，你可以调用 `markMessagesAsReadWithTimestamp:completion:`，将会话中指定时间点及以前的未读接收消息标记为已读，便于按用户实际阅读进度更新已读状态。SDK 按实际标记的消息条数扣减该会话的未读消息数。
+自 SDK 4.26.0 起，你可以调用 `markMessagesAsReadWithTimestamp:completion:`，将会话中指定时间点及以前的未读接收消息标记为已读，便于按用户实际阅读进度更新已读状态。自 SDK 4.27.0 起，发送方可以关闭单条消息的未读计数。此类消息仍可标记为已读，但未计入会话未读数。请在回调成功后读取 `conversation.unreadMessagesCount` 获取最新未读数，避免按本次标记的消息总数自行扣减。
 
 - 时间戳单位为毫秒，必须大于 `0`，处理范围包含指定时间点。截止时间应与 `EMOptions.sortMessageByServerTime` 的配置一致：默认 `YES` 时使用消息的 `timestamp`（服务器时间）；配置为 `NO` 时使用消息的 `localTime`（本地时间）。
 - 仅处理接收方向的未读消息，不影响指定时间点之后的消息。

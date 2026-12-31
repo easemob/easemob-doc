@@ -4,6 +4,8 @@
 
 本文介绍用户如何单向删除服务端以及本地的历史消息。
 
+删除单聊或群聊会话的最后一条消息后，SDK 在重新确定最后一条消息时，会跳过已关闭会话更新的消息。详见 [设置消息控制项](message_control.html#注意事项)。
+
 ## 技术原理
 
 使用环信即时通讯 IM Android SDK 可以通过 [EMChatManager](https://sdkdocs.easemob.com/apidoc/android/chat3.0/classcom_1_1hyphenate_1_1chat_1_1_e_m_chat_manager.html)、[EMConversation](https://sdkdocs.easemob.com/apidoc/android/chat3.0/classcom_1_1hyphenate_1_1chat_1_1_e_m_conversation.html) 和 [EMMessageListener](https://sdkdocs.easemob.com/apidoc/android/chat3.0/interfacecom_1_1hyphenate_1_1_e_m_message_listener.html) 类从服务器单向删除历史消息，主要方法如下：

@@ -402,6 +402,7 @@ const documentV5Sidebar = [
         { text: '删除 Reaction', link: 'reaction_delete.html' },
         { text: '获取消息的 Reaction', link: 'reaction_get_by_msg_id.html' },
         { text: '获取 Reaction 详情', link: 'reaction_get_by_msg_id_emoji_id.html' },
+        { text: '批量查询 Reaction 的添加用户', link: 'reaction_batch_get_latest_users.html' },
         ],
       },
       {

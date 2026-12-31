@@ -152,6 +152,16 @@ SDK 补充会话列表监听、会话展示信息、批量删除会话和本地�
 - 修复发送文件、图片等附件消息时，若未设置 `displayName`，上传附件可能会有 2 MB 大小限制的问题。SDK 会自动使用本地文件名作为显示名。
 - 修复账号在其他设备登录、被服务端移除或被禁用时，本地客户端状态未完整登出的问题。
 
+## v4.27.0 Dev（开发版）
+
+#### 新增特性
+
+- **[支持设置消息控制项](/v4/ios/message_control.html#发送带控制项的消息)**。发送普通单聊或群聊消息前，可为每条消息单独设置控制项。`EMChatMessage` 新增以下三个属性。各控制项相互独立，默认均开启。
+  - `conversationUpdateEnabled` 控制是否更新会话的最后一条消息、最近更新时间和会话列表排序。
+  - `unreadEnabled` 控制是否增加接收方的会话未读数。
+  - `historyStorageEnabled` 控制是否将消息保存到云端漫游历史。设为 `NO` 后，消息仍可正常投递并保存在本地。
+- **[支持批量查询 Reaction 的添加用户](/v4/ios/reaction.html#批量查询-reaction-的添加用户)**。开通 Reaction 功能后，可调用 `getReactionDetailBatch:limit:completion:`，通过 `messageId` 传入一条单聊或群聊消息的 ID，一次查询该消息下的所有表情。查询结果包含每种表情的添加人数、添加者的用户 ID 列表及当前用户的添加状态。每种表情的用户 ID 列表按添加时间正序排列。调用时需设置 `limit`，指定每种表情最多返回的用户数，取值范围为 1-50。
+
 ## v4.26.1 Dev 2026-11-16（开发版）
 
 - 修复 DNS 缓存过期后，网络异常重连时因可用服务器地址耗尽，导致账号异常退出且不再重连的问题。
@@ -163,7 +173,7 @@ SDK 补充会话列表监听、会话展示信息、批量删除会话和本地�
 
 #### 新增特性
 
-- **[支持按时间点批量标记消息已读](/v4/ios/conversation_unread.html#按时间点批量标记消息已读)**：可将会话中指定时间点及以前的未读接收消息批量标记为已读，并按实际标记条数更新会话未读数。该操作仅作用于本地，不向服务器发送已读回执。新增 `[EMConversation markMessagesAsReadWithTimestamp:completion:]` 接口，操作结果通过主线程回调返回。
+- **[支持按时间点批量标记消息已读](/v4/ios/conversation_unread.html#按时间点批量标记消息已读)**：可将会话中指定时间点及以前的未读接收消息批量标记为已读，并更新会话未读数。该操作仅作用于本地，不向服务器发送已读回执。新增 `[EMConversation markMessagesAsReadWithTimestamp:completion:]` 接口，操作结果通过主线程回调返回。
 - **[支持查询完整的连接状态](/v4/ios/connection.html#查询连接状态)**：可区分已断开、连接中和已连接三种状态，便于应用展示连接进度、判断当前连接状态。通过 `[EMClient sharedClient].connectionState` 获取 `EMConnectionState`。`isConnected` 属性标记为废弃，现有调用仍可使用，建议改用新属性。
 - **[新增断线通知宽限期配置](/v4/ios/connection.html#配置断线通知宽限期)**：成功建立连接后，发生网络异常等可恢复断开时，SDK 可暂缓通知应用，减少短暂网络波动引起的断线提示。新增 `EMOptions.disconnectNotifyThreshold` 设置或查询宽限时间，单位为秒，默认为 10 秒。
 

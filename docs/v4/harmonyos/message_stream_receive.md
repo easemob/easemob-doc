@@ -195,7 +195,8 @@ UI 使用建议如下：
 | :--- | :--- | :--- |
 | [发送消息](/document/server-side/message_stream_send_single.html) | 支持 | 通过服务端接口发送流式消息。 |
 | [接收消息](message_stream_receive.html) | 支持 | 客户端接收通过服务端接口发送的流式消息。 |
-| [消息漫游](message_retrieve.html#从服务器获取指定会话的消息) | 支持 | 从服务端获取历史消息。 |
+| [读取消息控制项](message_control.html#接收消息并读取控制项) | 支持 | 自 SDK 1.17.0 起，可在流式消息回调中读取会话更新、未读计数和云端历史存储设置。 |
+| [消息漫游](message_retrieve.html) | 支持 | 关闭云端历史存储后，无法从服务端拉取该消息。 |
 | [消息扩展](message_extension.html) | 支持 | 为消息携带自定义扩展字段。 |
 | [定向发送](message_target.html) | 不支持 | 仅向群组中的指定成员投递消息。 |
 | [消息已读回执](message_receipt.html) | 不支持 | 接收方回传已读状态。 |
@@ -205,8 +206,8 @@ UI 使用建议如下：
 | [消息单向删除](message_delete.html#单向删除服务端的历史消息) | 支持 | 仅删除当前用户侧的消息记录。 |
 | [消息编辑](message_modify.html) | 支持 | 编辑已发送消息内容。 |
 | [消息搜索](message_search_local.html) | 支持 | 在本地或会话中搜索消息。 |
-| [会话未读数](conversation_unread.html) | 支持 | 将消息计入会话未读数。 |
-| 会话最后一条消息 | 支持 | 作为会话最后一条消息展示。 |
+| [会话未读数](conversation_unread.html) | 支持 | 关闭未读计数后，该消息不增加会话未读数。 |
+| 会话最后一条消息 | 支持 | 关闭会话更新后，该消息不会成为会话的最后一条消息。 |
 | [离线推送](/v4/harmonyos/push/push_overview.html) | 支持 | 用户离线时进行消息推送提醒。 |
 | [内容审核](/value-added/moderation/moderation_overview.html) | 不支持 | 对消息内容进行审核拦截。 |
 | [消息翻译](/value-added/translation/message_translation_android.html) | 不支持 | 对消息内容进行翻译。 |

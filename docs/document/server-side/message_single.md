@@ -38,6 +38,7 @@
 
 - 发送的消息均支持同步给发送方。
 - 通过 RESTful 接口发送的消息默认不写入会话列表。若需要将此类消息写入会话列表，需在 [环信控制台开通](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表)。
+- 你可以通过 [消息控制项](#消息控制项) 为每条单聊消息分别设置是否更新会话的最后一条消息、是否增加接收方的会话未读数以及是否保存漫游消息。透传消息不支持设置消息控制项。
 - 调用该接口会触发发送后回调事件，详见 [回调事件文档](callback_message_send.html#发送单聊消息)。
 - 你可以通过消息通用可选参数设置是否将消息同步到发送方的所有在线设备、指定哪些用户在拉取漫游消息时无法获取该消息，以及仅向在线用户投递消息等。详见 [消息通用可选参数](#消息通用可选参数)。
 - [内容审核服务会关注消息 `body` 中指定字段的内容，不同类型的消息审核的字段不同](/value-added/moderation/moderation_mechanism.html)。若在这些字段中传入过多业务信息，可能影响审核效果。因此，建议避免在审核字段中承载业务信息，优先将业务信息放在扩展字段 `ext` 中。
@@ -158,7 +159,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/users' \
     "msg": "testmessages"
     },
   "sync_device": true,
-  "routetype": ROUTE_ONLINE
+  "routetype": "ROUTE_ONLINE"
 }'
 ```
 
@@ -168,7 +169,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/users' \
 
 #### 请求 body 参数
 
-下表为发送各类消息的通用请求体，为 JSON 对象，是所有消息的外层结构。不同类型的消息只是 `body` 字段内容存在差异。
+下表列出了请求 Body 最外层的通用参数。`body` 的内容取决于消息类型。
 
 | 参数            | 类型   | 是否必需 | 描述            |
 | :-------------- | :----- | :------- | :----------------------------------------------------- |
@@ -183,7 +184,7 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/users' \
 | :---- | :----- | :------- | :--------- |
 | `msg` | String | 是       | 消息内容。 |
 
-除上述必填和常规字段外，你还可以传入控制消息同步、漫游可见性、投递范围以及扩展信息等可选参数，详见 [消息通用可选参数](#消息通用可选参数)。
+你可以通过 `controls` 设置 [消息控制项](#消息控制项)。其他可选参数详见 [消息通用可选参数](#消息通用可选参数)。
 
 #### 响应示例
 
@@ -713,6 +714,8 @@ curl -X POST -i "https://XXXX/XXXX/XXXX/messages/users"  \
 
 ## 发送透传消息
 
+透传消息（`type` 为 `cmd`）不支持设置消息控制项。请勿在请求 Body 中传入消息控制项 `controls`。
+
 #### 请求 URL
 
 ```http
@@ -893,7 +896,7 @@ curl -X POST -i "https://XXXX/XXXX/XXXX/messages/users" \
 
 | HTTP 状态码 | 错误类型  | 错误提示  | 可能原因     | 处理建议   |
 |:---------|:-----------|:----------|:----------|:--------|
-| 400      | invalid_request_body       | Request body is invalid. Please check body is correct. | 请求体格式不正确。  | 检查请求体内容是否合法(字段类型是否正确) 。  |
+| 400 | invalid_request_body | Request body is invalid. Please check body is correct. | 请求 Body 格式错误。例如，将 `controls` 设为数组、在对象中传入未知字段，或将控制项设为字符串或数字。 | 检查 JSON 格式和 [消息控制项](#消息控制项) 的字段名。使用布尔值 `true` 或 `false`，不要传入 `"false"` 或 `0`。 |
 | 400      | message_send_error | param from can't be empty   | 请求参数 `from` 是空字符串。  | 输入正确的请求参数 `from`。若不传该字段， 服务器会默认设置为 `admin`。 |
 | 400      | message_send_error | param to can't be empty    | 请求参数 `to` 是空数组。| 输入正确的请求参数 `to`。|
 | 400      | message_send_error | param type can't be empty   | 请求参数 `type` 是空字符串。 | 输入正确的请求参数 `type`。 |
@@ -908,9 +911,7 @@ curl -X POST -i "https://XXXX/XXXX/XXXX/messages/users" \
 
 ## 消息通用可选参数
 
-消息通用可选参数主要用于控制消息同步、漫游可见性、投递范围以及扩展信息。调用方式与各类消息一致，只需在通用请求体中增加对应字段即可。
-
-以下参数适用于各类消息，可按需与文本、图片、语音、视频、文件、位置、透传和自定义消息组合使用。
+你可以在请求 Body 的最外层添加可选参数，设置 [消息控制项](#消息控制项)、消息同步、漫游可见性、投递范围和扩展信息等。
 
 #### 请求示例
 
@@ -941,17 +942,64 @@ curl -X POST -i 'https://XXXX/XXXX/XXXX/messages/users' \
 
 #### 请求参数
 
+下表列出了发送单聊消息时可设置的通用参数。
+
 | 参数            | 类型   | 是否必需 | 描述            |
 | :-------------- | :----- | :------- | :----------------------------------------------------- |
 | `sync_device`   | Bool   | 否       | 消息发送成功后，是否将消息同步到发送方的所有在线设备。<br/> - `true`：是；<br/> - （默认）`false`：否。   |
+| `controls` | JSON | 否 | 当前消息的会话更新、未读计数和云端历史存储设置。透传消息不支持此参数。详见 [消息控制项](#消息控制项)。 |
 | `roam_ignore_users`   | List   | 否 | 设置哪些用户拉漫游消息时拉不到该消息。|
 | `routetype`     | String | 否       | 若传入该参数，其值为 `ROUTE_ONLINE`，表示接收方只有在线时才能收到消息，若接收方离线则无法收到消息。若不传入该参数，无论接收方在线还是离线都能收到消息。 |
 | `ext`   | JSON   | 否       | 消息支持扩展字段，可添加自定义信息。不能对该参数传入 `null`。同时，推送通知也支持自定义扩展字段，详见 [APNs 自定义显示](/document/ios/push_display_field.html) 和 [Android 推送字段说明](/document/android/push/push_display_field.html)。 |
 | `ext.em_ignore_notification` | Bool   | 否 | 是否发送静默消息：<br/> - `true`：是；<br/> - （默认）`false`：否。<br/> 发送静默消息指用户离线时，环信即时通讯 IM 服务不会通过第三方厂商的消息推送服务向该用户的设备推送消息通知。因此，用户不会收到消息推送通知。当用户再次上线时，会收到离线期间的所有消息。发送静默消息和免打扰模式下均为不推送消息，区别在于发送静默消息为发送方设置不推送消息，而免打扰模式为接收方设置在指定时间段内不接收推送通知。|
 
+#### 消息控制项
+
+除透传消息（`type` 为 `cmd`）外，你可以在请求 Body 的最外层传入消息控制项 `controls` 对象，与 `body` 和 `ext` 同级。以下三个控制项相互独立，可以单独设置或组合使用。一次请求指定多个接收目标时，所有目标共用同一组设置。
+
+| 参数 | 类型 | 是否必需 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `controls.update_last_message` | Bool | 否 | 是否更新会话的最后一条消息。默认为 `true`。设为 `false` 时，服务器不会用这条消息更新收发双方会话的最后一条消息、最近更新时间和消息摘要。 |
+| `controls.increment_unread` | Bool | 否 | 是否增加接收方的会话未读数。默认为 `true`。设为 `false` 时，这条消息不计入会话未读数，已有未读数不变。 |
+| `controls.store_roaming` | Bool | 否 | 是否将这条消息保存为漫游消息。默认为 `true`。设为 `false` 时，服务器不保存其漫游记录。此时，任何用户都无法通过 [获取单聊漫游消息](message_roam_single_obtain.html) 接口获取这条消息。 |
+
+若不传 `controls`，或将其设为 `null` 或空对象 `{}`，服务器按原有规则处理消息。若省略某个控制项或将其设为 `null`，该项按 `true` 处理。只有显式设置为 `false` 才会关闭对应功能。
+
+#### 使用限制
+
+- **会话更新**：将 `update_last_message` 设为 `false` 不会阻止服务器按原有规则创建会话。设为 `true` 也不会自动开通 [REST 发消息写会话列表](/product/console/basic_conversation_group_chatroom.html#rest-发消息写会话列表) 功能。
+- **未读计数**：将 `increment_unread` 设为 `false` 不会将消息标为已读，也不会关闭离线推送。
+- **云端历史存储**：`store_roaming` 控制是否存储这条消息，`roam_ignore_users` 控制哪些用户无法获取已存储的消息。若仅向在线用户投递消息（`routetype` 为 `ROUTE_ONLINE`），即使将 `store_roaming` 设为 `true`，仍需开通在线消息的漫游存储功能。
+
+#### 发送带控制项的消息
+
+以下 Bash 示例向 `user2` 发送一条订单通知。该通知不更新会话的最后一条消息，不增加接收方的会话未读数，但仍按原有规则保存漫游记录。
+
+调用前，请替换 [请求 URL 中的参数](overview.html#请求-url)、[App Token](easemob_app_token.html) 和示例用户 ID。
+
+```shell
+curl -X POST 'https://{host}/{org_name}/{app_name}/messages/users' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <YourAppToken>' \
+-d '{
+  "from": "user1",
+  "to": ["user2"],
+  "type": "txt",
+  "body": {
+    "msg": "你的订单已发货"
+  },
+  "controls": {
+    "update_last_message": false,
+    "increment_unread": false,
+    "store_roaming": true
+  }
+}'
+```
+
 #### 响应说明
 
-该节中的请求方式与各类型消息一致，响应示例和响应字段说明也相同。详见 [发送文本消息](#发送文本消息) 中的“响应示例”和“响应字段”。
+设置 `controls` 不改变响应格式。响应示例和字段说明详见 [发送文本消息](#发送文本消息)。
 
 ## 可选增强功能
 
