@@ -4,7 +4,7 @@ export const VIDEO_SOLUTION_SIDEBAR = [
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现首次视频通话", link: "/solution/1v1_video/quick_start.html" },
+      { text: "实现首次视频通话", link: "/solution/1v1_video/quickstart.html" },
     ],
   },
   {
@@ -30,13 +30,46 @@ export const VIDEO_SOLUTION_SIDEBAR = [
   },
 ];
 
+export const AI_SOCIAL_SOLUTION_SIDEBAR = [
+  { text: "概览", link: "/solution/ai_social/overview.html" },
+  {
+    text: "快速开始",
+    collapsible: true,
+    children: [
+      { text: "实现首次 AI 回复与语音通话", link: "/solution/ai_social/quickstart.html" },
+    ],
+  },
+  {
+    text: "开发与集成",
+    collapsible: true,
+    children: [
+      { text: "接入准备", link: "/solution/ai_social/setup_and_access.html" },
+      { text: "实现 AI 单聊与关系记忆", link: "/solution/ai_social/private_chat.html" },
+      { text: "实现 AI 语音通话", link: "/solution/ai_social/voice_call.html" },
+      { text: "实现多角色 AI 群聊", link: "/solution/ai_social/group_chat.html" },
+      { text: "会话同步与推送", link: "/solution/ai_social/conversation_and_push.html" },
+      { text: "接入增值服务", link: "/solution/ai_social/value_added.html" },
+      { text: "质量、安全与上线检查", link: "/solution/ai_social/launch_checklist.html" },
+    ],
+  },
+  {
+    text: "参考",
+    collapsible: true,
+    children: [
+      { text: "API、状态与配额", link: "/solution/ai_social/api_reference.html" },
+      { text: "常见问题与排查", link: "/solution/ai_social/faq.html" },
+      { text: "官方文档与术语表", link: "/solution/ai_social/resources.html" },
+    ],
+  },
+];
+
 export const CUSTOMER_SERVICE_SOLUTION_SIDEBAR = [
   { text: "概览", link: "/solution/customer_service/overview.html" },
   {
     text: "快速开始",
     collapsible: true,
     children: [
-      { text: "实现客服消息与访客端接入", link: "/solution/customer_service/quick_start.html" },
+      { text: "实现客服消息与访客端接入", link: "/solution/customer_service/quickstart.html" },
     ],
   },
   {

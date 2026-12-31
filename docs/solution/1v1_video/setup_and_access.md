@@ -310,5 +310,5 @@ const cred = await fetch("/api/im/token", {
 
 ## 下一步
 
-- [实现首次视频通话](/solution/1v1_video/quick_start.html)
+- [实现首次视频通话](/solution/1v1_video/quickstart.html)
 - [参考呼叫协议](/solution/1v1_video/call_protocol.html)

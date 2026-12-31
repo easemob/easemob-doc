@@ -38,7 +38,8 @@ containerClass: product-dynamics-page
 
 | 动态名称 | 动态描述 | 发布时间 | 相关文档 |
 | :----- | :------- | :------- | :------- |
-| 新增语聊房解决方案 | 介绍如何结合环信 IM 聊天室与 RTC 构建多人语聊房，覆盖建房与进房、麦位管理、房间互动、音频发布与订阅、异常恢复及房间记录。提供 ChatroomUIKit 和自定义 IM 信令两种接入方式，以及 Android、iOS、Web 和 HarmonyOS 的接入说明与示例代码。 | 2026-12 | [语聊房解决方案](/solution/chatroom/overview.html) |
+| 新增语聊房解决方案 | 介绍如何结合环信 IM 聊天室与 RTC 构建多人语聊房，覆盖建房与进房、麦位管理、房间互动、音频发布与订阅、异常恢复及房间记录。提供 ChatroomUIKit 和自定义 IM 信令两种接入方式，以及 Android、iOS、Web 和 HarmonyOS 的接入说明与示例代码。 | 2026-12-15 | [语聊房解决方案](/solution/chatroom/overview.html) |
+| 新增 AI 社交解决方案 | 介绍如何结合环信 IM、RTC 和对话式 AI 引擎构建 AI 社交应用，覆盖 AI 角色单聊、流式回复、关系记忆、实时语音通话和多角色群聊。提供 Android、iOS 和 Web 的接入说明、示例代码及上线检查清单。 | 2026-12-31 | [AI 社交解决方案](/solution/ai_social/overview.html) |
 
 ## 2026-11
 

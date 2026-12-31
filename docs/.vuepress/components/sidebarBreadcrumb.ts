@@ -14,6 +14,7 @@ export const MENU_PAGE = '/breadcrumb/menu.html'
 
 const supportedRoot = (root: string): boolean =>
   root === '/product/' ||
+  /^\/solution\/[^/]+\/$/.test(root) ||
   root.startsWith('/document/') ||
   root.startsWith('/v4/') ||
   root.startsWith('/uikit/') ||

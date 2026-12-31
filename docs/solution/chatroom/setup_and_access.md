@@ -373,6 +373,6 @@ IM 房间列表不包含封面、热度和榜单等业务字段，不能直接�
 
 接入顺序：**IM 登录 → 同步麦位 KV → 占麦成功 → 切换为主播并发布音频**。未经过 KV 仲裁直接发布音频，可能导致多个用户占用同一麦位。
 
-1. 按 [实现首个语聊房](/solution/chatroom/quick_start.html) 验证 IM、KV 和 RTC 的基本连接。
+1. 按 [实现首个语聊房](/solution/chatroom/quickstart.html) 验证 IM、KV 和 RTC 的基本连接。
 2. 按 [自定义 IM 信令接入](/solution/chatroom/implement_im_signaling.html) 实现上麦申请与审批，再参考 [RTC 语音接入与麦位管理](/solution/chatroom/implement_rtc_audio.html) 实现上下麦时的角色切换和音频控制。
 3. 接入 [聊天室消息](/solution/chatroom/implement_room_chat.html)、[异常恢复](/solution/chatroom/offline_and_recovery.html) 和 [业务记录](/solution/chatroom/room_records.html)。

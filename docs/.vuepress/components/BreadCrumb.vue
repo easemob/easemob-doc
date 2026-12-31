@@ -11,6 +11,7 @@ import {
 } from './breadcrumbSidebarContext'
 import { useSidebarBreadcrumb } from './useSidebarBreadcrumb'
 import { menuLink } from './sidebarBreadcrumb'
+import { getSolution } from '../solutionLinks'
 import { parseChatUIKitPath } from '../uikitVersions'
 import { parseCallKitPath } from '../callkitVersions'
 
@@ -113,23 +114,14 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
 
   if (path === '/solution/') return [home, solutionsHome]
 
-  const solutions = [
-    { landing: '/solution/1v1_video/overview', root: '/solution/1v1_video/', title: '1v1 视频社交' },
-    { landing: '/solution/customer_service/overview', root: '/solution/customer_service/', title: 'AI/人工客服' },
-  ]
-  const solution = solutions.find(({ landing, root }) => path === landing || path.startsWith(root))
+  const solution = getSolution(path)
   if (solution) {
-    const items = [home, solutionsHome]
-    return path === solution.landing
-      ? [...items, current]
-      : [...items, { title: solution.title, path: `${solution.landing}.html` }, current]
-  }
-
-  if (path === '/solution/chatroom/overview' || path.startsWith('/solution/chatroom/')) {
-    const items = [home, solutionsHome]
-    return path === '/solution/chatroom/overview'
-      ? [...items, { ...current, title: '语聊房概览' }]
-      : [...items, { title: '语聊房', path: '/solution/chatroom/overview.html' }, current]
+    return [
+      home,
+      solutionsHome,
+      { title: solution.title, path: `${solution.root}overview.html` },
+      current,
+    ]
   }
 
   if (path === '/product/') {

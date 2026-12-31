@@ -22,5 +22,5 @@
 
 ## 下一步
 
-- [实现客服消息与访客端接入](/solution/customer_service/quick_start.html)
+- [实现客服消息与访客端接入](/solution/customer_service/quickstart.html)
 - [基于 Demo 集成客服](/solution/customer_service/integrate_demo.html)

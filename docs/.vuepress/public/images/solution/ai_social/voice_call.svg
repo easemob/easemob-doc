@@ -1,0 +1,86 @@
+<svg viewBox="0 0 1000 730" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 语音通话时序图：从申请频道到挂断归档">
+  <defs>
+    <marker id="vseqArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="730" fill="#ffffff"/>
+
+  <rect x="25" y="30" width="140" height="48" rx="9" fill="#f8fafc" stroke="#dbe3ee"/>
+  <text x="95" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">用户客户端</text>
+  <text x="95" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">RTC SDK</text>
+
+  <rect x="195" y="30" width="170" height="48" rx="9" fill="#fffaf0" stroke="#f6e3b9"/>
+  <text x="280" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#92400e">App Server</text>
+  <text x="280" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">Token · 编排 · 归档</text>
+
+  <rect x="415" y="30" width="140" height="48" rx="9" fill="#f1fbf6" stroke="#c9ecdb"/>
+  <text x="485" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0a8a5b">RTC</text>
+  <text x="485" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">频道 · 音频轨</text>
+
+  <rect x="600" y="30" width="190" height="48" rx="9" fill="#f1fbf6" stroke="#c9ecdb"/>
+  <text x="695" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0a8a5b">对话式 AI 引擎</text>
+  <text x="695" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">ASR → LLM → TTS</text>
+
+  <rect x="825" y="30" width="150" height="48" rx="9" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="900" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0b47a8">IM</text>
+  <text x="900" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">通话记录消息</text>
+
+  <line x1="95" y1="78" x2="95" y2="638" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="280" y1="78" x2="280" y2="638" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="485" y1="78" x2="485" y2="638" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="695" y1="78" x2="695" y2="638" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="900" y1="78" x2="900" y2="638" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+
+  <line x1="95" y1="112" x2="280" y2="112" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="106" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">① 申请 channel / uid / rtcToken</text>
+
+  <path d="M280 146 H343 V166 H283" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#vseqArrow)"/>
+  <text x="351" y="160" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">② 生成用户与智能体 Token</text>
+
+  <line x1="280" y1="196" x2="95" y2="196" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#vseqArrow)"/>
+  <text x="110" y="190" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">channel / uid / rtcToken / aiUid</text>
+
+  <line x1="95" y1="234" x2="485" y2="234" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="228" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">③ joinChannel + publish 麦克风</text>
+
+  <line x1="280" y1="270" x2="695" y2="270" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="290" y="264" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">④ POST /v2/projects/{appid}/join</text>
+
+  <line x1="695" y1="300" x2="280" y2="300" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#vseqArrow)"/>
+  <text x="330" y="294" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">agent_id / status=RUNNING</text>
+
+  <line x1="695" y1="336" x2="485" y2="336" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="500" y="330" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑤ 智能体加入同一频道</text>
+
+  <line x1="485" y1="366" x2="95" y2="366" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="360" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">远端用户加入 / 首帧音频</text>
+
+  <path d="M695 402 H758 V422 H698" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#vseqArrow)"/>
+  <text x="766" y="416" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑥ ASR → LLM → TTS</text>
+
+  <line x1="485" y1="440" x2="95" y2="440" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="434" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">AI 语音（可打断）</text>
+
+  <line x1="95" y1="472" x2="485" y2="472" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="466" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">用户语音（barge-in）</text>
+
+  <line x1="95" y1="508" x2="280" y2="508" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="502" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑦ 挂断请求（业务接口）</text>
+
+  <line x1="95" y1="538" x2="485" y2="538" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="532" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑧ leaveChannel</text>
+
+  <line x1="280" y1="568" x2="695" y2="568" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="290" y="562" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑨ POST /v2/projects/{appid}/agents/{id}/leave</text>
+
+  <line x1="280" y1="596" x2="900" y2="596" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#vseqArrow)"/>
+  <text x="290" y="590" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑩ 写 call_record 自定义消息</text>
+
+  <line x1="900" y1="624" x2="95" y2="624" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#vseqArrow)"/>
+  <text x="103" y="618" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">通话记录回到会话</text>
+
+  <rect x="25" y="650" width="950" height="50" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="41" y="670" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">/join 返回 200 只代表请求被接受；以远端用户加入或首帧音频作为通话开始。</text>
+  <text x="41" y="689" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">挂断顺序：客户端 leaveChannel 并通知服务端 → 服务端 /leave → 写通话记录。</text>
+</svg>

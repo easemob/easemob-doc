@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 952 460" role="img" aria-labelledby="title desc">
+  <title id="title">AI 社交用户旅程</title>
+  <desc id="desc">从选择或创建角色到首次对话、流式回复与关系反馈。用户可以继续单聊，也可选择语音通话或多角色群聊。离开后，用户可点击提醒回到会话。</desc>
+  <defs>
+    <marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#7b91ad"/>
+    </marker>
+    <marker id="return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#197e69"/>
+    </marker>
+    <style>
+      text { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; text-anchor: middle; }
+      .title { font-size: 19px; font-weight: 600; fill: #14396b; }
+      .body { font-size: 15px; fill: #415575; }
+      .label { font-size: 15px; font-weight: 500; fill: #526984; }
+      .num { font-size: 14px; fill: #fff; font-weight: 600; }
+    </style>
+  </defs>
+  <rect width="952" height="460" fill="#fff"/>
+  <g fill="none" stroke="#7b91ad" stroke-width="2" stroke-linejoin="round">
+    <path d="M218 70H255" marker-end="url(#next)"/>
+    <path d="M456 70H493" marker-end="url(#next)"/>
+    <path d="M694 70H731" marker-end="url(#next)"/>
+    <path d="M833 118V398Q833 408 823 408H705" marker-end="url(#next)"/>
+    <path d="M833 192H705" marker-end="url(#next)"/>
+    <path d="M833 300H705" marker-end="url(#next)"/>
+    <path d="M420 192H379Q369 192 369 202V398Q369 408 379 408H420"/>
+    <path d="M420 300H239" marker-end="url(#next)"/>
+    <path d="M126 241V179Q126 169 136 169H347Q357 169 357 159V121" stroke="#197e69" marker-end="url(#return)"/>
+  </g>
+  <g fill="#7b91ad">
+    <circle cx="833" cy="192" r="4"/><circle cx="833" cy="300" r="4"/><circle cx="369" cy="300" r="4"/>
+  </g>
+  <text class="label" x="301" y="287">离开会话后</text>
+  <text class="label" x="889" y="270">选择</text>
+  <text class="label" x="889" y="293">互动方式</text>
+  <text x="241" y="157" font-size="16" font-weight="500" fill="#197e69">打开对应会话</text>
+  <g fill="#eff5ff" stroke="#bcd4fa" stroke-width="1.4">
+    <rect x="20" y="22" width="198" height="96" rx="12"/>
+    <rect x="258" y="22" width="198" height="96" rx="12"/>
+    <rect x="496" y="22" width="198" height="96" rx="12"/>
+    <rect x="734" y="22" width="198" height="96" rx="12"/>
+  </g>
+  <g fill="#2764c8">
+    <circle cx="46" cy="55" r="12"/><circle cx="310" cy="55" r="12"/>
+    <circle cx="548" cy="55" r="12"/><circle cx="786" cy="55" r="12"/>
+  </g>
+  <g class="num">
+    <text x="46" y="60">1</text><text x="310" y="60">2</text>
+    <text x="548" y="60">3</text><text x="786" y="60">4</text>
+  </g>
+  <g class="title">
+    <text x="136" y="62">选择或创建角色</text><text x="372" y="62">进入会话</text>
+    <text x="610" y="62">流式回复</text><text x="848" y="62">关系反馈</text>
+  </g>
+  <g class="body">
+    <text x="119" y="91">确定人格、开场白和音色</text><text x="357" y="91">发起首聊或继续对话</text>
+    <text x="595" y="91">在同一气泡中逐字显示</text><text x="833" y="91">更新亲密度和记忆摘要</text>
+  </g>
+  <rect x="420" y="151" width="282" height="82" rx="12" fill="#f5f2ff" stroke="#d6cbfa" stroke-width="1.4"/>
+  <rect x="420" y="259" width="282" height="82" rx="12" fill="#f6f9fd" stroke="#cbd9ec" stroke-width="1.4"/>
+  <rect x="420" y="367" width="282" height="82" rx="12" fill="#f5f2ff" stroke="#d6cbfa" stroke-width="1.4"/>
+  <circle cx="481" cy="179" r="12" fill="#7246c6"/><circle cx="471" cy="395" r="12" fill="#7246c6"/>
+  <text class="num" x="481" y="184">5</text><text class="num" x="471" y="400">6</text>
+  <g font-size="19" font-weight="600" fill="#57349b">
+    <text x="576" y="186">语音通话（可选）</text>
+    <text x="576" y="402">多角色群聊（可选）</text>
+  </g>
+  <text class="title" x="561" y="294">继续单聊</text>
+  <g class="body">
+    <text x="561" y="213">与角色实时交流，可随时打断</text>
+    <text x="561" y="321">延续对话上下文与关系记忆</text>
+    <text x="561" y="429">指定角色回复，推进群聊剧情</text>
+  </g>
+  <rect x="20" y="241" width="216" height="118" rx="12" fill="#edf9f5" stroke="#a8ded0" stroke-width="1.4"/>
+  <circle cx="81" cy="271" r="12" fill="#197e69"/>
+  <text class="num" x="81" y="276">7</text>
+  <text x="143" y="278" font-size="19" font-weight="600" fill="#116650">召回再聊</text>
+  <text class="body" x="128" y="308">收到消息提醒或角色问候</text>
+  <text class="body" x="128" y="333">点击通知</text>
+</svg>

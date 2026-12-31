@@ -1,0 +1,65 @@
+<svg viewBox="0 0 880 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 群聊：多角色同群模型">
+  <defs>
+    <marker id="gArr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="520" fill="#ffffff"/>
+
+  <!-- 群组标题 -->
+  <rect x="20" y="12" width="840" height="34" rx="8" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="440" y="35" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0b47a8">群组 G1：U1 和多个 AI 角色一起互动</text>
+
+  <!-- 用户 U1 -->
+  <rect x="340" y="60" width="200" height="64" rx="10" fill="#f7f9fc" stroke="#dbe3ee"/>
+  <text x="440" y="85" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">用户 U1</text>
+  <text x="440" y="105" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">IM 账号 u1</text>
+
+  <!-- 四个 AI 角色 -->
+  <rect x="30" y="160" width="175" height="80" rx="10" fill="#fef2f2" stroke="#f6cccc"/>
+  <text x="117" y="185" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#b91c1c">A 角色</text>
+  <text x="117" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#64748b">bot_A</text>
+  <text x="117" y="225" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">人格 · 音色 · 形象</text>
+
+  <rect x="235" y="160" width="175" height="80" rx="10" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="322" y="185" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0369a1">B 角色</text>
+  <text x="322" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#64748b">bot_B</text>
+  <text x="322" y="225" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">人格 · 音色 · 形象</text>
+
+  <rect x="440" y="160" width="175" height="80" rx="10" fill="#fdf4ff" stroke="#f0abfc"/>
+  <text x="527" y="185" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#a21caf">C 角色</text>
+  <text x="527" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#64748b">bot_C</text>
+  <text x="527" y="225" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">人格 · 音色 · 形象</text>
+
+  <rect x="645" y="160" width="175" height="80" rx="10" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="732" y="185" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#15803d">D 角色</text>
+  <text x="732" y="205" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#64748b">bot_D</text>
+  <text x="732" y="225" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">人格 · 音色 · 形象</text>
+
+  <line x1="370" y1="124" x2="140" y2="158" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#gArr2)"/>
+  <line x1="400" y1="124" x2="340" y2="158" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#gArr2)"/>
+  <line x1="480" y1="124" x2="545" y2="158" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#gArr2)"/>
+  <line x1="510" y1="124" x2="750" y2="158" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#gArr2)"/>
+
+  <!-- 群扩展字段 -->
+  <rect x="20" y="265" width="840" height="65" rx="10" fill="#fffaf0" stroke="#f6e3b9"/>
+  <text x="40" y="288" font-family="'Noto Sans SC',sans-serif" font-size="12" font-weight="600" fill="#92400e">群扩展字段 custom（≤ 8 KB）</text>
+  <text x="40" y="306" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">bot 在群内的临时属性：身份、任务进度、剧情节点</text>
+  <text x="40" y="321" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">A=主持人、B=引导者、C=裁判、D=记录员 — 群内身份各自不同</text>
+
+  <!-- 角色属性存储 -->
+  <rect x="20" y="350" width="410" height="65" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="40" y="373" font-family="'Noto Sans SC',sans-serif" font-size="12" font-weight="600" fill="#6d28d9">角色属性（独立管理）</text>
+  <text x="40" y="391" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">人格、开场白、音色、形象 → 用户属性 ext</text>
+  <text x="40" y="406" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">或由开发者单独存储，所有群共享同一角色人设</text>
+
+  <rect x="450" y="350" width="410" height="65" rx="10" fill="#f1fbf6" stroke="#c9ecdb"/>
+  <text x="470" y="373" font-family="'Noto Sans SC',sans-serif" font-size="12" font-weight="600" fill="#0a8a5b">关系记忆（按角色独立）</text>
+  <text x="470" y="391" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">U1↔A、U1↔B、U1↔C、U1↔D 各有独立关系记录</text>
+  <text x="470" y="406" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">每个角色的关系摘要存在该角色对应的用户属性 ext 中</text>
+
+  <!-- 底部注释 -->
+  <rect x="20" y="435" width="840" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="40" y="457" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">群聊 AI 不是 A×U1 / B×U1 的复合配对，而是 A、B、C、D 各自作为独立角色加入群聊。</text>
+  <text x="40" y="478" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">每个 bot 可与单聊共用复合配对账号（bot_roleId_userId），同一个账号从 1v1 单聊进入群聊场景。</text>
+</svg>

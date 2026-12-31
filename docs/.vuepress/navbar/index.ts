@@ -1,4 +1,5 @@
 import { navbar } from 'vuepress-theme-hope'
+import { solutionLinks } from '../solutionLinks'
 
 export const zhNavbar = navbar([
   { text: '产品介绍', link: '/product/introduction.html' },
@@ -263,20 +264,7 @@ export const zhNavbar = navbar([
   },
   {
     text: '解决方案',
-    children: [
-      {
-        text: '1v1 视频社交',
-        link: '/solution/1v1_video/overview.html'
-      },
-      {
-        text: 'AI/人工客服',
-        link: '/solution/customer_service/overview.html'
-      },
-      {
-        text: '语聊房',
-        link: '/solution/chatroom/overview.html'
-      }
-    ]
+    children: solutionLinks
   },
   {
     text: '社区文档',

@@ -10,6 +10,7 @@
   import { useThemeLocaleData } from 'vuepress-theme-hope/composables'
   import { useSidebarItems } from 'vuepress-theme-hope/sidebar/composables/index.js'
   import { resolveArraySidebarItems } from 'vuepress-theme-hope/sidebar/composables/resolveConfig.js'
+  import { getSolution } from '../solutionLinks'
   import { getLandingSidebarRoot } from './breadcrumbSidebarContext'
   import { MENU_PAGE, findSidebarRoot } from './sidebarBreadcrumb'
   import { computed, nextTick, ref, onMounted, watch} from 'vue'
@@ -79,6 +80,7 @@
     const menuRoot = pagePath === MENU_PAGE && typeof route.query.sidebar === 'string'
       ? route.query.sidebar
       : ''
+    const solution = getSolution(menuRoot || pagePath)
     const isServerMenu = menuRoot.indexOf('/document/server-side/') == 0
     showPlatformSwitch.value = isSdkDocPath || pagePath.indexOf('/sdk/') == 0 ||
       ((!isServerMenu && menuRoot.indexOf('/document/') == 0) ||
@@ -91,9 +93,7 @@
     else if(menuRoot.indexOf('/callkit/') == 0) title.value = 'CallKit'
     else if(isServerMenu) title.value = ''
     else if(pagePath.indexOf('/sdk/') == 0) title.value = 'SDK'
-    else if(pagePath.indexOf('/solution/chatroom/') == 0) title.value = '语聊房'
-    else if(pagePath.indexOf('/solution/1v1_video') == 0) title.value = '1v1 视频社交'
-    else if(pagePath.indexOf('/solution/customer_service') == 0) title.value = 'AI/人工客服'
+    else if(solution) title.value = solution.title
     else if(pagePath === '/solution/') title.value = '解决方案'
     else if(pagePath.indexOf('/product/') == 0) title.value = ''
     else if(pagePath.indexOf('/uikit/') == 0) title.value = 'UIKit'

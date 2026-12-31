@@ -153,5 +153,5 @@ curl -X PUT 'https://{host}/{org_name}/{app_name}/metadata/user/a_1001' \
 
 ## 下一步
 
-- [实现客服消息与访客端接入](/solution/customer_service/quick_start.html)
+- [实现客服消息与访客端接入](/solution/customer_service/quickstart.html)
 - [下载与启动 Demo](/solution/customer_service/downloads.html)

@@ -80,5 +80,5 @@
 
 ## 下一步
 
-- [实现首次视频通话](/solution/1v1_video/quick_start.html)
+- [实现首次视频通话](/solution/1v1_video/quickstart.html)
 - [接入准备](/solution/1v1_video/setup_and_access.html)

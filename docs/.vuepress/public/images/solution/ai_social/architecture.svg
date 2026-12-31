@@ -1,0 +1,66 @@
+<svg viewBox="0 0 940 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 社交四层技术架构">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="940" height="570" fill="#ffffff"/>
+  <text x="24" y="26" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">客户端</text>
+  <rect x="24" y="38" width="892" height="86" rx="10" fill="#f7f9fc" stroke="#dbe3ee"/>
+  <rect x="44" y="54" width="250" height="54" rx="8" fill="#ffffff" stroke="#dbe3ee"/>
+  <text x="60" y="76" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">Android / iOS / Web</text>
+  <text x="60" y="96" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">IM SDK V4 · RTC SDK · 会话与房间 UI</text>
+  <rect x="320" y="54" width="270" height="54" rx="8" fill="#ffffff" stroke="#dbe3ee"/>
+  <text x="336" y="76" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">消息与通话入口</text>
+  <text x="336" y="96" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">单聊 · 群聊 · 语音通话</text>
+  <rect x="616" y="54" width="280" height="54" rx="8" fill="#ffffff" stroke="#dbe3ee"/>
+  <text x="632" y="76" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">内容与关系</text>
+  <text x="632" y="96" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">角色详情 · 记忆卡 · 我的</text>
+  <text x="24" y="158" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">接入层</text>
+  <rect x="24" y="170" width="432" height="142" rx="10" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="42" y="194" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0b47a8">IM</text>
+  <text x="42" y="216" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">单聊 / 群组 / 用户属性</text>
+  <text x="42" y="236" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">消息回调 · 流式消息 · 离线推送</text>
+  <text x="42" y="256" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">会话列表 · 漫游 · 已读 / 未读</text>
+  <text x="42" y="284" font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#64748b">REST + V4 SDK</text>
+
+  <rect x="484" y="170" width="432" height="142" rx="10" fill="#f1fbf6" stroke="#c9ecdb"/>
+  <text x="502" y="194" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0a8a5b">RTC + 对话式 AI 引擎</text>
+  <text x="502" y="216" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">RTC 频道：用户麦克风 / AI 音频</text>
+  <text x="502" y="236" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">对话式 AI：ASR → LLM → TTS</text>
+  <text x="502" y="256" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">问候语 · 打断 · 静默提示 · 挂断</text>
+  <text x="502" y="284" font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#64748b">RTC SDK + AI 引擎 REST</text>
+
+  <text x="24" y="342" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">业务服务（你的 App Server）</text>
+  <rect x="24" y="354" width="892" height="116" rx="10" fill="#fffaf0" stroke="#f6e3b9"/>
+  <rect x="44" y="372" width="132" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="58" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">账号与 Token</text>
+  <rect x="190" y="372" width="132" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="204" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">角色与人格</text>
+  <rect x="336" y="372" width="132" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="350" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">对话编排</text>
+  <rect x="482" y="372" width="132" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="496" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">记忆与关系</text>
+  <rect x="628" y="372" width="132" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="642" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">内容生成</text>
+  <rect x="774" y="372" width="122" height="44" rx="7" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="788" y="399" font-family="'Noto Sans SC',sans-serif" font-size="12.5" fill="#0f172a">审核与风控</text>
+  <text x="44" y="444" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">幂等去重 · 上下文拼装 · 流式分片 · 关系更新 · 任务队列 · 推送路由</text>
+
+  <rect x="24" y="494" width="892" height="56" rx="10" fill="#f7f9fc" stroke="#dbe3ee"/>
+  <text x="44" y="518" font-family="'Noto Sans SC',sans-serif" font-size="12" font-weight="600" fill="#0f172a">模型与存储</text>
+  <text x="44" y="538" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">LLM · TTS / ASR · 向量库 · 对象存储 · 业务 DB · 消息队列</text>
+
+  <line x1="240" y1="124" x2="240" y2="168" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="248" y="150" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">消息 / 会话</text>
+  <line x1="700" y1="124" x2="700" y2="168" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="708" y="150" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">音频</text>
+  <line x1="240" y1="312" x2="240" y2="352" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="248" y="336" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">发送后回调</text>
+  <line x1="700" y1="312" x2="700" y2="352" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="708" y="336" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">/join · /leave</text>
+  <line x1="336" y1="352" x2="336" y2="314" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="344" y="338" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">REST 发消息</text>
+  <line x1="556" y1="352" x2="556" y2="314" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#ar)"/>
+  <text x="564" y="338" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">AI 入会</text>
+</svg>
