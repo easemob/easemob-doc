@@ -28,6 +28,7 @@ const solutionRoots = [
   '/solution/1v1_video/',
   '/solution/chatroom/',
   '/solution/customer_service/',
+  '/solution/ai_social/',
 ]
 
 const landingSidebars: Record<string, { fallback: string; allowed: string[] }> = {

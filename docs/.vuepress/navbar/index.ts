@@ -273,6 +273,10 @@ export const zhNavbar = navbar([
         link: '/solution/customer_service/overview.html'
       },
       {
+        text: 'AI 社交',
+        link: '/solution/ai_social/overview.html'
+      },
+      {
         text: '语聊房',
         link: '/solution/chatroom/overview.html'
       }

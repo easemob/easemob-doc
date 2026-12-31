@@ -1,0 +1,80 @@
+<svg viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文本回复时序图：从用户发送消息到客户端流式合并">
+  <defs>
+    <marker id="tseqArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="660" fill="#ffffff"/>
+
+  <rect x="28" y="30" width="144" height="48" rx="9" fill="#f8fafc" stroke="#dbe3ee"/>
+  <text x="100" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">用户客户端</text>
+  <text x="100" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">IM SDK V4</text>
+
+  <rect x="224" y="30" width="142" height="48" rx="9" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="295" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0b47a8">IM</text>
+  <text x="295" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">单聊 · 回调 · 流式</text>
+
+  <rect x="420" y="30" width="170" height="48" rx="9" fill="#fffaf0" stroke="#f6e3b9"/>
+  <text x="505" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#92400e">App Server</text>
+  <text x="505" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">去重 · 编排 · 分片</text>
+
+  <rect x="648" y="30" width="140" height="48" rx="9" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="718" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#6d28d9">模型服务</text>
+  <text x="718" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#475569">LLM 流式输出</text>
+
+  <rect x="842" y="30" width="132" height="48" rx="9" fill="#f8fafc" stroke="#dbe3ee"/>
+  <text x="908" y="51" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">记忆与关系</text>
+  <text x="908" y="68" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">摘要 · 向量库</text>
+
+  <line x1="100" y1="78" x2="100" y2="570" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="295" y1="78" x2="295" y2="570" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="505" y1="78" x2="505" y2="570" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="718" y1="78" x2="718" y2="570" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line x1="908" y1="78" x2="908" y2="570" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 5"/>
+
+  <line x1="100" y1="112" x2="295" y2="112" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="108" y="106" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">① 发送文本（to=角色账号）</text>
+
+  <line x1="295" y1="148" x2="505" y2="148" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="303" y="142" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">② 发送后回调（msg_id）</text>
+
+  <line x1="505" y1="178" x2="295" y2="178" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="320" y="172" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">立即返回 200，不阻塞投递</text>
+
+  <path d="M505 212 H568 V232 H508" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#tseqArrow)"/>
+  <text x="576" y="226" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">③ 按 msg_id 去重、入队</text>
+
+  <line x1="505" y1="262" x2="908" y2="262" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="513" y="256" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">④ 拉最近 N 轮 + 关系摘要</text>
+
+  <line x1="908" y1="290" x2="505" y2="290" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="555" y="284" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">上下文与记忆片段</text>
+
+  <line x1="505" y1="326" x2="718" y2="326" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="513" y="320" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑤ 调用模型生成回复</text>
+
+  <line x1="718" y1="354" x2="505" y2="354" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="535" y="348" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">token / chunk 流</text>
+
+  <path d="M505 390 H568 V410 H508" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#tseqArrow)"/>
+  <text x="576" y="404" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑥ 服务端审核 AI 输出</text>
+
+  <line x1="505" y1="436" x2="295" y2="436" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="315" y="430" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑦ 首片 seq:0（响应返回 msgId）</text>
+
+  <line x1="295" y1="464" x2="100" y2="464" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="108" y="458" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">流式回调（新气泡）</text>
+
+  <line x1="505" y1="496" x2="295" y2="496" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#tseqArrow)"/>
+  <text x="315" y="490" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#334155">⑧ 后续片 seq++（同一 msgId）</text>
+
+  <line x1="295" y1="524" x2="100" y2="524" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="108" y="518" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">同一 msgId 追加</text>
+
+  <line x1="505" y1="556" x2="908" y2="556" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tseqArrow)"/>
+  <text x="513" y="550" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#64748b">⑨ 异步更新关系与摘要</text>
+
+  <rect x="28" y="584" width="946" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="604" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">首片响应返回 msgId；相邻分片 ≤ 30 秒，总时长 ≤ 30 分钟，总文本 ≤ 128 KB。</text>
+  <text x="44" y="623" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#475569">流式消息不触发平台审核与发送前后回调；AI 输出须在服务端先审后发。</text>
+</svg>

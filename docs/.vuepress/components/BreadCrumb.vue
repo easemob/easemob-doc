@@ -116,6 +116,7 @@ const getCustomBreadcrumb = (path: string): BreadcrumbItem[] | null => {
   const solutions = [
     { landing: '/solution/1v1_video/overview', root: '/solution/1v1_video/', title: '1v1 视频社交' },
     { landing: '/solution/customer_service/overview', root: '/solution/customer_service/', title: 'AI/人工客服' },
+    { landing: '/solution/ai_social/overview', root: '/solution/ai_social/', title: 'AI 社交' },
   ]
   const solution = solutions.find(({ landing, root }) => path === landing || path.startsWith(root))
   if (solution) {

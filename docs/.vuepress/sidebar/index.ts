@@ -10,7 +10,7 @@ import { TRANSLATION_SIDEBAR } from "./translation";
 import { STT_SIDEBAR } from "./stt";
 import { SEARCH_SIDEBAR } from "./search";
 import { CHATROOM_SOLUTION_SIDEBAR } from "./chatroom-solution";
-import { VIDEO_SOLUTION_SIDEBAR, CUSTOMER_SERVICE_SOLUTION_SIDEBAR } from "./scenario_solutions";
+import { VIDEO_SOLUTION_SIDEBAR, CUSTOMER_SERVICE_SOLUTION_SIDEBAR, AI_SOCIAL_SOLUTION_SIDEBAR } from "./scenario_solutions";
 
 const prefixSidebarLinks = (items, prefix) => items.map((item) => {
   if (Array.isArray(item.children)) {
@@ -33,12 +33,15 @@ export const zhSidebar = sidebar({
   "/solution/": [
     { text: "1v1 视频社交", link: "/solution/1v1_video/overview.html" },
     { text: "AI/人工客服", link: "/solution/customer_service/overview.html" },
+    { text: "AI 社交", link: "/solution/ai_social/overview.html" },
     { text: "语聊房", link: "/solution/chatroom/overview.html" },
   ],
   "/solution/1v1_video/overview.html": VIDEO_SOLUTION_SIDEBAR,
   "/solution/1v1_video/": VIDEO_SOLUTION_SIDEBAR,
   "/solution/customer_service/overview.html": CUSTOMER_SERVICE_SOLUTION_SIDEBAR,
   "/solution/customer_service/": CUSTOMER_SERVICE_SOLUTION_SIDEBAR,
+  "/solution/ai_social/overview.html": AI_SOCIAL_SOLUTION_SIDEBAR,
+  "/solution/ai_social/": AI_SOCIAL_SOLUTION_SIDEBAR,
   "/solution/chatroom/overview.html": CHATROOM_SOLUTION_SIDEBAR,
   "/solution/chatroom/": CHATROOM_SOLUTION_SIDEBAR,
   "/breadcrumb/menu.html": [

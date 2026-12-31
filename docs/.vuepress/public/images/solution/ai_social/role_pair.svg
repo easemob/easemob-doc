@@ -1,0 +1,79 @@
+<svg viewBox="0 0 880 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 单聊：复合配对账号模型">
+  <defs>
+    <marker id="sArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="480" fill="#ffffff"/>
+
+  <!-- 左侧：用户层 -->
+  <text x="60" y="24" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">用户层</text>
+  <rect x="20" y="34" width="240" height="140" rx="10" fill="#f7f9fc" stroke="#dbe3ee"/>
+
+  <rect x="40" y="50" width="200" height="52" rx="8" fill="#ffffff" stroke="#dbe3ee"/>
+  <text x="140" y="72" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">用户 U1</text>
+  <text x="140" y="90" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">IM 账号 u_10001</text>
+
+  <rect x="40" y="110" width="200" height="52" rx="8" fill="#ffffff" stroke="#dbe3ee"/>
+  <text x="140" y="132" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="600" fill="#0f172a">用户 U2</text>
+  <text x="140" y="150" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">IM 账号 u_10002</text>
+
+  <!-- 中间：IM 单聊层 -->
+  <text x="320" y="24" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">IM 单聊</text>
+
+  <!-- U1 → A 的会话 -->
+  <line x1="240" y1="76" x2="300" y2="76" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#sArr)"/>
+  <rect x="300" y="60" width="260" height="32" rx="6" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="430" y="81" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#0b47a8">U1 → bot_A_u1 单聊会话</text>
+
+  <!-- U2 → A 的会话 -->
+  <line x1="240" y1="136" x2="300" y2="136" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#sArr)"/>
+  <rect x="300" y="120" width="260" height="32" rx="6" fill="#eef4ff" stroke="#c9dcff"/>
+  <text x="430" y="141" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#0b47a8">U2 → bot_A_u2 单聊会话</text>
+
+  <!-- 右侧：复合配对账号层 -->
+  <text x="630" y="24" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">复合配对账号</text>
+  <rect x="600" y="34" width="260" height="140" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+
+  <rect x="615" y="50" width="230" height="52" rx="8" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="730" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12.5" font-weight="600" fill="#6d28d9">bot_A_u1</text>
+  <text x="730" y="90" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">A 角色 × U1 的专属分身</text>
+
+  <rect x="615" y="110" width="230" height="52" rx="8" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="730" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12.5" font-weight="600" fill="#6d28d9">bot_A_u2</text>
+  <text x="730" y="150" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">A 角色 × U2 的专属分身</text>
+
+  <!-- 下方：角色人格层 -->
+  <text x="40" y="210" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">角色「A」= 同一个 AI 人格</text>
+  <rect x="20" y="220" width="840" height="55" rx="10" fill="#fffaf0" stroke="#f6e3b9"/>
+  <rect x="40" y="234" width="180" height="28" rx="6" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="130" y="253" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0f172a">人格 / 人设</text>
+  <rect x="235" y="234" width="180" height="28" rx="6" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="325" y="253" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0f172a">开场白 / 语气 / 禁忌</text>
+  <rect x="430" y="234" width="180" height="28" rx="6" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="520" y="253" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0f172a">音色 / 形象</text>
+  <rect x="625" y="234" width="215" height="28" rx="6" fill="#ffffff" stroke="#eadcbf"/>
+  <text x="732" y="253" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0f172a">存业务库，所有分身共享</text>
+
+  <!-- 关系数据层 -->
+  <text x="40" y="310" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#64748b">每个配对账号独立维护</text>
+  <rect x="20" y="320" width="840" height="55" rx="10" fill="#f1fbf6" stroke="#c9ecdb"/>
+  <rect x="40" y="334" width="395" height="28" rx="6" fill="#ffffff" stroke="#c9ecdb"/>
+  <text x="237" y="353" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0a8a5b">bot_A_u1 用户属性 ext：U1 对 A 的关系摘要</text>
+  <rect x="450" y="334" width="390" height="28" rx="6" fill="#ffffff" stroke="#c9ecdb"/>
+  <text x="645" y="353" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#0a8a5b">bot_A_u2 用户属性 ext：U2 对 A 的关系摘要</text>
+
+  <!-- 复合 ID 拆解 -->
+  <rect x="20" y="400" width="840" height="55" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="40" y="422" font-family="'JetBrains Mono',monospace" font-size="14" font-weight="600" fill="#0f172a">bot_A_u1</text>
+  <text x="175" y="422" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#64748b">=</text>
+  <text x="200" y="416" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="600" fill="#6d28d9">bot</text>
+  <text x="240" y="432" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">账号前缀</text>
+  <text x="310" y="422" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#64748b">+</text>
+  <text x="330" y="416" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="600" fill="#6d28d9">A</text>
+  <text x="350" y="432" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">角色 ID</text>
+  <text x="400" y="422" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#64748b">+</text>
+  <text x="420" y="416" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="600" fill="#6d28d9">u1</text>
+  <text x="445" y="432" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#64748b">用户 ID</text>
+  <text x="500" y="422" font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#64748b">不同用户对应不同分身，同一角色人格共享，关系隔离</text>
+</svg>
